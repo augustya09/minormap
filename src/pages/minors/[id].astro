@@ -1,0 +1,357 @@
+---
+import Base from '../../layouts/Base.astro';
+import Badge from '../../components/ui/Badge.astro';
+import Src from '../../components/ui/Src.astro';
+import Crumbs from '../../components/ui/Crumbs.astro';
+import Pattern from '../../components/ui/Pattern.astro';
+import Empty from '../../components/ui/Empty.astro';
+import Report from '../../components/ui/Report.astro';
+import CourseLink from '../../components/ui/CourseLink.astro';
+import MetroMap from '../../components/viz/MetroMap.astro';
+import Icon from '../../components/ui/Icon.astro';
+import Term from '../../components/ui/Term.astro';
+import { loadAll, units, lpu, slug, type Minor } from '../../lib/data';
+import { onColor } from '../../lib/color';
+import Reviews from '../../islands/community/Reviews';
+import Related from '../../islands/community/Related';
+import '../../styles/community.css';
+
+export async function getStaticPaths() {
+  const { minors } = await loadAll();
+  return minors.map((m) => ({ params: { id: m.id }, props: { id: m.id } }));
+}
+const { minors, roles, offered, prereqs, byCode } = await loadAll();
+const m = minors.find((x) => x.id === Astro.props.id) as Minor;
+const coreUnits = units(m.coreSlots);
+const pool = m.electiveSlots.flatMap((s) => s.options.map((c) => ({ c, pool: s.pool })));
+const needE = Math.max(2, m.requirement.courses - m.coreSlots.length);
+const needEU = Math.max(6, m.requirement.units - coreUnits);
+const pools = [...new Set(pool.map((p) => p.pool).filter(Boolean))] as string[];
+const myCodes = [...m.coreSlots, ...m.electiveSlots].flatMap((s) => s.options.map((c) => c.code));
+const shared = myCodes.filter((c) => (roles.get(c)?.length ?? 0) > 1);
+const neighbours = minors
+  .filter((o) => o.id !== m.id)
+  .map((o) => ({ o, n: myCodes.filter((c) => roles.get(c)!.some((r) => r.minor.id === o.id)) }))
+  .filter((x) => x.n.length)
+  .sort((a, b) => b.n.length - a.n.length);
+const projects = pool.filter((p) => p.c.kind === 'project').length;
+const knownPre = myCodes.filter((c) => prereqs.has(c));
+const knownOff = myCodes.filter((c) => offered.has(c));
+const i = minors.indexOf(m);
+const prev = minors[(i - 1 + minors.length) % minors.length], next = minors[(i + 1) % minors.length];
+const on = onColor(m.color);
+const minorsLite = minors.map((x) => ({ id: x.id, name: x.name, line: x.line, color: x.color }));
+---
+<Base title={m.name} description={`${m.name} minor at BITS Pilani: ${m.pitch} Core courses, ${pool.length} electives, rules and what it takes.`} accent={m.color}>
+  <section class="mhero" style={`--c:${m.color};--on:${on}`}>
+    <Pattern seed={m.id} color={on} class="mhero-pat" />
+    <div class="band wrap-out">
+      <div class="wrap">
+        <Crumbs items={[['Home', '/'], ['Minors', '/minors/'], [m.name]]} />
+        <div class="mh-top"><span class="badge lg" style={`background:${on};color:${m.color}`} aria-hidden="true">{m.line}</span><span class="mh-k">Minor · Pilani · line {m.line}</span></div>
+        <h1 style={`view-transition-name: mn-${m.id}`}>{m.name}</h1>
+        <p class="mh-pitch">{m.pitch}</p>
+        <dl class="mh-stats">
+          <div><dt>To finish</dt><dd>{m.requirement.courses} courses</dd><dd class="sub">{m.requirement.units} units</dd></div>
+          <div><dt>Core</dt><dd>{m.coreSlots.length}</dd><dd class="sub">{coreUnits} units</dd></div>
+          <div><dt>Electives</dt><dd>{needE}+</dd><dd class="sub">from {pool.length}</dd></div>
+          <div><dt>Shared courses</dt><dd>{shared.length}</dd><dd class="sub">with {neighbours.length} minors</dd></div>
+        </dl>
+        <div class="row mh-act">
+          <a class="btn inv" href={`/plan/fit/#${m.id}`}><Icon name="check" />Check my fit</a>
+          <a class="btn ghost inv-g" href={`/plan/roadmap/#${m.id}`}><Icon name="plan" />Plan it</a>
+          <a class="btn ghost inv-g" href={`/plan/compare/#${m.id}`}>Compare</a>
+          <button class="btn ghost inv-g" type="button" data-shortlist={m.id} aria-pressed="false"><Icon name="flag" /><span>Shortlist</span></button>
+          <button class="iconbtn inv-i" type="button" data-copy="url" aria-label="Copy link to this minor"><Icon name="link" /></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <nav class="jump" aria-label="On this page">
+    <div class="jump-in">
+      <a href="#route">Route</a><a href="#electives">Electives</a><a href="#handbook">What the handbook says</a><a href="#load">Load</a><a href="#who">Is it for me?</a><a href="#careers">Careers</a><a href="#resources">Resources</a><a href="#ask">Ask seniors</a>
+    </div>
+  </nav>
+
+  <section class="band" id="route" aria-labelledby="route-h">
+    <div class="wrap">
+      <div class="section-head"><h2 id="route-h">The route</h2><Src page={m.pages.table} /></div>
+      <p class="muted">Take every core course. Where a stop lists alternatives, any one of them does. Coloured roundels mark other minors that count the same course.</p>
+      <ol class="strip" style={`--c:${m.color}`}>
+        {m.coreSlots.map((s, k) => (
+          <li class="stop">
+            <span class="dot" aria-hidden="true"></span>
+            <p class="stop-k">Core {k + 1}{s.options.length > 1 && ` · any one of ${s.options.length}`}</p>
+            {s.options.map((c, j) => (
+              <div class="stop-c">{j > 0 && <span class="or">or</span>}<CourseLink code={c.code} except={m.id} />{j === 0 && c.about && <p class="stop-a small muted">{c.about} <span class="ours-i">(our summary)</span></p>}</div>
+            ))}
+          </li>
+        ))}
+        <li class="stop end">
+          <span class="dot" aria-hidden="true"></span>
+          <p class="stop-k">Then</p>
+          <p class="stop-e">Choose at least {needE} electives ({needEU}+ units) from {pool.length} options{pools.length > 0 && `, across the ${pools.join(' and ')} pools`}.</p>
+          <a href="#electives">See the electives</a>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="band alt" id="electives" aria-labelledby="el-h">
+    <div class="wrap">
+      <div class="section-head"><h2 id="el-h">Electives <span class="muted">({pool.length})</span></h2><Src page={m.pages.table} /></div>
+      <div class="row el-f" role="group" aria-label="Filter electives">
+        <input type="search" id="el-q" placeholder="Filter by code or title" aria-label="Filter electives by code or title" />
+        {pools.map((p) => <button class="chip" type="button" data-pool={p} aria-pressed="false">{p}</button>)}
+        {shared.length > 0 && <button class="chip" type="button" data-sharedf aria-pressed="false">Shared with another minor</button>}
+      </div>
+      <table class="el stack-t">
+        <thead><tr><th>Course</th>{pools.length > 0 && <th>Pool</th>}<th>L-P-U</th><th>Also counts for</th></tr></thead>
+        <tbody>
+          {pool.map(({ c, pool: p }) => {
+            const others = roles.get(c.code)!.filter((r) => r.minor.id !== m.id);
+            return (
+              <tr data-q={`${c.code} ${c.title}`.toLowerCase()} data-p={p} data-sh={others.length ? '1' : undefined}>
+                <td data-l="Course"><a class="el-a" href={`/courses/${slug(c.code)}/`}><code>{c.code}</code> {c.title}</a>{c.kind === 'project' && <span class="tag">project</span>}{c.unitsNote && <span class="tag warn" title={c.unitsNote}>units unclear</span>}</td>
+                {pools.length > 0 && <td data-l="Pool">{p}</td>}
+                <td data-l="L-P-U" class="mono">{lpu(c)}</td>
+                <td data-l="Also counts for">{others.length ? <span class="row tight">{others.map((r) => <a href={`/minors/${r.minor.id}/`} title={r.minor.name} class="nb"><Badge color={r.minor.color} line={r.minor.line} /><span class="sr-only">{r.minor.name}</span></a>)}</span> : <span class="muted">—</span>}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+      <p id="el-none" class="muted" hidden>No electives match.</p>
+      {projects > 0 && <p class="small muted">Only one project or seminar course can count towards a minor. <Src page={4} /></p>}
+    </div>
+  </section>
+
+  <section class="band" id="handbook" aria-labelledby="hb-h">
+    <div class="wrap two">
+      <div class="prose">
+        <h2 id="hb-h">What the handbook says</h2>
+        <p>{m.about}</p>
+        <Src page={m.pages.about} />
+        {m.restrictions.length > 0 && (<>
+          <h3 class="h-s">Who can't take it</h3>
+          <ul>{m.restrictions.map((r) => <li>{r.text} <Src page={r.page} /></li>)}</ul>
+        </>)}
+        {m.notes.length > 0 && (<>
+          <h3 class="h-s">Worth knowing</h3>
+          <ul>{m.notes.map((r) => <li>{r.text} <Src page={r.page} /></li>)}</ul>
+        </>)}
+        {m.discrepancies.length > 0 && (<>
+          <h3 class="h-s">Where the handbook is unclear</h3>
+          <div class="stack">{m.discrepancies.map((d) => <div class="note"><div>{d.text} <Src page={d.page} /></div></div>)}</div>
+          <p class="small muted">Check these with AUGSD before you rely on them.</p>
+        </>)}
+      </div>
+      <aside aria-label="Quotes">
+        {m.quotes.length > 0 ? m.quotes.map((q) => (
+          <blockquote class="mq"><p>“{q.text}”</p><footer>{q.who} · <a href={`/sources/#p${q.page}`}>p.{q.page}</a></footer></blockquote>
+        )) : <Empty title="No senior stories yet" cta="Tell your story" href={`/community/new/?kind=story&minor=${m.id}`}>The handbook has no first-hand accounts for this minor. If you've taken it, your two paragraphs would help the next batch.</Empty>}
+      </aside>
+    </div>
+  </section>
+
+  <section class="band alt" id="load" aria-labelledby="load-h">
+    <div class="wrap">
+      <div class="section-head"><h2 id="load-h">How heavy is it?</h2><span class="src ours">Worked out from the course table</span></div>
+      <p class="muted prose">First the structure, worked out from the course table: what's fixed, how much choice you get, and what's known about prerequisites. Then what students who took it say.</p>
+      <div class="grid tiles" style="--min:200px">
+        <div class="tile"><p class="t-n">{coreUnits}<small>u</small></p><p class="t-l">fixed core units</p></div>
+        <div class="tile"><p class="t-n">{(pool.length / needE).toFixed(1)}×</p><p class="t-l">choice: options per elective you need</p></div>
+        <div class="tile"><p class="t-n">{m.requirement.units}<small>u</small></p><p class="t-l">minimum total units, about {Math.ceil(m.requirement.units / 3)} courses' worth of a normal load</p></div>
+        <div class="tile"><p class="t-n">{knownPre.length}</p><p class="t-l">courses with prerequisites we can confirm{knownPre.length === 0 && ' (none recorded yet, so check each one)'}</p></div>
+      </div>
+      <div class="rate-wrap" id="reviews">
+        <h3 class="h-s">Student ratings</h3>
+        <Reviews client:visible kind="minor" target={m.id} name={m.name} />
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="who" aria-labelledby="who-h">
+    <div class="wrap">
+      <div class="section-head"><h2 id="who-h">Is it for me?</h2><Src ours /></div>
+      <div class="grid" style="--min:300px">
+        <div class="card yes"><h3>Good fit if</h3><ul>{m.forWho.map((x) => <li>{x}</li>)}</ul></div>
+        <div class="card no"><h3>Think twice if</h3><ul>{m.skip.map((x) => <li>{x}</li>)}</ul></div>
+      </div>
+      {neighbours.length > 0 && (
+        <div class="nbrs">
+          <h3>Change here for</h3>
+          <p class="muted small">Minors that share courses with {m.name}. If you change your mind, these courses carry over (but a course only ever counts for one minor).</p>
+          <ul class="nb-list">{neighbours.map(({ o, n }) => (
+            <li><a href={`/minors/${o.id}/`}><Badge color={o.color} line={o.line} /><strong>{o.name}</strong><span class="muted small">{n.length} shared: {n.join(', ')}</span></a></li>
+          ))}</ul>
+        </div>
+      )}
+    </div>
+  </section>
+
+  <section class="band alt" id="careers" aria-labelledby="car-h">
+    <div class="wrap">
+      <div class="section-head"><h2 id="car-h">Where it can lead</h2><Src ours text="Our view, not a placement record" /></div>
+      <div class="career">
+        <div><p class="kicker">Skills you build</p><ul class="pills">{m.careers.skills.map((s) => <li>{s}</li>)}</ul></div>
+        <div aria-hidden="true" class="arrow"><Icon name="arrow" /></div>
+        <div><p class="kicker">Roles it supports</p><ul class="pills">{m.careers.roles.map((s) => <li>{s}</li>)}</ul></div>
+        <div aria-hidden="true" class="arrow"><Icon name="arrow" /></div>
+        <div><p class="kicker">Industries</p><ul class="pills">{m.careers.industries.map((s) => <li>{s}</li>)}</ul></div>
+      </div>
+      <p class="small muted">A minor supports these paths; it doesn't qualify you for them on its own. We have no placement data by minor.</p>
+    </div>
+  </section>
+
+  <section class="band" id="resources" aria-labelledby="res-h">
+    <div class="wrap two">
+      <div>
+        <h2 id="res-h">Resources</h2>
+        {knownOff.length > 0 ? (
+          <div class="card"><h3 class="h-s">When courses run</h3><ul>{knownOff.map((c) => { const o = offered.get(c)!; return <li><code>{c}</code> {byCode.get(c)!.title}: usually the <strong>{o.pattern}</strong> semester ({o.campus}). <Src page={o.page} /></li>; })}</ul><p class="small muted">Offering patterns can change. Check the timetable.</p></div>
+        ) : (
+          <Empty title="Offering history not recorded yet">Which semesters each course has run in. Send us past timetables and we'll chart it.</Empty>
+        )}
+        <div class="ask-wrap" id="ask">
+          <h3>Ask seniors</h3>
+          <Related client:visible minor={m.id} name={m.name} minors={minorsLite} />
+          <p class="small muted">Shared notes and past papers live on each course page.</p>
+        </div>
+      </div>
+      <div>
+        <h3>My links for this minor</h3>
+        <p class="muted small">Notes, playlists, StudyDeck pages: anything you want to find again. Saved only on this device.</p>
+        <form class="mylinks" data-mylinks={`minor:${m.id}`}>
+          <div class="field"><label for="ml-u">Link</label><input id="ml-u" type="url" name="u" placeholder="https://" required /></div>
+          <div class="field"><label for="ml-t">Label</label><input id="ml-t" type="text" name="t" placeholder="e.g. Midsem notes" /></div>
+          <button class="btn small">Add link</button>
+          <ul class="ml-list"></ul>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section class="band tight">
+    <div class="wrap">
+      <h2 class="sr-only">On the map</h2>
+      <MetroMap focus={m.id} id="metro-focus" />
+      <div class="row pn">
+        <a href={`/minors/${prev.id}/`} class="pn-a"><span class="muted small">Previous line</span><span class="row tight"><Badge color={prev.color} line={prev.line} />{prev.name}</span></a>
+        <Report what={m.name} />
+        <a href={`/minors/${next.id}/`} class="pn-a r"><span class="muted small">Next line</span><span class="row tight">{next.name}<Badge color={next.color} line={next.line} /></span></a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .mhero { position: relative; background: var(--c); color: var(--on); overflow: hidden; isolation: isolate; }
+  .mhero :global(.mhero-pat) { z-index: -1; opacity: 0.18; left: 35%; mask-image: linear-gradient(90deg, transparent, #000 40%); }
+  .mhero.mhero :global(.crumbs ol), .mhero.mhero :global(.crumbs a) { color: var(--on); }
+  .mh-top { display: flex; align-items: center; gap: var(--s3); margin-bottom: var(--s4); }
+  
+  .mh-k { font-weight: 700; font-size: var(--t-sm); }
+  .mhero h1 { font-size: var(--t-hero); line-height: 0.95; letter-spacing: -0.045em; margin-bottom: var(--s3); }
+  .mh-pitch { font-size: var(--t-lg); font-weight: 600; max-width: 40ch; }
+  .mh-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s4); margin: var(--s6) 0 var(--s5); padding-top: var(--s4); border-top: 2px solid var(--on); max-width: 820px; }
+  .mh-stats div { display: grid; }
+  .mh-stats dt { font-size: var(--t-sm); font-weight: 600; order: 3; }
+  .mh-stats dd { margin: 0; font: 800 clamp(1.6rem, 1.2rem + 1.4vw, 2.4rem)/1.05 var(--f-sans); }
+  .mh-stats dd.sub { font-size: var(--t-sm); font-weight: 600; }
+  @media (max-width: 600px) { .mh-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .btn.inv { background: var(--on); color: var(--c); border-color: var(--on); }
+  .btn.inv-g { color: var(--on); border-color: var(--on); }
+  .btn.inv-g[aria-pressed='true'] { background: var(--on); color: var(--c); }
+  .iconbtn.inv-i { background: transparent; color: var(--on); border-color: var(--on); }
+  .mhero :global(:focus-visible) { outline-color: var(--on); }
+  .jump { position: sticky; top: 64px; z-index: 30; background: var(--bg); border-bottom: 1px solid var(--rule); }
+  .jump-in { max-width: calc(var(--wide) + 2 * var(--gutter)); margin-inline: auto; padding: 0 var(--gutter); display: flex; gap: var(--s1); overflow-x: auto; scrollbar-width: none; }
+  .jump a { flex: none; white-space: nowrap; padding: var(--s3); color: var(--ink-2); text-decoration: none; font-weight: 600; font-size: var(--t-sm); border-bottom: 3px solid transparent; }
+  .jump a:hover, .jump a.on { color: var(--ink); border-color: var(--accent); }
+  .strip { list-style: none; padding: 0; margin: var(--s6) 0 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(220px, 1fr); position: relative; }
+  .stop { position: relative; padding: 44px var(--s4) 0 0; margin: 0; }
+  .stop::before { content: ''; position: absolute; top: 12px; left: 0; right: 0; height: var(--line-w); background: var(--c); }
+  .stop:first-child::before { left: 12px; border-radius: 99px 0 0 99px; }
+  .stop.end::before { right: auto; width: 40%; background: repeating-linear-gradient(90deg, var(--c) 0 14px, transparent 14px 22px); }
+  .dot { position: absolute; top: 3px; left: 0; width: 28px; height: 28px; border-radius: 50%; background: var(--bg); border: 6px solid var(--c); }
+  .stop-k { font-size: var(--t-xs); font-weight: 800; color: var(--ink-2); margin-bottom: var(--s2); text-transform: uppercase; letter-spacing: 0.06em; }
+  .stop-c { margin-bottom: var(--s2); }
+  .stop-a { margin: var(--s1) 0 0; }
+  .ours-i { font-size: var(--t-xs); }
+  .or { display: block; font-size: var(--t-xs); color: var(--ink-2); font-style: italic; }
+  .stop-e { font-weight: 700; }
+  @media (max-width: 760px) {
+    .strip { grid-auto-flow: row; }
+    .stop { padding: 0 0 var(--s5) 48px; }
+    .stop::before { top: 0; bottom: 0; left: 9px; right: auto; width: var(--line-w); height: auto; }
+    .stop:first-child::before { top: 12px; left: 9px; border-radius: 99px 99px 0 0; }
+    .stop.end::before { width: var(--line-w); height: 40%; background: repeating-linear-gradient(180deg, var(--c) 0 14px, transparent 14px 22px); }
+    .dot { left: 0; top: 0; }
+  }
+  .el-f { margin-bottom: var(--s4); }
+  .el-f input { max-width: 320px; }
+  .el-a { color: var(--ink); text-decoration: none; font-weight: 600; }
+  .el-a:hover { text-decoration: underline; }
+  .el-a code { color: var(--ink-2); font-weight: 500; margin-right: 4px; }
+  .mono { font-family: var(--f-mono); font-size: var(--t-xs); }
+  .tag { display: inline-block; margin-left: var(--s2); font-size: var(--t-xs); font-weight: 700; padding: 1px 8px; border-radius: var(--pill); background: var(--bg-3); }
+  .tag.warn { background: var(--warn-bg); color: var(--warn); }
+  .row.tight { gap: 4px; }
+  .nb { text-decoration: none; font-size: 13px; }
+  .two { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: var(--s7); }
+  @media (max-width: 860px) { .two { grid-template-columns: 1fr; } }
+  .h-s { font-size: var(--t-md); margin-top: var(--s6); }
+  .mq { margin: 0 0 var(--s4); padding: var(--s5); border-left: 6px solid var(--accent); background: var(--bg-2); border-radius: 0 var(--r2) var(--r2) 0; }
+  .mq p { font-weight: 600; }
+  .mq footer { font-size: var(--t-xs); color: var(--ink-2); }
+  .tiles { margin: var(--s5) 0; }
+  .tile { background: var(--bg); border-radius: var(--r2); padding: var(--s5); }
+  .t-n { font: 800 2.6rem/1 var(--f-sans); letter-spacing: -0.03em; margin-bottom: var(--s2); }
+  .t-n small { font-size: 0.45em; margin-left: 2px; }
+  .t-l { margin: 0; color: var(--ink-2); font-size: var(--t-sm); }
+  .yes { border-top: 6px solid var(--ok); }
+  .no { border-top: 6px solid var(--warn); }
+  .nbrs { margin-top: var(--s7); }
+  .nb-list { list-style: none; padding: 0; display: grid; gap: var(--s3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); }
+  .nb-list li { margin: 0; }
+  .nb-list a { display: grid; grid-template-columns: auto 1fr; gap: 2px var(--s3); align-items: center; padding: var(--s3) var(--s4); border: 1px solid var(--rule); border-radius: var(--r2); color: var(--ink); text-decoration: none; }
+  .nb-list a:hover { border-color: var(--ink); }
+  .nb-list .small { grid-column: 2; }
+  .career { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; gap: var(--s4); align-items: start; margin: var(--s5) 0; }
+  .arrow { padding-top: 40px; color: var(--accent); }
+  @media (max-width: 760px) { .career { grid-template-columns: 1fr; } .arrow { display: none; } }
+  .pills { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s2); }
+  .pills li { margin: 0; padding: var(--s2) var(--s4); background: var(--bg); border-radius: var(--pill); font-weight: 600; font-size: var(--t-sm); border: 1px solid var(--rule); }
+  .mylinks { display: grid; gap: var(--s3); }
+  .mylinks .btn { justify-self: start; }
+  .ml-list { list-style: none; padding: 0; margin: var(--s3) 0 0; display: grid; gap: var(--s2); }
+  .pn { justify-content: space-between; margin-top: var(--s6); }
+  .pn-a { display: grid; gap: 4px; color: var(--ink); text-decoration: none; font-weight: 700; }
+  .pn-a.r { justify-items: end; }
+</style>
+
+<script>
+  // electives filter
+  const q = document.getElementById('el-q') as HTMLInputElement | null;
+  const rows = [...document.querySelectorAll<HTMLTableRowElement>('table.el tbody tr')];
+  const poolChips = [...document.querySelectorAll<HTMLButtonElement>('[data-pool]')];
+  const sh = document.querySelector<HTMLButtonElement>('[data-sharedf]');
+  const run = () => {
+    const w = q?.value.toLowerCase().trim() ?? '';
+    const p = poolChips.find((c) => c.getAttribute('aria-pressed') === 'true')?.dataset.pool;
+    const s = sh?.getAttribute('aria-pressed') === 'true';
+    let n = 0;
+    for (const r of rows) { const ok = (!w || r.dataset.q!.includes(w)) && (!p || r.dataset.p === p) && (!s || r.dataset.sh); r.hidden = !ok; if (ok) n++; }
+    document.getElementById('el-none')!.hidden = n > 0;
+  };
+  q?.addEventListener('input', run);
+  poolChips.forEach((c) => c.addEventListener('click', () => { const was = c.getAttribute('aria-pressed') === 'true'; poolChips.forEach((x) => x.setAttribute('aria-pressed', 'false')); c.setAttribute('aria-pressed', String(!was)); run(); }));
+  sh?.addEventListener('click', () => { sh.setAttribute('aria-pressed', String(sh.getAttribute('aria-pressed') !== 'true')); run(); });
+
+  // in-page nav highlight
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('.jump a')];
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) links.forEach((l) => l.classList.toggle('on', l.hash === '#' + e.target.id)); }), { rootMargin: '-40% 0px -55% 0px' });
+  links.forEach((l) => { const t = document.querySelector(l.hash); if (t) io.observe(t); });
+</script>

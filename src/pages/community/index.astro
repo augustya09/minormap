@@ -1,0 +1,26 @@
+---
+import Community from '../../layouts/Community.astro';
+import Loading from '../../components/ui/Loading.astro';
+import Hub from '../../islands/community/Hub';
+import { lite } from '../../lib/lite';
+const { minors } = await lite();
+const lines = minors.slice(0, 6).map((m) => m.color);
+---
+<Community title="Community" description="Ask seniors about BITS Pilani minors, read honest reviews, and share what you built. Questions, answers and ratings from students." here="feed">
+  <section class="band tight cm-hero">
+    <svg class="cm-lines" viewBox="0 0 560 300" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+      {lines.map((c, i) => <path d={`M${40 + i * 70} 320 V${190 - i * 14} q0 -30 30 -30 H600`} fill="none" stroke={c} stroke-width="12" stroke-linecap="round" stroke-linejoin="round" />)}
+      {lines.map((c, i) => <circle cx={70 + i * 70 + 60} cy={160 - i * 14} r="9" fill="var(--bg)" stroke="var(--ink)" stroke-width="4" />)}
+    </svg>
+    <div class="wrap">
+      <p class="kicker">Community</p>
+      <h1>Ask the people<br />who took it.</h1>
+      <p class="lede">Questions answered by seniors, ratings from students who sat the exams, and the projects that came out of each minor. Only BITS Pilani accounts can post.</p>
+    </div>
+  </section>
+  <section class="band tight" style="padding-top:0">
+    <div class="wrap">
+      <Hub client:only="preact" minors={minors}><Loading slot="fallback" what="community" /></Hub>
+    </div>
+  </section>
+</Community>

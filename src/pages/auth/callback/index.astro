@@ -1,0 +1,9 @@
+---
+import Community from '../../../layouts/Community.astro';
+import { Callback } from '../../../islands/community/Auth';
+---
+<Community title="Signing in" description="Finishing sign-in.">
+  <section class="band"><div class="wrap">
+    <Callback client:only="preact"><div class="cb" slot="fallback" role="status"><p>Signing you in…</p></div></Callback>
+  </div></section>
+</Community>

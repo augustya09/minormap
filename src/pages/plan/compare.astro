@@ -1,0 +1,39 @@
+---
+import Base from '../../layouts/Base.astro';
+import Crumbs from '../../components/ui/Crumbs.astro';
+import Loading from '../../components/ui/Loading.astro';
+import Compare from '../../islands/Compare';
+import { loadAll } from '../../lib/data';
+import { toCard } from '../../lib/cards';
+const { minors, courses } = await loadAll();
+const titles = Object.fromEntries(courses.map((c) => [c.code, c.title]));
+---
+<Base title="Compare minors" description="Compare up to three BITS Pilani minors side by side: requirements, core courses, electives and the courses they share.">
+  <section class="band tight"><div class="wrap">
+    <Crumbs items={[['Home', '/'], ['Plan', '/plan/'], ['Compare']]} />
+    <h1>Compare minors</h1>
+    <p class="lede">Side by side, with the courses they share highlighted.</p>
+    <Compare client:only="preact" minors={minors.map(toCard)} titles={titles} ><Loading slot="fallback" what="comparison" /></Compare>
+  </div></section>
+</Base>
+<style is:global>
+  .cmp-pick { display: flex; flex-wrap: wrap; gap: var(--s2); margin: var(--s5) 0 var(--s3); }
+  .cmp-pick .chip { padding-left: 6px; }
+  .cmp-pick .chip .badge { font-size: 11px; }
+  .cmp-pick .chip[aria-pressed='true'] .badge { box-shadow: 0 0 0 2px var(--bg); }
+  .cmp { margin-top: var(--s5); border: 1px solid var(--rule); border-radius: var(--r2); }
+  .cmp-t { table-layout: fixed; min-width: calc(160px + var(--n) * 260px); font-size: var(--t-sm); }
+  .cmp-t th[scope='row'] { width: 160px; color: var(--ink-2); font-weight: 700; position: sticky; left: 0; background: var(--bg); z-index: 1; }
+  .cmp-t thead th { border-top: 8px solid var(--c, transparent); padding-top: var(--s4); }
+  .cmp-t td, .cmp-t th { padding: var(--s4); }
+  .cmp-h { display: inline-flex; gap: var(--s2); align-items: center; color: var(--ink); text-decoration: none; font-size: var(--t-lg); font-weight: 800; line-height: 1.15; }
+  .cmp-pitch { font-weight: 600; }
+  .cmp-c { list-style: none; padding: 0; margin: 0; }
+  .cmp-c li { padding: 4px 6px; margin: 0 0 4px; border-radius: 6px; }
+  .cmp-c li.sh { background: var(--warn-bg); box-shadow: inset 3px 0 0 var(--warn); }
+  .cmp-c a { color: var(--ink); }
+  .big-n { font-size: 1.6rem; font-weight: 800; }
+  .cmp-t p, .cmp-t ul { margin: 0; }
+  .bad { color: var(--err); font-weight: 700; }
+  .cmp-shared { margin-top: var(--s7); }
+</style>

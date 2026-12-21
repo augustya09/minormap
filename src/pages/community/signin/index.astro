@@ -1,0 +1,10 @@
+---
+import Community from '../../../layouts/Community.astro';
+import Loading from '../../../components/ui/Loading.astro';
+import { SignIn } from '../../../islands/community/Auth';
+---
+<Community title="Sign in" description="Sign in to MinorMap with your BITS Pilani Google account." here="me">
+  <section class="band"><div class="wrap">
+    <SignIn client:only="preact"><Loading slot="fallback" what="sign-in" /></SignIn>
+  </div></section>
+</Community>

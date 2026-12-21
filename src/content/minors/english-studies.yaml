@@ -1,0 +1,53 @@
+name: English Studies
+line: EN
+color: "#b07a12"
+order: 5
+areas: [humanities]
+offeredBy: Department of Humanities and Social Sciences
+requirement: { courses: 5, units: 15 }
+pages: { about: 14, table: 14 }
+pitch: Language, literature and writing that works.
+about: >-
+  Two core courses, then electives from two pools: Pool I (Language) and Pool II (Literature).
+  It introduces the language and the literary canon, and gives exposure to both the cultural side
+  and the practical uses of English, building skills in literary criticism and linguistic analysis.
+core:
+  - [GS F241]
+  - [HSS F337]
+electives:
+  - { options: [GS F221], pool: Language }
+  - { options: [GS F244], pool: Language }
+  - { options: [GS F245], pool: Language }
+  - { options: [HSS F222], pool: Language }
+  - { options: [HSS F227], pool: Language }
+  - { options: [HSS F228], pool: Language }
+  - { options: [HSS F342], pool: Language }
+  - { options: [GS F242], pool: Literature }
+  - { options: [GS F322], pool: Literature }
+  - { options: [HSS F221], pool: Literature }
+  - { options: [HSS F226], pool: Literature }
+  - { options: [HSS F237], pool: Literature }
+  - { options: [HSS F316], pool: Literature }
+  - { options: [HSS F327], pool: Literature }
+  - { options: [HSS F330], pool: Literature }
+  - { options: [HSS F332], pool: Literature }
+  - { options: [HSS F335], pool: Literature }
+  - { options: [HSS F336], pool: Literature }
+  - { options: [HSS F338], pool: Literature }
+  - { options: [HSS F340], pool: Literature }
+  - { options: [HSS F349], pool: Literature }
+  - { options: [HSS F373], pool: Literature }
+  - { options: [HSS F399], pool: Literature }
+notes:
+  - { text: "Described as useful when applying abroad for an MS, and for the TOEFL, the GRE and language certification.", page: 8 }
+discrepancies:
+  - { text: "The handbook does not say how many electives must come from each pool. Check with the department before you plan.", page: 14 }
+forWho:
+  - Readers and writers who want that recognised on paper.
+  - Students heading for an MS abroad, or communication-heavy careers.
+skip:
+  - If you want a quantitative or technical edge from your minor.
+careers:
+  industries: [Media and publishing, Communications and content, Consulting, Education]
+  roles: [Content strategist, Communications associate, Editor, UX writer]
+  skills: [Writing, Literary analysis, Public speaking, Linguistics]

@@ -1,0 +1,30 @@
+---
+import Base from '../../layouts/Base.astro';
+import Crumbs from '../../components/ui/Crumbs.astro';
+import Src from '../../components/ui/Src.astro';
+import { getCollection } from 'astro:content';
+const rules = (await getCollection('rules')).map((r) => ({ id: r.id, ...r.data }));
+---
+<Base title="The rules" description="Every institute-wide rule for BITS minors, in plain words, each linked to its page in the handbook.">
+  <section class="band"><div class="wrap prose">
+    <Crumbs items={[['Home', '/'], ['Guides', '/guides/'], ['Rules']]} />
+    <h1>The rules</h1>
+    <p class="lede">These apply to every minor. Individual minors add their own conditions; those are on each minor's page.</p>
+    <ol class="rules">
+      {rules.map((r) => (
+        <li id={r.id}>
+          <h2>{r.title}</h2>
+          <p>{r.text}</p>
+          {r.caveat && <div class="note"><div>{r.caveat}</div></div>}
+          <div class="row"><Src page={r.page} /><button class="linkish small" type="button" data-copy={`#${r.id} p`}>Copy this rule</button></div>
+        </li>
+      ))}
+    </ol>
+  </div></section>
+</Base>
+<style>
+  .rules { padding: 0; list-style: none; counter-reset: r; margin-top: var(--s6); }
+  .rules li { counter-increment: r; padding: var(--s5) 0 var(--s5) 64px; border-top: 1px solid var(--rule); position: relative; margin: 0; }
+  .rules li::before { content: counter(r); position: absolute; left: 0; top: var(--s5); width: 44px; height: 44px; border-radius: 12px; background: var(--ink); color: var(--bg); display: grid; place-items: center; font-weight: 800; }
+  .rules h2 { font-size: var(--t-lg); }
+</style>

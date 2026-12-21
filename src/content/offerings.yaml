@@ -1,0 +1,4 @@
+# When courses have been offered. Only patterns stated in the handbook are recorded here.
+- { id: phy-f212, course: PHY F212, pattern: odd, campus: Goa, page: 25, note: "EMT is offered in odd semesters." }
+- { id: phy-f312, course: PHY F312, pattern: odd, campus: Goa, page: 25, note: "Statistical Mechanics is offered in odd semesters." }
+- { id: phy-f242, course: PHY F242, pattern: even, campus: Goa, page: 25, note: "Quantum Mechanics 1 is offered in even semesters." }

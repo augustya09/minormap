@@ -1,0 +1,58 @@
+name: Physics
+line: PH
+color: "#0a9ec2"
+order: 12
+areas: [science, maths]
+requirement: { courses: 5, units: 15 }
+pages: { about: 24, table: 24 }
+pitch: The maths of how the universe actually behaves.
+about: >-
+  Three core courses (electromagnetic theory, quantum mechanics and statistical mechanics) and
+  twenty electives. The handbook is frank: not a lucrative choice for placements, but useful for
+  research and higher studies.
+core:
+  - [PHY F212, ECE F212, EEE F212, INSTR F212]
+  - [PHY F242]
+  - [PHY F312]
+electives:
+  - [BITS F316]
+  - [BITS F386]
+  - [PHY F211]
+  - [PHY F213]
+  - [PHY F214]
+  - [PHY F215]
+  - [PHY F241]
+  - [PHY F243]
+  - [PHY F244]
+  - [PHY F311]
+  - [PHY F313]
+  - [PHY F315]
+  - [PHY F341]
+  - [PHY F342]
+  - [PHY F343]
+  - [PHY F346]
+  - [PHY F418]
+  - [PHY F426]
+  - [PHY F427]
+  - [PHY F428]
+notes:
+  - { text: "Not a lucrative choice from the placement point of view, but useful for research and higher studies.", page: 24 }
+  - { text: "Grading and coursework are described as lighter than in minors such as Data Science.", page: 24 }
+  - { text: "Single-degree ECE, EEE and ENI students often take EMT in 2-1, so they have one less course to do for this minor.", page: 25 }
+  - { text: "For a single-degree student, the minor limits your open-elective (OPEL) choices.", page: 25 }
+  - { text: "Students pursuing a minor get priority registration for the courses it requires.", page: 25 }
+  - { text: "Many electives have prerequisites. AUGSD's website has a document listing the prerequisites for every course.", page: 26 }
+quotes:
+  - { text: "Minors are a great way to explore other fields outside the major. Statistical Mechanics and Quantum Mechanics take real effort, so take the Physics minor only if there is genuine interest.", who: "4th-year student, BITS Goa", page: 25 }
+  - { text: "The minor helps you stand out in placements, because it shows you handled the extra workload. But it does not make up for weak performance in your core discipline.", who: "4th-year student, BITS Goa", page: 25 }
+  - { text: "If you want to know undergraduate physics broadly, pick introductory electives: Nonlinear Dynamics and Chaos, Quantum Informatics, Computational Physics, Theory of Relativity. For research, go deep: QM-1, QM-2, EMT-2 and Atomic Physics together make a strong bundle.", who: "4th-year Physics major, BITS Goa", page: 26 }
+  - { text: "A physics minor shows you are good with mathematical models, so it can help in analytical roles too.", who: "4th-year Physics major, BITS Goa", page: 27 }
+forWho:
+  - Students eyeing research, an MS abroad or a later switch towards physics.
+  - ECE, EEE and ENI students, for whom EMT may already count.
+skip:
+  - If placements are your only reason. The handbook says so plainly.
+careers:
+  industries: [Research, Quantum technology, Semiconductors, Analytics]
+  roles: [Research assistant, Quantum engineer, Analyst]
+  skills: [Quantum mechanics, Statistical mechanics, Electromagnetic theory, Mathematical modelling]

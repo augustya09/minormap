@@ -1,0 +1,19 @@
+---
+// Designed empty state: says what belongs here and how to help fill it.
+interface Props { title: string; cta?: string; href?: string }
+const { title, cta = 'Help fill this in', href = '/contribute/' } = Astro.props;
+---
+<div class="empty">
+  <svg viewBox="0 0 120 40" width="96" aria-hidden="true"><path d="M4 30 H40 L56 14 H116" fill="none" stroke="var(--rule)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 14"/><circle cx="56" cy="14" r="8" fill="var(--bg)" stroke="var(--ink-2)" stroke-width="4"/></svg>
+  <div>
+    <p class="empty-t">{title}</p>
+    <p class="muted small"><slot /></p>
+    <a class="btn ghost small" href={href}>{cta}</a>
+  </div>
+</div>
+<style>
+  .empty { display: flex; gap: var(--s4); align-items: flex-start; padding: var(--s5); border: 2px dashed var(--rule); border-radius: var(--r2); }
+  .empty svg { flex: none; margin-top: 4px; }
+  .empty-t { font-weight: 700; margin-bottom: var(--s1); }
+  @media (max-width: 520px) { .empty { flex-direction: column; } }
+</style>

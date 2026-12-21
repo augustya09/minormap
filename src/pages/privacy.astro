@@ -1,0 +1,38 @@
+---
+import Base from '../layouts/Base.astro';
+import Crumbs from '../components/ui/Crumbs.astro';
+import { DOMAIN } from '../lib/config';
+---
+<Base title="Privacy" description="What MinorMap stores, who processes it, and how to delete your account.">
+  <section class="band"><div class="wrap prose">
+    <Crumbs items={[['Home', '/'], ['Privacy']]} />
+    <h1>What we store</h1>
+    <p class="lede">As little as we can. Reading MinorMap needs no account and stores nothing about you on our servers.</p>
+
+    <h2>On your device</h2>
+    <p>Your shortlist, plans, saved links, drafts and theme are kept in your browser's local storage. They never leave your device unless you copy or share them yourself.</p>
+
+    <h2>If you sign in</h2>
+    <ul>
+      <li><strong>Sign-in.</strong> You sign in with Google. Supabase, which runs our sign-in and database, keeps what Google sends: your email address, name and profile picture. MinorMap doesn't show any of these. We read your email only to check it ends in @{DOMAIN}, and to work out your batch and degree from the start of it (for example, f2022… becomes FD ’22).</li>
+      <li><strong>Profile.</strong> A handle (random until you change it), your batch and degree (which you can hide), and an optional branch and short bio.</li>
+      <li><strong>What you post.</strong> Questions, answers, ratings, shared links, helpful marks and reports. Anonymous posts still record which account wrote them, so the rules can be enforced, but that's never shown publicly.</li>
+      <li><strong>Daily counters.</strong> How many posts, votes and assistant questions you've made today, to stop spam. They're kept by date.</li>
+    </ul>
+
+    <h2>The handbook assistant</h2>
+    <p>When you ask the assistant a question, your question, the conversation so far and any notes or images you attach are sent to Anthropic, whose Claude model writes the answer. MinorMap doesn't save your questions, answers or files. Anthropic handles them under its own commercial terms and retention policy. Don't attach anything private.</p>
+
+    <h2>Who processes it</h2>
+    <ul>
+      <li><strong>Supabase</strong> stores the database and sign-in, in its Mumbai region.</li>
+      <li><strong>Vercel</strong> hosts the site and keeps standard server logs.</li>
+      <li><strong>Anthropic</strong> answers assistant questions.</li>
+      <li><strong>Google</strong> confirms who you are when you sign in.</li>
+    </ul>
+    <p>There are no ads and no third-party tracking scripts.</p>
+
+    <h2>Deleting your account</h2>
+    <p>On <a href="/community/me/">your account page</a>, delete your account. That removes your sign-in record and profile, and everything you posted: questions, answers, ratings, links and helpful marks, including anonymous ones. It happens at once and can't be undone. Backups kept by Supabase age out on their own schedule.</p>
+  </div></section>
+</Base>

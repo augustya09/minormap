@@ -1,0 +1,40 @@
+name: Robotics and Automation
+line: RA
+color: "#00806e"
+order: 14
+areas: [engineering, computing]
+requirement: { courses: 5, units: 15 }
+pages: { about: 29, table: 29 }
+pitch: Make machines sense, think and move.
+about: >-
+  Three core courses (robotics, control systems and AI for robotics) and fourteen electives,
+  15 units. A broad set of electives applying robotics and automation to many industries.
+core:
+  - [BITS F441]
+  - [EEE F242, INSTR F242, ECE F242]
+  - [BITS F327]
+electives:
+  - [BITS F312]
+  - [BITS F415]
+  - [BITS F442]
+  - [BITS F464]
+  - [ECE F434]
+  - [EEE F411]
+  - [EEE F422]
+  - [EEE G512]
+  - [INSTR F343]
+  - [INSTR G611]
+  - [ME F221, MF F221]
+  - [ME F432]
+  - [MF F311]
+  - [MSE G511]
+notes:
+  - { text: "The Dean noted that robotics and automation knowledge can be put to new uses in the biosciences.", page: 7 }
+forWho:
+  - Mechanical, EEE, ENI and CS students who want robots, control and automation in one package.
+skip:
+  - If control theory and maths-heavy modelling put you off. Control Systems is core.
+careers:
+  industries: [Robotics, Industrial automation, Automotive and EV, Drones, Embedded systems]
+  roles: [Robotics engineer, Controls engineer, Embedded engineer, Automation engineer]
+  skills: [Control systems, Robot kinematics, AI for robotics, Embedded and IoT]

@@ -1,0 +1,90 @@
+---
+import Base from '../../layouts/Base.astro';
+import Crumbs from '../../components/ui/Crumbs.astro';
+import Src from '../../components/ui/Src.astro';
+import Term from '../../components/ui/Term.astro';
+const steps = [
+  { h: 'Your degree is a line', p: 'Your degree has its own set of compulsory courses: discipline core courses and general institute requirements. Picture them as stops on one line.', page: 4, t: 'cdc' },
+  { h: 'A minor is a second line', p: 'A minor is a set of courses outside your degree: at least 5 courses and 15 units. A few minors ask for 6 courses and 18 units.', page: 4 },
+  { h: 'Some stops are fixed', p: 'Each minor has up to 4 core courses (at most 12 units). Everyone doing the minor takes them.', page: 4 },
+  { h: 'Some stops you choose', p: 'You add at least 2 electives (at least 6 units) from the minor\u2019s pool. Only one of them can be a project or seminar course.', page: 4 },
+  { h: 'Up to 2 stops can be shared', p: 'At most 2 courses (6 units) of the minor can be courses your degree already makes you take. That\u2019s where a minor gets cheaper.', page: 4 },
+  { h: 'A course counts once', p: 'No course can count towards two minors. Doing two minors that share courses means finding other courses for one of them.', page: 4 },
+  { h: 'Keep 4.5 or above', p: 'Your GPA across the courses you count towards the minor must be at least 4.5 out of 10.', page: 5 },
+  { h: 'Declare, then finish', p: 'You declare the minor at the end of 2nd year and pay a fee. The certificate is issued with your degree, not before.', page: 5 },
+];
+---
+<Base title="Minors 101" description="How a minor at BITS Pilani works, in eight steps, with the handbook page for every rule.">
+  <section class="band tight"><div class="wrap">
+    <Crumbs items={[['Home', '/'], ['Guides', '/guides/'], ['Minors 101']]} />
+    <h1>Minors 101</h1>
+    <p class="lede">How a minor works, in eight stops. Scroll, and the map builds itself.</p>
+  </div></section>
+  <section class="band tight"><div class="wrap scrolly">
+    <figure class="sfig" id="sfig" aria-hidden="true">
+      <svg viewBox="0 0 400 420">
+        <g data-s="1"><path d="M30 80 H370" class="deg" /><circle cx="80" cy="80" r="11" class="st" /><circle cx="160" cy="80" r="11" class="st" /><circle cx="240" cy="80" r="11" class="st" /><circle cx="320" cy="80" r="11" class="st" /><text x="30" y="50">Your degree</text></g>
+        <g data-s="2"><path d="M30 260 H130 L200 190 H370" class="mn" /><text x="30" y="300" class="mt">A minor · 5+ courses, 15+ units</text></g>
+        <g data-s="3"><circle cx="80" cy="260" r="12" class="core" /><circle cx="250" cy="190" r="12" class="core" /><circle cx="320" cy="190" r="12" class="core" /><text x="236" y="168" class="sm">core</text></g>
+        <g data-s="4"><path d="M200 190 L200 360" class="mn dash" /><circle cx="200" cy="300" r="10" class="el" /><circle cx="200" cy="350" r="10" class="el" /><text x="216" y="330" class="sm">electives you pick</text></g>
+        <g data-s="5"><path d="M160 80 L160 160 L130 190" class="deg thin" /><rect x="136" y="70" width="48" height="20" rx="10" class="ix" /><text x="96" y="125" class="sm">shared, max 2</text></g>
+        <g data-s="6"><path d="M370 240 H300 L250 290" class="other" /><text x="300" y="232" class="sm">another minor</text><line x1="262" y1="258" x2="288" y2="284" class="x" /><line x1="288" y1="258" x2="262" y2="284" class="x" /></g>
+        <g data-s="7"><text x="30" y="400" class="big">GPA ≥ 4.5</text></g>
+        <g data-s="8"><text x="250" y="400" class="big">2-2 → degree</text></g>
+      </svg>
+    </figure>
+    <ol class="ssteps">
+      {steps.map((s, i) => (
+        <li data-step={i + 1} class="sstep">
+          <p class="kicker">{String(i + 1).padStart(2, '0')}</p>
+          <h2>{s.h}</h2>
+          <p>{s.p} {s.t && <>(<Term t={s.t}>what's a CDC?</Term>)</>}</p>
+          <Src page={s.page} />
+        </li>
+      ))}
+    </ol>
+  </div></section>
+  <section class="band alt"><div class="wrap row" style="justify-content:space-between">
+    <p class="h3" style="margin:0">Ready to try it on your degree?</p>
+    <div class="row"><a class="btn" href="/plan/fit/">Check my fit</a><a class="btn ghost" href="/guides/rules/">Read every rule</a></div>
+  </div></section>
+</Base>
+<style>
+  .scrolly { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s7); align-items: start; }
+  .sfig { position: sticky; top: 120px; margin: 0; padding: var(--s5); background: var(--bg-2); border-radius: var(--r3); }
+  .sfig text { font: 700 15px var(--f-sans); fill: var(--ink); }
+  .sfig .sm { font-size: 13px; fill: var(--ink-2); }
+  .sfig .mt { fill: #c55200; }
+  .sfig .big { font-size: 24px; font-weight: 800; }
+  .deg { fill: none; stroke: var(--ink-2); stroke-width: 10; stroke-linecap: round; stroke-linejoin: round; }
+  .deg.thin { stroke-width: 6; stroke-dasharray: 2 10; }
+  .mn { fill: none; stroke: #f06400; stroke-width: 12; stroke-linecap: round; stroke-linejoin: round; }
+  .mn.dash { stroke-dasharray: 14 10; }
+  .other { fill: none; stroke: #6d3df2; stroke-width: 12; stroke-linecap: round; stroke-linejoin: round; opacity: 0.6; }
+  .x { stroke: var(--err); stroke-width: 5; stroke-linecap: round; }
+  .st { fill: var(--bg); stroke: var(--ink-2); stroke-width: 5; }
+  .core { fill: var(--bg); stroke: #f06400; stroke-width: 6; }
+  .el { fill: var(--bg); stroke: #f06400; stroke-width: 5; }
+  .ix { fill: var(--bg); stroke: var(--ink); stroke-width: 5; }
+  .sfig g { transition: opacity var(--d-slow) var(--e-standard), transform var(--d-slow) var(--e-out); }
+  :global(.js-101) .sfig g:not(.on) { opacity: 0.07; }
+  .ssteps { list-style: none; padding: 0; margin: 0; }
+  .sstep { min-height: 70vh; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; margin: 0; padding-left: var(--s5); border-left: 6px solid transparent; color: var(--ink-2); transition: color var(--d-moderate), border-color var(--d-moderate); }
+  .sstep.on, :global(html:not(.js-101)) .sstep { color: var(--ink); border-color: #f06400; }
+  .sstep h2 { font-size: var(--t-xl); }
+  @media (max-width: 760px) {
+    .scrolly { grid-template-columns: 1fr; }
+    .sfig { top: 64px; z-index: 2; padding: var(--s3); }
+    .sfig svg { max-height: 34vh; width: 100%; }
+    .sstep { min-height: 60vh; }
+  }
+</style>
+<script>
+  document.documentElement.classList.add('js-101');
+  const groups = [...document.querySelectorAll<SVGGElement>('#sfig g[data-s]')];
+  const items = [...document.querySelectorAll<HTMLElement>('.sstep')];
+  const set = (n: number) => { groups.forEach((g) => g.classList.toggle('on', +g.dataset.s! <= n)); items.forEach((i) => i.classList.toggle('on', +i.dataset.step! === n)); };
+  set(1);
+  const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && set(+(e.target as HTMLElement).dataset.step!)), { rootMargin: '-45% 0px -45% 0px' });
+  items.forEach((i) => io.observe(i));
+</script>

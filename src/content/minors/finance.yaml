@@ -1,0 +1,39 @@
+name: Finance
+line: FN
+color: "#00975a"
+order: 8
+areas: [business]
+requirement: { courses: 5, units: 15 }
+pages: { about: 18, table: 18 }
+pitch: Accounting, markets and money, from the ground up.
+about: >-
+  Two core courses and twelve electives, at least 15 units. It gives a foundation in accounting
+  and finance alongside your own discipline, so you can make better-informed decisions, and adds
+  investing and quantitative finance.
+core:
+  - [ECON F212]
+  - [FIN F315]
+electives:
+  - [ECON F241]
+  - [ECON F312]
+  - [ECON F355]
+  - [ECON F411]
+  - [ECON F413]
+  - [FIN F242]
+  - [FIN F243]
+  - [FIN F311]
+  - [FIN F312]
+  - [FIN F313]
+  - [FIN F314]
+  - [FIN F414]
+notes:
+  - { text: "270 of more than 300 applicants were selected. Cut-offs exist to avoid overcrowding.", page: 8 }
+forWho:
+  - Anyone aiming at finance, banking, consulting or quant roles.
+  - Anyone who simply wants to understand money properly.
+skip:
+  - If your only goal is a seat because everyone else applies. The handbook warns against picking a minor for its popularity.
+careers:
+  industries: [Banking, Asset management, Fintech, Corporate finance, Consulting]
+  roles: [Financial analyst, Investment banking analyst, Risk analyst, Equity research associate]
+  skills: [Accounting, Valuation, Derivatives, Portfolio management]

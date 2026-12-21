@@ -1,0 +1,13 @@
+---
+import Community from '../../../layouts/Community.astro';
+import Crumbs from '../../../components/ui/Crumbs.astro';
+import Loading from '../../../components/ui/Loading.astro';
+import { Mod } from '../../../islands/community/People';
+---
+<Community title="Moderation" description="Reports waiting for a moderator." here="me">
+  <section class="band tight"><div class="wrap">
+    <Crumbs items={[['Home', '/'], ['Community', '/community/'], ['Moderation']]} />
+    <h1>Moderation</h1>
+    <Mod client:only="preact"><Loading slot="fallback" what="queue" /></Mod>
+  </div></section>
+</Community>

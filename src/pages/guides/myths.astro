@@ -1,0 +1,44 @@
+---
+import Base from '../../layouts/Base.astro';
+import Crumbs from '../../components/ui/Crumbs.astro';
+import Src from '../../components/ui/Src.astro';
+import { getCollection } from 'astro:content';
+const myths = (await getCollection('myths')).map((m) => m.data);
+---
+<Base title="Myths, busted" description="Eight things students get wrong about BITS minors, each checked against the handbook.">
+  <section class="band"><div class="wrap">
+    <Crumbs items={[['Home', '/'], ['Guides', '/guides/'], ['Myths']]} />
+    <h1>Myths, busted</h1>
+    <p class="lede">Tap a card to see what the handbook actually says.</p>
+    <ul class="myths">
+      {myths.map((m, i) => (
+        <li>
+          <button class="flip" type="button" aria-pressed="false" aria-label={`Myth ${i + 1}: ${m.myth} Show the fact.`}>
+            <span class="face front"><span class="tag">Myth</span><span class="mt">{m.myth}</span><span class="hint small">Tap for the fact</span></span>
+            <span class="face back"><span class="tag ok">Fact</span><span class="mt">{m.fact}</span></span>
+          </button>
+          <Src page={m.page} />
+        </li>
+      ))}
+    </ul>
+  </div></section>
+</Base>
+<style>
+  .myths { list-style: none; padding: 0; margin: var(--s6) 0 0; display: grid; gap: var(--s5); grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+  .myths li { margin: 0; display: grid; gap: var(--s2); justify-items: start; }
+  .flip { all: unset; box-sizing: border-box; display: grid; width: 100%; min-height: 230px; cursor: pointer; perspective: 1200px; }
+  .flip:focus-visible { outline: 3px solid var(--act); outline-offset: 4px; border-radius: var(--r2); }
+  .face { grid-area: 1 / 1; display: flex; flex-direction: column; gap: var(--s3); padding: var(--s5); border-radius: var(--r2); backface-visibility: hidden; transition: transform var(--d-slow) var(--e-standard); }
+  .front { background: var(--ink); color: var(--bg); }
+  .back { background: var(--bg-2); color: var(--ink); transform: rotateY(180deg); border: 2px solid var(--ink); }
+  .flip[aria-pressed='true'] .front { transform: rotateY(-180deg); }
+  .flip[aria-pressed='true'] .back { transform: rotateY(0); }
+  .mt { font-size: var(--t-lg); font-weight: 700; line-height: 1.3; flex: 1; }
+  .tag { font-size: var(--t-xs); font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #ff8a80; }
+  .tag.ok { color: var(--ok); }
+  .hint { opacity: 0.7; }
+  @media (prefers-reduced-motion: reduce) { .face { transition: none; } .flip[aria-pressed='true'] .front { visibility: hidden; } }
+</style>
+<script>
+  document.querySelectorAll<HTMLButtonElement>('.flip').forEach((b) => b.addEventListener('click', () => b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true'))));
+</script>

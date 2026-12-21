@@ -1,0 +1,60 @@
+---
+import Base from '../../layouts/Base.astro';
+import Crumbs from '../../components/ui/Crumbs.astro';
+import Loading from '../../components/ui/Loading.astro';
+import FitTool from '../../islands/FitTool';
+import { loadAll } from '../../lib/data';
+import { toCard } from '../../lib/cards';
+const { minors, courses } = await loadAll();
+const titles = Object.fromEntries(courses.map((c) => [c.code, c.title]));
+---
+<Base title="Fit and eligibility checker" description="Tick what your degree already makes you take, and see what each BITS minor would cost you on top, under the handbook's overlap rule.">
+  <section class="band tight">
+    <div class="wrap">
+      <Crumbs items={[['Home', '/'], ['Plan', '/plan/'], ['Fit checker']]} />
+      <h1>What would each minor cost me?</h1>
+      <p class="lede">Up to 2 of your compulsory courses can count towards a minor. Tick yours, and every minor is re-ranked by how many extra courses it would take.</p>
+    </div>
+  </section>
+  <section class="band tight"><div class="wrap">
+    <FitTool client:only="preact" minors={minors.map(toCard)} titles={titles} ><Loading slot="fallback" what="fit checker" /></FitTool>
+    <noscript><p class="note">This tool needs JavaScript. Every minor's full course list is on its own page.</p></noscript>
+  </div></section>
+</Base>
+<style is:global>
+  .fit { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); gap: var(--s7); align-items: start; }
+  @media (max-width: 900px) { .fit { grid-template-columns: 1fr; } }
+  .fit-in { position: sticky; top: 80px; max-height: calc(100vh - 96px); overflow-y: auto; padding: var(--s5); background: var(--bg-2); border-radius: var(--r2); }
+  @media (max-width: 900px) { .fit-in { position: static; max-height: none; } }
+  .fit-in .h-s { font-size: var(--t-md); margin-top: var(--s5); }
+  .fit-list details { border-top: 1px solid var(--rule); padding: var(--s2) 0; }
+  .fit-list summary { cursor: pointer; padding: var(--s2) 0; min-height: 36px; }
+  .fit-list .check { font-size: var(--t-sm); }
+  .fit-rows { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s3); }
+  .fit-rows li { margin: 0; }
+  .fit-row { border: 1px solid var(--rule); border-left: 6px solid var(--c); border-radius: var(--r2); background: var(--bg); }
+  .fit-row.pinned { box-shadow: 0 0 0 3px var(--c); margin-bottom: var(--s5); }
+  .fit-row > summary { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: 'b n s' 'b bar bar'; gap: 4px var(--s4); align-items: center; padding: var(--s4); cursor: pointer; list-style: none; }
+  .fit-row > summary::-webkit-details-marker { display: none; }
+  .fit-row > summary .badge { grid-area: b; }
+  .fr-n { grid-area: n; display: grid; }
+  .fr-s { grid-area: s; font-weight: 800; text-align: right; }
+  .fr-s.good { color: var(--ok); }
+  .fr-s.bad { color: var(--err); }
+  .fr-bar { grid-area: bar; display: flex; height: 8px; border-radius: 99px; background: var(--bg-3); overflow: hidden; }
+  .fr-bar i { display: block; height: 100%; }
+  .fr-bar .ov { background: var(--ok); }
+  .fr-bar .ex { background: var(--c); }
+  @media (max-width: 520px) { .fit-row > summary { grid-template-areas: 'b n' 'b s' 'bar bar'; grid-template-columns: auto minmax(0, 1fr); } .fr-s { text-align: left; } }
+  .fr-body { padding: 0 var(--s4) var(--s4); display: grid; gap: var(--s3); }
+  .fr-list { list-style: none; padding: 0; margin: 0; }
+  .fr-list li { display: grid; grid-template-columns: 5.5em minmax(0, 1fr) 3em 11em; gap: var(--s3); align-items: baseline; padding: var(--s2) 0; border-bottom: 1px solid var(--rule); margin: 0; font-size: var(--t-sm); }
+  .fr-list a { color: var(--ink); }
+  .fr-k { font-size: var(--t-xs); font-weight: 700; color: var(--ink-2); }
+  .fr-tag { font-size: var(--t-xs); font-weight: 700; }
+  .fr-list .ok .fr-tag { color: var(--ok); }
+  .fr-list .mid .fr-tag { color: var(--warn); }
+  .fr-list .ex .fr-tag { color: var(--ink-2); }
+  @media (max-width: 600px) { .fr-list li { grid-template-columns: minmax(0, 1fr) auto; } .fr-k { grid-column: 1 / -1; } .fr-tag { grid-column: 1 / -1; } }
+  .mono { font-family: var(--f-mono); }
+</style>

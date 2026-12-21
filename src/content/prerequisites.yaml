@@ -1,0 +1,2 @@
+# Known prerequisites. Only those stated in the handbook. AUGSD publishes the full list.
+- { id: phy-f312, course: PHY F312, requires: [PHY F242], page: 25, note: "Statistical Mechanics has Quantum Mechanics 1 as a prerequisite." }

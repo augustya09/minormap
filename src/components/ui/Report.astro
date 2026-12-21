@@ -1,0 +1,27 @@
+---
+// "Report something wrong": builds a ready-to-send report the student can copy.
+interface Props { what: string }
+const { what } = Astro.props;
+const id = 'rep-' + what.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+---
+<div class="report noprint">
+  <button class="btn ghost small" type="button" data-report={id}>Report something wrong</button>
+  <dialog id={id} aria-labelledby={`${id}-h`}>
+    <h2 id={`${id}-h`}>What's wrong on this page?</h2>
+    <p class="muted small">We'll connect this to a public issue form when the site's repository goes live. For now, copy the report and send it to the maintainers.</p>
+    <div class="field"><label for={`${id}-t`}>Tell us what you saw and, if you can, where the right information is</label>
+    <textarea id={`${id}-t`} rows="4" data-page={what}></textarea></div>
+    <div class="row" style="margin-top:var(--s4)">
+      <button class="btn small" type="button" data-report-copy={id}>Copy report</button>
+      <form method="dialog"><button class="btn ghost small">Close</button></form>
+    </div>
+  </dialog>
+</div>
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-report]').forEach((b) => b.addEventListener('click', () => (document.getElementById(b.dataset.report!) as HTMLDialogElement).showModal()));
+  document.querySelectorAll<HTMLButtonElement>('[data-report-copy]').forEach((b) => b.addEventListener('click', async () => {
+    const ta = document.querySelector<HTMLTextAreaElement>(`#${b.dataset.reportCopy} textarea`)!;
+    const text = `MinorMap report\nPage: ${ta.dataset.page} (${location.pathname})\n\n${ta.value.trim() || '(no details)'}`;
+    try { await navigator.clipboard.writeText(text); (window as any).mmToast?.('Report copied. Thank you.'); } catch { ta.select(); (window as any).mmToast?.('Copy was blocked. The text is selected, so copy it yourself.'); }
+  }));
+</script>

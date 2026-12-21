@@ -1,0 +1,30 @@
+name: Film and Media
+line: FM
+color: "#d4116f"
+order: 7
+areas: [humanities]
+requirement: { courses: 6, units: 18 }
+pages: { about: 17, table: 17 }
+pitch: Watch closely, write sharply, shoot your own.
+about: >-
+  Three core courses and five electives, 18 units in total. It surveys media studies with an
+  emphasis on film, introduces print and digital media, including video production and film
+  appreciation, and gives practical training in writing for the media and making films.
+core:
+  - [GS F223]
+  - [GS F244]
+  - [GS F322]
+electives:
+  - [GS F224]
+  - [GS F242]
+  - [GS F321]
+  - [GS F343]
+  - [HSS F332]
+forWho:
+  - Students who make videos, write or want to work in media, advertising or film.
+skip:
+  - If you cannot spare 6 courses. The elective pool has only five options.
+careers:
+  industries: [Media, Advertising, Film and video production, Digital content]
+  roles: [Content creator, Copywriter, Video producer, Media analyst]
+  skills: [Writing for media, Film analysis, Video production, Advertising]

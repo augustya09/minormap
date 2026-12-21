@@ -1,0 +1,16 @@
+---
+import Community from '../../../layouts/Community.astro';
+import Crumbs from '../../../components/ui/Crumbs.astro';
+import Loading from '../../../components/ui/Loading.astro';
+import New from '../../../islands/community/New';
+import { lite } from '../../../lib/lite';
+const { minors, courses } = await lite();
+---
+<Community title="New post" description="Ask a question, start a discussion, share a project or tell your story." here="feed">
+  <section class="band tight"><div class="wrap">
+    <Crumbs items={[['Home', '/'], ['Community', '/community/'], ['New post']]} />
+    <h1>Post to the community</h1>
+    <p class="lede">Specific beats general. “Is the midsem in Foundations of Data Science open book?” gets better answers than “Is Data Science hard?”</p>
+    <New client:only="preact" minors={minors} courses={courses}><Loading slot="fallback" what="form" /></New>
+  </div></section>
+</Community>

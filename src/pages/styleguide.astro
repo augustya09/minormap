@@ -1,0 +1,61 @@
+---
+import Base from '../layouts/Base.astro';
+import Crumbs from '../components/ui/Crumbs.astro';
+import Badge from '../components/ui/Badge.astro';
+import Src from '../components/ui/Src.astro';
+import Note from '../components/ui/Note.astro';
+import Empty from '../components/ui/Empty.astro';
+import Term from '../components/ui/Term.astro';
+import { loadAll } from '../lib/data';
+import { contrast, onColor } from '../lib/color';
+const { minors } = await loadAll();
+const sizes = [['--t-hero', 'Hero'], ['--t-2xl', 'Page title'], ['--t-xl', 'Section'], ['--t-lg', 'Lead and card titles'], ['--t-md', 'Body, 17px'], ['--t-sm', 'Secondary'], ['--t-xs', 'Labels, 13px floor']];
+---
+<Base title="Styleguide" description="MinorMap's design system: line colours, type, spacing and components.">
+  <section class="band"><div class="wrap">
+    <Crumbs items={[['Home', '/'], ['Styleguide']]} />
+    <h1>Styleguide</h1>
+    <p class="lede">One typeface, white space, and sixteen line colours that carry each minor's identity everywhere: map, cards, pages and share images.</p>
+
+    <h2 class="sg-h">Line colours</h2>
+    <p class="muted small">Text on each colour is chosen automatically for at least 4.5:1 contrast. Ratios are computed at build time.</p>
+    <ul class="sg-sw">{minors.map((m) => { const on = onColor(m.color); return (
+      <li><span class="sw" style={`background:${m.color};color:${on}`}><Badge color={on} line={m.line} /><span>{m.color}</span></span><strong>{m.name}</strong><span class="small muted">text {on === '#ffffff' ? 'white' : 'ink'} · {contrast(m.color, on).toFixed(1)}:1 · on white {contrast(m.color, '#ffffff').toFixed(1)}:1</span></li>
+    ); })}</ul>
+
+    <h2 class="sg-h">Type</h2>
+    <p class="muted small">Figtree (variable) for everything; JetBrains Mono only for course codes and numbers in tables.</p>
+    <div class="sg-type">{sizes.map(([v, l]) => <div><span class="small muted mono">{v}</span><p style={`font-size:var(${v});font-weight:800;line-height:1.05;margin:0`}>{l}</p></div>)}</div>
+    <p><code>CS F320</code> · <code>3-0-3</code></p>
+
+    <h2 class="sg-h">Components</h2>
+    <div class="sg-c">
+      <div class="row"><button class="btn">Primary</button><button class="btn ghost">Secondary</button><button class="btn small">Small</button><button class="chip" aria-pressed="true">Chip on</button><button class="chip" aria-pressed="false">Chip off</button></div>
+      <div class="row"><Src page={4} /><Src ours /><span>A <Term t="cdc">glossary term</Term> in running text.</span></div>
+      <Note title="Unclear in the handbook.">Used when the source contradicts itself or leaves something out.</Note>
+      <Note kind="err" title="Problem.">A rule is broken, such as a course placed in the PS-2 semester.</Note>
+      <Note kind="ok" title="All good.">Every requirement is met.</Note>
+      <Empty title="Designed empty state">Says what belongs here and how to help fill it, instead of a blank or a fake number.</Empty>
+    </div>
+
+    <h2 class="sg-h">Principles</h2>
+    <ol>
+      <li>Every fact shows where it came from.</li>
+      <li>Show the cost before the choice: courses, units and semesters, not adjectives.</li>
+      <li>No fake numbers. An honest empty state beats a made-up rating.</li>
+      <li>Works on a phone on a slow connection, and without JavaScript for reading.</li>
+      <li>Colour is identity, never the only signal: every line also has a two-letter code.</li>
+      <li>Your data stays on your device.</li>
+    </ol>
+  </div></section>
+</Base>
+<style>
+  .sg-h { margin-top: var(--s8); }
+  .sg-sw { list-style: none; padding: 0; display: grid; gap: var(--s4); grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); }
+  .sg-sw li { display: grid; gap: 2px; margin: 0; }
+  .sw { display: flex; justify-content: space-between; align-items: end; height: 96px; padding: var(--s3); border-radius: var(--r2); font: 500 var(--t-xs) var(--f-mono); margin-bottom: var(--s2); }
+  .sw .badge { color: inherit; }
+  .sg-type { display: grid; gap: var(--s4); }
+  .mono { font-family: var(--f-mono); }
+  .sg-c { display: grid; gap: var(--s4); max-width: 760px; }
+</style>

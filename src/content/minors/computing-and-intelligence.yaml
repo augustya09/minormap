@@ -1,0 +1,44 @@
+name: Computing and Intelligence
+line: CI
+color: "#e0261c"
+order: 3
+areas: [computing]
+requirement: { courses: 6, units: 18 }
+pages: { about: 12, table: 12 }
+pitch: Real computer-science foundations for non-CS majors.
+about: >-
+  Three core courses and thirteen electives, at least 18 units. It lets non-Computer-Science
+  majors build a deeper understanding of computing and artificial intelligence, with data
+  structures and algorithms, operating systems and AI at the core.
+core:
+  - [BITS F232]
+  - [CS F372]
+  - [CS F407]
+electives:
+  - [BITS F311]
+  - [BITS F452]
+  - [BITS F463]
+  - [BITS F464]
+  - [CS F212]
+  - [CS F213]
+  - [CS F301]
+  - [CS F303]
+  - [CS F314]
+  - [CS F315]
+  - [CS F415]
+  - [IS F311]
+  - [IS F341]
+restrictions:
+  - { text: "Only for first-degree students of disciplines other than Computer Science.", page: 12, excludesCS: true }
+notes:
+  - { text: "A popular choice among students.", page: 12 }
+  - { text: "New at Pilani; it began earlier at Hyderabad, where 212 students enrolled.", page: 6 }
+forWho:
+  - Non-CS students who want software or AI roles and need the fundamentals, not just a course or two.
+skip:
+  - If Computer Science is one of your degrees. You are not eligible.
+  - If you cannot spare 6 courses. It is one of the larger minors.
+careers:
+  industries: [Software, AI and ML products, Fintech, Product companies]
+  roles: [Software engineer, ML engineer (with projects), Technical analyst]
+  skills: [Data structures and algorithms, Operating systems, Artificial intelligence, Programming]

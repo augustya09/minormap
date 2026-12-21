@@ -1,0 +1,9 @@
+---
+interface Props { what: string }
+---
+<div class="tool-loading" role="status"><span class="tl-bar" aria-hidden="true"></span><span>Loading the {Astro.props.what}…</span><noscript> This tool needs JavaScript.</noscript></div>
+<style>
+  .tool-loading { display: grid; gap: var(--s3); place-items: center; min-height: 320px; border: 2px dashed var(--rule); border-radius: var(--r2); color: var(--ink-2); font-weight: 600; }
+  .tl-bar { width: 120px; height: 10px; border-radius: 99px; background: linear-gradient(90deg, var(--rule), var(--ink-2), var(--rule)); background-size: 200% 100%; animation: tl 1.2s linear infinite; }
+  @keyframes tl { to { background-position: -200% 0; } }
+</style>

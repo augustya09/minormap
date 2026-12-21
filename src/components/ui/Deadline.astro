@@ -1,0 +1,34 @@
+---
+import Icon from './Icon.astro';
+---
+<div class="card dl" data-deadline>
+  <div class="field"><label for="dl-date">Declaration deadline from the AUGSD notice</label><input type="date" id="dl-date" /></div>
+  <p class="dl-out" aria-live="polite">No date set yet.</p>
+  <div class="row"><button class="btn small ghost" type="button" data-dl-cal disabled><Icon name="calendar" />Copy calendar entry</button><button class="btn small ghost" type="button" data-dl-clear hidden>Clear</button></div>
+  <p class="small muted">The calendar entry is copied as text. Paste it into a file ending in .ics and open it to add the reminder.</p>
+</div>
+<style>
+  .dl-out { font-weight: 800; font-size: var(--t-lg); margin: var(--s4) 0; }
+</style>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-deadline]').forEach((box) => {
+    const inp = box.querySelector('input')!, out = box.querySelector('.dl-out')!;
+    const cal = box.querySelector<HTMLButtonElement>('[data-dl-cal]')!, clear = box.querySelector<HTMLButtonElement>('[data-dl-clear]')!;
+    const render = () => {
+      const v = inp.value;
+      cal.disabled = !v; clear.hidden = !v;
+      if (!v) { out.textContent = 'No date set yet.'; return; }
+      const days = Math.ceil((new Date(v + 'T23:59:59').getTime() - Date.now()) / 864e5);
+      out.textContent = days > 1 ? `${days} days to go.` : days === 1 ? 'Tomorrow.' : days === 0 ? 'Today is the day.' : `That date passed ${-days} days ago.`;
+    };
+    try { inp.value = localStorage.getItem('mm:deadline') || ''; } catch {}
+    render();
+    inp.addEventListener('change', () => { try { localStorage.setItem('mm:deadline', inp.value); } catch {} render(); });
+    clear.addEventListener('click', () => { inp.value = ''; try { localStorage.removeItem('mm:deadline'); } catch {} render(); });
+    cal.addEventListener('click', async () => {
+      const d = inp.value.replaceAll('-', '');
+      const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//MinorMap//EN', 'BEGIN:VEVENT', `UID:minor-deadline-${d}@minormap`, `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, '').slice(0, 15)}Z`, `DTSTART;VALUE=DATE:${d}`, 'SUMMARY:Minor declaration deadline', 'DESCRIPTION:Check the AUGSD notice for the exact process.', 'BEGIN:VALARM', 'TRIGGER:-P7D', 'ACTION:DISPLAY', 'DESCRIPTION:Minor deadline in a week', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+      try { await navigator.clipboard.writeText(ics); (window as any).mmToast?.('Calendar entry copied'); } catch { (window as any).mmToast?.('Copying was blocked in this browser.'); }
+    });
+  });
+</script>

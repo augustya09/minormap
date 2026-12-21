@@ -1,0 +1,43 @@
+name: Management
+line: MG
+color: "#8a5a2b"
+order: 9
+areas: [business]
+offeredBy: Department of Management
+requirement: { courses: 5, units: 15 }
+pages: { about: 19, table: 19 }
+pitch: How organisations work, and how to run one.
+about: >-
+  Three core courses and thirteen electives, for students who want a broad introduction to
+  business operations and business sense. The handbook says it also prepares you to manage
+  projects during Practice School, by understanding managerial and organisational issues.
+core:
+  - [BITS F428]
+  - [MGTS F211]
+  - [MGTS F314]
+electives:
+  - [BITS F326]
+  - [ECON F415]
+  - [ECON F434]
+  - [ECON F435]
+  - [HSS F328]
+  - [MF F219]
+  - [MF F319]
+  - [ME F443]
+  - [MGTS F311]
+  - [MGTS F313]
+  - [MGTS F315]
+  - [MGTS F316]
+  - [MGTS F351]
+notes:
+  - { text: "One of four recently introduced minors.", page: 6 }
+discrepancies:
+  - { text: "ECON F415 is titled New Venture Creation, the same title as Entrepreneurship's core course BITS F468. They are listed under different codes.", page: 19 }
+forWho:
+  - Future managers, consultants and product people who want the vocabulary of business.
+skip:
+  - If you want depth in one area. This minor is broad by design.
+careers:
+  industries: [Consulting, Product, Operations, Marketing]
+  roles: [Business analyst, Associate product manager, Operations associate, Marketing associate]
+  skills: [Strategy, Marketing, Organisational behaviour, Financial management]

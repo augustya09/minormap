@@ -1,0 +1,173 @@
+---
+import '@fontsource-variable/figtree';
+import '@fontsource/jetbrains-mono/latin-500.css';
+import '../styles/global.css';
+import { getCollection } from 'astro:content';
+import Icon from '../components/ui/Icon.astro';
+
+interface Props { title: string; description: string; accent?: string; og?: string; wide?: boolean; search?: string }
+const { title, description, accent, og = "/og.png", search } = Astro.props;
+const full = title === 'MinorMap' ? 'MinorMap: BITS minors, mapped' : `${title} · MinorMap`;
+const codes = (await getCollection('courses')).map((c) => c.data.code);
+const live = import.meta.env.PUBLIC_MM_TARGET !== 'static';
+const glossary = Object.fromEntries((await getCollection('glossary')).map((g) => [g.id, [g.data.term, g.data.def]]));
+const path = Astro.url.pathname;
+const on = (p: string) => (path.startsWith(p) ? 'page' : undefined);
+const ogUrl = og && Astro.site ? new URL(og, Astro.site).href : og;
+const searchMeta = search ?? 'MinorMap is an unofficial, student-run guide to the minor programmes at BITS Pilani, drawn as a metro map. Students explore minors and courses, check eligibility and overlap, compare minors, and plan semesters. White pages, bold Figtree type and coloured metro lines.';
+---
+<!doctype html>
+<html lang="en" data-root="/" style={accent ? `--accent:${accent}` : undefined}>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{full}</title>
+  <meta name="claude:search" content={searchMeta} />
+  <meta name="description" content={description} />
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0e1116" media="(prefers-color-scheme: dark)" />
+  <meta property="og:title" content={full} />
+  <meta property="og:description" content={description} />
+  <meta property="og:type" content="website" />
+  {ogUrl && <meta property="og:image" content={ogUrl} />}
+  {ogUrl && <meta name="twitter:card" content="summary_large_image" />}
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <script is:inline>
+    try { const t = localStorage.getItem('mm:theme'); if (t) document.documentElement.dataset.theme = t; if (localStorage.getItem('mm:compre')) document.documentElement.classList.add('compre'); } catch {}
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <div class="top-in">
+      <a class="logo" href="/" aria-label="MinorMap home">
+        <svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><rect width="40" height="40" rx="10" fill="var(--ink)"/><path d="M8 28 L8 14 L20 24 L32 14 L32 28" fill="none" stroke="var(--bg)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="24" r="4" fill="#f06400" stroke="var(--bg)" stroke-width="2.5"/></svg>
+        <span>MinorMap</span>
+      </a>
+      <nav class="primary" aria-label="Main">
+        <a href="/minors/" aria-current={on('/minors')}>Minors</a>
+        <a href="/courses/" aria-current={on('/courses')}>Courses</a>
+        <a href="/plan/" aria-current={on('/plan') || on('/tools')}>Plan</a>
+        <a href="/guides/" aria-current={on('/guides')}>Guides</a>
+        <a href="/community/" aria-current={on('/community') || on('/assistant')}>Community</a>
+      </nav>
+      <div class="tools">
+        <button class="searchbtn" type="button" data-open-search aria-label="Search minors, courses and terms">
+          <Icon name="search" /><span>Search</span><kbd>/</kbd>
+        </button>
+        <a class="iconbtn guides-m" href="/guides/" aria-label="Guides"><Icon name="book" /></a>
+        <button class="iconbtn" type="button" id="theme" aria-label="Switch light or dark theme"><Icon name="theme" /></button>
+        {live && <a class="acct-chip" href="/community/signin/" data-acct><Icon name="user" size={20} /><span>Sign in</span></a>}
+      </div>
+    </div>
+  </header>
+
+  <main id="main"><slot /></main>
+
+  <footer class="site band">
+    <div class="wrap foot">
+      <div>
+        <p class="foot-brand">MinorMap</p>
+        <p class="muted small">Unofficial and student-run. Not affiliated with or endorsed by BITS Pilani. Everything here comes from the minors handbook (Dec 2022) unless marked otherwise. Always confirm with AUGSD before you register.</p>
+      </div>
+      <nav aria-label="Footer" class="foot-links">
+        <a href="/about/">About</a><a href="/sources/">Sources and changelog</a><a href="/contribute/">Contribute</a>
+        <a href="/community/">Community</a><a href="/guides/glossary/">Glossary</a><a href="/privacy/">Privacy</a><a href="/styleguide/">Styleguide</a>
+        <button type="button" class="linkish" data-open-keys>Keyboard shortcuts</button>
+      </nav>
+    </div>
+  </footer>
+
+  <nav class="tabs" aria-label="Main (mobile)">
+    <a href="/minors/" aria-current={on('/minors')}><Icon name="map" /><span>Minors</span></a>
+    <a href="/courses/" aria-current={on('/courses')}><Icon name="list" /><span>Courses</span></a>
+    <a href="/plan/" aria-current={on('/plan') || on('/tools')}><Icon name="plan" /><span>Plan</span></a>
+    <a href="/community/" aria-current={on('/community') || on('/assistant')}><Icon name="chat" /><span>Community</span></a>
+    <button type="button" data-open-search><Icon name="search" /><span>Search</span></button>
+  </nav>
+
+  <dialog class="palette" id="palette" aria-label="Search">
+    <form method="dialog" class="pal-form" role="search">
+      <Icon name="search" />
+      <input id="pal-q" type="search" autocomplete="off" placeholder="Try “data science”, “CS F320” or “cdc”" aria-label="Search" aria-controls="pal-list" />
+      <button class="iconbtn" value="close" aria-label="Close search">Esc</button>
+    </form>
+    <ul id="pal-list" role="listbox" aria-label="Results"></ul>
+    <p class="pal-foot muted small" id="pal-foot">Search minors, all 227 courses, guides, tools and BITS terms. Typos are fine.</p>
+  </dialog>
+
+  <dialog class="keys" id="keys" aria-labelledby="keys-h">
+    <h2 id="keys-h">Keyboard shortcuts</h2>
+    <table><tbody>
+      <tr><td><kbd>/</kbd> or <kbd>Ctrl</kbd> <kbd>K</kbd></td><td>Search</td></tr>
+      <tr><td><kbd>g</kbd> then <kbd>m</kbd></td><td>Minors</td></tr>
+      <tr><td><kbd>g</kbd> then <kbd>c</kbd></td><td>Courses</td></tr>
+      <tr><td><kbd>g</kbd> then <kbd>p</kbd></td><td>Plan</td></tr>
+      <tr><td><kbd>g</kbd> then <kbd>h</kbd></td><td>Home</td></tr>
+      <tr><td><kbd>?</kbd></td><td>This list</td></tr>
+    </tbody></table>
+    <form method="dialog"><button class="btn small">Close</button></form>
+  </dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script type="application/json" id="glossary-data" set:html={JSON.stringify(glossary)} />
+  <script type="application/json" id="mm-codes" set:html={JSON.stringify(codes)} />
+  <script src="../scripts/site.ts"></script>
+</body>
+</html>
+
+<style is:global>
+  header.top { position: sticky; top: 0; z-index: 40; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--rule); }
+  .top-in { max-width: calc(var(--wide) + 2 * var(--gutter)); margin-inline: auto; padding: var(--s2) var(--gutter); display: flex; align-items: center; gap: var(--s5); min-height: 64px; }
+  .logo { display: inline-flex; align-items: center; gap: var(--s2); color: var(--ink); text-decoration: none; font-weight: 800; font-size: 1.2rem; letter-spacing: -0.02em; }
+  nav.primary { display: flex; gap: var(--s1); }
+  nav.primary a { color: var(--ink); text-decoration: none; font-weight: 600; padding: var(--s2) var(--s3); border-radius: var(--pill); }
+  nav.primary a:hover { background: var(--bg-2); }
+  nav.primary a[aria-current] { background: var(--ink); color: var(--bg); }
+  .tools { margin-left: auto; display: flex; gap: var(--s2); align-items: center; }
+  .searchbtn { display: inline-flex; align-items: center; gap: var(--s2); min-height: 44px; padding: 0 var(--s3) 0 var(--s4); border-radius: var(--pill); border: 1px solid var(--rule); background: var(--bg-2); color: var(--ink-2); cursor: pointer; min-width: 220px; }
+  .searchbtn span { flex: 1; text-align: left; }
+  kbd { font: 600 12px/1 var(--f-mono); border: 1px solid var(--rule); border-bottom-width: 2px; border-radius: 5px; padding: 3px 6px; background: var(--bg); color: var(--ink-2); }
+  .acct-chip { display: inline-flex; align-items: center; gap: var(--s2); min-height: 44px; padding: 0 var(--s4) 0 var(--s3); border-radius: var(--pill); border: 1px solid var(--rule); color: var(--ink); text-decoration: none; font-weight: 700; font-size: var(--t-sm); white-space: nowrap; }
+  .acct-chip:hover { background: var(--bg-2); }
+  .acct-chip.in { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .acct-chip span { max-width: 12ch; overflow: hidden; text-overflow: ellipsis; }
+  @media (max-width: 1100px) { .searchbtn { min-width: 0; } .searchbtn span, .searchbtn kbd { display: none; } }
+  @media (max-width: 520px) { .acct-chip span { display: none; } .acct-chip { padding: 0; width: 44px; justify-content: center; } }
+  .guides-m { display: none; }
+  nav.tabs { display: none; }
+  @media (max-width: 860px) {
+    nav.primary, .searchbtn { display: none; }
+    .guides-m { display: inline-grid; }
+    body { padding-bottom: calc(68px + env(safe-area-inset-bottom, 0px)); }
+    nav.tabs { display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; inset: auto 0 0 0; z-index: 45; background: var(--bg); border-top: 1px solid var(--rule); padding-bottom: env(safe-area-inset-bottom, 0px); }
+    nav.tabs a, nav.tabs button { display: grid; justify-items: center; gap: 2px; padding: 8px 0 10px; min-height: 60px; font: 600 12px/1.2 var(--f-sans); color: var(--ink-2); text-decoration: none; background: none; border: 0; cursor: pointer; }
+    nav.tabs [aria-current] { color: var(--ink); }
+    nav.tabs [aria-current] svg { color: var(--act); }
+  }
+  footer.site { border-top: 1px solid var(--rule); margin-top: var(--s8); }
+  .foot { display: grid; gap: var(--s6); grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
+  .foot-brand { font-weight: 800; font-size: var(--t-lg); margin-bottom: var(--s2); }
+  .foot-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2) var(--s5); align-content: start; }
+  .foot-links a, .foot-links .linkish { color: var(--ink); text-decoration: none; font-weight: 500; background: none; border: 0; padding: 0; text-align: left; cursor: pointer; font-size: var(--t-md); }
+  .foot-links a:hover, .foot-links .linkish:hover { text-decoration: underline; }
+  @media (max-width: 700px) { .foot { grid-template-columns: 1fr; } }
+
+  dialog { border: 0; border-radius: var(--r2); background: var(--bg); color: var(--ink); box-shadow: var(--shadow); padding: var(--s5); max-width: min(640px, calc(100vw - 24px)); }
+  dialog::backdrop { background: rgb(14 17 22 / 0.45); }
+  .palette { width: 640px; padding: 0; margin-top: 10vh; }
+  .pal-form { display: flex; align-items: center; gap: var(--s3); padding: var(--s3) var(--s4); border-bottom: 1px solid var(--rule); }
+  .pal-form input { border: 0; padding: 0; min-height: 48px; font-size: 18px; }
+  .pal-form .iconbtn { font: 600 12px var(--f-mono); }
+  #pal-list { list-style: none; margin: 0; padding: var(--s2); max-height: min(60vh, 480px); overflow-y: auto; }
+  #pal-list li { margin: 0; }
+  #pal-list a { display: flex; gap: var(--s3); align-items: center; padding: var(--s3); border-radius: var(--r1); color: var(--ink); text-decoration: none; }
+  #pal-list a[aria-selected='true'], #pal-list a:hover { background: var(--bg-2); }
+  #pal-list .k { margin-left: auto; font-size: var(--t-xs); color: var(--ink-2); }
+  #pal-list .s { display: block; font-size: var(--t-xs); color: var(--ink-2); }
+  .pal-foot { padding: var(--s3) var(--s4); margin: 0; border-top: 1px solid var(--rule); }
+  .keys td { border: 0; padding: 6px 12px 6px 0; }
+  .toast { position: fixed; left: 50%; bottom: 96px; transform: translate(-50%, 20px); opacity: 0; pointer-events: none; background: var(--ink); color: var(--bg); padding: var(--s3) var(--s5); border-radius: var(--pill); font-weight: 600; z-index: 70; transition: opacity var(--d-normal), transform var(--d-normal) var(--e-out); max-width: 90vw; }
+  .toast.on { opacity: 1; transform: translate(-50%, 0); }
+  ::view-transition-group(*) { animation-duration: var(--d-slow); animation-timing-function: var(--e-standard); }
+</style>

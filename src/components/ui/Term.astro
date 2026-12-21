@@ -1,0 +1,6 @@
+---
+// A BITS term with a glossary definition on hover, focus or tap.
+interface Props { t: string }
+const { t } = Astro.props;
+---
+<button type="button" class="term" data-term={t}><slot /></button>

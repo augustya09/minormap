@@ -1,0 +1,42 @@
+---
+import Community from '../../../layouts/Community.astro';
+import Crumbs from '../../../components/ui/Crumbs.astro';
+import { DOMAIN, MIN_RATINGS } from '../../../lib/config';
+const rules: [string, string][] = [
+  ['Talk from experience', 'Say when you took the course or minor and what actually happened. “In 2024-25 Sem 1 the midsem was a take-home” beats “it’s easy”.'],
+  ['Talk about courses, not people', 'Don’t name or attack faculty, TAs or other students. Describe the course: the evaluation, the workload, what helped.'],
+  ['Keep people’s details private', 'No ID numbers, phone numbers, addresses, screenshots of chats or anything that identifies someone who hasn’t agreed to it.'],
+  ['Link, don’t upload', 'Share links to notes that anyone at BITS can open. No paid or pirated books, and no files someone shared with you privately.'],
+  ['No live answers', 'Don’t post solutions to assignments, quizzes or exams that are still running.'],
+  ['Don’t pretend to be official', 'MinorMap isn’t run by BITS. For anything that decides your registration, point people to AUGSD.'],
+  ['Be decent', 'No harassment, hate, spam or advertising. Disagree with the answer, not the person.'],
+];
+---
+<Community title="Community guidelines" description="How the MinorMap community works: who can post, what's allowed, and how moderation works." here="guidelines">
+  <section class="band tight"><div class="wrap prose">
+    <Crumbs items={[['Home', '/'], ['Community', '/community/'], ['Guidelines']]} />
+    <h1>Guidelines</h1>
+    <p class="lede">The community is here so juniors can hear from seniors who took a minor. These rules keep it useful and safe.</p>
+
+    <h2>Who can post</h2>
+    <p>Anyone can read. To post, answer, rate or mark things helpful you sign in with a BITS Pilani Google account (ending <strong>@{DOMAIN}</strong>). You get a random handle, which you can change. Nobody sees your name or email.</p>
+
+    <h2>The rules</h2>
+    <ol class="g-rules">{rules.map(([h, p]) => <li><strong>{h}.</strong> {p}</li>)}</ol>
+
+    <h2>Ratings</h2>
+    <p>Rate only what you took, once per course or minor. You can change your rating at any time. Averages appear only after {MIN_RATINGS} people have rated, so a single angry or happy rating can't set the score. Ratings are anonymous unless you choose otherwise.</p>
+
+    <h2>Posting anonymously</h2>
+    <p>Anonymous posts hide your handle on the page and earn no points. The rules still apply. If an anonymous post is reported, moderators can see whose account wrote it.</p>
+
+    <h2>Reports and moderation</h2>
+    <p>Use <strong>Report</strong> on anything that breaks these rules. When three different people report the same thing, it's hidden automatically until a moderator looks. Moderators are student volunteers. They can hide or restore posts, delete them, and suspend accounts that keep breaking the rules. A suspended account can still read and can delete itself, but can't post, rate or vote.</p>
+    <p>If you think a moderator got it wrong, talk to a moderator you know (they carry a <strong>Mod</strong> badge). There is no appeals inbox yet.</p>
+
+    <h2>Not official</h2>
+    <p>MinorMap is unofficial and student-run. It isn't affiliated with or endorsed by BITS Pilani. What seniors say here is their experience, not policy: always check with AUGSD before you register.</p>
+    <p><a href="/privacy/">What we store about you</a></p>
+  </div></section>
+</Community>
+<style>.g-rules li { margin-bottom: var(--s3); }</style>

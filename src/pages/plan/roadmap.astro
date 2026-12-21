@@ -1,0 +1,66 @@
+---
+import Base from '../../layouts/Base.astro';
+import Crumbs from '../../components/ui/Crumbs.astro';
+import Loading from '../../components/ui/Loading.astro';
+import Roadmap from '../../islands/Roadmap';
+import { loadAll } from '../../lib/data';
+import { toCard } from '../../lib/cards';
+const { minors, courses, offered, prereqs } = await loadAll();
+const titles = Object.fromEntries(courses.map((c) => [c.code, c.title]));
+const off = Object.fromEntries([...offered].map(([k, v]) => [k, v.pattern]));
+const pre = Object.fromEntries([...prereqs].map(([k, v]) => [k, v.requires]));
+---
+<Base title="Semester planner" description="Lay out a BITS minor across your semesters, around PS-2, with checks for prerequisites and workload.">
+  <section class="band tight"><div class="wrap">
+    <Crumbs items={[['Home', '/'], ['Plan', '/plan/'], ['Semester planner']]} />
+    <h1>Plan your semesters</h1>
+    <p class="lede">Put each course in a semester. We'll flag PS-2 clashes, prerequisites in the wrong order and semesters that get too heavy.</p>
+  </div></section>
+  <section class="band tight"><div class="wrap">
+    <Roadmap client:only="preact" minors={minors.map(toCard)} titles={titles} offered={off} prereqs={pre} ><Loading slot="fallback" what="planner" /></Roadmap>
+  </div></section>
+</Base>
+<style is:global>
+  .rm-bar { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: var(--s4); align-items: end; padding: var(--s5); background: var(--bg-2); border-radius: var(--r2); }
+  .rm-bar input[type='range'] { width: 100%; accent-color: var(--c); min-height: 44px; }
+  .rm-sel { margin: var(--s4) 0; border: 1px solid var(--rule); border-radius: var(--r2); }
+  .rm-sel > summary { display: flex; flex-wrap: wrap; gap: var(--s3); align-items: center; padding: var(--s4); cursor: pointer; }
+  .rm-sel-b { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: var(--s6); padding: 0 var(--s4) var(--s4); }
+  @media (max-width: 760px) { .rm-sel-b { grid-template-columns: 1fr; } }
+  .rm-sel fieldset { border: 0; padding: 0; margin: 0 0 var(--s3); }
+  .rm-el { max-height: 360px; overflow-y: auto; }
+  .rm-sel .check { font-size: var(--t-sm); padding: 4px 0; }
+  .ok-t { color: var(--ok); font-weight: 700; }
+  .bad-t { color: var(--err); font-weight: 700; }
+  .rm-act { margin: var(--s4) 0 var(--s2); }
+  .rm-board { display: flex; gap: var(--s3); padding: var(--s2) 2px var(--s4); align-items: stretch; }
+  .rm-col { flex: 0 0 210px; min-height: 260px; display: flex; flex-direction: column; gap: var(--s2); padding: var(--s3); border-radius: var(--r2); background: var(--bg-2); border: 2px solid transparent; transition: border-color var(--d-fast); }
+  .rm-col.tray { background: transparent; border: 2px dashed var(--rule); }
+  .rm-col.target { border-color: var(--c); cursor: copy; }
+  .rm-col.locked { background: repeating-linear-gradient(135deg, var(--bg-2) 0 10px, var(--bg-3) 10px 20px); }
+  .rm-col.summer { flex-basis: 170px; opacity: 0.9; }
+  .rm-col header { display: grid; grid-template-columns: 1fr auto; gap: 4px; align-items: baseline; }
+  .rm-meter { grid-column: 1 / -1; height: 6px; background: var(--bg-3); border-radius: 99px; overflow: hidden; }
+  .rm-meter i { display: block; height: 100%; background: var(--c); }
+  .rm-col ul { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s2); }
+  .rm-col li { margin: 0; }
+  .rm-lock { margin: 0; font-weight: 700; color: var(--warn); }
+  .rm-drop { margin: auto 0 0; text-align: center; color: var(--ink-2); padding: var(--s2); border: 2px dashed var(--c); border-radius: var(--r1); }
+  .rm-empty { margin: 0; }
+  .rm-card { all: unset; box-sizing: border-box; display: grid; gap: 2px; width: 100%; padding: var(--s2) var(--s3); background: var(--bg); border-radius: var(--r1); border: 1px solid var(--rule); border-left: 5px solid var(--c); cursor: grab; touch-action: none; user-select: none; font-size: var(--t-sm); }
+  .rm-card:focus-visible { outline: 3px solid var(--act); outline-offset: 2px; }
+  .rm-card.on { box-shadow: 0 0 0 3px var(--act); }
+  .rm-card.bad { border-color: var(--err); border-left-color: var(--err); background: var(--err-bg); }
+  .rm-card.ghosted { opacity: 0.35; }
+  .rm-code { font: 500 var(--t-xs) var(--f-mono); color: var(--ink-2); }
+  .rm-t { font-weight: 700; line-height: 1.25; }
+  .rm-meta { font-size: var(--t-xs); color: var(--ink-2); }
+  .rm-ghost { position: fixed; z-index: 80; width: 200px; pointer-events: none; display: grid; padding: var(--s2) var(--s3); background: var(--bg); border-radius: var(--r1); border-left: 5px solid var(--c); box-shadow: var(--shadow); transform: rotate(-2deg); font-size: var(--t-sm); }
+  .rm-foot { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: var(--s7); margin-top: var(--s6); }
+  @media (max-width: 760px) { .rm-foot { grid-template-columns: 1fr; } }
+  .rm-w { list-style: none; padding: 0; }
+  .rm-w li { padding: var(--s2) var(--s3); border-left: 4px solid var(--warn); background: var(--warn-bg); border-radius: 0 var(--r1) var(--r1) 0; font-size: var(--t-sm); }
+  .rm-w li.error { border-color: var(--err); background: var(--err-bg); }
+  .rm-what { list-style: none; padding: 0; display: grid; gap: var(--s2); }
+  .rm-what li { display: flex; gap: var(--s3); align-items: center; margin: 0; font-size: var(--t-sm); }
+</style>

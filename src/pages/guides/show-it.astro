@@ -1,0 +1,32 @@
+---
+import Base from '../../layouts/Base.astro';
+import Crumbs from '../../components/ui/Crumbs.astro';
+import Src from '../../components/ui/Src.astro';
+---
+<Base title="Showing your minor" description="How to put a BITS minor on a CV, LinkedIn and a statement of purpose, without overselling it.">
+  <section class="band"><div class="wrap prose">
+    <Crumbs items={[['Home', '/'], ['Guides', '/guides/'], ['Showing your minor']]} />
+    <h1>Showing your minor</h1>
+    <p class="lede">A minor is evidence that you went deep on something outside your degree. Show the evidence, not just the label.</p>
+    <Src ours text="Our advice, not from the handbook" />
+    <h2>On a CV</h2>
+    <ul>
+      <li>Put it in Education, on the line under your degree: “Minor in Data Science”. Add “(expected 2028)” until the certificate is issued, since it comes with your degree. <Src page={5} /></li>
+      <li>List 3 or 4 of the most relevant courses, by name rather than code. Recruiters don't know what CS F320 is.</li>
+      <li>Put one project from the minor under Projects, with what you built and a number if you have one.</li>
+    </ul>
+    <p>The <a href="/plan/track/">progress tracker</a> writes the CV line for you from the courses you've ticked.</p>
+    <h2>On LinkedIn</h2>
+    <ul>
+      <li>Add the minor in the Education entry for BITS, in the “Field of study” or “Activities” text.</li>
+      <li>Add the skills the minor taught you, and link a project or write-up as Featured.</li>
+    </ul>
+    <h2>In a statement of purpose</h2>
+    <ul>
+      <li>Explain why you chose it. A minor chosen out of real interest makes a stronger story than one chosen for the certificate, as the handbook's interview with the Dean also says. <Src page={8} /></li>
+      <li>Connect one minor course to the programme you're applying for, specifically.</li>
+    </ul>
+    <h2>In interviews</h2>
+    <p>Expect “why this minor?”. A senior quoted in the handbook says a minor helps you stand out because it shows you managed the extra workload, but it doesn't make up for weak performance in your main discipline. <Src page={25} /></p>
+  </div></section>
+</Base>

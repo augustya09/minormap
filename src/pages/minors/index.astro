@@ -1,0 +1,76 @@
+---
+import Base from '../../layouts/Base.astro';
+import MinorCard from '../../components/ui/MinorCard.astro';
+import Badge from '../../components/ui/Badge.astro';
+import { loadAll } from '../../lib/data';
+const { minors } = await loadAll();
+const areas = [['computing', 'Computing'], ['maths', 'Maths and data'], ['business', 'Business and economics'], ['engineering', 'Engineering'], ['science', 'Science'], ['humanities', 'Humanities and media']];
+const az = [...minors].sort((a, b) => a.name.localeCompare(b.name));
+---
+<Base title="All minors" description="All 16 minors at BITS Pilani, with what each needs. Filter by area or search by name.">
+  <section class="band">
+    <div class="wrap">
+      <h1>All minors</h1>
+      <p class="lede">Sixteen minors in the December 2022 handbook. Each needs at least 5 courses and 15 units; four ask for 6 and 18.</p>
+      <div class="filters" role="search">
+        <div class="field grow"><label for="mq">Search minors</label><input id="mq" type="search" placeholder="Name, or a word like “robots” or “money”" autocomplete="off" /></div>
+        <div role="group" aria-label="Filter by area" class="row">
+          {areas.map(([k, t]) => <button class="chip" type="button" data-area={k} aria-pressed="false">{t}</button>)}
+          <button class="chip" type="button" data-heavy aria-pressed="false">Needs 6 courses</button>
+        </div>
+      </div>
+      <p class="muted small" id="mcount" aria-live="polite">Showing all {minors.length}.</p>
+      <div class="grid" style="--min:280px" id="mgrid">
+        {minors.map((m) => <div data-wrap data-heavy={m.requirement.courses > 5 ? '1' : undefined} data-text={`${m.name} ${m.pitch} ${m.about} ${m.careers.skills.join(' ')} ${m.careers.industries.join(' ')}`.toLowerCase()}><MinorCard m={m} /></div>)}
+      </div>
+      <p id="mnone" hidden class="note">No minor matches. Try fewer filters, or <a href="/plan/match/">let the matchmaker suggest one</a>.</p>
+    </div>
+  </section>
+  <section class="band alt" id="list" aria-labelledby="az-h">
+    <div class="wrap">
+      <h2 id="az-h">A–Z</h2>
+      <table class="stack-t">
+        <thead><tr><th>Minor</th><th>Needs</th><th>Core</th><th>Elective pool</th><th>Handbook</th></tr></thead>
+        <tbody>
+          {az.map((m) => (
+            <tr>
+              <td data-l="Minor"><a class="az" href={`/minors/${m.id}/`}><Badge color={m.color} line={m.line} />{m.name}</a></td>
+              <td data-l="Needs">{m.requirement.courses} courses, {m.requirement.units} units</td>
+              <td data-l="Core">{m.coreSlots.length}</td>
+              <td data-l="Elective pool">{m.electiveSlots.reduce((a, s) => a + s.options.length, 0)}</td>
+              <td data-l="Handbook"><a href={`/sources/#p${m.pages.about}`}>p.{m.pages.about}</a></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</Base>
+<style>
+  .filters { display: grid; gap: var(--s4); margin: var(--s6) 0 var(--s3); }
+  .grow { max-width: 520px; }
+  .az { display: inline-flex; gap: var(--s3); align-items: center; font-weight: 700; color: var(--ink); text-decoration: none; }
+  .az:hover { text-decoration: underline; }
+</style>
+<script>
+  const q = document.getElementById('mq') as HTMLInputElement;
+  const chips = [...document.querySelectorAll<HTMLButtonElement>('[data-area]')];
+  const heavy = document.querySelector<HTMLButtonElement>('[data-heavy]')!;
+  const items = [...document.querySelectorAll<HTMLElement>('[data-wrap]')];
+  const run = () => {
+    const on = chips.filter((c) => c.getAttribute('aria-pressed') === 'true').map((c) => c.dataset.area!);
+    const words = q.value.toLowerCase().split(/\s+/).filter(Boolean);
+    const h = heavy.getAttribute('aria-pressed') === 'true';
+    let n = 0;
+    for (const it of items) {
+      const card = it.querySelector<HTMLElement>('.mcard')!;
+      const a = card.dataset.areas!.split(' ');
+      const ok = (!on.length || on.some((x) => a.includes(x))) && words.every((w) => it.dataset.text!.includes(w)) && (!h || it.dataset.heavy);
+      it.hidden = !ok; if (ok) n++;
+    }
+    document.getElementById('mcount')!.textContent = n === items.length ? `Showing all ${n}.` : `Showing ${n} of ${items.length}.`;
+    document.getElementById('mnone')!.hidden = n > 0;
+  };
+  [...chips, heavy].forEach((c) => c.addEventListener('click', () => { c.setAttribute('aria-pressed', String(c.getAttribute('aria-pressed') !== 'true')); run(); }));
+  q.addEventListener('input', run);
+</script>

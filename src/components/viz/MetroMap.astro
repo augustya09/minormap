@@ -1,0 +1,114 @@
+---
+import { loadAll, slug } from '../../lib/data';
+import { LINES, STATIONS, SIZE, UNIT, geometry, rounded, type Dir } from '../../lib/metro';
+import { onColor } from '../../lib/color';
+
+interface Props { focus?: string; id?: string; compact?: boolean }
+const { focus, id = 'metro', compact = false } = Astro.props;
+const { minors, interchanges, roles, byCode } = await loadAll();
+
+// Build-time guard: the drawn interchanges must match the data exactly.
+const drawn = new Set(Object.keys(STATIONS));
+for (const c of interchanges) {
+  if (!drawn.has(c.code)) throw new Error(`Metro map is missing interchange ${c.code}`);
+  for (const r of roles.get(c.code)!) if (!LINES[r.minor.id].route.includes(c.code)) throw new Error(`Line ${r.minor.id} must pass ${c.code}`);
+}
+for (const k of drawn) if (!interchanges.some((c) => c.code === k)) throw new Error(`${k} is drawn as an interchange but is not shared by two minors`);
+for (const m of minors) if (!LINES[m.id]) throw new Error(`No metro line for ${m.id}`);
+
+// A line that ends at a station (shared or its own) ends there; only open ends get a roundel.
+const lines = minors.map((m) => { const r = LINES[m.id].route; const last = r[r.length - 1]; return { m, g: geometry(m.id), on: onColor(m.color), endsAtStop: !Array.isArray(last) }; });
+const W = SIZE[0] * UNIT, H = SIZE[1] * UNIT;
+// Station labels sit outside the interchange capsule, whatever its size.
+const PAD = 11;
+const place = (d: Dir, [x0, y0]: number[], [x1, y1]: number[]): [number, number, string] => {
+  const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+  return ({
+    n: [cx, y0 - PAD - 7, 'middle'], s: [cx, y1 + PAD + 15, 'middle'], e: [x1 + PAD + 6, cy + 4, 'start'], w: [x0 - PAD - 6, cy + 4, 'end'],
+    ne: [x1 + PAD - 2, y0 - PAD - 3, 'start'], nw: [x0 - PAD + 2, y0 - PAD - 3, 'end'], se: [x1 + PAD - 2, y1 + PAD + 12, 'start'], sw: [x0 - PAD + 2, y1 + PAD + 12, 'end'],
+  } as Record<Dir, [number, number, string]>)[d];
+};
+const stations = Object.entries(STATIONS).map(([code, s]) => {
+  const pts = lines.filter((l) => l.g.stations[code]).map((l) => l.g.stations[code]);
+  const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+  const a = [Math.min(...xs), Math.min(...ys)], b = [Math.max(...xs), Math.max(...ys)];
+  const course = byCode.get(code)!;
+  const who = roles.get(code)!.map((r) => r.minor.name).join(', ');
+  return { code, a, b, t: place(s.label, a, b), title: `${code}: ${course.title}. Shared by ${who}.`, href: `/courses/${slug(code)}/` };
+});
+const ann = (l: (typeof lines)[number]) => {
+  const [x, y] = l.g.start;
+  const t = l.g.label;
+  return t === 'l' ? { x: x - 22, y: y + 5, a: 'end' } : t === 'r' ? { x: x + 22, y: y + 5, a: 'start' } : { x, y: y - 22, a: 'middle' };
+};
+---
+<figure class:list={['metro', { compact, focused: !!focus }]} id={id}>
+  <div class="metro-scroll scroll" tabindex="0" aria-label="Metro map of all minors. Scroll sideways on small screens.">
+    <svg viewBox={`0 0 ${W} ${H}`} role="group" aria-labelledby={`${id}-t`} class="metro-svg">
+      <title id={`${id}-t`}>Map of the 16 minors as metro lines. Stations where lines meet are courses shared by more than one minor.</title>
+      {lines.map((l, i) => (
+        <a href={`/minors/${l.m.id}/`} class:list={['ln', { dim: focus && focus !== l.m.id }]} style={`--c:${l.m.color};--i:${i}`} aria-label={`${l.m.name} line`}>
+          <path class="track" d={rounded(l.g.pts)} pathLength="1" />
+          <path class="hit" d={rounded(l.g.pts)} />
+          {l.g.own.map((s) => { const p = l.g.stations[s.code]; return <circle class="own" cx={p[0]} cy={p[1]} r="6" />; })}
+          {(l.endsAtStop ? [l.g.start] : [l.g.start, l.g.end]).map((p, j) => (
+            <g class="tm" transform={`translate(${p[0]} ${p[1]})`}>
+              <rect x="-15" y="-12" width="30" height="24" rx="6" />
+              <text y="4.5" text-anchor="middle" fill={l.on}>{l.m.line}</text>
+            </g>
+          ))}
+          {!compact && (() => { const t = ann(l); return <text class="name" x={t.x} y={t.y} text-anchor={t.a}>{l.m.name}</text>; })()}
+        </a>
+      ))}
+      {stations.map((s) => (
+        <a href={s.href} class="ix" data-code={s.code} aria-label={s.title}>
+          <title>{s.title}</title>
+          <line x1={s.a[0]} y1={s.a[1]} x2={s.b[0]} y2={s.b[1]} class="ix-o" />
+          <line x1={s.a[0]} y1={s.a[1]} x2={s.b[0]} y2={s.b[1]} class="ix-i" />
+          {!compact && <text class="code" x={s.t[0]} y={s.t[1]} text-anchor={s.t[2]}>{s.code}</text>}
+        </a>
+      ))}
+    </svg>
+  </div>
+  {!compact && <figcaption class="metro-hint small muted">Drag sideways to see the whole map, or <a href="/minors/#list">see every minor as a list</a>.</figcaption>}
+  <slot />
+</figure>
+
+<style>
+  .metro { margin: 0; }
+  .metro-scroll { border-radius: var(--r2); }
+  .metro-svg { display: block; width: 100%; min-width: 860px; height: auto; font-family: var(--f-sans); }
+  .compact .metro-svg { min-width: 0; }
+  .metro-hint { display: none; margin-top: var(--s2); }
+  @media (max-width: 860px) { .metro-svg { min-width: 1060px; } .metro-hint { display: block; } }
+  .track { fill: none; stroke: var(--c); stroke-width: var(--line-w); stroke-linecap: round; stroke-linejoin: round; }
+  .hit { fill: none; stroke: transparent; stroke-width: 26; stroke-linecap: round; }
+  .own { fill: var(--bg); stroke: var(--c); stroke-width: 4; }
+  .tm rect { fill: var(--c); stroke: var(--bg); stroke-width: 3; }
+  .tm text { font: 800 12px var(--f-sans); letter-spacing: 0.04em; }
+  .name { font: 800 15px var(--f-sans); fill: var(--ink); paint-order: stroke; stroke: var(--bg); stroke-width: 5px; stroke-linejoin: round; }
+  .code { font: 500 11.5px var(--f-mono); fill: var(--ink-2); paint-order: stroke; stroke: var(--bg); stroke-width: 4px; stroke-linejoin: round; }
+  .ix-o { stroke: var(--ink); stroke-width: 22; stroke-linecap: round; }
+  .ix-i { stroke: var(--bg); stroke-width: 13; stroke-linecap: round; }
+  .ix:hover .ix-o, .ix:focus-visible .ix-o { stroke: var(--act); }
+  .ix:focus-visible { outline: none; }
+  :global(.mine) .ix-i { stroke: var(--act); }
+  .ln { transition: opacity var(--d-normal) var(--e-standard); }
+  .ln:focus-visible { outline: none; }
+  .ln:focus-visible .track { stroke-width: 16; }
+  .ln.dim { opacity: 0.16; }
+  @media (hover: hover) {
+    .metro-svg:has(.ln:hover) .ln:not(:hover), .metro-svg:has(.ln:focus-visible) .ln:not(:focus-visible) { opacity: 0.16; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .track { stroke-dasharray: 1; stroke-dashoffset: 0; animation: draw 520ms var(--e-out) calc(var(--i) * 18ms) backwards; }
+  }
+  @keyframes draw { from { stroke-dashoffset: 1; } }
+</style>
+<script>
+  // "Your courses" mode: light up stations you marked as compulsory for your degree in the fit checker.
+  try {
+    const mine: string[] = JSON.parse(localStorage.getItem('mm:overlap') || '[]');
+    document.querySelectorAll<SVGElement>('.metro .ix').forEach((s) => { if (mine.includes(s.dataset.code!)) s.classList.add('mine'); });
+  } catch {}
+</script>

@@ -1,0 +1,21 @@
+---
+import Base from './Base.astro';
+import '../styles/community.css';
+
+interface Props { title: string; description: string; here?: 'feed' | 'ratings' | 'leaderboard' | 'guidelines' | 'assistant' | 'me' }
+const { title, description, here } = Astro.props;
+const cur = (k: string) => (here === k ? 'page' : undefined);
+---
+<Base title={title} description={description}>
+  <nav class="cm-sub" aria-label="Community">
+    <div class="cm-sub-in">
+      <a href="/community/" aria-current={cur('feed')}>Feed</a>
+      <a href="/community/ratings/" aria-current={cur('ratings')}>Difficulty Index</a>
+      <a href="/community/leaderboard/" aria-current={cur('leaderboard')}>Leaderboard</a>
+      <a href="/assistant/" aria-current={cur('assistant')}>Handbook assistant</a>
+      <a href="/community/guidelines/" aria-current={cur('guidelines')}>Guidelines</a>
+      <a class="cm-me" href="/community/me/" aria-current={cur('me')} data-acct-sub>Your account</a>
+    </div>
+  </nav>
+  <slot />
+</Base>

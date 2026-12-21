@@ -1,0 +1,80 @@
+---
+import Base from '../../layouts/Base.astro';
+import Badge from '../../components/ui/Badge.astro';
+import { loadAll, slug, lpu } from '../../lib/data';
+const { minors, courses, roles } = await loadAll();
+const list = [...courses].sort((a, b) => a.code.localeCompare(b.code));
+const depts = [...new Set(list.map((c) => c.code.split(' ')[0]))].sort();
+---
+<Base title="All courses" description="All 227 courses that count towards a BITS Pilani minor, with units and which minors use them.">
+  <section class="band">
+    <div class="wrap">
+      <h1>All courses</h1>
+      <p class="lede">Every course that counts towards at least one minor: {list.length} in all. Filter by minor, by department, or show only the ones shared between minors.</p>
+      <div class="cf" role="search">
+        <div class="field"><label for="cq">Search</label><input id="cq" type="search" placeholder="Code or title, e.g. “F320” or “machine learning”" autocomplete="off" /></div>
+        <div class="field"><label for="cm">Minor</label><select id="cm"><option value="">Any minor</option>{minors.map((m) => <option value={m.id}>{m.name}</option>)}</select></div>
+        <div class="field"><label for="cd">Department code</label><select id="cd"><option value="">Any</option>{depts.map((d) => <option>{d}</option>)}</select></div>
+        <div class="field"><label for="cr">Role</label><select id="cr"><option value="">Core or elective</option><option value="core">Core somewhere</option><option value="shared">Shared by 2+ minors</option><option value="project">Project or seminar</option></select></div>
+      </div>
+      <p class="muted small" id="ccount" aria-live="polite">{list.length} courses</p>
+      <ul class="clist" id="clist">
+        {list.map((c) => {
+          const rs = roles.get(c.code)!;
+          return (
+            <li data-q={`${c.code} ${c.code.replace(' ', '')} ${c.title}`.toLowerCase()} data-m={rs.map((r) => r.minor.id).join(' ')} data-d={c.code.split(' ')[0]} data-core={rs.some((r) => r.role === 'core') ? '1' : undefined} data-sh={rs.length > 1 ? '1' : undefined} data-pj={c.kind === 'project' ? '1' : undefined}>
+              <a href={`/courses/${slug(c.code)}/`}>
+                <code>{c.code}</code>
+                <span class="ct">{c.title}</span>
+                <span class="cu">{lpu(c)}</span>
+                <span class="cb">{rs.map((r) => <span title={`${r.minor.name} (${r.role})`} class:list={['cbw', r.role]}><Badge color={r.minor.color} line={r.minor.line} /></span>)}</span>
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+      <p id="cnone" class="note" hidden>Nothing matches. Clear a filter or check the code.</p>
+      <p class="small muted">A roundel with a ring means the course is core for that minor.</p>
+    </div>
+  </section>
+</Base>
+<style>
+  .cf { display: grid; grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr)); gap: var(--s4); margin: var(--s6) 0 var(--s3); align-items: end; }
+  @media (max-width: 860px) { .cf { grid-template-columns: 1fr 1fr; } .cf .field:first-child { grid-column: 1 / -1; } }
+  .clist { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--rule); }
+  .clist li { margin: 0; border-bottom: 1px solid var(--rule); }
+  .clist a { display: grid; grid-template-columns: 7.5em minmax(0, 1fr) 6em auto; gap: var(--s4); align-items: center; padding: var(--s3) var(--s2); color: var(--ink); text-decoration: none; }
+  .clist a:hover { background: var(--bg-2); }
+  .clist code { color: var(--ink-2); font-size: var(--t-sm); }
+  .ct { font-weight: 600; }
+  .cu { font: 500 var(--t-xs) var(--f-mono); color: var(--ink-2); }
+  .cb { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; font-size: 12px; }
+  .cbw.core :global(.badge) { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--c); }
+  @media (max-width: 640px) {
+    .clist a { grid-template-columns: minmax(0, 1fr) auto; gap: var(--s1) var(--s3); }
+    .clist code { grid-column: 1; } .cu { grid-column: 2; grid-row: 1; justify-self: end; }
+    .ct { grid-column: 1 / -1; } .cb { grid-column: 1 / -1; justify-content: flex-start; }
+  }
+</style>
+<script>
+  const $ = (id: string) => document.getElementById(id) as HTMLInputElement;
+  const items = [...document.querySelectorAll<HTMLLIElement>('#clist li')];
+  const run = () => {
+    const w = $('cq').value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+    const m = $('cm').value, d = $('cd').value, r = $('cr').value;
+    let n = 0;
+    for (const it of items) {
+      const s = it.dataset;
+      const ok = w.every((x) => s.q!.includes(x)) && (!m || s.m!.split(' ').includes(m)) && (!d || s.d === d) && (!r || (r === 'core' ? s.core : r === 'shared' ? s.sh : s.pj));
+      it.hidden = !ok; if (ok) n++;
+    }
+    $('ccount').textContent = n === items.length ? `${n} courses` : `${n} of ${items.length} courses`;
+    $('cnone').hidden = n > 0;
+    const p = new URLSearchParams(); if (m) p.set('minor', m); if (d) p.set('dept', d); if (r) p.set('role', r);
+    history.replaceState(null, '', p.size ? `#${[m, d, r].filter(Boolean).join('-').toLowerCase()}` : location.pathname);
+  };
+  ['cq', 'cm', 'cd', 'cr'].forEach((id) => $(id).addEventListener('input', run));
+  // Deep link: #data-science or #shared or #core
+  const h = location.hash.slice(1);
+  if (h) { if ([...$('cm').options].some((o) => o.value === h)) $('cm').value = h; else if (['core', 'shared', 'project'].includes(h)) $('cr').value = h; run(); }
+</script>

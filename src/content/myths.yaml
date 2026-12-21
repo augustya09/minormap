@@ -1,0 +1,32 @@
+- id: m1
+  myth: "My compulsory courses can count fully towards a minor."
+  fact: "At most 2 courses and 6 units of the minor can come from courses compulsory for your degree."
+  page: 4
+- id: m2
+  myth: "One course can tick boxes in two minors."
+  fact: "No course can count towards two different minors."
+  page: 4
+- id: m3
+  myth: "Any passing grade is fine for a minor."
+  fact: "You need a cumulative GPA of 4.5 or more in the courses you apply to the minor."
+  page: 5
+- id: m4
+  myth: "I get the minor certificate as soon as I finish the courses."
+  fact: "The certificate is issued only once you complete your degree."
+  page: 5
+- id: m5
+  myth: "A minor is just open electives with a fancy name."
+  fact: "Minor courses can be taken as open electives, but a minor is more structured, shows a specialisation and comes with its own certificate."
+  page: 7
+- id: m6
+  myth: "A minor only makes sense if it matches my branch."
+  fact: "The handbook's interview says any minor and major combination can work, and that you can pick one out of pure interest."
+  page: 7
+- id: m7
+  myth: "Minors are free."
+  fact: "In 2022-23 the fee was ₹26,000, paid in two parts. Check the current fee."
+  page: 3
+- id: m8
+  myth: "Only CS majors get IT jobs, so a minor won't help."
+  fact: "In 2021-22 at Pilani, 57% of the batch was placed in IT, and only 18% of those were CS students. The handbook credits minors and electives for part of that."
+  page: 7

@@ -1,0 +1,17 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Page not found" description="This page doesn't exist.">
+  <section class="band"><div class="wrap nf">
+    <p class="kicker">404</p>
+    <h1>This page isn't offered this semester.</h1>
+    <p class="lede">The link may be old, or the page has moved. Try searching, or head back to the map.</p>
+    <div class="row"><a class="btn" href="/">Back to the map</a><button class="btn ghost" type="button" data-open-search>Search</button></div>
+    <svg viewBox="0 0 600 120" aria-hidden="true"><path d="M10 60 H240" stroke="var(--ink)" stroke-width="12" stroke-linecap="round"/><path d="M360 60 H590" stroke="var(--ink)" stroke-width="12" stroke-linecap="round" stroke-dasharray="2 24"/><circle cx="300" cy="60" r="26" fill="var(--bg)" stroke="var(--err)" stroke-width="10"/><path d="M288 48 L312 72 M312 48 L288 72" stroke="var(--err)" stroke-width="8" stroke-linecap="round"/></svg>
+  </div></section>
+</Base>
+<style>
+  .nf { min-height: 50vh; display: grid; align-content: center; gap: var(--s3); }
+  .nf h1 { font-size: var(--t-hero); line-height: 0.95; letter-spacing: -0.04em; max-width: 16ch; }
+  .nf svg { max-width: 600px; margin-top: var(--s6); }
+</style>

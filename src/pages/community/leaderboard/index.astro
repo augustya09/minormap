@@ -1,0 +1,18 @@
+---
+import Community from '../../../layouts/Community.astro';
+import Crumbs from '../../../components/ui/Crumbs.astro';
+import Loading from '../../../components/ui/Loading.astro';
+import { Leaders } from '../../../islands/community/People';
+---
+<Community title="Leaderboard" description="The seniors who help most on MinorMap: answers, accepted answers and helpful marks." here="leaderboard">
+  <section class="band tight"><div class="wrap">
+    <Crumbs items={[['Home', '/'], ['Community', '/community/'], ['Leaderboard']]} />
+    <h1>Thank-you board</h1>
+    <p class="lede">The students whose answers help most. Points come from other people finding your posts useful, never from posting a lot.</p>
+    <ul class="pills pts-key" aria-label="How points work">
+      <li><strong>+2</strong> for each answer or reply</li><li><strong>+10</strong> when the asker marks yours as the answer</li><li><strong>+1</strong> for each helpful mark on anything you post</li><li><strong>+1</strong> for each link you share</li>
+    </ul>
+    <p class="small muted">Anonymous posts earn nothing, so they stay anonymous.</p>
+    <Leaders client:only="preact"><Loading slot="fallback" what="leaderboard" /></Leaders>
+  </div></section>
+</Community>

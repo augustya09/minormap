@@ -1,0 +1,216 @@
+---
+import Base from '../layouts/Base.astro';
+import MetroMap from '../components/viz/MetroMap.astro';
+import MinorCard from '../components/ui/MinorCard.astro';
+import Src from '../components/ui/Src.astro';
+import Term from '../components/ui/Term.astro';
+import Icon from '../components/ui/Icon.astro';
+import Deadline from '../components/ui/Deadline.astro';
+import { loadAll } from '../lib/data';
+import { getCollection } from 'astro:content';
+const { minors, courses, interchanges } = await loadAll();
+const quotes = (await getCollection('quotes')).map((q) => q.data);
+const rules = Object.fromEntries((await getCollection('rules')).map((r) => [r.id, r.data]));
+const tools = [
+  { h: '/plan/match/', t: 'Find my minor', d: 'Eight quick questions about what you like and where you want to go.', i: 'spark' },
+  { h: '/plan/fit/', t: 'Check my fit', d: 'Tick what your degree already makes you take. See what each minor would still cost you.', i: 'check' },
+  { h: '/plan/compare/', t: 'Compare minors', d: 'Up to three side by side, with shared courses highlighted.', i: 'list' },
+  { h: '/plan/roadmap/', t: 'Plan my semesters', d: 'Lay a minor out across your semesters, around PS-2 and prerequisites.', i: 'plan' },
+  { h: '/tools/gpa/', t: 'Minor GPA', d: 'Is your average in the minor\u2019s courses above 4.5?', i: 'flag' },
+  { h: '/guides/minors-101/', t: 'Minors 101', d: 'How minors work, in five minutes, with the handbook page for every rule.', i: 'book' },
+];
+const order = ['explore', 'decide', 'plan'];
+---
+<Base title="MinorMap" description="Every minor at BITS Pilani on one metro map: courses, rules, overlaps and a planner. Unofficial and student-run.">
+  <section class="band hero grain">
+    <div class="wrap">
+      <p class="kicker">Unofficial guide · BITS Pilani · from the Dec 2022 handbook</p>
+      <h1 class="hero-h">Every BITS minor,<br /><span>on one map.</span></h1>
+      <p class="lede">Sixteen minors drawn as metro lines. Where lines meet, a course counts towards more than one minor, so that's where you can change plans cheaply. Tap any line to ride it.</p>
+      <div class="row hero-cta">
+        <a class="btn" href="/plan/match/"><Icon name="spark" />Find my minor</a>
+        <a class="btn ghost" href="/plan/fit/">Check what fits my degree</a>
+      </div>
+      <dl class="stats">
+        <div><dt>Minors</dt><dd>{minors.length}</dd></div>
+        <div><dt>Courses across them</dt><dd>{courses.length}</dd></div>
+        <div><dt>Shared courses (interchanges)</dt><dd>{interchanges.length}</dd></div>
+        <div><dt>Minimum to finish one</dt><dd>15<small> units</small></dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="band tight map-band" aria-labelledby="map-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="map-h" class="sr-only">The map</h2>
+        <div class="legend small muted" aria-hidden="true">
+          <span><svg width="34" height="14"><line x1="4" y1="7" x2="30" y2="7" stroke="var(--ink)" stroke-width="22" stroke-linecap="round"/><line x1="4" y1="7" x2="30" y2="7" stroke="var(--bg)" stroke-width="12" stroke-linecap="round"/></svg>Shared course (interchange)</span>
+          <span><svg width="18" height="18"><circle cx="9" cy="9" r="6" fill="var(--bg)" stroke="var(--ink-2)" stroke-width="4"/></svg>Notable stop</span>
+          <span><svg width="28" height="20"><rect x="1" y="2" width="26" height="16" rx="5" fill="var(--ink)"/></svg>Line start: the minor</span>
+        </div>
+        <a class="small" href="/minors/#list">Prefer a list? All minors A–Z</a>
+      </div>
+      <MetroMap />
+    </div>
+  </section>
+
+  <section class="band tight" aria-label="Where are you right now?">
+    <div class="wrap persona">
+      <p class="persona-q">Where are you right now?</p>
+      <div class="row" role="group" aria-label="Choose your stage">
+        <button class="chip" type="button" data-persona="explore" aria-pressed="false">1st year, just curious</button>
+        <button class="chip" type="button" data-persona="decide" aria-pressed="false">2nd year, deciding soon</button>
+        <button class="chip" type="button" data-persona="plan" aria-pressed="false">Declared, planning courses</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="flow" id="flow">
+    <section class="band reveal" data-sec="explore" aria-labelledby="all-h">
+      <div class="wrap">
+        <div class="section-head"><h2 id="all-h">All {minors.length} minors</h2><a href="/minors/">Search and filter</a></div>
+        <div class="bento">{minors.map((m, i) => <MinorCard m={m} big={i % 5 === 0} />)}</div>
+      </div>
+    </section>
+
+    <section class="band alt reveal" data-sec="decide" aria-labelledby="sixty-h">
+      <div class="wrap">
+        <div class="section-head"><h2 id="sixty-h">Minors in 60 seconds</h2><a href="/guides/rules/">All the rules</a></div>
+        <ol class="sixty">
+          <li><strong>5 courses, 15 units</strong><span>At least, in total. A few minors ask for 6 courses and 18 units.</span><Src page={rules.structure.page} /></li>
+          <li><strong>Up to 4 core, at least 2 electives</strong><span>Core is at most 12 units. Electives are at least 6 units.</span><Src page={rules.structure.page} /></li>
+          <li><strong>2 courses can overlap</strong><span>At most 2 courses (6 units) may come from what your degree already makes you take (<Term t="cdc">CDCs</Term> and <Term t="gir">GIRs</Term>).</span><Src page={rules.overlap.page} /></li>
+          <li><strong>One course, one minor</strong><span>A course can't count towards two minors at once.</span><Src page={rules['no-double'].page} /></li>
+          <li><strong>4.5 or above</strong><span>Your GPA across the minor's courses must be at least 4.5.</span><Src page={rules.gpa.page} /></li>
+          <li><strong>Declare at the end of 2nd year</strong><span>The certificate comes with your degree.</span><Src page={rules.declare.page} /></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="band reveal" data-sec="decide" aria-labelledby="deadline-h">
+      <div class="wrap deadline">
+        <div>
+          <h2 id="deadline-h">When do I have to decide?</h2>
+          <p class="muted">The handbook only says “the end of the second year”, with no date. When AUGSD sends the notice, put the date here and we'll count down for you. It stays on this device.</p>
+        </div>
+        <Deadline />
+      </div>
+    </section>
+
+    <section class="band reveal" data-sec="plan" aria-labelledby="tools-h">
+      <div class="wrap">
+        <div class="section-head"><h2 id="tools-h">Tools that do the maths</h2><a href="/plan/">Everything in Plan</a></div>
+        <div class="grid" style="--min: 300px">
+          {tools.map((t) => (
+            <a class="tool card" href={t.h}><span class="tool-i"><Icon name={t.i} /></span><strong>{t.t}</strong><span class="muted small">{t.d}</span></a>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="band reveal" data-sec="plan" aria-labelledby="ask-h">
+      <div class="wrap ask">
+        <div class="ask-copy">
+          <h2 id="ask-h">The handbook gives you the rules. Seniors tell you what it's actually like.</h2>
+          <p class="lede">Ask students who took the minor, read their ratings of difficulty, workload and grading, and see what they built. Posting needs a BITS Pilani Google account.</p>
+          <div class="ask-cta"><a class="btn" href="/community/"><Icon name="chat" />Ask a senior</a><a class="btn ghost" href="/community/ratings/">Difficulty Index</a></div>
+        </div>
+        <a class="ask-card" href="/assistant/">
+          <span class="ask-k"><Icon name="search" />Handbook assistant</span>
+          <span class="ask-q">“Can a course count towards both my degree and a minor?”</span>
+          <span class="ask-d">Ask in plain words. Answers come from the handbook and link to the page they're from, so you can check them.</span>
+          <span class="ask-go">Ask the handbook <span aria-hidden="true">→</span></span>
+        </a>
+      </div>
+    </section>
+  </div>
+
+  <section class="band alt quotes-band" aria-labelledby="q-h">
+    <div class="wrap"><h2 id="q-h" class="small-h">In the handbook's own words</h2></div>
+    <div class="marquee" tabindex="0" aria-label="Quotes from the handbook. Hover or focus to pause.">
+      <ul class="mq-track">
+        {[...quotes, ...quotes].map((q, i) => (
+          <li aria-hidden={i >= quotes.length ? 'true' : undefined}><blockquote><p>“{q.text}”</p><footer>{q.who} · <a href={`/sources/#p${q.page}`} tabindex={i >= quotes.length ? -1 : undefined}>p.{q.page}</a></footer></blockquote></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero { padding-bottom: var(--s5); }
+  .hero-h { font-size: var(--t-hero); line-height: 0.95; letter-spacing: -0.045em; margin-bottom: var(--s5); }
+  .hero-h span { background: linear-gradient(90deg, #e0261c, #f06400 22%, #e8a200 40%, #00975a 58%, #0a78c2 76%, #9b3fc4); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .hero-cta { margin-top: var(--s5); }
+  .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s4); margin: var(--s7) 0 0; padding-top: var(--s5); border-top: 2px solid var(--ink); }
+  .stats div { display: flex; flex-direction: column-reverse; }
+  .stats dt { font-size: var(--t-sm); color: var(--ink-2); }
+  .stats dd { margin: 0; font: 800 clamp(2rem, 1.5rem + 2vw, 3.4rem)/1 var(--f-sans); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+  .stats small { font-size: 0.4em; letter-spacing: 0; margin-left: 4px; }
+  @media (max-width: 700px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .legend { display: flex; flex-wrap: wrap; gap: var(--s5); align-items: center; }
+  .legend span { display: inline-flex; gap: var(--s2); align-items: center; }
+  .persona { display: flex; flex-wrap: wrap; gap: var(--s4); align-items: center; padding: var(--s4) var(--s5); border: 2px solid var(--ink); border-radius: var(--r3); }
+  .persona-q { margin: 0; font-weight: 800; font-size: var(--t-lg); }
+  .flow { display: flex; flex-direction: column; }
+  .bento { display: grid; gap: var(--s4); grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); grid-auto-flow: dense; }
+  .bento :global(.big) { grid-column: span 2; }
+  @media (max-width: 600px) { .bento :global(.big) { grid-column: auto; } }
+  .sixty { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s4); grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); counter-reset: s; }
+  .sixty li { counter-increment: s; display: grid; gap: var(--s2); align-content: start; justify-items: start; padding: var(--s5); background: var(--bg); border-radius: var(--r2); margin: 0; position: relative; }
+  .sixty li::before { content: counter(s, decimal-leading-zero); font: 500 var(--t-xs) var(--f-mono); color: var(--ink-2); }
+  .sixty strong { font-size: var(--t-lg); line-height: 1.15; }
+  .sixty span { color: var(--ink-2); }
+  .deadline { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 420px); gap: var(--s6); align-items: start; }
+  @media (max-width: 800px) { .deadline { grid-template-columns: 1fr; } }
+  .tool { display: grid; gap: var(--s2); color: var(--ink); text-decoration: none; transition: border-color var(--d-fast), transform var(--d-normal) var(--e-out); }
+  .tool:hover { border-color: var(--ink); transform: translateY(-2px); }
+  .tool strong { font-size: var(--t-lg); }
+  .ask { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: var(--s7); align-items: center; }
+  .ask h2 { font-size: var(--t-xl); letter-spacing: -0.03em; max-width: 18em; }
+  .ask-cta { display: flex; flex-wrap: wrap; gap: var(--s3); }
+  .ask-cta .btn { gap: 8px; }
+  .ask-card { display: grid; gap: var(--s3); padding: var(--s6); border-radius: var(--r3); background: var(--ink); color: var(--bg); text-decoration: none; transition: transform var(--d-normal) var(--e-out); }
+  .ask-card:hover { transform: translateY(-3px); }
+  .ask-k { display: inline-flex; align-items: center; gap: 8px; font-size: var(--t-sm); font-weight: 700; opacity: 0.85; }
+  .ask-q { font-size: var(--t-lg); font-weight: 750; line-height: 1.3; letter-spacing: -0.01em; }
+  .ask-d { font-size: var(--t-sm); opacity: 0.85; }
+  .ask-go { font-weight: 750; }
+  @media (max-width: 860px) { .ask { grid-template-columns: 1fr; gap: var(--s5); } }
+  @media (prefers-reduced-motion: reduce) { .ask-card:hover { transform: none; } }
+  .tool-i { width: 44px; height: 44px; display: grid; place-items: center; border-radius: var(--r1); background: var(--bg-2); }
+  .small-h { font-size: var(--t-lg); }
+  .marquee { overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
+  .mq-track { list-style: none; display: flex; gap: var(--s5); padding: 0 var(--gutter); margin: 0; width: max-content; }
+  .mq-track li { width: min(420px, 80vw); margin: 0; }
+  blockquote { margin: 0; height: 100%; padding: var(--s5); background: var(--bg); border-radius: var(--r2); display: flex; flex-direction: column; gap: var(--s3); }
+  blockquote p { font-weight: 600; font-size: var(--t-md); margin: 0; flex: 1; }
+  blockquote footer { font-size: var(--t-xs); color: var(--ink-2); }
+  @media (prefers-reduced-motion: no-preference) {
+    .mq-track { animation: mq 90s linear infinite; }
+    .marquee:hover .mq-track, .marquee:focus-within .mq-track { animation-play-state: paused; }
+  }
+  @media (prefers-reduced-motion: reduce) { .marquee { overflow-x: auto; } }
+  @keyframes mq { to { transform: translateX(calc(-50% - var(--s5) / 2)); } }
+</style>
+
+<script>
+  // Persona: reorder the sections below the map so the most useful one comes first.
+  const flow = document.getElementById('flow')!;
+  const chips = document.querySelectorAll<HTMLButtonElement>('[data-persona]');
+  const apply = (p: string | null) => {
+    chips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.persona === p)));
+    flow.querySelectorAll<HTMLElement>('[data-sec]').forEach((s, i) => (s.style.order = p && s.dataset.sec === p ? '-1' : String(i)));
+  };
+  let persona: string | null = null;
+  try { persona = localStorage.getItem('mm:persona'); } catch {}
+  apply(persona);
+  chips.forEach((c) => c.addEventListener('click', () => {
+    persona = persona === c.dataset.persona ? null : c.dataset.persona!;
+    try { persona ? localStorage.setItem('mm:persona', persona) : localStorage.removeItem('mm:persona'); } catch {}
+    apply(persona);
+    if (persona) flow.querySelector<HTMLElement>(`[data-sec="${persona}"]`)?.scrollIntoView({ block: 'start' });
+  }));
+
+</script>

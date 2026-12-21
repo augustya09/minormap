@@ -1,0 +1,22 @@
+---
+import Base from '../../layouts/Base.astro';
+import Crumbs from '../../components/ui/Crumbs.astro';
+import { GUIDES } from '../../lib/nav';
+---
+<Base title="Guides" description="Plain-language guides to BITS minors: how they work, the rules, deadlines, myths and a glossary.">
+  <section class="band"><div class="wrap">
+    <Crumbs items={[['Home', '/'], ['Guides']]} />
+    <h1>Guides</h1>
+    <p class="lede">Short reads. Every rule links to the handbook page it comes from.</p>
+    <div class="grid" style="--min:300px;margin-top:var(--s6)">
+      {GUIDES.map((g, i) => <a class:list={['gd card', { first: i === 0 }]} href={g.u}><strong>{g.t}</strong><span class="muted">{g.s}</span></a>)}
+    </div>
+  </div></section>
+</Base>
+<style>
+  .gd { display: grid; gap: var(--s2); color: var(--ink); text-decoration: none; min-height: 150px; align-content: end; transition: border-color var(--d-fast), transform var(--d-normal) var(--e-out); }
+  .gd:hover { border-color: var(--ink); transform: translateY(-2px); }
+  .gd strong { font-size: var(--t-lg); }
+  .gd.first { background: var(--ink); color: var(--bg); }
+  .gd.first .muted { color: inherit; opacity: 0.8; }
+</style>

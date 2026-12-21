@@ -1,0 +1,44 @@
+name: Materials Science and Engineering
+line: MS
+color: "#5b6573"
+order: 10
+areas: [engineering, science]
+offeredBy: Department of Chemical Engineering
+requirement: { courses: 5, units: 15 }
+pages: { about: 20, table: 20 }
+pitch: What things are made of, and how to make better ones.
+about: >-
+  Three core courses and sixteen electives, at least 15 units. An interdisciplinary field drawing
+  on physics, chemistry, engineering, mathematics and biology: nanomaterials, high-temperature
+  and lightweight materials, and sustainable biomaterials.
+core:
+  - [CHE F243, ME F213]
+  - [MST F331]
+  - [MST F332]
+electives:
+  - [BITS F416]
+  - [CHE F433]
+  - [CHEM F223]
+  - [CHEM F326]
+  - [CHEM F336]
+  - [ME F452]
+  - [MST F333]
+  - [MST F334]
+  - [MST F335]
+  - [MST F336]
+  - [MST F337]
+  - [MST F338]
+  - [MST F339]
+  - [PHY F379]
+  - [PHY F414]
+  - [PHY F416]
+discrepancies:
+  - { text: "The first core course is either CHE F243 (3 units) or ME F213 (2 units). With ME F213 you will need an extra unit somewhere to reach 15.", page: 20 }
+forWho:
+  - Chemical, Mechanical, Physics and Chemistry students drawn to materials, nanotech or energy.
+skip:
+  - If lab-heavy, chemistry-flavoured courses are not your thing.
+careers:
+  industries: [Materials R&D, Semiconductors, Energy storage, Advanced manufacturing]
+  roles: [Materials engineer, Process engineer, R&D associate]
+  skills: [Materials characterisation, Processing, Nanomaterials, Polymers and alloys]

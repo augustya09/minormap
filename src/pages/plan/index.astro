@@ -1,0 +1,50 @@
+---
+import Base from '../../layouts/Base.astro';
+import Crumbs from '../../components/ui/Crumbs.astro';
+import Badge from '../../components/ui/Badge.astro';
+import Icon from '../../components/ui/Icon.astro';
+import { TOOLS } from '../../lib/nav';
+import { loadAll } from '../../lib/data';
+const { minors } = await loadAll();
+const icons = ['spark', 'check', 'list', 'plan', 'flag', 'calendar', 'book'];
+---
+<Base title="Plan" description="Tools to choose, check and plan a BITS minor: matchmaker, fit checker, comparison, semester planner, progress tracker and GPA.">
+  <section class="band"><div class="wrap">
+    <Crumbs items={[['Home', '/'], ['Plan']]} />
+    <h1>Plan</h1>
+    <p class="lede">Choose a minor, check what it costs you, lay it out over your semesters and track it to the end. Everything you enter stays on this device.</p>
+    <div class="sl" id="sl" hidden>
+      <h2 class="h3">Your shortlist</h2>
+      <ul class="row sl-l">{minors.map((m) => <li data-sl={m.id} hidden><a class="chip" href={`/minors/${m.id}/`}><Badge color={m.color} line={m.line} />{m.name}</a></li>)}</ul>
+      <a class="btn small" id="sl-cmp" href="/plan/compare/">Compare your shortlist</a>
+    </div>
+    <ol class="steps">
+      {TOOLS.map((t, i) => (
+        <li><a href={t.u} class="step card"><span class="step-n">{String(i + 1).padStart(2, '0')}</span><span class="step-i"><Icon name={icons[i]} /></span><strong>{t.t}</strong><span class="muted">{t.s}</span></a></li>
+      ))}
+    </ol>
+  </div></section>
+</Base>
+<style>
+  .sl { margin: var(--s6) 0; padding: var(--s5); border: 2px solid var(--ink); border-radius: var(--r2); }
+  .sl-l { list-style: none; padding: 0; }
+  .sl-l li { margin: 0; }
+  .sl-l .chip { padding-left: 6px; }
+  .steps { list-style: none; padding: 0; margin: var(--s6) 0 0; display: grid; gap: var(--s4); grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
+  .steps li { margin: 0; }
+  .step { display: grid; gap: var(--s2); height: 100%; color: var(--ink); text-decoration: none; position: relative; transition: border-color var(--d-fast), transform var(--d-normal) var(--e-out); }
+  .step:hover { border-color: var(--ink); transform: translateY(-2px); }
+  .step strong { font-size: var(--t-lg); }
+  .step-n { position: absolute; top: var(--s4); right: var(--s5); font: 500 var(--t-xs) var(--f-mono); color: var(--ink-2); }
+  .step-i { width: 44px; height: 44px; display: grid; place-items: center; border-radius: var(--r1); background: var(--bg-2); }
+</style>
+<script>
+  let ids: string[] = [];
+  try { ids = JSON.parse(localStorage.getItem('mm:shortlist') || '[]'); } catch {}
+  if (ids.length) {
+    document.getElementById('sl')!.hidden = false;
+    ids.forEach((id) => { const li = document.querySelector<HTMLElement>(`[data-sl="${id}"]`); if (li) li.hidden = false; });
+    const a = document.getElementById('sl-cmp') as HTMLAnchorElement;
+    a.href = a.getAttribute('href') + (a.getAttribute('href')!.endsWith('/') && document.documentElement.dataset.ix === '1' ? 'index.html' : '') + '#' + ids.slice(0, 3).join('--');
+  }
+</script>

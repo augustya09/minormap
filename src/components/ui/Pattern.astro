@@ -1,0 +1,10 @@
+---
+import { patternSVG } from '../../lib/pattern';
+interface Props { seed: string; color: string; class?: string }
+const { seed, color, class: cls } = Astro.props;
+---
+<div class:list={['pattern', cls]} set:html={patternSVG(seed, color)} aria-hidden="true" />
+<style>
+  .pattern { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+  .pattern :global(svg) { width: 100%; height: 100%; display: block; }
+</style>

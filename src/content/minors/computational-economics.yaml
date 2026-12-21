@@ -1,0 +1,37 @@
+name: Computational Economics
+line: CE
+color: "#6d3df2"
+order: 2
+areas: [business, computing, maths]
+requirement: { courses: 5, units: 15 }
+pages: { about: 11, table: 11 }
+pitch: Economics, done with data and code.
+about: >-
+  Three core courses and seven electives, at least 15 units. It joins economics, mathematics
+  and computer science: computational methods, econometrics and microeconomics at the core, with
+  electives in game theory, machine learning and data science. The handbook calls it good
+  preparation for graduate study in economics or the decision sciences.
+core:
+  - [ECON F215]
+  - [ECON F241]
+  - [ECON F242]
+electives:
+  - [BITS F314]
+  - [BITS F464]
+  - [CS F320]
+  - [ECON F342]
+  - [ECON F419]
+  - [ECON F420]
+  - [MATH F424]
+notes:
+  - { text: "One of four recently introduced minors; it had more than twenty students.", page: 6 }
+  - { text: "Described as good preparation for graduate study in economics or decision sciences.", page: 11 }
+forWho:
+  - Students who like economics but want the maths and code behind it.
+  - Anyone aiming at economics or decision-science graduate programmes.
+skip:
+  - If statistics and mathematical models are not your thing. Econometrics sits at the core.
+careers:
+  industries: [Economic consulting, Fintech and quant, Policy research, Tech (pricing and marketplaces)]
+  roles: [Economic analyst, Data or quant analyst, Research associate]
+  skills: [Econometrics, Microeconomic theory, Computational methods, Machine-learning basics]

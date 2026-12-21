@@ -1,0 +1,21 @@
+---
+import Base from '../layouts/Base.astro';
+import Crumbs from '../components/ui/Crumbs.astro';
+---
+<Base title="About" description="What MinorMap is, who it's for, where the information comes from and what it does with your data (nothing).">
+  <section class="band"><div class="wrap prose">
+    <Crumbs items={[['Home', '/'], ['About']]} />
+    <h1>About MinorMap</h1>
+    <p class="lede">An unofficial, student-run guide to the minor programmes at BITS Pilani. Not affiliated with or endorsed by BITS.</p>
+    <h2>Why it exists</h2>
+    <p>The information about minors is spread across a PDF handbook, notices and word of mouth. MinorMap puts it in one place and does the arithmetic for you: what a minor needs, what your degree already covers, how it fits into your semesters.</p>
+    <h2 id="our-take">Facts and our take</h2>
+    <p>Every fact from the handbook carries a green-dot chip with its page number. Anything we wrote ourselves, such as one-line course summaries, “good fit if” notes, career ideas and the matchmaker's scoring, carries an amber-dot chip. When the handbook contradicts itself or leaves something out, we say so on the page instead of guessing.</p>
+    <h2>Your data</h2>
+    <p>There are no accounts, no analytics and no trackers. Your ticks, plans, grades and shortlist are saved in your browser's local storage on this device and never leave it. Clearing your browser data removes them.</p>
+    <h2>How it's built</h2>
+    <p>A static site: plain HTML pages, a little JavaScript for the tools, and a set of data files checked at build time, so a typo in a course code stops the site from building rather than reaching you. It works without JavaScript for reading, and offline once you've visited (where the browser allows it).</p>
+    <h2>Always check</h2>
+    <p>This site is a guide. Rules, fees, courses and dates change. Confirm anything important with AUGSD before you register.</p>
+  </div></section>
+</Base>

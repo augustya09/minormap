@@ -1,0 +1,38 @@
+name: Aeronautics
+line: AE
+color: "#1d5cff"
+order: 1
+areas: [engineering]
+requirement: { courses: 6, units: 18 }
+pages: { about: 10, table: 10 }
+pitch: How things fly, from wings and engines to rockets.
+about: >-
+  Three core courses plus a pool of ten electives, with at least 18 units in total.
+  It covers aerodynamics (how air interacts with moving bodies), propulsion (the power systems
+  that produce thrust), aircraft structures and flight mechanics, and carries the same ideas
+  out to rockets and spacecraft.
+core:
+  - [AN F311]
+  - [AN F312]
+  - [AN F313]
+electives:
+  - [AN F314]
+  - [AN F315]
+  - [ME F415]
+  - [ME F418]
+  - [ME F452]
+  - [ME F482]
+  - [ME F485]
+  - [EEE F242]
+  - [EEE F417]
+  - [ME F376]
+forWho:
+  - Mechanical, EEE and ENI students drawn to aircraft, drones, rockets or spacecraft.
+  - Anyone who wants the physics of flight on paper, not just as a hobby.
+skip:
+  - If your later semesters are already packed. This minor needs 6 courses, one more than most.
+  - If you mainly want a software-job boost. It is a deep engineering specialisation.
+careers:
+  industries: [Aerospace and defence, Space and launch vehicles, Drones and UAVs, Automotive aerodynamics]
+  roles: [Aerodynamics or CFD analyst, Propulsion engineer, Flight controls engineer, Structures and composites engineer]
+  skills: [Aerodynamics, Propulsion, Flight mechanics and control, Numerical methods for fluids]

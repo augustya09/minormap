@@ -1,0 +1,38 @@
+---
+import Base from '../../layouts/Base.astro';
+import Crumbs from '../../components/ui/Crumbs.astro';
+import Src from '../../components/ui/Src.astro';
+import Deadline from '../../components/ui/Deadline.astro';
+const steps = [
+  { when: '1st and 2nd year', h: 'Explore', p: 'Look at minors, take an elective or two that interest you, and plan around prerequisites.', page: 6, src: 'Dean, AUGSD interview: “Plan for prerequisites when pursuing a minor.”' },
+  { when: 'End of 2nd year', h: 'Declare', p: 'Declare the specific minor you want. A fee is charged. Popular minors may use CGPA cut-offs.', page: 5 },
+  { when: '3rd and 4th year', h: 'Take the courses', p: 'Students pursuing a minor get priority registration for the courses it requires (from the Physics section).', page: 25 },
+  { when: 'When you finish the courses', h: 'Apply', p: 'Apply for the minor certificate once you have met every requirement, including a GPA of 4.5 or more in the minor courses.', page: 5 },
+  { when: 'With your degree', h: 'Certificate', p: 'If your application is verified, the minor certificate is issued separately, only when you complete your degree.', page: 5 },
+];
+---
+<Base title="Deadlines and process" description="When you declare a BITS minor and what happens after, step by step, with a countdown you can set.">
+  <section class="band"><div class="wrap">
+    <Crumbs items={[['Home', '/'], ['Guides', '/guides/'], ['Deadlines']]} />
+    <h1>Deadlines and process</h1>
+    <p class="lede">The handbook gives the order of things but no dates. Dates come in AUGSD notices each year.</p>
+    <div class="dl-grid">
+      <ol class="tl">
+        {steps.map((s) => (
+          <li><p class="kicker">{s.when}</p><h2 class="h3">{s.h}</h2><p>{s.p}</p><Src page={s.page} /></li>
+        ))}
+      </ol>
+      <aside><h2 class="h3">Your countdown</h2><Deadline /></aside>
+    </div>
+  </div></section>
+</Base>
+<style>
+  .dl-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: var(--s7); margin-top: var(--s6); align-items: start; }
+  @media (max-width: 860px) { .dl-grid { grid-template-columns: 1fr; } }
+  .tl { list-style: none; padding: 0; margin: 0; position: relative; }
+  .tl::before { content: ''; position: absolute; left: 13px; top: 10px; bottom: 10px; width: var(--line-w); background: var(--ink); border-radius: 99px; }
+  .tl li { position: relative; padding: 0 0 var(--s6) 56px; margin: 0; }
+  .tl li::before { content: ''; position: absolute; left: 0; top: 4px; width: 36px; height: 36px; border-radius: 50%; background: var(--bg); border: 7px solid var(--ink); box-sizing: border-box; }
+  .tl h2 { margin-bottom: var(--s2); }
+  aside { position: sticky; top: 90px; }
+</style>

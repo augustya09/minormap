@@ -1,0 +1,77 @@
+// Semester planner: pure functions. Places minor courses into semesters, respecting the semester you're away
+// on PS-2, prerequisites, known offering patterns (odd/even), and how many minor units you want per semester.
+
+export type Sem = { id: string; label: string; parity: 'odd' | 'even' | 'summer'; locked?: boolean };
+export type PlanCourse = { code: string; u: number; offered?: 'odd' | 'even'; requires?: string[] };
+export type Placement = Record<string, string | null>; // course code -> semester id (null = unplanned)
+export type Warning = { code?: string; sem?: string; level: 'info' | 'warn' | 'error'; text: string };
+
+export type PlanOptions = { years: 4 | 5; ps2: string | null; from: string; summers: boolean };
+
+/** Semesters from `from` to graduation. Minor courses usually start in 2nd year. */
+export function semesters({ years, ps2, from, summers }: PlanOptions): Sem[] {
+  const all: Sem[] = [];
+  for (let y = 1; y <= years; y++) {
+    all.push({ id: `${y}-1`, label: `${y}-1`, parity: 'odd' }, { id: `${y}-2`, label: `${y}-2`, parity: 'even' });
+    if (summers && y < years) all.push({ id: `st${y}`, label: `Summer ${y}`, parity: 'summer' });
+  }
+  const start = Math.max(0, all.findIndex((s) => s.id === from));
+  return all.slice(start).map((s) => (s.id === ps2 ? { ...s, locked: true } : s));
+}
+
+const unitsIn = (sem: string, placement: Placement, byCode: Map<string, PlanCourse>) =>
+  Object.entries(placement).filter(([, s]) => s === sem).reduce((a, [c]) => a + (byCode.get(c)?.u ?? 0), 0);
+
+/** Greedy auto-plan: the most constrained courses go first, each into the earliest semester that works. */
+export function autoPlan(courses: PlanCourse[], sems: Sem[], cap: number, pinned: Placement = {}): Placement {
+  const byCode = new Map(courses.map((c) => [c.code, c]));
+  const order = (c: PlanCourse) => (c.offered ? 0 : 1) * 10 + (c.requires?.length ? 0 : 1);
+  const depth = (c: PlanCourse, seen = new Set<string>()): number =>
+    seen.has(c.code) ? 0 : 1 + Math.max(0, ...(c.requires ?? []).map((r) => (byCode.get(r) ? depth(byCode.get(r)!, new Set([...seen, c.code])) : 0)));
+  const queue = [...courses].sort((a, b) => depth(a) - depth(b) || order(a) - order(b) || a.code.localeCompare(b.code));
+  const plan: Placement = {};
+  for (const c of courses) plan[c.code] = pinned[c.code] ?? null;
+  const idx = (id: string | null) => (id ? sems.findIndex((s) => s.id === id) : -1);
+  for (const c of queue) {
+    if (plan[c.code]) continue;
+    const after = Math.max(-1, ...(c.requires ?? []).map((r) => idx(plan[r] ?? null)));
+    const ok = (s: Sem, i: number, respectCap: boolean) =>
+      i > after && !s.locked && s.parity !== 'summer' && (!c.offered || s.parity === c.offered) &&
+      (!respectCap || unitsIn(s.id, plan, byCode) + c.u <= cap);
+    let i = sems.findIndex((s, j) => ok(s, j, true));
+    if (i < 0) i = sems.findIndex((s, j) => ok(s, j, false));
+    plan[c.code] = i >= 0 ? sems[i].id : null;
+  }
+  return plan;
+}
+
+/** Everything a student should know about a plan, worst first. */
+export function check(courses: PlanCourse[], sems: Sem[], cap: number, plan: Placement): Warning[] {
+  const byCode = new Map(courses.map((c) => [c.code, c]));
+  const idx = (id: string | null | undefined) => (id ? sems.findIndex((s) => s.id === id) : -1);
+  const w: Warning[] = [];
+  for (const c of courses) {
+    const s = plan[c.code];
+    if (!s) { w.push({ code: c.code, level: 'error', text: `${c.code} isn't placed in any semester yet.` }); continue; }
+    const sem = sems[idx(s)];
+    if (!sem) continue;
+    if (sem.locked) w.push({ code: c.code, sem: s, level: 'error', text: `${c.code} is in ${sem.label}, the semester you're away on PS-2.` });
+    if (c.offered && sem.parity !== 'summer' && sem.parity !== c.offered)
+      w.push({ code: c.code, sem: s, level: 'error', text: `${c.code} has been offered only in ${c.offered} semesters, but it's in ${sem.label}.` });
+    if (sem.parity === 'summer') w.push({ code: c.code, sem: s, level: 'warn', text: `${c.code} is in a summer term. Not every course runs in summer, so check before counting on it.` });
+    for (const r of c.requires ?? []) {
+      const ri = idx(plan[r]);
+      if (byCode.has(r) && (ri < 0 || ri >= idx(s))) w.push({ code: c.code, sem: s, level: 'error', text: `${c.code} needs ${r} first, so place ${r} in an earlier semester.` });
+    }
+  }
+  for (const s of sems) {
+    const u = unitsIn(s.id, plan, byCode);
+    if (u > cap) w.push({ sem: s.id, level: 'warn', text: `${s.label} has ${u} minor units, more than the ${cap} you said you're comfortable with.` });
+  }
+  return w.sort((a, b) => ['error', 'warn', 'info'].indexOf(a.level) - ['error', 'warn', 'info'].indexOf(b.level));
+}
+
+export const unitsBySem = (courses: PlanCourse[], sems: Sem[], plan: Placement) => {
+  const byCode = new Map(courses.map((c) => [c.code, c]));
+  return Object.fromEntries(sems.map((s) => [s.id, unitsIn(s.id, plan, byCode)]));
+};

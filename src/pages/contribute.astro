@@ -1,0 +1,28 @@
+---
+import Base from '../layouts/Base.astro';
+import Crumbs from '../components/ui/Crumbs.astro';
+import Report from '../components/ui/Report.astro';
+const wants = [
+  ['Timetables from past semesters', 'So we can show which semester each course runs in.'],
+  ['Your branch\u2019s compulsory course list', 'So the fit checker can tick your courses for you.'],
+  ['Prerequisites you ran into', 'Especially ones that caught you out.'],
+  ['Two paragraphs on a minor you took', 'What it was really like. We\u2019ll ask before publishing and you can stay anonymous.'],
+  ['Links to good notes and playlists', 'We link to resources; we don\u2019t copy them.'],
+  ['Corrections', 'Anything wrong, out of date or unclear.'],
+];
+---
+<Base title="Contribute" description="Help improve MinorMap: share timetables, prerequisites, course lists and corrections.">
+  <section class="band"><div class="wrap">
+    <Crumbs items={[['Home', '/'], ['Contribute']]} />
+    <h1>Help the next batch</h1>
+    <p class="lede">Most of what's missing here is stuff seniors know and the handbook doesn't say. This is what would help most.</p>
+    <ul class="wants">{wants.map(([h, p]) => <li class="card"><strong>{h}</strong><span class="muted">{p}</span></li>)}</ul>
+    <div class="note" style="margin-top:var(--s6)"><div>There's no public inbox or repository for MinorMap yet. Until there is, use “Report something wrong” on any page: it writes a report you can copy and send to whoever runs this site.</div></div>
+    <div style="margin-top:var(--s5)"><Report what="General" /></div>
+  </div></section>
+</Base>
+<style>
+  .wants { list-style: none; padding: 0; margin: var(--s6) 0 0; display: grid; gap: var(--s4); grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+  .wants li { margin: 0; display: grid; gap: var(--s2); }
+  .wants strong { font-size: var(--t-lg); }
+</style>

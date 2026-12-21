@@ -1,0 +1,17 @@
+---
+import Community from '../../../layouts/Community.astro';
+import Crumbs from '../../../components/ui/Crumbs.astro';
+import Loading from '../../../components/ui/Loading.astro';
+import Ratings from '../../../islands/community/Ratings';
+import { lite } from '../../../lib/lite';
+import { MIN_RATINGS } from '../../../lib/config';
+const { minors, courses } = await lite();
+---
+<Community title="Difficulty Index" description="How hard, how much work and how fairly graded each BITS Pilani minor and course is, rated by students who took them." here="ratings">
+  <section class="band tight"><div class="wrap">
+    <Crumbs items={[['Home', '/'], ['Community', '/community/'], ['Difficulty Index']]} />
+    <h1>Difficulty Index</h1>
+    <p class="lede">Every minor and course, rated by the students who took them: difficulty, workload, grading and how useful it turned out. A score appears once {MIN_RATINGS} people have rated it.</p>
+    <Ratings client:only="preact" minors={minors} courses={courses.map(({ code, title }) => ({ code, title }))}><Loading slot="fallback" what="index" /></Ratings>
+  </div></section>
+</Community>

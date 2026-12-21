@@ -1,0 +1,12 @@
+---
+import Community from '../../../layouts/Community.astro';
+import Loading from '../../../components/ui/Loading.astro';
+import Thread from '../../../islands/community/Thread';
+import { lite } from '../../../lib/lite';
+const { minors } = await lite();
+---
+<Community title="Thread" description="A question or discussion from the MinorMap community." here="feed">
+  <section class="band tight"><div class="wrap">
+    <Thread client:only="preact" minors={minors}><Loading slot="fallback" what="thread" /></Thread>
+  </div></section>
+</Community>

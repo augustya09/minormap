@@ -1,0 +1,34 @@
+---
+import Base from '../../layouts/Base.astro';
+import Crumbs from '../../components/ui/Crumbs.astro';
+import Loading from '../../components/ui/Loading.astro';
+import Gpa from '../../islands/Gpa';
+import { loadAll } from '../../lib/data';
+import { toCard } from '../../lib/cards';
+const { minors, courses } = await loadAll();
+const titles = Object.fromEntries(courses.map((c) => [c.code, c.title]));
+---
+<Base title="CGPA and minor GPA" description="Check your minor GPA against the 4.5 minimum, see what you need in the courses left, and work out your CGPA.">
+  <section class="band tight"><div class="wrap">
+    <Crumbs items={[['Home', '/'], ['Plan', '/plan/'], ['GPA']]} />
+    <h1>Am I above 4.5?</h1>
+    <p class="lede">Your minor GPA, what you need in the courses that are left, and a quick CGPA calculator.</p>
+    <Gpa client:only="preact" minors={minors.map(toCard)} titles={titles}><Loading slot="fallback" what="calculator" /></Gpa>
+  </div></section>
+</Base>
+<style is:global>
+  .gp { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s5); margin-top: var(--s5); align-items: start; }
+  @media (max-width: 900px) { .gp { grid-template-columns: 1fr; } }
+  .gp-c { display: grid; gap: var(--s4); }
+  .gp-c h2 { margin: 0; }
+  .gp-list { list-style: none; padding: 0; margin: 0; max-height: 380px; overflow-y: auto; border-block: 1px solid var(--rule); }
+  .gp-list li { display: flex; justify-content: space-between; gap: var(--s3); align-items: center; padding: var(--s2) 0; border-bottom: 1px solid var(--rule); margin: 0; font-size: var(--t-sm); }
+  .gp-list select { width: auto; min-height: 36px; }
+  .gp-big { font: 800 3rem/1 var(--f-sans); letter-spacing: -0.03em; margin: 0 0 var(--s2); }
+  .gp-target { display: flex; flex-wrap: wrap; gap: var(--s3); align-items: center; padding: var(--s3); background: var(--bg-2); border-radius: var(--r1); }
+  .gp-target input { width: 90px; }
+  .gp-t td { padding: var(--s1); border: 0; }
+  .gp-t input[type='number'] { width: 80px; }
+  .gp-prev, .gp-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s4); }
+  .gp-note { grid-column: 1 / -1; }
+</style>

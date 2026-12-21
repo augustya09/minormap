@@ -1,0 +1,37 @@
+name: Water and Sanitation
+line: WS
+color: "#0a78c2"
+order: 16
+areas: [engineering, science]
+requirement: { courses: 5, units: 15 }
+pages: { about: 31, table: 31 }
+pitch: Clean water and safe sanitation, as an engineering problem.
+about: >-
+  Two core courses and six electives, 15 units. Built around Sustainable Development Goal 6
+  (clean water and sanitation): water treatment, transport and distribution, treatment
+  technologies, project finance, policy and the software used in the field.
+core:
+  - [BIO F216]
+  - [BIO F217]
+electives:
+  - [BIO F266]
+  - [SAN G511]
+  - [SAN G512]
+  - [SAN G513]
+  - [SAN G514]
+  - [SAN G515]
+notes:
+  - { text: "Described as one of the least popular minors.", page: 7 }
+  - { text: "Introduced about two years before the handbook was written, and offered every year since.", page: 32 }
+  - { text: "Institutes such as the Ahmedabad Global Sanitation Graduate School want more graduates in this area and offer substantial financial aid.", page: 7 }
+discrepancies:
+  - { text: "SAN G513, G514 and G515 are marked \"5*\" units with no explanation of the asterisk.", page: 31 }
+  - { text: "The SAN G5xx courses are higher-degree courses. Check that first-degree students can register for them on your campus.", page: 31 }
+forWho:
+  - Civil, Chemical and Biology students who care about public health, environment or development work.
+skip:
+  - If you need a big, busy peer group. It is one of the least chosen minors.
+careers:
+  industries: [WASH (water, sanitation and hygiene) programmes, Environmental consulting, Government missions, International development]
+  roles: [WASH programme officer, Environmental engineer, Sanitation consultant]
+  skills: [Water treatment, Solid waste management, Sanitation technology, Project finance]

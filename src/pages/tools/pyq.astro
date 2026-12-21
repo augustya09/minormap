@@ -1,0 +1,28 @@
+---
+import Base from '../../layouts/Base.astro';
+import Crumbs from '../../components/ui/Crumbs.astro';
+import Loading from '../../components/ui/Loading.astro';
+import Pyq from '../../islands/Pyq';
+---
+<Base title="Past-paper analyser" description="Paste old question papers and see which topics keep coming up. Runs entirely in your browser.">
+  <section class="band tight"><div class="wrap">
+    <Crumbs items={[['Home', '/'], ['Plan', '/plan/'], ['Past papers']]} />
+    <h1>What keeps coming up?</h1>
+    <p class="lede">Paste two or more past papers for the same course. We count the topics that repeat across papers, so you know where to start revising.</p>
+    <Pyq client:only="preact"><Loading slot="fallback" what="analyser" /></Pyq>
+  </div></section>
+</Base>
+<style is:global>
+  .pq { display: grid; gap: var(--s4); margin-top: var(--s5); }
+  .pq-in { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: var(--s4); }
+  .pq-in input[type='file'] { font-size: var(--t-sm); }
+  .pq-out { margin-top: var(--s5); }
+  .pq-bars { list-style: none; padding: 0; display: grid; gap: var(--s2); }
+  .pq-bars li { display: grid; grid-template-columns: minmax(0, 14em) minmax(0, 1fr) 9em; gap: var(--s3); align-items: center; margin: 0; }
+  .pq-t { font-weight: 700; }
+  .pq-bar { height: 12px; background: var(--bg-2); border-radius: 99px; overflow: hidden; }
+  .pq-bar i { display: block; height: 100%; background: var(--ink); border-radius: 99px; }
+  @media (max-width: 600px) { .pq-bars li { grid-template-columns: 1fr auto; } .pq-bar { grid-column: 1 / -1; grid-row: 2; } }
+  .pills { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s2); }
+  .pills li { margin: 0; padding: var(--s2) var(--s4); background: var(--bg-2); border-radius: var(--pill); font-size: var(--t-sm); }
+</style>

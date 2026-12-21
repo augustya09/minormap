@@ -1,0 +1,58 @@
+# Institute-wide rules for every minor, as printed in the minors handbook (Dec 2022).
+- id: structure
+  title: What every minor is made of
+  page: 4
+  text: >-
+    Each minor has core courses and electives. Core: at most 4 courses and at most 12 units.
+    Electives: at least 2 courses and at least 6 units. Total: at least 5 courses and at least
+    15 units. Some minors ask for more (for example 6 courses and 18 units).
+- id: project
+  title: Only one project or seminar course counts
+  page: 4
+  text: >-
+    Elective pools can include project or seminar courses, but you can use at most one of them
+    towards a minor.
+- id: overlap
+  title: At most 2 courses (6 units) can overlap with your degree
+  page: 4
+  text: >-
+    At most 2 courses, and at most 6 units, of the minor's requirement can be met by courses that
+    are compulsory for your degree: general institutional requirements (not the humanities
+    requirement) or your discipline's core courses.
+- id: no-double
+  title: One course, one minor
+  page: 4
+  text: >-
+    No course can count towards two different minors, and no course can count towards two majors
+    and a minor at the same time.
+- id: gpa
+  title: Keep a GPA of at least 4.5 in your minor courses
+  page: 5
+  text: >-
+    When you finish the requirements, your cumulative GPA in the courses you apply to the minor
+    must be 4.5 or above (out of 10).
+- id: declare
+  title: Declare at the end of 2nd year
+  page: 5
+  text: >-
+    If you want a minor, you declare the specific minor at the end of your 2nd year. A fee is charged.
+- id: certificate
+  title: The certificate comes with your degree
+  page: 5
+  text: >-
+    Once you meet the requirements you apply for a minor certificate. If they are verified you get
+    a minor certificate, separate from your degree certificate, issued only when you complete your degree.
+- id: fee
+  title: "Fee: ₹26,000 in 2022–23, in two parts"
+  page: 3
+  text: >-
+    For AY 2022-23 the fee was ₹26,000 on top of semester fees, paid as ₹13,000 on admission and
+    ₹13,000 on completion. Fees are revised in later years. The handbook also says the certificate
+    fee is 6% of the semester tuition fee, and gives a 3% + 3% split for international students.
+  caveat: The handbook gives two ways of computing the fee, and both date from 2022-23. Check the current amount with AUGSD.
+- id: cutoffs
+  title: Popular minors may have CGPA cut-offs
+  page: 8
+  text: >-
+    CGPA cut-offs are typically used to stop a department being overcrowded. The handbook gives
+    no cut-off values.

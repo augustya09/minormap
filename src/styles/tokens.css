@@ -1,0 +1,54 @@
+/* Design tokens: Metro direction. White ground, a single typeface, line colours carry identity. */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#ffffff, #0e1116);
+  --bg-2: light-dark(#f4f5f7, #151a21);
+  --bg-3: light-dark(#e9ebef, #1d232c);
+  --ink: light-dark(#0e1116, #f2f4f7);
+  --ink-2: light-dark(#454c57, #aab3bf);
+  --rule: light-dark(#d9dde3, #2a313b);
+  --act: light-dark(#0a4fe0, #7ea6ff);        /* links, focus, primary actions */
+  --act-ink: light-dark(#ffffff, #0e1116);
+  --warn: light-dark(#8a5a00, #ffc861);
+  --warn-bg: light-dark(#fff4d6, #2b2210);
+  --err: light-dark(#b3160f, #ff8a80);
+  --err-bg: light-dark(#ffe8e6, #2c1514);
+  --ok: light-dark(#006b3f, #6ee0a6);
+  --ok-bg: light-dark(#e3f6ec, #0f2a1d);
+
+  --f-sans: 'Figtree Variable', 'Figtree', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --f-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+
+  /* type scale (fluid) */
+  --t-xs: 0.8125rem;   /* 13px floor */
+  --t-sm: 0.9375rem;
+  --t-md: 1.0625rem;   /* body 17px */
+  --t-lg: clamp(1.2rem, 1.05rem + 0.6vw, 1.45rem);
+  --t-xl: clamp(1.6rem, 1.2rem + 1.6vw, 2.4rem);
+  --t-2xl: clamp(2.1rem, 1.4rem + 3vw, 3.25rem);
+  --t-hero: clamp(2.6rem, 1.4rem + 5.6vw, 5.6rem);
+
+  /* spacing (4px base) */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 64px; --s9: 96px;
+  --gutter: max(5vw, 16px);
+  --measure: 68ch;
+  --wide: 1240px;
+
+  --r1: 6px; --r2: 12px; --r3: 20px; --pill: 999px;
+  --line-w: 10px;          /* metro line weight */
+  --shadow: 0 1px 2px light-dark(#0e111614, #00000066), 0 8px 24px light-dark(#0e11160f, #00000055);
+
+  /* motion tokens (motion-system) */
+  --d-instant: 50ms; --d-fast: 120ms; --d-normal: 200ms; --d-moderate: 300ms; --d-slow: 450ms;
+  --e-standard: cubic-bezier(0.2, 0, 0, 1);
+  --e-out: cubic-bezier(0, 0, 0.2, 1);
+  --e-in: cubic-bezier(0.3, 0, 1, 0.3);
+  --e-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+:root[data-theme='light'] { color-scheme: light; }
+:root[data-theme='dark'] { color-scheme: dark; }
+@media (prefers-reduced-motion: reduce) {
+  :root { --d-instant: 0ms; --d-fast: 0ms; --d-normal: 0ms; --d-moderate: 0ms; --d-slow: 0ms; }
+}
+/* Konami easter egg: Compre Mode */
+:root.compre { --bg: light-dark(#fff1f0, #1a0605); --act: light-dark(#b3160f, #ff8a80); --bg-2: light-dark(#ffe1de, #260b09); }

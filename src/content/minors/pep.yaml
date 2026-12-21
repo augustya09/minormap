@@ -1,0 +1,48 @@
+name: Philosophy, Economics and Politics
+line: PE
+color: "#9b3fc4"
+order: 11
+areas: [humanities, business]
+requirement: { courses: 6, units: 18 }
+pages: { about: 22, table: 22 }
+pitch: Think clearly about how society works.
+about: >-
+  Three core courses and twenty-one electives, at least 18 units. It introduces different ways of
+  understanding the social and human world, balancing the social sciences (economics, sociology,
+  politics) with philosophy, and builds critical thinking for national and international careers.
+core:
+  - [ECON F211]
+  - [GS F211]
+  - [HSS F235]
+electives:
+  - [BITS F385]
+  - [GS F231]
+  - [GS F234]
+  - [GS F243]
+  - [GS F312]
+  - [GS F313]
+  - [GS F332]
+  - [GS F333]
+  - [HSS F236]
+  - [HSS F315]
+  - [HSS F322]
+  - [HSS F331]
+  - [HSS F333]
+  - [HSS F343]
+  - [HSS F345]
+  - [HSS F346]
+  - [HSS F350]
+  - [HSS F353]
+  - [HSS F354]
+  - [HSS F355]
+  - [HSS F356]
+notes:
+  - { text: "Mentioned, with Public Policy, as help when preparing for the civil services.", page: 7 }
+forWho:
+  - Civil-services aspirants, and anyone heading towards policy, law or the social sciences.
+skip:
+  - If you cannot spare 6 courses.
+careers:
+  industries: [Civil services, Think tanks, Journalism, Development sector]
+  roles: [Policy analyst, Research associate, Public-sector consultant]
+  skills: [Political theory, Economics, Philosophy, Critical reasoning]

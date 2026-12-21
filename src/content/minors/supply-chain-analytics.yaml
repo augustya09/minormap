@@ -1,0 +1,34 @@
+name: Supply Chain Analytics
+line: SC
+color: "#5f9e0f"
+order: 15
+areas: [business, maths]
+requirement: { courses: 5, units: 15 }
+pages: { about: 30, table: 30 }
+pitch: Get the right thing to the right place, with data.
+about: >-
+  Three core courses and seven electives. It helps organisations make better, faster and
+  better-informed decisions, covering supply-chain management, supply-chain modelling and
+  empirical analysis.
+core:
+  - [BITS F455]
+  - [MF F319]
+  - [MF F422]
+electives:
+  - [ME F443]
+  - [MF F321]
+  - [MF F418]
+  - [MF F485]
+  - [MATH F212, ME F320, MF F320]
+  - [MATH F242]
+  - [MATH F353]
+notes:
+  - { text: "One of four recently introduced minors.", page: 6 }
+forWho:
+  - Students who like optimisation and operations, and want an analytics role in business.
+skip:
+  - If you would rather study markets and money than operations. Finance or Management may suit you better.
+careers:
+  industries: [Supply chain and logistics, E-commerce operations, Manufacturing, Consulting]
+  roles: [Supply chain analyst, Operations analyst, Procurement analyst]
+  skills: [Supply chain management, Optimisation and OR, Statistics, Lean manufacturing]

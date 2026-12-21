@@ -1,0 +1,23 @@
+- { id: minor, term: Minor, def: "A structured set of courses outside your degree (at least 5 courses and 15 units) that earns you a separate minor certificate." }
+- { id: major, term: Major, def: "Your degree discipline, for example B.E. Mechanical. Dual-degree students have two majors." }
+- { id: core, term: Core course, def: "A course a minor requires everyone to take. Some core slots let you choose between two equivalent codes." }
+- { id: elective, term: Elective, def: "A course you choose from a minor's elective pool. Every minor needs at least 2." }
+- { id: units, term: Units, def: "BITS's word for credits. A 3-unit course usually means about 3 hours of lectures a week." }
+- { id: lpu, term: L-P-U, def: "Lecture hours, Practical hours and Units for a course, as printed in course tables (for example 3-1-4)." }
+- { id: cdc, term: CDC, def: "Compulsory Disciplinary Course: a core course of your degree. Up to 2 of them (6 units) can also count for a minor." }
+- { id: gir, term: General institutional requirement, def: "Courses every BITS student takes regardless of branch. Except the humanities requirement, these can overlap with a minor." }
+- { id: opel, term: OPEL, def: "Open elective: a free-choice course from any department. Minor courses often use up your OPEL slots." }
+- { id: huel, term: HUEL, def: "Humanities elective, part of every student's degree. The humanities requirement cannot be used for minor overlap." }
+- { id: del, term: DEL, def: "Disciplinary elective: an elective within your own degree's department." }
+- { id: cgpa, term: CGPA, def: "Cumulative grade point average, out of 10. Minors need 4.5 or more in the minor's own courses." }
+- { id: compre, term: Compre, def: "The comprehensive (end-semester) exam. It usually carries the largest share of the grade." }
+- { id: midsem, term: Midsem, def: "The mid-semester exam." }
+- { id: ps1, term: PS-1, def: "Practice School 1: a summer industry stint, usually after 2nd year." }
+- { id: ps2, term: PS-2, def: "Practice School 2: a full semester at an organisation. You cannot take regular courses that semester, so plan your minor around it." }
+- { id: augsd, term: AUGSD, def: "Academic - Undergraduate Studies Division. It runs first-degree academics, including minors." }
+- { id: dual, term: Dual degree, def: "Studying for two first degrees (for example M.Sc. Economics with B.E. Computer Science), usually over five years." }
+- { id: summer, term: Summer term, def: "A short term in the summer break. Dual-degree students often finish minor courses here, but not every course is offered." }
+- { id: f-g-codes, term: F and G course codes, def: "F codes (like CS F320) are first-degree courses. G codes (like SAN G511) are usually higher-degree courses." }
+- { id: sop, term: SOP, LOP and DOP, def: "Study-, Lab- and Design-Oriented Projects: project courses done with a faculty member. A minor counts at most one project course." }
+- { id: certificate, term: Minor certificate, def: "A separate certificate you receive with your degree after your minor's requirements are verified." }
+- { id: interchange, term: Interchange, def: "On our map, a course that appears in more than one minor. It can still count for only one of them." }

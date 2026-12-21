@@ -1,0 +1,141 @@
+---
+import Base from '../../layouts/Base.astro';
+import Badge from '../../components/ui/Badge.astro';
+import Src from '../../components/ui/Src.astro';
+import Crumbs from '../../components/ui/Crumbs.astro';
+import Empty from '../../components/ui/Empty.astro';
+import Report from '../../components/ui/Report.astro';
+import Term from '../../components/ui/Term.astro';
+import { loadAll, slug, lpu } from '../../lib/data';
+import Reviews from '../../islands/community/Reviews';
+import Related from '../../islands/community/Related';
+import Links from '../../islands/community/Links';
+import '../../styles/community.css';
+
+export async function getStaticPaths() {
+  const { courses } = await loadAll();
+  return courses.map((c) => ({ params: { id: slug(c.code) }, props: { code: c.code } }));
+}
+const { byCode, roles, offered, prereqs, minors } = await loadAll();
+const c = byCode.get(Astro.props.code)!;
+const rs = roles.get(c.code)!;
+const off = offered.get(c.code);
+const pre = prereqs.get(c.code);
+const unlocks = [...prereqs.values()].filter((p) => p.requires.includes(c.code));
+const main = rs[0].minor;
+// Equivalent codes: other courses that sit in the same slot as alternatives.
+const alts = new Set<string>();
+for (const r of rs) for (const s of [...r.minor.coreSlots, ...r.minor.electiveSlots]) if (s.options.some((o) => o.code === c.code) && s.options.length > 1) s.options.forEach((o) => o.code !== c.code && alts.add(o.code));
+const pages = [...new Set(rs.map((r) => r.minor.pages.table))];
+const minorsLite = minors.map((m) => ({ id: m.id, name: m.name, line: m.line, color: m.color }));
+---
+<Base title={`${c.code} ${c.title}`} description={`${c.code} ${c.title} (${lpu(c)}) counts towards ${rs.map((r) => r.minor.name).join(', ')} at BITS Pilani.`} accent={main.color}>
+  <section class="band chero">
+    <div class="wrap">
+      <Crumbs items={[['Home', '/'], ['Courses', '/courses/'], [c.code]]} />
+      <p class="code">{c.code}</p>
+      <h1>{c.title}</h1>
+      <div class="row">
+        <span class="pill"><Term t="lpu">L-P-U</Term> <strong>{lpu(c)}</strong></span>
+        <span class="pill"><strong>{c.u}</strong> units</span>
+        {c.kind === 'project' && <span class="pill warn">Project or seminar: at most one counts per minor</span>}
+        {pages.map((p) => <Src page={p} />)}
+      </div>
+      {c.unitsNote && <div class="note" style="margin-top:var(--s4)"><div>{c.unitsNote}</div></div>}
+      {c.about && <p class="lede about">{c.about} <span class="src ours">Our one-line summary, based on the title</span></p>}
+      <div class="row" style="margin-top:var(--s5)">
+        <button class="btn small ghost" type="button" data-copy={c.code}>Copy course code</button>
+        <button class="btn small ghost" type="button" data-copy="url">Copy link</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="band alt" aria-labelledby="lines-h">
+    <div class="wrap">
+      <h2 id="lines-h">{rs.length > 1 ? `Counts towards ${rs.length} minors` : 'Counts towards one minor'}</h2>
+      {rs.length > 1 && <p class="muted">It's an interchange: useful if you're torn between these minors. Remember it can only count for one of them.</p>}
+      <ul class="lines">
+        {rs.map((r) => (
+          <li style={`--c:${r.minor.color}`}>
+            <a href={`/minors/${r.minor.id}/`}>
+              <Badge color={r.minor.color} line={r.minor.line} size="lg" />
+              <span><strong>{r.minor.name}</strong><span class="muted small">{r.role === 'core' ? 'Core course' : 'Elective'}{r.pool && ` · ${r.pool} pool`}</span></span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      {alts.size > 0 && <p>Same slot as <span>{[...alts].map((a, i) => <>{i > 0 && ', '}<a href={`/courses/${slug(a)}/`}><code>{a}</code> {byCode.get(a)!.title}</a></>)}</span>: any one of them fills it.</p>}
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="facts-h">
+    <div class="wrap grid" style="--min:300px">
+      <div>
+        <h2 id="facts-h" class="h3">Prerequisites</h2>
+        {pre ? <p>Needs {pre.requires.map((x) => <a href={`/courses/${slug(x)}/`}><code>{x}</code> {byCode.get(x)!.title}</a>)} first. {pre.note} <Src page={pre.page} /></p>
+          : <Empty title="Not recorded">The handbook doesn't list prerequisites for this course. AUGSD publishes a prerequisite list; check it before you plan.</Empty>}
+        {unlocks.length > 0 && <p>Opens up: {unlocks.map((u) => <a href={`/courses/${slug(u.course)}/`}><code>{u.course}</code> {byCode.get(u.course)!.title}</a>)}</p>}
+      </div>
+      <div>
+        <h2 class="h3">When it runs</h2>
+        {off ? <p>Usually in the <strong>{off.pattern}</strong> semester ({off.campus}). {off.note} <Src page={off.page} /></p>
+          : <Empty title="No offering history yet">Which semesters it has run in. Share an old timetable and we'll add it.</Empty>}
+      </div>
+    </div>
+  </section>
+
+  <section class="band alt" id="reviews" aria-labelledby="rv-h">
+    <div class="wrap">
+      <div class="section-head"><h2 id="rv-h">What students say</h2><span class="src ours">Ratings from students, not the handbook</span></div>
+      <Reviews client:visible kind="course" target={c.code} name={c.code} />
+    </div>
+  </section>
+
+  <section class="band" id="community" aria-labelledby="cq-h">
+    <div class="wrap two">
+      <div>
+        <h2 id="cq-h" class="h3">Questions about {c.code}</h2>
+        <Related client:visible course={c.code} name={c.code} minors={minorsLite} />
+      </div>
+      <div>
+        <h2 class="h3">Notes, papers and links</h2>
+        <Links client:visible code={c.code} />
+      </div>
+    </div>
+  </section>
+
+  <section class="band tight">
+    <div class="wrap two">
+      <form class="mylinks" id="mine" data-mylinks={`course:${c.code}`}>
+        <h2 class="h3">My links for {c.code}</h2>
+        <p class="muted small">Saved only on this device.</p>
+        <div class="field"><label for="ml-u">Link</label><input id="ml-u" type="url" name="u" placeholder="https://" required /></div>
+        <div class="field"><label for="ml-t">Label</label><input id="ml-t" type="text" name="t" placeholder="e.g. Lecture slides" /></div>
+        <button class="btn small">Add link</button>
+        <ul class="ml-list"></ul>
+      </form>
+      <div><Report what={`${c.code} ${c.title}`} /></div>
+    </div>
+  </section>
+</Base>
+<style>
+  .chero { border-top: 10px solid var(--accent); }
+  .code { font: 500 var(--t-lg) var(--f-mono); color: var(--ink-2); margin-bottom: var(--s2); }
+  h1 { font-size: var(--t-2xl); max-width: 22ch; }
+  .h3 { font-size: var(--t-lg); }
+  .about { margin-top: var(--s5); }
+  .about .src { margin-left: var(--s2); vertical-align: middle; }
+  .pill { display: inline-flex; gap: var(--s2); align-items: center; padding: var(--s2) var(--s4); background: var(--bg-2); border-radius: var(--pill); font-size: var(--t-sm); }
+  .pill.warn { background: var(--warn-bg); }
+  .lines { list-style: none; padding: 0; display: grid; gap: var(--s3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); margin: var(--s5) 0; }
+  .lines li { margin: 0; }
+  .lines a { display: flex; gap: var(--s4); align-items: center; padding: var(--s4); border-radius: var(--r2); background: var(--bg); border-left: 8px solid var(--c); color: var(--ink); text-decoration: none; }
+  .lines a:hover { box-shadow: var(--shadow); }
+  .lines a > span:last-child { display: grid; }
+  .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s7); align-items: start; }
+  @media (max-width: 760px) { .two { grid-template-columns: 1fr; } }
+  .mylinks { display: grid; gap: var(--s3); }
+  .mylinks h2 { margin: 0; }
+  .mylinks .btn { justify-self: start; }
+  .ml-list { list-style: none; padding: 0; display: grid; gap: var(--s2); }
+</style>

@@ -1,0 +1,24 @@
+---
+// A course with its code, title, L-P-U and the other lines it shares.
+import { loadAll, slug, lpu } from '../../lib/data';
+import Badge from './Badge.astro';
+interface Props { code: string; except?: string; compact?: boolean }
+const { code, except, compact } = Astro.props;
+const { byCode, roles } = await loadAll();
+const c = byCode.get(code)!;
+const shared = (roles.get(code) ?? []).filter((r) => r.minor.id !== except);
+---
+<span class="cl">
+  <a href={`/courses/${slug(code)}/`} class="cl-a"><code class="cl-code">{c.code}</code> <span class="cl-t">{c.title}</span></a>
+  {!compact && <span class="cl-u">{lpu(c)}{c.kind === 'project' && ' · project'}</span>}
+  {shared.length > 0 && <span class="cl-sh" title={`Also in ${shared.map((r) => r.minor.name).join(', ')}`}><span class="sr-only">Also in </span>{shared.map((r, i) => <a href={`/minors/${r.minor.id}/`} aria-label={r.minor.name}><Badge color={r.minor.color} line={r.minor.line} /></a>)}</span>}
+</span>
+<style>
+  .cl { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s3); }
+  .cl-a { color: var(--ink); text-decoration: none; font-weight: 600; }
+  .cl-a:hover .cl-t { text-decoration: underline; }
+  .cl-code { font-size: var(--t-xs); color: var(--ink-2); font-weight: 500; }
+  .cl-u { font: 500 var(--t-xs) var(--f-mono); color: var(--ink-2); }
+  .cl-sh { display: inline-flex; gap: 4px; font-size: 13px; }
+  .cl-sh a { text-decoration: none; }
+</style>

@@ -1,0 +1,45 @@
+name: Data Science
+line: DS
+color: "#f06400"
+order: 4
+areas: [computing, maths]
+requirement: { courses: 5, units: 15 }
+pages: { about: 13, table: 13 }
+pitch: Turn messy data into decisions, in any field.
+about: >-
+  Three core courses and a large elective pool, at least 15 units. It teaches the core skills of
+  a data scientist: applying mathematics, statistics and computer science to data from many
+  sources, so that you can produce insights that are meaningful and actionable in your own field.
+core:
+  - [BITS F464]
+  - [CS F320]
+  - [MATH F432]
+electives:
+  - [BITS F453]
+  - [BITS F454]
+  - [CS F317]
+  - [CS F407]
+  - [CS F415]
+  - [CS F425]
+  - [CS F426]
+  - [CS F429]
+  - [CS F432]
+  - [CS F433]
+  - [CS F469]
+  - [CS G519]
+  - [MATH F212]
+  - [MATH F353]
+  - [MATH F424]
+  - [MATH F471]
+notes:
+  - { text: "Among the frequently chosen minors.", page: 13 }
+discrepancies:
+  - { text: "The description says 14 electives, but the course table lists 16. We show all 16.", page: 13 }
+forWho:
+  - Students in any branch who want machine learning and statistics they can apply to their own field.
+skip:
+  - If probability and statistics feel shaky and you will not put time into them. The core assumes both.
+careers:
+  industries: [Analytics, AI and ML, Fintech, Research labs]
+  roles: [Data analyst, Data scientist, ML engineer, Quant researcher]
+  skills: [Machine learning, Statistics, Data wrangling, Optimisation]
