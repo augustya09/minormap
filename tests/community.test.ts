@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import handbook from '../src/generated/handbook.json';
 import { terms, batchLabel } from '../src/lib/community';
 
-// Must match the check constraint on mm.reviews.term.
+// Must match the rule in save_review, cloudflare/src/api.ts.
 const TERM = /^20\d\d-\d\d (Sem 1|Sem 2|Summer)$/;
 
 describe('review terms', () => {

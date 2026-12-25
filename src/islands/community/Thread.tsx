@@ -21,7 +21,7 @@ export default function Thread({ minors }: { minors: MinorLite[] }) {
     try { setT(await rpc<T | null>('get_thread', { p_id: id })); }
     catch (e: any) { setErr(e.message); }
   };
-  useEffect(() => { if (s.ready) load(); }, [s.ready, s.session?.user.id]);
+  useEffect(() => { if (s.ready) load(); }, [s.ready, s.me?.id]);
   useEffect(() => {
     if (!t) return;
     document.title = `${t.post.title} · MinorMap`;
@@ -215,7 +215,7 @@ function Composer({ post, s, done }: { post: Post; s: ReturnType<typeof useSessi
   const [busy, setBusy] = useState(false);
   useEffect(() => { try { body ? localStorage.setItem(key, body) : localStorage.removeItem(key); } catch {} }, [body]);
   if (!s.ready) return null;
-  if (!s.session) return (
+  if (!s.signedIn) return (
     <div class="reply-cta">
       <p><strong>{post.kind === 'question' ? 'Took this minor or course?' : 'Have something to add?'}</strong> Sign in with your BITS account to {post.kind === 'question' ? 'answer' : 'reply'}.</p>
       <button class="btn" type="button" onClick={() => openSignIn(post.kind === 'question' ? 'to answer' : 'to reply')}>Sign in to {post.kind === 'question' ? 'answer' : 'reply'}</button>

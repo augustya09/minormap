@@ -246,11 +246,11 @@ document.querySelectorAll<HTMLFormElement>('form[data-mylinks]').forEach((f) => 
     }
   };
   const cached = () => {
-    try { return store.get('mm-auth') ? JSON.parse(store.get('mm:me') || 'null') : null; } catch { return null; }
+    try { return /(?:^|;\s*)mm-in=[^;]/.test(document.cookie) ? JSON.parse(store.get('mm:me') || 'null') : null; } catch { return null; }
   };
   if (chip) {
     paint(cached());
     addEventListener('mm:session', (e) => paint((e as CustomEvent).detail));
-    addEventListener('storage', (e) => { if (e.key === 'mm:me' || e.key === 'mm-auth') paint(cached()); });
+    addEventListener('storage', (e) => { if (e.key === 'mm:me') paint(cached()); });
   }
 }

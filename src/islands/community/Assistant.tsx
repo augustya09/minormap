@@ -2,7 +2,6 @@
 // or from notes the student attaches. Streams from /api/assistant.
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { sb } from '../../lib/community';
 import { LIVE } from '../../lib/config';
 import { link, toast, copy } from '../util';
 import { useSession, Gate, Offline, I, inline } from './ui';
@@ -134,12 +133,12 @@ function Live() {
   );
   return (
     <Gate s={s} why="to ask the assistant" note="It's limited to BITS Pilani accounts so that it can stay free for students.">
-      <Chat token={s.session?.access_token || ''} />
+      <Chat />
     </Gate>
   );
 }
 
-function Chat({ token }: { token: string }) {
+function Chat() {
   const [mode, setMode] = useState<Mode>('handbook');
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [q, setQ] = useState('');
@@ -207,11 +206,9 @@ function Chat({ token }: { token: string }) {
     const later = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; paint(); }); };
 
     try {
-      let tok = token;
-      try { const { data } = await sb().auth.getSession(); tok = data.session?.access_token || token; } catch {}
       const res = await fetch('/api/assistant', {
         method: 'POST',
-        headers: { 'content-type': 'application/json', authorization: `Bearer ${tok}` },
+        headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ mode, messages: clean.map((m) => ({ role: m.role, text: m.text.replace(MARK, '') })), files: mode === 'notes' ? files.map(({ name, type, data }) => ({ name, type, data })) : [] }),
         signal: ac.signal,
       });

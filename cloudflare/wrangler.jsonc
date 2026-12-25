@@ -1,0 +1,18 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "minormap-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  // Settings added in the Cloudflare dashboard (the Google ones) stay when this is deployed.
+  "keep_vars": true,
+  "vars": { "SITE": "https://minormap.vercel.app" },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "minormap", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" }
+  ],
+  // 03:23 in the morning in India: clear out old rows.
+  "triggers": { "crons": ["53 21 * * *"] },
+  // Keep errors, but not a log of every visit: addresses can carry sign-in codes.
+  "observability": { "enabled": true, "logs": { "invocation_logs": false } }
+}

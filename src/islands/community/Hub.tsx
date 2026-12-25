@@ -49,7 +49,7 @@ export default function Hub({ minors }: { minors: MinorLite[] }) {
     catch (e: any) { if (mine === turn.current) setErr(e.message); }
   };
   // Wait until we know who is asking, so the list loads once and with the right marks on it.
-  useEffect(() => { if (s.ready) load(); }, [kind, minor, sort, q, s.ready, s.session?.user.id]);
+  useEffect(() => { if (s.ready) load(); }, [kind, minor, sort, q, s.ready, s.me?.id]);
   useEffect(() => {
     rpc<Info>('community_info').then(setInfo).catch(() => setInfo('error'));
     rpc<Leader[]>('leaderboard', { p_days: 30, p_limit: 5 }).then(setLeaders).catch(() => setLeaders('error'));
@@ -67,7 +67,7 @@ export default function Hub({ minors }: { minors: MinorLite[] }) {
     finally { if (mine === turn.current) setMore(false); }
   };
   const newHref = link(`/community/new/?kind=${kind || 'question'}${minor ? `&minor=${minor}` : ''}`);
-  const compose = (e: MouseEvent) => { if (s.ready && !s.session) { e.preventDefault(); openSignIn(`to ${(KINDS[kind || 'question'].verb).toLowerCase()}`); } };
+  const compose = (e: MouseEvent) => { if (s.ready && !s.signedIn) { e.preventDefault(); openSignIn(`to ${(KINDS[kind || 'question'].verb).toLowerCase()}`); } };
 
   return (
     <div class="hub">

@@ -6,7 +6,7 @@ import { Rich } from '../../../islands/community/ui';
 import type { Post, Reply } from '../../../lib/community';
 import { KINDS } from '../../../lib/community';
 import { LIVE } from '../../../lib/config';
-import { publicRpc } from '../../../lib/server';
+import { serverRpc } from '../../../lib/server';
 import { lite } from '../../../lib/lite';
 
 // On the live site this page is drawn by the server (integrations/minormap.mjs), as a visitor who isn't signed in would
@@ -20,7 +20,7 @@ const id = LIVE ? Number(Astro.url.searchParams.get('id')) : 0;
 if (LIVE) {
   if (!Number.isSafeInteger(id) || id <= 0) missing = true;
   else {
-    try { t = await publicRpc<T | null>('get_thread', { p_id: id }); missing = !t; }
+    try { t = await serverRpc<T | null>('get_thread', { p_id: id }); missing = !t; }
     catch (e: any) { console.error('thread page', e?.message); } // the island will try again and say so
   }
   // Short, shared caching: a popular link doesn't ask the database every time.

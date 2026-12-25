@@ -1,12 +1,11 @@
 // The handbook assistant. Runs on the server (Vercel function), never in the static export.
-// 1. The caller sends their Supabase session token; the quota RPC checks it and counts the question.
+// 1. The caller's session cookies go to the database's API, which checks them and counts the question.
 // 2. The question goes to Claude with the handbook (or the caller's own notes) attached, citations on.
 // 3. The answer streams back as newline-delimited JSON: text, citations, and a final "done" line.
 import type { APIRoute } from 'astro';
 import Anthropic from '@anthropic-ai/sdk';
-import { createClient } from '@supabase/supabase-js';
 import handbook from '../generated/handbook.json';
-import { SUPABASE_URL, SUPABASE_KEY } from '../lib/config';
+import { serverRpc, sessionOf } from '../lib/server';
 
 export const prerender = false;
 
@@ -40,7 +39,7 @@ const json = (status: number, body: object) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
 
 function friendlyDb(msg: string): [number, string] {
-  if (msg.includes('MM_AUTH') || /JWT|jwt|token/.test(msg)) return [401, 'Please sign in again to use the assistant.'];
+  if (msg.includes('MM_AUTH')) return [401, 'Please sign in again to use the assistant.'];
   if (msg.includes('MM_BANNED')) return [403, 'Your account is suspended, so the assistant is unavailable.'];
   if (msg.includes('MM_LIMIT')) return [429, msg.replace(/^.*MM_LIMIT:\s*/, '').replace(/daily limit/, 'Daily question limit')];
   return [503, 'The assistant is unavailable right now. Please try again in a minute.'];
@@ -51,8 +50,10 @@ export const POST: APIRoute = async ({ request }) => {
   if (!key) return json(501, { error: 'The assistant isn\u2019t switched on yet. The site owner needs to add an API key.' });
 
   // ── Read and check the request ────────────────────────────────────────────────────────────────
-  const token = (request.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
-  if (!token) return json(401, { error: 'Please sign in to use the assistant.' });
+  // Other sites can't send JSON here without the browser asking us first, and we never say yes.
+  if (!/^application\/json\b/.test(request.headers.get('content-type') || '')) return json(415, { error: 'That request was malformed.' });
+  const session = sessionOf(request);
+  if (!session) return json(401, { error: 'Please sign in to use the assistant.' });
   let body: { mode?: string; messages?: Turn[]; files?: FileIn[] };
   try { body = await request.json(); } catch { return json(400, { error: 'That request was malformed.' }); }
   const mode = body.mode === 'notes' ? 'notes' : 'handbook';
@@ -74,22 +75,17 @@ export const POST: APIRoute = async ({ request }) => {
   if (bytes > MAX_FILE_BYTES) return json(413, { error: 'Attachments must add up to 3 MB or less.' });
   if (mode === 'notes' && !files.length) return json(400, { error: 'Attach your notes first (a PDF or a photo).' });
 
-  // ── Check the session and count the question (the RPC verifies the token) ──────────────────────
-  const db = createClient(SUPABASE_URL, SUPABASE_KEY, {
-    global: { headers: { Authorization: `Bearer ${token}` } },
-    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
-  });
-  const quota = await db.rpc('ai_take_quota');
-  if (quota.error) {
-    const [status, error] = friendlyDb(quota.error.message || '');
+  // ── Check the session and count the question ──────────────────────────────────────────────────
+  let left: number;
+  try { left = (await serverRpc<{ left: number }>('ai_take_quota', {}, { session, ms: 10000 })).left; } catch (e: any) {
+    const [status, error] = friendlyDb(e?.message || '');
     return json(status, { error });
   }
-  const left: number | null = (quota.data as any)?.left ?? null;
   // A question that got no answer doesn't count. The database caps how many can be given back in a day.
   const refund = async () => {
-    try { return ((await db.rpc('ai_refund')).data as any)?.left ?? left; } catch { return left; }
+    try { return (await serverRpc<{ left: number }>('ai_refund', {}, { session })).left; } catch { return left; }
   };
-  const report = async (message: string) => { try { await db.rpc('log_error', { p_message: `assistant: ${message}`, p_page: '/api/assistant' }); } catch {} };
+  const report = async (message: string) => { try { await serverRpc('log_error', { p_message: `assistant: ${message}`, p_page: '/api/assistant' }); } catch {} };
 
   // ── Build the request ────────────────────────────────────────────────────────────────────────
   const pages = (handbook as { pages: { page: number; text: string }[] }).pages;

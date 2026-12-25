@@ -1,47 +1,29 @@
 // Drives the built site in a real browser, with the live site's security headers switched on.
 //   npm run build:e2e && npm run test:e2e            all of it
 //   npm run test:e2e -- hash planner                 only the named checks
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { spawn } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { mock } from './mock.mjs';
+import { dist, SITE, startSite } from './site.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const Axe = require('@axe-core/playwright').default;
-const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const dist = path.join(root, 'dist');
-if (!existsSync(path.join(dist, 'headers.json'))) { console.error('Build first: npm run build:e2e'); process.exit(1); }
-
-// ── The site: Node server on 4401, and a small proxy on 4400 that adds the headers Vercel would ──
-const SITE = 'http://127.0.0.1:4400';
-const headers = JSON.parse(readFileSync(path.join(dist, 'headers.json'), 'utf8'));
 mock.listen(9911, '127.0.0.1');
-const server = spawn(process.execPath, [path.join(dist, 'server/entry.mjs')], { env: { ...process.env, HOST: '127.0.0.1', PORT: '4401', ANTHROPIC_API_KEY: 'test', ANTHROPIC_BASE_URL: 'http://127.0.0.1:9911' }, stdio: ['ignore', 'ignore', 'inherit'] });
-const proxy = http.createServer((q, s) => {
-  const r = http.request({ host: '127.0.0.1', port: 4401, path: q.url, method: q.method, headers: { ...q.headers, host: '127.0.0.1:4400' } }, (a) => { s.writeHead(a.statusCode, { ...a.headers, ...headers }); a.pipe(s); });
-  r.on('error', () => { s.writeHead(502); s.end(); });
-  q.pipe(r);
-}).listen(4400, '127.0.0.1');
-for (let i = 0; i < 50; i++) { if (await fetch(SITE).then((r) => r.ok, () => false)) break; await new Promise((r) => setTimeout(r, 100)); }
+const stopSite = await startSite();
 
 // ── Helpers ─────────────────────────────────────────────────────────────────────────────────
 const tmp = mkdtempSync(path.join(os.tmpdir(), 'minormap-'));
-const later = Math.floor(Date.now() / 1000) + 3600;
-const session = { access_token: 'good', refresh_token: 'r', token_type: 'bearer', expires_in: 3600, expires_at: later, user: { id: '11111111-1111-1111-1111-111111111111', aud: 'authenticated', role: 'authenticated', email: 'test@example.com', app_metadata: {}, user_metadata: {}, created_at: new Date().toISOString() } };
 const PHONE = { viewport: { width: 360, height: 740 } }, DESK = { viewport: { width: 1280, height: 900 } };
-const CORS = { 'access-control-allow-origin': '*' };
 const browser = await chromium.launch();
 let failed = 0;
 const ok = (name, pass, info) => { if (!pass) failed++; console.log(pass ? 'ok  ' : 'FAIL', name, pass ? '' : JSON.stringify(info) ?? ''); };
-/** A page in its own browser profile. `signedIn` survives reloads until the test sets sessionStorage.out. */
+/** A page in its own browser profile. */
 async function open(url, { signedIn = false, setup, ...opts } = {}) {
   const c = await browser.newContext({ ...DESK, ...opts });
-  if (signedIn) await c.addInitScript((s) => { if (!sessionStorage.getItem('out')) localStorage.setItem('mm-auth', JSON.stringify(s)); }, session);
+  if (signedIn) await c.addCookies([{ name: 'mm', value: 'good', url: SITE, httpOnly: true }, { name: 'mm-in', value: 'yes', url: SITE }]);
   const p = await c.newPage();
   p.errors = [];
   p.on('pageerror', (e) => { if (!/^Transition was/.test(e.message)) p.errors.push(e.message); });
@@ -116,10 +98,9 @@ const checks = {
   async filters() {
     const post = (t) => ({ id: 1, kind: 'discussion', title: t, body: 'x', author: null, anonymous: true, score: 0, reply_count: 0, created_at: new Date().toISOString(), last_activity_at: new Date().toISOString() });
     const p = await open('/community/', { setup: (c) => c.route('**/rpc/list_posts', async (r) => {
-      if (r.request().method() === 'OPTIONS') return r.continue();
       const k = r.request().postDataJSON().p_kind;
       await new Promise((z) => setTimeout(z, k === 'question' ? 1000 : 50));
-      await r.fulfill({ headers: CORS, json: { total: 1, items: [post('FOR ' + k)] } }).catch(() => {});
+      await r.fulfill({ json: { total: 1, items: [post('FOR ' + k)] } }).catch(() => {});
     }) });
     await p.waitForSelector('.pc');
     await p.getByRole('tab', { name: 'Ask a senior' }).click();
@@ -130,13 +111,13 @@ const checks = {
     ok('a slow old filter never replaces the new one', t.join() === 'FOR showcase', t);
   },
   async failures() {
-    const p = await open('/courses/cs-f320/', { setup: (c) => c.route('**/rpc/related_posts', (r) => r.fulfill({ status: 500, headers: CORS, json: { message: 'boom' } })) });
+    const p = await open('/courses/cs-f320/', { setup: (c) => c.route('**/rpc/related_posts', (r) => r.fulfill({ status: 500, json: { message: 'boom' } })) });
     await p.locator('#community').scrollIntoViewIfNeeded();
     await p.locator('#community').getByText('Try again').waitFor();
     ok('a loading failure is not shown as "nothing here"', !/No questions/i.test(await text(p, '#community')));
   },
   async closed() {
-    const setup = (c) => c.route('**/auth/v1/settings', (r) => r.fulfill({ headers: CORS, json: { external: { google: false } } }));
+    const setup = (c) => c.route('**/api/auth/status', (r) => r.fulfill({ json: { google: false } }));
     const p = await open('/community/signin/', { setup });
     await p.getByText("isn't open yet").first().waitFor();
     ok('sign-in says so when it is switched off', !(await p.getByRole('button', { name: /Google/ }).count()));
@@ -149,14 +130,14 @@ const checks = {
     await p.locator('#appeal button').click();
     await p.getByText('Sent. If a moderator').waitFor();
     ok('an appeal can be sent', (await lastCall(p, 'send_feedback'))?.p_kind === 'appeal');
-    await p.evaluate(() => { sessionStorage.setItem('out', '1'); sessionStorage.setItem('mm:chat:handbook', '[]'); localStorage.setItem('mm:draft:post', '{}'); });
+    await p.evaluate(() => { sessionStorage.setItem('mm:chat:handbook', '[]'); localStorage.setItem('mm:draft:post', '{}'); });
     // Even when the server can't be reached.
-    await p.route('**/auth/v1/logout**', (r) => r.abort());
+    await p.route('**/api/auth/signout', (r) => r.abort());
     await p.getByRole('button', { name: /Sign out/ }).click();
     await p.waitForURL('**/community/');
     await p.waitForTimeout(400);
-    const left = await p.evaluate(() => [...Object.keys(localStorage), ...Object.keys(sessionStorage)].filter((k) => /auth|chat|draft|mm:me/.test(k)));
-    ok('signing out leaves nothing behind', !left.length, left);
+    const left = await p.evaluate(() => [...Object.keys(localStorage), ...Object.keys(sessionStorage)].filter((k) => /chat|draft|mm:me/.test(k)));
+    ok('signing out leaves nothing behind', !left.length && !(await p.evaluate(() => document.cookie)).includes('mm-in') && (await p.locator('[data-acct]').innerText()) === 'Sign in', left);
   },
   async moderation() {
     const p = await open('/community/mod/', { signedIn: true });
@@ -267,7 +248,7 @@ await Promise.all(Array.from({ length: 6 }, async () => {
   for (let job; (job = queue.shift());) try { await job[1](); } catch (e) { ok(job[0], false, e.message.slice(0, 400)); }
 }));
 await browser.close();
-server.kill(); proxy.close(); proxy.closeAllConnections(); mock.close(); mock.closeAllConnections();
+stopSite(); mock.close(); mock.closeAllConnections();
 rmSync(tmp, { recursive: true, force: true });
 console.log(failed ? `\n${failed} failed` : '\nAll passed');
 process.exit(failed ? 1 : 0);

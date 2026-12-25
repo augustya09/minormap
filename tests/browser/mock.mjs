@@ -1,9 +1,7 @@
-// Stands in for Supabase and the Claude API, so the browser tests need no accounts and touch no real data.
+// Stands in for the database's API and the Claude API, so the browser tests need no accounts and touch no real data.
 import http from 'node:http';
 import { fixtures } from './fixtures.mjs';
 
-const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
-const user = { id: '11111111-1111-1111-1111-111111111111', aud: 'authenticated', email: 'test@example.com' };
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 let left = 200;
 
@@ -32,18 +30,19 @@ export const mock = http.createServer((req, res) => {
   let raw = '';
   req.on('data', (c) => (raw += c));
   req.on('end', () => {
-    if (req.method === 'OPTIONS') { res.writeHead(204, cors); return res.end(); }
-    const json = (v, status = 200) => { res.writeHead(status, { ...cors, 'content-type': 'application/json' }); res.end(JSON.stringify(v ?? null)); };
-    const fn = req.url.match(/^\/rest\/v1\/rpc\/([a-z_]+)/)?.[1];
+    const json = (v, status = 200) => { res.writeHead(status, { 'content-type': 'application/json' }); res.end(JSON.stringify(v ?? null)); };
+    const fn = req.url.match(/^\/rpc\/([a-z_]+)$/)?.[1];
     if (fn) {
-      const args = req.method === 'GET' ? Object.fromEntries(new URL(req.url, 'http://x').searchParams) : raw ? JSON.parse(raw) : {};
+      const args = raw ? JSON.parse(raw) : {};
+      const signedIn = /\bmm=good\b/.test(req.headers.cookie || '') || req.headers.authorization === 'Bearer good.yes';
+      if (!signedIn && fn === 'me') return json(null);
+      if (!signedIn && fn.startsWith('ai_')) return json({ message: 'MM_AUTH: please sign in' }, 401);
       if (fn === 'ai_take_quota') return json({ left: --left });
       if (fn === 'ai_refund') return json({ left: ++left });
-      if (fn === 'me' && !/Bearer good/.test(req.headers.authorization || '')) return json(null);
       return json(fixtures[fn]?.(args, true));
     }
-    if (req.url.startsWith('/auth/v1/settings')) return json({ external: { google: true } });
-    if (req.url.startsWith('/auth/v1/user')) return json(user);
+    if (req.url === '/auth/status') return json({ google: true });
+    if (req.url === '/auth/signout') return json({ ok: true });
     if (req.url.startsWith('/v1/messages')) return answer(res, JSON.parse(raw));
     json({}, 404);
   });

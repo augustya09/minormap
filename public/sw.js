@@ -22,7 +22,7 @@ self.addEventListener('fetch', (e) => {
   const u = new URL(r.url);
   if (r.method !== 'GET' || u.origin !== location.origin) return;
   // Live data, sign-in and visitor counts always go to the network. The text-recognition files are big, so the browser's own cache keeps those.
-  if (/^\/(api|auth|_vercel|ocr)\//.test(u.pathname)) return;
+  if (/^\/(api|_vercel|ocr)\//.test(u.pathname)) return;
 
   // Files with a hash in their name never change, so a saved copy is always right.
   if (u.pathname.startsWith('/_astro/')) {

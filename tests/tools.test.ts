@@ -45,7 +45,7 @@ describe('sitemap', () => {
 });
 
 describe('security headers', () => {
-  const h = securityHeaders(["'sha256-abc'"], 'https://db.example.com');
+  const h = securityHeaders(["'sha256-abc'"]);
   it('allows only our own scripts', () => {
     const script = h['content-security-policy'].split('; ').find((d: string) => d.startsWith('script-src'));
     expect(script).toBe("script-src 'self' 'sha256-abc' 'wasm-unsafe-eval'");

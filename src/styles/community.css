@@ -185,7 +185,6 @@
 /* sign-in */
 .si { display: grid; gap: var(--s3); max-width: 480px; }
 .si-h { font-size: var(--t-xl); margin: 0; }
-.cb-h { font-size: var(--t-xl); margin: 0; }
 .si p { margin: 0; }
 .si-inline { max-width: 560px; }
 .gbtn { background: var(--bg); color: var(--ink); border: 2px solid var(--rule); justify-self: start; padding-left: 6px; }
@@ -354,8 +353,6 @@ input[aria-invalid='true'] { border-color: var(--err); }
 tr.thin td { color: var(--ink-2); }
 
 /* sign-in return */
-.cb { display: grid; justify-items: center; gap: var(--s3); padding: var(--s8) 0; font-weight: 600; }
-.cb .tl-bar { width: 120px; height: 10px; border-radius: 99px; background: linear-gradient(90deg, var(--rule), var(--ink-2), var(--rule)); background-size: 200% 100%; animation: shimmer 1.2s linear infinite; }
 
 /* header account chip */
 .acct { display: inline-flex; align-items: center; gap: var(--s2); }

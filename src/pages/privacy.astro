@@ -21,7 +21,8 @@ import { DOMAIN } from '../lib/config';
 
     <h2>If you sign in</h2>
     <ul>
-      <li><strong>Sign-in.</strong> You sign in with Google. Supabase, which runs our sign-in and database, keeps what Google sends: your email address, name and profile picture. MinorMap doesn't show any of these. We read your email only to check it ends in @{DOMAIN}, and to work out your batch and degree from the start of it (for example, f2022… becomes FD ’22).</li>
+      <li><strong>Sign-in.</strong> You sign in with Google, and we ask it only for your email address. We keep that and the number Google gives your account, and never show either. We don't ask for your name or picture. We read your email only to check it ends in @{DOMAIN}, and to work out your batch and degree from the start of it (for example, f2022… becomes FD ’22).</li>
+      <li><strong>Cookies.</strong> Two, which keep you signed in on this device. They last 60 days from your last visit and go when you sign out. A third lasts up to ten minutes while you're at Google. None of them is used to track you.</li>
       <li><strong>Profile.</strong> A handle (random until you change it), your batch and degree (which you can hide), and an optional branch and short bio.</li>
       <li><strong>What you post.</strong> Questions, answers, ratings, shared links, helpful marks and reports. Anonymous posts still record which account wrote them, so the rules can be enforced, but that's never shown publicly.</li>
       <li><strong>Notifications.</strong> Replies to your posts and messages about moderation, deleted 120 days after you've seen them.</li>
@@ -35,7 +36,7 @@ import { DOMAIN } from '../lib/config';
 
     <h2>Who processes it</h2>
     <ul>
-      <li><strong>Supabase</strong> stores the database and sign-in, in its Mumbai region.</li>
+      <li><strong>Cloudflare</strong> runs the database and sign-in, and stores the data in its Asia-Pacific region.</li>
       <li><strong>Vercel</strong> hosts the site, counts page views and keeps standard server logs.</li>
       <li><strong>Anthropic</strong> answers assistant questions.</li>
       <li><strong>Google</strong> confirms who you are when you sign in.</li>
@@ -49,6 +50,6 @@ import { DOMAIN } from '../lib/config';
       <li>If other people replied to something you posted, their replies stay, under a post that says “Deleted question” with your words and handle gone.</li>
       <li>A scrambled code made from your email address, so that deleting an account can't be used to get round a suspension or the daily limits. It can't be turned back into your address. It's deleted within about three days, unless your account was suspended.</li>
     </ul>
-    <p>Backups kept by Supabase age out on their own schedule.</p>
+    <p>Cloudflare keeps the database's recent history for up to 30 days, so that mistakes can be undone. After that, deleted things are gone from there too.</p>
   </div></section>
 </Base>

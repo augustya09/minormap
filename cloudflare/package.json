@@ -1,0 +1,16 @@
+{
+  "name": "minormap-api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler d1 migrations apply minormap --local && wrangler dev --local --var SITE:http://localhost:4321",
+    "check": "tsc --noEmit",
+    "test": "node --test --test-reporter=spec test/api.test.mjs",
+    "deploy": "wrangler d1 migrations apply minormap --remote && wrangler deploy"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261223.1",
+    "typescript": "^7.1.2",
+    "wrangler": "^4.177.0"
+  }
+}

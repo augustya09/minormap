@@ -1,5 +1,5 @@
 // Everything about hosting that Astro doesn't do by itself: server routes, OCR files, security headers,
-// and the Vercel settings (region, daily job) that go with them.
+// and the Vercel settings (region, the way to the database) that go with them.
 import { createHash } from 'node:crypto';
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -37,14 +37,14 @@ function inlineHashes(dir) {
   return [...found].sort();
 }
 
-export function securityHeaders(hashes, supabase) {
+export function securityHeaders(hashes) {
   const csp = {
     'default-src': ["'self'"],
     'script-src': ["'self'", ...hashes, "'wasm-unsafe-eval'"],
     'style-src': ["'self'", "'unsafe-inline'"],
     'img-src': ["'self'", 'data:', 'blob:'],
     'font-src': ["'self'", 'data:'],
-    'connect-src': ["'self'", supabase, 'data:', 'blob:'],
+    'connect-src': ["'self'", 'data:', 'blob:'],
     'worker-src': ["'self'", 'blob:'],
     'object-src': ["'none'"],
     'base-uri': ["'self'"],
@@ -61,7 +61,7 @@ export function securityHeaders(hashes, supabase) {
   };
 }
 
-export default function minormap({ target, supabase }) {
+export default function minormap({ target, api }) {
   let root;
   const server = target !== 'static';
   return {
@@ -84,7 +84,7 @@ export default function minormap({ target, supabase }) {
       'astro:build:done': ({ dir, logger }) => {
         const out = fileURLToPath(dir);
         if (!server) return;
-        const headers = securityHeaders(inlineHashes(out), supabase);
+        const headers = securityHeaders(inlineHashes(out));
         if (target === 'node') { writeFileSync(path.join(out, '..', 'headers.json'), JSON.stringify(headers, null, 2)); return; }
         const file = path.join(root, '.vercel', 'output', 'config.json');
         if (!existsSync(file)) throw new Error('No .vercel/output/config.json: the security headers would be missing from the live site.');
@@ -92,19 +92,19 @@ export default function minormap({ target, supabase }) {
         cfg.routes = [
           { src: '^/.*$', headers, continue: true },
           { src: '^/ocr/.*$', headers: { 'cache-control': 'public, max-age=604800' }, continue: true },
+          // The database and sign-in, on Cloudflare. Passed on from here so that their cookies are this site's own.
+          { src: '^/api/(rpc|auth)/([a-z_]+)/?$', dest: `${api}/$1/$2` },
           ...cfg.routes,
         ];
-        // Once a day: check the database answers, clear out old rows, and keep the free plan from pausing it.
-        cfg.crons = [{ path: '/api/health', schedule: '23 3 * * *' }];
         writeFileSync(file, JSON.stringify(cfg, null, 2));
-        // Run next to the database (Mumbai) instead of in the US.
+        // Run in Mumbai, near the students and the database, instead of in the US.
         const fns = path.join(root, '.vercel', 'output', 'functions');
         for (const f of walk(fns)) {
           if (!f.endsWith('.vc-config.json')) continue;
           const vc = JSON.parse(readFileSync(f, 'utf8'));
           if (vc.runtime !== 'edge') writeFileSync(f, JSON.stringify({ ...vc, regions: ['bom1'] }, null, 2));
         }
-        logger.info('Added security headers, the daily health check and the Mumbai region.');
+        logger.info('Added security headers, the way to the database and the Mumbai region.');
       },
     },
   };

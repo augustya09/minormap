@@ -1,6 +1,6 @@
 ---
 // "Report something wrong": sends a note to the moderators' inbox. In the offline copy, which has no server, it copies the text.
-import { LIVE, SUPABASE_KEY, SUPABASE_URL } from '../../lib/config';
+import { LIVE } from '../../lib/config';
 interface Props { what: string; label?: string; heading?: string; hint?: string }
 const { what, label = 'Report something wrong', heading = "What's wrong on this page?", hint = 'Tell us what you saw and, if you can, where the right information is' } = Astro.props;
 const id = 'rep-' + what.toLowerCase().replace(/[^a-z0-9]+/g, '-');
@@ -8,7 +8,7 @@ const id = 'rep-' + what.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 <div class="report noprint">
   <button class="btn ghost small" type="button" data-report={id}>{label}</button>
   <dialog id={id} aria-labelledby={`${id}-h`}>
-    <form data-report-form data-page={what} data-url={LIVE ? SUPABASE_URL : undefined} data-key={LIVE ? SUPABASE_KEY : undefined}>
+    <form data-report-form data-page={what} data-live={LIVE ? '' : undefined}>
       <h2 id={`${id}-h`}>{heading}</h2>
       <p class="muted small">{LIVE ? "It goes to the moderators' inbox with the page you're on. We don't know who sent it, so we can't write back." : "This is the offline copy, so nothing can be sent from here. Copy the text and send it from the website."}</p>
       <div class="field"><label for={`${id}-t`}>{hint}</label>
@@ -33,14 +33,14 @@ const id = 'rep-' + what.toLowerCase().replace(/[^a-z0-9]+/g, '-');
     const ta = f.querySelector('textarea')!, msg = f.querySelector('.rep-msg')!, btn = f.querySelector<HTMLButtonElement>('.btn:not(.ghost)')!;
     const text = ta.value.trim();
     if (text.length < 5) { msg.textContent = 'Write a few words first.'; return; }
-    if (!f.dataset.url) {
+    if (f.dataset.live === undefined) {
       try { await navigator.clipboard.writeText(`MinorMap report: ${f.dataset.page} (${location.pathname})\n\n${text}`); msg.textContent = 'Copied.'; } catch { ta.select(); msg.textContent = 'Copying was blocked. The text is selected, so copy it yourself.'; }
       return;
     }
     btn.disabled = true; msg.textContent = 'Sending…';
     try {
-      const r = await fetch(`${f.dataset.url}/rest/v1/rpc/send_feedback`, {
-        method: 'POST', headers: { 'content-type': 'application/json', apikey: f.dataset.key! },
+      const r = await fetch('/api/rpc/send_feedback', {
+        method: 'POST', headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ p_kind: 'problem', p_message: text, p_page: location.pathname }),
       });
       if (r.ok) { ta.value = ''; msg.textContent = 'Sent. Thank you.'; }

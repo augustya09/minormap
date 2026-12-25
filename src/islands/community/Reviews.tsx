@@ -45,14 +45,14 @@ export default function Reviews({ kind, target, name }: { kind: 'course' | 'mino
       setStats(all[target] || null); setList(l);
     } catch (e: any) { setErr(e.message); }
   };
-  useEffect(() => { if (s.ready) load(); }, [s.ready, s.session?.user.id]);
+  useEffect(() => { if (s.ready) load(); }, [s.ready, s.me?.id]);
 
   if (err) return <Err msg={err} retry={() => load(true)} />;
   if (stats === undefined || !list) return <Skel n={2} h={120} />;
   const n = stats?.n || 0;
   const written = list.items.filter((r) => r.body);
   const mine = list.mine;
-  const start = () => (s.session ? setOpen(true) : openSignIn(`to rate ${name}`));
+  const start = () => (s.signedIn ? setOpen(true) : openSignIn(`to rate ${name}`));
 
   return (
     <div class="rv">

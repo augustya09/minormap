@@ -11,15 +11,20 @@ let adapter;
 if (target === 'vercel') adapter = (await import('@astrojs/vercel')).default({ maxDuration: 120 });
 if (target === 'node') adapter = (await import('@astrojs/node')).default({ mode: 'standalone' });
 
-const supabase = process.env.PUBLIC_SUPABASE_URL || 'https://zoqvhessehpagknrodoe.supabase.co';
+// The database's API, a Cloudflare Worker (see cloudflare/). Browsers never call it by this address: the site passes
+// /api/rpc/ and /api/auth/ on to it, so sign-in cookies belong to the site itself.
+const api = process.env.MM_API_URL || 'https://minormap-api.workers.dev';
 const ai = target !== 'static' && process.env.ANTHROPIC_API_KEY ? 'on' : 'off';
 
 export default defineConfig({
   site: process.env.SITE_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : undefined),
-  integrations: [preact(), minormap({ target, supabase })],
+  integrations: [preact(), minormap({ target, api })],
   adapter,
   trailingSlash: 'ignore',
   build: { inlineStylesheets: 'auto' },
   devToolbar: { enabled: false },
-  vite: { define: { 'import.meta.env.PUBLIC_MM_TARGET': JSON.stringify(target), 'import.meta.env.PUBLIC_MM_AI': JSON.stringify(ai) } },
+  vite: {
+    define: { 'import.meta.env.PUBLIC_MM_TARGET': JSON.stringify(target), 'import.meta.env.PUBLIC_MM_AI': JSON.stringify(ai), 'import.meta.env.MM_API_URL': JSON.stringify(api) },
+    server: { proxy: { '^/api/(rpc|auth)/': { target: api, changeOrigin: true, rewrite: (p) => p.replace(/^\/api/, '') } } },
+  },
 });

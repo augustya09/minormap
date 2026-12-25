@@ -1,14 +1,14 @@
 // Building blocks shared by the community islands.
 import { render, type ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { subscribe, rpc, signIn, googleEnabled, batchLabel, ago, KINDS, type Author, type Kind, type SessionState } from '../../lib/community';
+import { subscribe, rpc, refreshMe, signIn, googleEnabled, batchLabel, ago, KINDS, type Author, type Kind, type SessionState } from '../../lib/community';
 import { LIVE, LIVE_URL, DOMAIN, AI_ON } from '../../lib/config';
 import { link, toast, onColor } from '../util';
 
 export type MinorLite = { id: string; name: string; line: string; color: string };
 
 export function useSession() {
-  const [s, setS] = useState<SessionState>({ ready: false, session: null, me: null });
+  const [s, setS] = useState<SessionState>({ ready: false, signedIn: false, me: null });
   useEffect(() => subscribe(setS), []);
   return s;
 }
@@ -153,12 +153,10 @@ function SignInDialog({ why }: { why: string }) {
 export function SignInCard({ why, heading, next, level = 2, note }: { why: string; heading?: string; next?: string; level?: 1 | 2; note?: string }) {
   const [on, setOn] = useState<boolean | null | undefined>(undefined);
   const [busy, setBusy] = useState(false);
-  const [err, setErr] = useState('');
   useEffect(() => { googleEnabled().then(setOn); }, []);
-  const go = async () => {
-    setBusy(true); setErr('');
-    try { await signIn(next); } catch (e: any) { setErr(e.message); setBusy(false); }
-  };
+  const go = () => { setBusy(true); signIn(next); };
+  // Coming back from Google with the Back button shows this card as it was left.
+  useEffect(() => { const back = (e: PageTransitionEvent) => { if (e.persisted) setBusy(false); }; addEventListener('pageshow', back); return () => removeEventListener('pageshow', back); }, []);
   const H = level === 1 ? 'h1' : 'h2';
   if (on === false) return (
     <div class="si">
@@ -176,7 +174,6 @@ export function SignInCard({ why, heading, next, level = 2, note }: { why: strin
         <span class="g-ic"><I n="google" size={20} /></span>{busy ? 'Opening Google…' : 'Continue with Google'}
       </button>
       {on === null && <p class="small muted">We couldn't check the sign-in service just now. The button may still work.</p>}
-      {err && <p class="err-t" role="alert">{err}</p>}
       <p class="small muted">By joining you agree to the <a href={link('/community/guidelines/')}>community guidelines</a>. See what we store in the <a href={link('/privacy/')}>privacy note</a>.</p>
     </div>
   );
@@ -185,8 +182,8 @@ export function SignInCard({ why, heading, next, level = 2, note }: { why: strin
 /** Shows children to signed-in members, and a sign-in card to everyone else. */
 export function Gate({ s, why, note, level, children }: { s: SessionState; why: string; note?: string; level?: 1 | 2; children: ComponentChildren }) {
   if (!s.ready) return <Skel n={1} />;
-  if (!s.session) return <div class="card si-inline"><SignInCard why={why} note={note} level={level} /></div>;
-  if (!s.me) return <Err msg="Your account is signed in but has no profile. Sign out and in again; if that fails, your email may not be a BITS Pilani one." />;
+  if (!s.signedIn) return <div class="card si-inline"><SignInCard why={why} note={note} level={level} /></div>;
+  if (!s.me) return <Err msg="You're signed in, but your account couldn't be loaded just now." retry={refreshMe} />;
   return <>{children}</>;
 }
 
@@ -219,7 +216,7 @@ export function Helpful({ kind, id, score, voted, mine, s, compact }: { kind: 'p
   const [busy, setBusy] = useState(false);
   useEffect(() => setSt({ score, voted }), [score, voted]);
   const click = async () => {
-    if (!s.session) return openSignIn('to mark things helpful');
+    if (!s.signedIn) return openSignIn('to mark things helpful');
     if (mine) return toast("That's yours, so you can't mark it helpful.");
     setBusy(true);
     const prev = st;
@@ -243,7 +240,7 @@ export function ReportBtn({ kind, id, s }: { kind: 'post' | 'reply' | 'review' |
   const [reason, setReason] = useState('spam');
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
-  const open = () => (s.session ? ref.current?.showModal() : openSignIn('to report something'));
+  const open = () => (s.signedIn ? ref.current?.showModal() : openSignIn('to report something'));
   const send = async (e: Event) => {
     e.preventDefault();
     setBusy(true);

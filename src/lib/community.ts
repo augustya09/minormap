@@ -1,7 +1,5 @@
-// Browser side of the community: one Supabase client, a shared session store, and the RPC wrapper.
-// Every read and write goes through the functions in supabase/migrations; the tables are not reachable.
-import { createClient, type Session, type SupabaseClient } from '@supabase/supabase-js';
-import { SUPABASE_URL, SUPABASE_KEY, DOMAIN } from './config';
+// Browser side of the community: calls to the database, and one session store shared by the page.
+// Every read and write goes through the functions in cloudflare/src/api.ts, which check who is asking.
 import { logError } from './report';
 
 export type Kind = 'question' | 'discussion' | 'showcase' | 'story';
@@ -29,15 +27,9 @@ export type Notice = {
 export type Resource = { id: number; title: string; url: string; kind: string; score: number; author: Author; created_at: string; hidden: boolean; mine: boolean; voted: boolean };
 export type Me = { id: string; handle: string; batch: number | null; degree: string | null; branch: string | null; bio: string | null; show_batch: boolean; role: 'member' | 'mod' | 'admin'; banned: boolean; created_at: string; email: string; unread: number; queue: number };
 
-let client: SupabaseClient | null = null;
-export function sb() {
-  client ??= createClient(SUPABASE_URL, SUPABASE_KEY, {
-    auth: { flowType: 'pkce', persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storageKey: 'mm-auth' },
-  });
-  return client;
-}
-
 const SOMETHING_WRONG = 'Something went wrong. Try again in a moment.';
+
+const UNREACHABLE = "Couldn't reach the server. Check your connection and try again.";
 
 /** Turns database errors into sentences a person can act on. */
 export function friendly(e: any): string {
@@ -49,40 +41,34 @@ export function friendly(e: any): string {
     if (k[1] === 'MM_BANNED') return 'Your account is suspended, so you can read but not post. You can ask for a review on your account page.';
     return cap(k[2]);
   }
-  const checks: [RegExp, string][] = [
-    [/posts_title_check/, 'Titles need 8 to 160 characters.'],
-    [/posts_body_check/, 'Write something in the body (up to 8,000 characters).'],
-    [/replies_body_check/, 'Replies need some text (up to 6,000 characters).'],
-    [/url_check/, 'Links must start with https:// and be under 500 characters.'],
-    [/resources_title_check/, 'Give the link a label of 3 to 120 characters.'],
-    [/reviews_term_check/, 'Pick the semester from the list.'],
-    [/reviews_body_check/, 'Reviews are up to 3,000 characters.'],
-    [/branch_check/, 'Branch is up to 40 characters.'],
-    [/bio_check/, 'Bio is up to 280 characters.'],
-    [/feedback_message_check/, 'Write between 5 and 2,000 characters.'],
-  ];
-  for (const [re, msg] of checks) if (re.test(m)) return msg;
-  if (/JWT|token/i.test(m) && /expired|invalid/i.test(m)) return 'Your sign-in expired. Sign in again.';
-  if (/Failed to fetch|NetworkError|Load failed/i.test(m)) return "Couldn't reach the server. Check your connection and try again.";
+  if (/Failed to fetch|NetworkError|Load failed/i.test(m)) return UNREACHABLE;
   return SOMETHING_WRONG;
 }
 
-/** Calls a database function and throws a friendly Error on failure. */
-export async function rpc<T = any>(fn: string, args?: Record<string, unknown>): Promise<T> {
-  const { data, error } = await sb().rpc(fn, args);
-  if (error) {
-    const err = new Error(friendly(error)) as Error & { raw?: unknown; auth?: boolean };
-    err.raw = error;
-    err.auth = /^MM_AUTH/.test(error.message);
-    if (err.message === SOMETHING_WRONG) logError(`${fn}: ${error.message}`);
-    throw err;
-  }
-  return data as T;
+/** Calls a database function and throws a friendly Error on failure. The browser adds the session cookies by itself. */
+export async function rpc<T = any>(fn: string, args: Record<string, unknown> = {}): Promise<T> {
+  let r: Response;
+  try {
+    r = await fetch(`/api/rpc/${fn}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(args) });
+  } catch (e) { throw new Error(friendly(e)); }
+  // A hostel or airport login page can answer in the server's place, and it won't be JSON.
+  const data = await r.json().catch(() => undefined);
+  if (r.ok && data !== undefined) return data as T;
+  const raw: string = data?.message || '';
+  const err = new Error(data === undefined ? UNREACHABLE : friendly(raw)) as Error & { auth?: boolean };
+  err.auth = /^MM_AUTH/.test(raw);
+  if (err.auth && state.signedIn) load(); // the session ended while this page was open
+  if (err.message === SOMETHING_WRONG) logError(`${fn}: ${r.status} ${raw}`);
+  throw err;
 }
 
 // ── Session store shared by every island on the page ─────────────────────────────────────────
-export type SessionState = { ready: boolean; session: Session | null; me: Me | null };
-let state: SessionState = { ready: false, session: null, me: null };
+/** `signedIn` without `me` means this browser has a session but the account couldn't be loaded. */
+export type SessionState = { ready: boolean; signedIn: boolean; me: Me | null };
+let state: SessionState = { ready: false, signedIn: false, me: null };
+/** The half of the session that scripts can see. It is no use without the other half, which they can't. */
+export const hasSession = () => /(?:^|;\s*)mm-in=[^;]/.test(document.cookie);
+const dropSession = () => { document.cookie = `mm-in=; Path=/; Max-Age=0; SameSite=Lax${location.protocol === 'https:' ? '; Secure' : ''}`; };
 const subs = new Set<(s: SessionState) => void>();
 let started = false;
 /** What the header chip needs. `unread` includes the moderation queue for moderators. */
@@ -96,31 +82,25 @@ function emit(next: SessionState) {
   subs.forEach((f) => f(state));
   window.dispatchEvent(new CustomEvent('mm:session', { detail: next.me ? brief(next.me) : null }));
 }
-// The library announces the same session twice while a page opens; ask for the profile once.
-let asking: { key: string; p: Promise<void> } | null = null;
-function load(session: Session | null) {
-  const key = session?.access_token || '';
-  if (asking?.key === key) return asking.p;
-  const p = fetchMe(session).finally(() => { if (asking?.p === p) asking = null; });
-  asking = { key, p };
-  return p;
-}
-async function fetchMe(session: Session | null) {
-  let me: Me | null = null;
-  if (session) {
-    try { me = await rpc<Me>('me'); } catch { me = null; }
-  }
-  emit({ ready: true, session, me });
+let asking: Promise<void> | null = null;
+/** Asks who is signed in. Visitors have no session, so for them this costs nothing. */
+function load(): Promise<void> {
+  asking ??= (async () => {
+    let me: Me | null = null;
+    if (hasSession()) try { me = await rpc<Me | null>('me'); } catch {}
+    asking = null;
+    emit({ ready: true, signedIn: hasSession(), me }); // when a session has ended, the server clears the cookies
+  })();
+  return asking;
 }
 function start() {
   if (started) return;
   started = true;
-  const c = sb();
-  c.auth.getSession().then(({ data }) => load(data.session));
-  // Supabase warns against awaiting its own calls inside this callback, so the work is deferred.
-  c.auth.onAuthStateChange((ev, session) => {
-    if (ev === 'SIGNED_IN' || ev === 'SIGNED_OUT' || ev === 'USER_UPDATED') setTimeout(() => load(session), 0);
-  });
+  load();
+  // Someone signed in or out in another tab.
+  addEventListener('storage', (e) => { if (e.key === 'mm:me' && hasSession() !== state.signedIn) load(); });
+  // The browser can bring back a page as it was before signing in.
+  addEventListener('pageshow', (e) => { if (e.persisted) load(); });
 }
 export function subscribe(f: (s: SessionState) => void) {
   start();
@@ -128,35 +108,30 @@ export function subscribe(f: (s: SessionState) => void) {
   f(state);
   return () => { subs.delete(f); };
 }
-export const refreshMe = async () => fetchMe((await sb().auth.getSession()).data.session);
+/** Asks again, even if a question that was sent earlier is still on its way. */
+export const refreshMe = async () => { await asking; return load(); };
 
 // ── Sign-in ──────────────────────────────────────────────────────────────────────────────────
-let providerCache: Promise<boolean | null> | null = null;
-/** Whether Google sign-in has been switched on in Supabase. null when the server can't be reached. */
+let status: Promise<boolean | null> | null = null;
+/** Whether Google sign-in has been switched on. null when the server can't be reached. */
 export function googleEnabled() {
-  providerCache ??= fetch(`${SUPABASE_URL}/auth/v1/settings`, { headers: { apikey: SUPABASE_KEY } })
-    .then((r) => (r.ok ? r.json() : null))
-    .then((j) => (j ? !!j.external?.google : null))
-    .catch(() => null);
-  return providerCache;
+  status ??= fetch('/api/auth/status').then((r) => (r.ok ? r.json() : null)).then((j) => (j ? !!j.google : null)).catch(() => null);
+  return status;
 }
-export async function signIn(next?: string) {
-  try { sessionStorage.setItem('mm:next', next || location.pathname + location.search + location.hash); } catch {}
-  const { error } = await sb().auth.signInWithOAuth({
-    provider: 'google',
-    options: { redirectTo: `${location.origin}/auth/callback/`, queryParams: { hd: DOMAIN, prompt: 'select_account' } },
-  });
-  if (error) throw new Error(/not enabled|provider/i.test(error.message) ? 'Sign-in is not switched on yet. Check back soon.' : friendly(error));
+/** Goes to Google, and comes back to `next` (or to this page). */
+export function signIn(next = location.pathname + location.search + location.hash) {
+  location.assign(`/api/auth/google?next=${encodeURIComponent(next)}`);
 }
 export async function signOut() {
-  const { error } = await sb().auth.signOut();
-  // If the server can't be reached the library keeps the session, so drop this browser's copy ourselves.
-  if (error) try { localStorage.removeItem('mm-auth'); } catch {}
+  // Ends the session on the server. If the server can't be reached, dropping this browser's half still signs them out here.
+  try { await fetch('/api/auth/signout', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}', signal: AbortSignal.timeout(8000) }); } catch {}
+  dropSession();
   // Leave nothing behind for the next person on a shared computer.
   try {
     localStorage.removeItem('mm:me');
     for (const s of [sessionStorage, localStorage]) for (const k of Object.keys(s)) if (/^mm:(chat|draft):/.test(k)) s.removeItem(k);
   } catch {}
+  await load();
 }
 
 // ── Small shared helpers ─────────────────────────────────────────────────────────────────────

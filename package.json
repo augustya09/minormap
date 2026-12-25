@@ -6,11 +6,12 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "test": "vitest run",
+    "test": "vitest run tests",
     "export:artifact": "astro build && node scripts/export-artifact.mjs",
-    "build:e2e": "MM_TARGET=node PUBLIC_SUPABASE_URL=http://127.0.0.1:9911 SITE_URL=http://127.0.0.1:4400 ANTHROPIC_API_KEY=test astro build",
+    "build:e2e": "MM_TARGET=node MM_API_URL=http://127.0.0.1:9911 SITE_URL=http://127.0.0.1:4400 ANTHROPIC_API_KEY=test astro build",
     "test:e2e": "node tests/browser/run.mjs",
-    "test:db": "bash supabase/tests/run.sh"
+    "test:together": "node tests/browser/together.mjs",
+    "test:db": "npm --prefix cloudflare test"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.24.0",
@@ -18,7 +19,6 @@
     "@astrojs/vercel": "^12.0.2",
     "@fontsource-variable/figtree": "^5.3.1",
     "@fontsource/jetbrains-mono": "^5.3.1",
-    "@supabase/supabase-js": "^2.121.0",
     "@tesseract.js-data/eng": "^1.0.0",
     "astro": "^7.5.2",
     "pdfjs-dist": "^6.5.438",

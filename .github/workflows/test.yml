@@ -31,16 +31,19 @@ jobs:
       - run: npm ci
       - run: npm run build
         env: { MM_TARGET: static }
+  # The database's functions and sign-in, on the engine Cloudflare runs, then the whole site on top of them.
   database:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
-    services:
-      postgres:
-        image: postgres:17
-        env: { POSTGRES_PASSWORD: postgres }
-        ports: ['5432:5432']
-        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - run: bash supabase/tests/run.sh
-        env: { PGHOST: localhost, PGUSER: postgres, PGPASSWORD: postgres }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: '**/package-lock.json' }
+      - run: npm ci
+        working-directory: cloudflare
+      - run: npm run check && npm test
+        working-directory: cloudflare
+      - run: npm ci
+      - run: npm run build:e2e
+      - run: npm install --no-save playwright@1.63.0 && npx playwright install --with-deps chromium
+      - run: npm run test:together

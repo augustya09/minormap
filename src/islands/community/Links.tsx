@@ -20,7 +20,7 @@ export default function Links({ code }: { code: string }) {
     setErr('');
     try { setItems(await rpc<Resource[]>('list_resources', { p_course: code })); } catch (e: any) { setErr(e.message); }
   };
-  useEffect(() => { if (s.ready) load(); }, [s.ready, s.session?.user.id]);
+  useEffect(() => { if (s.ready) load(); }, [s.ready, s.me?.id]);
 
   const add = async (e: Event) => {
     e.preventDefault();
@@ -61,7 +61,7 @@ export default function Links({ code }: { code: string }) {
           <div class="row"><button class="btn small" disabled={busy}>{busy ? 'Adding…' : 'Add link'}</button><button class="btn small ghost" type="button" onClick={() => setOpen(false)}>Cancel</button></div>
         </form>
       ) : (
-        <button class="btn small ghost" type="button" onClick={() => (s.session ? setOpen(true) : openSignIn('to share a link'))}><I n="plus" />Share a link</button>
+        <button class="btn small ghost" type="button" onClick={() => (s.signedIn ? setOpen(true) : openSignIn('to share a link'))}><I n="plus" />Share a link</button>
       )}
       <p class="small muted">We link to material rather than copy it. Links you want to keep just for yourself go in <a href={link(`/courses/${code.toLowerCase().replace(/\s+/g, '-')}/#mine`)}>My links</a>.</p>
     </div>
