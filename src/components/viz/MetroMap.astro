@@ -90,7 +90,7 @@ const ann = (l: (typeof lines)[number]) => {
     .metro-hint { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); align-items: center; }
     .metro:not(.zoomed) .metro-scroll { overflow: hidden; }
     /* The drawing leaves room on the left for names that aren't shown here, so use that space. */
-    .metro:not(.zoomed) .metro-svg { min-width: 0; width: 126%; margin-left: -20%; }
+    .metro:not(.zoomed) .metro-svg { min-width: 0; width: 126%; max-width: none; margin-left: -20%; }
     .metro:not(.zoomed) :is(.name, .code) { display: none; }
     .metro:not(.zoomed) .track { stroke-width: 15; }
     .metro:not(.zoomed) .hit { stroke-width: 44; }

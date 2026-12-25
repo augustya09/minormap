@@ -218,7 +218,12 @@ const checks = {
     await p.waitForSelector('.cmp-t');
     ok('two minors fit side by side on a phone', (await fits(p, '.cmp')) <= 0);
     p = await open('/', { ...PHONE, reducedMotion: 'reduce' });
-    ok('the whole map fits on a phone', (await fits(p, '.metro-scroll')) <= 1 || (await p.locator('.metro-scroll').evaluate((e) => getComputedStyle(e).overflowX)) === 'hidden');
+    const spill = await p.locator('.metro-svg').evaluate((svg) => {
+      const box = svg.closest('.metro-scroll').getBoundingClientRect();
+      const seen = [...svg.querySelectorAll('rect, path, text')].map((e) => e.getBoundingClientRect()).filter((r) => r.width && r.height);
+      return { left: Math.round(Math.min(...seen.map((r) => r.left)) - box.left), right: Math.round(box.right - Math.max(...seen.map((r) => r.right))) };
+    });
+    ok('the whole map fits on a phone', spill.left >= 0 && spill.right >= 0, spill);
     await p.getByRole('button', { name: /Zoom in/ }).click();
     ok('and can be zoomed', (await fits(p, '.metro-scroll')) > 400);
     p = await open('/community/me/', { ...PHONE, signedIn: true });
