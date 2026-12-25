@@ -1,5 +1,9 @@
 // Site-wide behaviour. Small, dependency-free, and every feature degrades to plain links without it.
 import { search, type Doc } from '../lib/search';
+import { logError } from '../lib/report';
+
+addEventListener('error', (e) => { if (e.message) logError(`${e.message} (${(e.filename || '').split('/').pop()}:${e.lineno})`); });
+addEventListener('unhandledrejection', (e) => logError(`Unhandled: ${e.reason?.message || e.reason}`));
 
 const root = document.documentElement;
 export const link = (p: string) => {
@@ -125,7 +129,7 @@ export function toast(msg: string) {
     if ((e.key === 'k' && (e.metaKey || e.ctrlKey)) || (e.key === '/' && !e.metaKey && !e.ctrlKey)) { e.preventDefault(); open(); return; }
     if (e.metaKey || e.ctrlKey) return;
     if (e.key === '?') { keys?.showModal(); return; }
-    if (e.key === 'g') { g = Date.now(); return; }
+    if (e.key === 'g' && Date.now() - g >= 1200) { g = Date.now(); return; }
     if (Date.now() - g < 1200) {
       const to: Record<string, string> = { m: '/minors/', c: '/courses/', p: '/plan/', h: '/', g: '/guides/' };
       if (to[e.key]) location.href = link(to[e.key]);
@@ -223,19 +227,22 @@ document.querySelectorAll<HTMLFormElement>('form[data-mylinks]').forEach((f) => 
 /* Account chip: shows the signed-in handle from a small cache, without loading the sign-in library. */
 {
   const chip = document.querySelector<HTMLAnchorElement>('[data-acct]');
-  const paint = (me: { handle: string } | null) => {
+  const paint = (me: { handle: string; unread?: number } | null) => {
     if (!chip) return;
     const label = chip.querySelector('span')!;
     if (me) {
       chip.href = link('/community/me/');
       chip.classList.add('in');
       label.textContent = me.handle;
-      chip.setAttribute('aria-label', `Your account: ${me.handle}`);
+      const n = me.unread || 0;
+      n ? chip.setAttribute('data-n', n > 9 ? '9+' : String(n)) : chip.removeAttribute('data-n');
+      chip.setAttribute('aria-label', `Your account: ${me.handle}${n ? `, ${n} new` : ''}`);
     } else {
       chip.href = link(`/community/signin/?next=${encodeURIComponent(location.pathname + location.search)}`);
       chip.classList.remove('in');
       label.textContent = 'Sign in';
-      chip.removeAttribute('aria-label');
+      chip.removeAttribute('data-n');
+      chip.setAttribute('aria-label', 'Sign in');
     }
   };
   const cached = () => {

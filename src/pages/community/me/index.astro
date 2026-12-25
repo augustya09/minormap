@@ -5,7 +5,7 @@ import { Me } from '../../../islands/community/People';
 import { lite } from '../../../lib/lite';
 const { minors } = await lite();
 ---
-<Community title="Your account" description="Your MinorMap profile, activity and settings." here="me">
+<Community noindex title="Your account" description="Your MinorMap profile, activity and settings." here="me">
   <section class="band tight"><div class="wrap">
     <Me client:only="preact" minors={minors}><Loading slot="fallback" what="account" /></Me>
   </div></section>

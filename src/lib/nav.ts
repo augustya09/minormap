@@ -14,5 +14,5 @@ export const TOOLS = [
   { u: '/plan/roadmap/', t: 'Semester planner', s: 'Lay a minor out over your semesters, around PS-2.', x: 'roadmap timeline schedule semester plan ps2 drag' },
   { u: '/plan/track/', t: 'Progress tracker', s: 'Tick off what you have done and see what is left.', x: 'progress done remaining wrapped card resume line' },
   { u: '/tools/gpa/', t: 'CGPA and minor GPA', s: 'Check the 4.5 minimum and what you need in the courses left.', x: 'grade calculator cgpa gpa target' },
-  { u: '/tools/pyq/', t: 'Past-paper analyser', s: 'Paste old question papers and see which topics keep coming up.', x: 'pyq question papers frequency topics exam' },
+  { u: '/tools/pyq/', t: 'Past-paper analyser', s: 'Add old question papers (PDFs work) and see which topics keep coming up.', x: 'pyq question papers frequency topics exam' },
 ];

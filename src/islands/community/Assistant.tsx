@@ -119,8 +119,21 @@ export default function Assistant() {
 }
 function Live() {
   const s = useSession();
+  const [ready, setReady] = useState<boolean | null>(null);
+  useEffect(() => {
+    fetch('/api/assistant', { headers: { accept: 'application/json' }, cache: 'no-store' })
+      .then((r) => r.json()).then((j) => setReady(Boolean(j.ready))).catch(() => setReady(null));
+  }, []);
+  // Say it's off before asking anyone to sign in for it.
+  if (ready === false) return (
+    <div class="card si-inline">
+      <h2 class="si-h">The assistant isn't switched on yet</h2>
+      <p class="muted">It will answer questions from the minors handbook and link to the page each fact comes from. Until then, the same facts are here:</p>
+      <div class="row"><a class="btn small" href={link('/guides/rules/')}>The rules, in plain words</a><a class="btn small ghost" href={link('/minors/')}>All the minors</a><a class="btn small ghost" href={link('/community/')}>Community</a></div>
+    </div>
+  );
   return (
-    <Gate s={s} why="to ask the assistant. It's limited to BITS Pilani accounts so it stays free for students">
+    <Gate s={s} why="to ask the assistant" note="It's limited to BITS Pilani accounts so that it can stay free for students.">
       <Chat token={s.session?.access_token || ''} />
     </Gate>
   );
@@ -133,17 +146,12 @@ function Chat({ token }: { token: string }) {
   const [files, setFiles] = useState<Att[]>([]);
   const [busy, setBusy] = useState(false);
   const [left, setLeft] = useState<number | null>(null);
-  const [ready, setReady] = useState<boolean | null>(null);
   const ctl = useRef<AbortController | null>(null);
   const end = useRef<HTMLDivElement>(null);
   const box = useRef<HTMLTextAreaElement>(null);
   const pick = useRef<HTMLInputElement>(null);
   const follow = useRef(true);
 
-  useEffect(() => {
-    fetch('/api/assistant', { headers: { accept: 'application/json' }, cache: 'no-store' })
-      .then((r) => r.json()).then((j) => setReady(Boolean(j.ready))).catch(() => setReady(false));
-  }, []);
   useEffect(() => {
     try { setMsgs(JSON.parse(sessionStorage.getItem(store(mode)) || '[]').filter((m: Msg) => m.state !== 'stream')); } catch { setMsgs([]); }
   }, [mode]);
@@ -177,15 +185,16 @@ function Chat({ token }: { token: string }) {
     if (pick.current) pick.current.value = '';
   }
 
-  async function ask(text: string) {
+  /** `before` is the conversation this question follows. "Try again" passes the one from before the failed attempt. */
+  async function ask(text: string, before: Msg[] = msgs) {
     text = text.trim();
     if (!text || busy) return;
     if (mode === 'notes' && !files.length) { toast('Attach your notes first.'); pick.current?.focus(); return; }
-    const history = [...msgs.filter((m) => m.state !== 'error' && m.state !== 'refused'), { role: 'user' as const, text }];
+    const history = [...before.filter((m) => m.state !== 'error' && m.state !== 'refused'), { role: 'user' as const, text }];
     // Keep the history valid: drop a user turn that never got an answer.
     const clean: Msg[] = [];
     for (const m of history) { if (clean.length && clean[clean.length - 1].role === m.role) clean.pop(); clean.push(m); }
-    const shown: Msg[] = [...msgs, { role: 'user', text }, { role: 'assistant', text: '', cites: [], state: 'stream' }];
+    const shown: Msg[] = [...before, { role: 'user', text }, { role: 'assistant', text: '', cites: [], state: 'stream' }];
     setMsgs(shown); setQ(''); setBusy(true); follow.current = true;
     const ac = new AbortController(); ctl.current = ac;
 
@@ -270,10 +279,6 @@ function Chat({ token }: { token: string }) {
         </div>
       </div>
 
-      {ready === false && (
-        <div class="note warn" role="status"><div><strong>The assistant isn't switched on yet.</strong> The site owner still needs to add an API key. Everything else on MinorMap works.</div></div>
-      )}
-
       {mode === 'notes' && (
         <div class="ai-files">
           <input ref={pick} id="ai-pick" type="file" accept=".pdf,image/png,image/jpeg,image/webp,image/gif" multiple class="sr-only" onChange={(e) => addFiles((e.target as HTMLInputElement).files)} />
@@ -286,7 +291,7 @@ function Chat({ token }: { token: string }) {
               <button type="button" class="iconbtn" aria-label={`Remove ${f.name}`} onClick={() => setFiles(files.filter((_, j) => j !== i))} disabled={busy}><I n="x" size={14} /></button>
             </span>
           ))}
-          <span class="ai-files-h">{files.length ? `${kb(total)} of 3 MB` : 'PDFs or photos, up to 3 MB in total. They’re sent with each question and not saved.'}</span>
+          <span class="ai-files-h">{files.length ? `${kb(total)} of 3 MB` : msgs.length ? 'Attach your notes again to carry on. Files aren’t kept when the page reloads.' : 'PDFs or photos, up to 3 MB in total. They’re sent with each question and not saved.'}</span>
         </div>
       )}
 
@@ -295,7 +300,7 @@ function Chat({ token }: { token: string }) {
           <div class="ai-empty">
             <p class="ai-empty-h">{mode === 'handbook' ? 'Ask anything the minors handbook covers. Answers link to the page they come from.' : 'Attach your notes, slides or a past paper, then ask about them.'}</p>
             <div class="ai-starters">
-              {STARTERS[mode].map((t) => <button type="button" class="ai-starter" onClick={() => ask(t)} disabled={busy || ready === false}><I n="spark" size={16} />{t}</button>)}
+              {STARTERS[mode].map((t) => <button type="button" class="ai-starter" onClick={() => ask(t)} disabled={busy}><I n="spark" size={16} />{t}</button>)}
             </div>
           </div>
         )}
@@ -316,7 +321,7 @@ function Chat({ token }: { token: string }) {
                 </div>
               )}
               {(m.state === 'error') && i === msgs.length - 1 && (
-                <div class="ai-acts"><button type="button" class="act" onClick={() => { const u = msgs[i - 1]?.text; setMsgs(msgs.slice(0, i - 1)); if (u) setTimeout(() => ask(u), 0); }}>Try again</button></div>
+                <div class="ai-acts"><button type="button" class="act" onClick={() => { const u = msgs[i - 1]?.text; if (u) ask(u, msgs.slice(0, i - 1)); }}>Try again</button></div>
               )}
             </div>
           </div>
@@ -327,14 +332,14 @@ function Chat({ token }: { token: string }) {
       <form class="ai-form" onSubmit={(e) => { e.preventDefault(); ask(q); }}>
         <label class="sr-only" for="ai-q">Your question</label>
         <textarea
-          id="ai-q" ref={box} rows={1} maxLength={4000} value={q} disabled={ready === false}
+          id="ai-q" ref={box} rows={1} maxLength={4000} value={q}
           placeholder={mode === 'handbook' ? 'Ask about a minor, a course or a rule…' : 'Ask about your notes…'}
           onInput={(e) => setQ((e.target as HTMLTextAreaElement).value)}
           onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); ask(q); } }}
         />
         {busy
           ? <button type="button" class="ai-send stop" onClick={() => ctl.current?.abort()} aria-label="Stop the answer"><I n="stop" size={18} /></button>
-          : <button type="submit" class="ai-send" disabled={!q.trim() || ready === false} aria-label="Send"><I n="send" size={18} /></button>}
+          : <button type="submit" class="ai-send" disabled={!q.trim()} aria-label="Send"><I n="send" size={18} /></button>}
       </form>
       <p class="ai-fine">
         {mode === 'handbook' ? 'Answers come from the December 2022 handbook and can be wrong or out of date. Check the linked page before you rely on one.' : 'Answers can be wrong. Your files go to Anthropic to answer the question; MinorMap doesn’t keep them.'}

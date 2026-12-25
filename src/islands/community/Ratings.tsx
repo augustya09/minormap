@@ -44,8 +44,8 @@ export default function Ratings({ minors, courses }: { minors: MinorLite[]; cour
   );
   const cell = (s: Stats | undefined, k: Col) => {
     if (!s || s.n < MIN_RATINGS) return <span class="muted">—</span>;
-    if (k === 'recommend') return <strong>{Math.round(s.recommend * 100)}%</strong>;
-    const v = s[k] as number | null;
+    if (k === 'recommend') return <strong>{Math.round((s.recommend ?? 0) * 100)}%</strong>;
+    const v = s[k] as number | null | undefined;
     if (v == null) return <span class="muted">—</span>;
     return <span class="di-c"><span class="di-bar" aria-hidden="true"><i style={{ width: `${((v - 1) / 4) * 100}%` }} /></span><strong>{v.toFixed(1)}</strong></span>;
   };

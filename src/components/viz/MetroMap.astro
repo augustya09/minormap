@@ -43,7 +43,7 @@ const ann = (l: (typeof lines)[number]) => {
 };
 ---
 <figure class:list={['metro', { compact, focused: !!focus }]} id={id}>
-  <div class="metro-scroll scroll" tabindex="0" aria-label="Metro map of all minors. Scroll sideways on small screens.">
+  <div class="metro-scroll scroll" role="region" tabindex="0" aria-label="Metro map of all minors">
     <svg viewBox={`0 0 ${W} ${H}`} role="group" aria-labelledby={`${id}-t`} class="metro-svg">
       <title id={`${id}-t`}>Map of the 16 minors as metro lines. Stations where lines meet are courses shared by more than one minor.</title>
       {lines.map((l, i) => (
@@ -70,7 +70,12 @@ const ann = (l: (typeof lines)[number]) => {
       ))}
     </svg>
   </div>
-  {!compact && <figcaption class="metro-hint small muted">Drag sideways to see the whole map, or <a href="/minors/#list">see every minor as a list</a>.</figcaption>}
+  {!compact && (
+    <figcaption class="metro-hint small muted">
+      <button class="btn small ghost" type="button" data-metro-zoom aria-pressed="false">Zoom in to read the stations</button>
+      <span>Tap a line to open its minor, or <a href="/minors/#list">see them as a list</a>.</span>
+    </figcaption>
+  )}
   <slot />
 </figure>
 
@@ -79,8 +84,20 @@ const ann = (l: (typeof lines)[number]) => {
   .metro-scroll { border-radius: var(--r2); }
   .metro-svg { display: block; width: 100%; min-width: 860px; height: auto; font-family: var(--f-sans); }
   .compact .metro-svg { min-width: 0; }
-  .metro-hint { display: none; margin-top: var(--s2); }
-  @media (max-width: 860px) { .metro-svg { min-width: 1060px; } .metro-hint { display: block; } }
+  .metro-hint { display: none; margin-top: var(--s3); }
+  /* Small screens: the whole map first, with bigger line badges and no station names. Zooming in brings the names back and scrolls. */
+  @media (max-width: 860px) {
+    .metro-hint { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); align-items: center; }
+    .metro:not(.zoomed) .metro-scroll { overflow: hidden; }
+    /* The drawing leaves room on the left for names that aren't shown here, so use that space. */
+    .metro:not(.zoomed) .metro-svg { min-width: 0; width: 126%; margin-left: -20%; }
+    .metro:not(.zoomed) :is(.name, .code) { display: none; }
+    .metro:not(.zoomed) .track { stroke-width: 15; }
+    .metro:not(.zoomed) .hit { stroke-width: 44; }
+    .zoomed .metro-svg { min-width: 1060px; }
+  }
+  @media (max-width: 860px) { .metro:not(.zoomed) :is(.tm rect, .tm text) { transform: scale(1.5); } }
+  @media (max-width: 560px) { .metro:not(.zoomed) :is(.tm rect, .tm text) { transform: scale(1.9); } }
   .track { fill: none; stroke: var(--c); stroke-width: var(--line-w); stroke-linecap: round; stroke-linejoin: round; }
   .hit { fill: none; stroke: transparent; stroke-width: 26; stroke-linecap: round; }
   .own { fill: var(--bg); stroke: var(--c); stroke-width: 4; }
@@ -106,6 +123,12 @@ const ann = (l: (typeof lines)[number]) => {
   @keyframes draw { from { stroke-dashoffset: 1; } }
 </style>
 <script>
+  document.querySelectorAll<HTMLButtonElement>('[data-metro-zoom]').forEach((b) => b.addEventListener('click', () => {
+    const fig = b.closest('.metro')!;
+    const on = fig.classList.toggle('zoomed');
+    b.setAttribute('aria-pressed', String(on));
+    b.textContent = on ? 'Fit the whole map' : 'Zoom in to read the stations';
+  }));
   // "Your courses" mode: light up stations you marked as compulsory for your degree in the fit checker.
   try {
     const mine: string[] = JSON.parse(localStorage.getItem('mm:overlap') || '[]');

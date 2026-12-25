@@ -85,6 +85,11 @@ export const POST: APIRoute = async ({ request }) => {
     return json(status, { error });
   }
   const left: number | null = (quota.data as any)?.left ?? null;
+  // A question that got no answer doesn't count. The database caps how many can be given back in a day.
+  const refund = async () => {
+    try { return ((await db.rpc('ai_refund')).data as any)?.left ?? left; } catch { return left; }
+  };
+  const report = async (message: string) => { try { await db.rpc('log_error', { p_message: `assistant: ${message}`, p_page: '/api/assistant' }); } catch {} };
 
   // ── Build the request ────────────────────────────────────────────────────────────────────────
   const pages = (handbook as { pages: { page: number; text: string }[] }).pages;
@@ -156,17 +161,18 @@ export const POST: APIRoute = async ({ request }) => {
             stop = ev.delta.stop_reason;
           }
         }
-        send({ t: 'done', stop, left });
+        send({ t: 'done', stop, left: stop === 'refusal' ? await refund() : left });
       } catch (e: any) {
         let msg = 'The assistant couldn\u2019t answer just now. Please try again.';
         if (e instanceof Anthropic.RateLimitError) msg = 'The assistant is busy right now. Please try again in a minute.';
         else if (e instanceof Anthropic.BadRequestError && /too long|too large|exceed/i.test(e.message)) msg = 'That conversation or attachment is too long. Start a new chat or attach less.';
-        else if (e instanceof Anthropic.APIUserAbortError || request.signal.aborted) msg = 'Stopped.';
         else if (e instanceof Anthropic.InternalServerError || e instanceof Anthropic.APIConnectionError) msg = 'The assistant is having trouble connecting. Please try again.';
-        if (!(e instanceof Anthropic.APIUserAbortError)) console.error('assistant error', e?.status, e?.message);
-        send({ t: 'error', message: msg, left });
+        if (e instanceof Anthropic.APIUserAbortError || request.signal.aborted) return; // they stopped it, and nobody is listening
+        console.error('assistant error', e?.status, e?.message);
+        const [back] = await Promise.all([refund(), report(`${e?.status || ''} ${e?.name || 'Error'}`.trim())]);
+        send({ t: 'error', message: msg, left: back });
       } finally {
-        controller.close();
+        try { controller.close(); } catch {}
       }
     },
   });

@@ -212,7 +212,7 @@ const minorsLite = minors.map((x) => ({ id: x.id, name: x.name, line: x.line, co
         {knownOff.length > 0 ? (
           <div class="card"><h3 class="h-s">When courses run</h3><ul>{knownOff.map((c) => { const o = offered.get(c)!; return <li><code>{c}</code> {byCode.get(c)!.title}: usually the <strong>{o.pattern}</strong> semester ({o.campus}). <Src page={o.page} /></li>; })}</ul><p class="small muted">Offering patterns can change. Check the timetable.</p></div>
         ) : (
-          <Empty title="Offering history not recorded yet">Which semesters each course has run in. Send us past timetables and we'll chart it.</Empty>
+          <p class="muted">We don't know which semesters these courses run in. Check the timetable, or <a href="/contribute/">send us an old one</a> and we'll add it.</p>
         )}
         <div class="ask-wrap" id="ask">
           <h3>Ask seniors</h3>

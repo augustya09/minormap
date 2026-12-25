@@ -1,18 +1,40 @@
 // Offline support: pages you've visited, and the site's own files, stay available without a connection.
-const CACHE = 'minormap-v2';
-self.addEventListener('install', (e) => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./', './search.json', './favicon.svg']).catch(() => {}))); });
-self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
+const CACHE = 'minormap-v3';
+const MAX = 300;
+const OFFLINE = '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Offline · MinorMap</title><body style="font:18px/1.5 system-ui;max-width:32em;margin:15vh auto;padding:0 24px"><h1>You\'re offline</h1><p>You haven\'t opened this page before, so there\'s no saved copy. Pages you\'ve visited still work.</p><p><a href="/">Go to the home page</a></p>';
+
+self.addEventListener('install', (e) => {
+  self.skipWaiting();
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./', './search.json', './favicon.svg'])).catch(() => {}));
+});
+self.addEventListener('activate', (e) => e.waitUntil(
+  caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
+
+// Saves a good answer under `key`, and drops the oldest once there are too many (old versions of files pile up).
+const save = (key, res) => caches.open(CACHE).then(async (c) => {
+  await c.put(key, res);
+  const ks = await c.keys();
+  if (ks.length > MAX) await Promise.all(ks.slice(0, ks.length - MAX).map((k) => c.delete(k)));
+}).catch(() => {});
+
 self.addEventListener('fetch', (e) => {
   const r = e.request;
   const u = new URL(r.url);
   if (r.method !== 'GET' || u.origin !== location.origin) return;
-  // Live data and sign-in always go to the network.
-  if (u.pathname.startsWith('/api/') || u.pathname.startsWith('/auth/')) return;
-  // Pages: network first, so content is fresh; fall back to the cache offline.
-  if (r.mode === 'navigate') {
-    e.respondWith(fetch(r).then((res) => { const c = res.clone(); caches.open(CACHE).then((x) => x.put(r, c)); return res; }).catch(() => caches.match(r).then((m) => m || caches.match('./'))));
+  // Live data, sign-in and visitor counts always go to the network. The text-recognition files are big, so the browser's own cache keeps those.
+  if (/^\/(api|auth|_vercel|ocr)\//.test(u.pathname)) return;
+
+  // Files with a hash in their name never change, so a saved copy is always right.
+  if (u.pathname.startsWith('/_astro/')) {
+    e.respondWith(caches.match(r).then((m) => m || fetch(r).then((res) => { if (res.ok) e.waitUntil(save(r, res.clone())); return res; })));
     return;
   }
-  // Assets: cache first; their file names change when they change.
-  e.respondWith(caches.match(r).then((m) => m || fetch(r).then((res) => { if (res.ok) { const c = res.clone(); caches.open(CACHE).then((x) => x.put(r, c)); } return res; })));
+
+  // Everything else can change (pages, the search list, icons): ask the network, and use the saved copy when offline.
+  const page = r.mode === 'navigate';
+  const key = u.origin + u.pathname;
+  e.respondWith(fetch(r).then((res) => {
+    if (res.ok && !res.redirected && !u.pathname.startsWith('/community/thread')) e.waitUntil(save(key, res.clone()));
+    return res;
+  }).catch(async () => (await caches.match(key)) || (page ? new Response(OFFLINE, { headers: { 'content-type': 'text/html; charset=utf-8' } }) : Response.error())));
 });

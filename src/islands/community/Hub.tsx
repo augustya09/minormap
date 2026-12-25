@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { rpc, KINDS, type Kind, type Post } from '../../lib/community';
 import { link } from '../util';
-import { useSession, Who, KindTag, MinorTag, Err, Skel, Helpful, I, Offline, LIVE, openSignIn, type MinorLite } from './ui';
+import { useSession, Who, KindTag, MinorTag, Err, Skel, Helpful, I, Offline, LIVE, AI_ON, openSignIn, useSignInOpen, type MinorLite } from './ui';
 
 type Info = { members: number; posts: number; questions: number; answered: number; replies: number; reviews: number; resources: number };
 type Leader = { handle: string; role: string; batch: number | null; degree: string | null; points: number; answers: number; accepted: number };
@@ -23,8 +23,10 @@ export default function Hub({ minors }: { minors: MinorLite[] }) {
   const [total, setTotal] = useState(0);
   const [err, setErr] = useState('');
   const [more, setMore] = useState(false);
-  const [info, setInfo] = useState<Info | null>(null);
-  const [leaders, setLeaders] = useState<Leader[] | null>(null);
+  const [info, setInfo] = useState<Info | null | 'error'>(null);
+  const [leaders, setLeaders] = useState<Leader[] | null | 'error'>(null);
+  const open = useSignInOpen();
+  const turn = useRef(0); // counts requests, so a slow old answer can't replace a newer one
 
   // Keep the address bar in step so a filtered view can be shared.
   useEffect(() => {
@@ -41,21 +43,28 @@ export default function Hub({ minors }: { minors: MinorLite[] }) {
 
   const args = (offset: number) => ({ p_kind: kind || null, p_minor: minor || null, p_q: q || null, p_sort: q && sort === 'active' ? 'relevance' : sort, p_limit: PAGE, p_offset: offset });
   const load = async () => {
-    setErr(''); setItems(null);
-    try { const r = await rpc<{ items: Post[]; total: number }>('list_posts', args(0)); setItems(r.items); setTotal(r.total); }
-    catch (e: any) { setErr(e.message); }
+    const mine = ++turn.current;
+    setErr(''); setItems(null); setMore(false);
+    try { const r = await rpc<{ items: Post[]; total: number }>('list_posts', args(0)); if (mine === turn.current) { setItems(r.items); setTotal(r.total); } }
+    catch (e: any) { if (mine === turn.current) setErr(e.message); }
   };
-  useEffect(() => { load(); }, [kind, minor, sort, q, s.session?.user.id]);
+  // Wait until we know who is asking, so the list loads once and with the right marks on it.
+  useEffect(() => { if (s.ready) load(); }, [kind, minor, sort, q, s.ready, s.session?.user.id]);
   useEffect(() => {
-    rpc<Info>('community_info').then(setInfo).catch(() => {});
-    rpc<Leader[]>('leaderboard', { p_days: 30, p_limit: 5 }).then(setLeaders).catch(() => setLeaders([]));
+    rpc<Info>('community_info').then(setInfo).catch(() => setInfo('error'));
+    rpc<Leader[]>('leaderboard', { p_days: 30, p_limit: 5 }).then(setLeaders).catch(() => setLeaders('error'));
   }, []);
   const loadMore = async () => {
     if (!items) return;
-    setMore(true);
-    try { const r = await rpc<{ items: Post[]; total: number }>('list_posts', args(items.length)); setItems([...items, ...r.items]); setTotal(r.total); }
-    catch (e: any) { setErr(e.message); }
-    finally { setMore(false); }
+    const mine = turn.current;
+    setMore(true); setErr('');
+    try {
+      const r = await rpc<{ items: Post[]; total: number }>('list_posts', args(items.length));
+      if (mine !== turn.current) return;
+      const seen = new Set(items.map((p) => p.id));
+      setItems([...items, ...r.items.filter((p) => !seen.has(p.id))]); setTotal(r.total);
+    } catch (e: any) { if (mine === turn.current) setErr(e.message); }
+    finally { if (mine === turn.current) setMore(false); }
   };
   const newHref = link(`/community/new/?kind=${kind || 'question'}${minor ? `&minor=${minor}` : ''}`);
   const compose = (e: MouseEvent) => { if (s.ready && !s.session) { e.preventDefault(); openSignIn(`to ${(KINDS[kind || 'question'].verb).toLowerCase()}`); } };
@@ -63,6 +72,7 @@ export default function Hub({ minors }: { minors: MinorLite[] }) {
   return (
     <div class="hub">
       <div class="hub-main">
+        {open === false && <div class="note hub-note"><div><strong>Posting isn't open yet.</strong> We still have to switch on sign-in with BITS Pilani Google accounts. You can read everything until then.</div></div>}
         <div class="tabs-seg" role="tablist" aria-label="What to show">
           {TABS.map(([k, l]) => (
             <button role="tab" type="button" aria-selected={kind === k} class={kind === k ? 'on' : ''} onClick={() => { setKind(k); if (k !== 'question' && sort === 'unanswered') setSort('active'); }}>{l}</button>
@@ -84,12 +94,12 @@ export default function Hub({ minors }: { minors: MinorLite[] }) {
         </div>
         <div class="row sorts" role="group" aria-label="Sort">
           {SORTS.filter(([k]) => k !== 'unanswered' || kind === 'question' || kind === '').map(([k, l]) => (
-            <button type="button" class="chip" aria-pressed={sort === k} onClick={() => setSort(k)}>{l}</button>
+            <button type="button" class="chip" aria-pressed={sort === k} onClick={() => setSort(k)}>{k === 'active' && q ? 'Best match' : l}</button>
           ))}
           <span class="muted small hub-n" aria-live="polite">{items ? `${total.toLocaleString('en-IN')} ${total === 1 ? 'post' : 'posts'}` : ''}</span>
         </div>
 
-        {err && <Err msg={err} retry={load} />}
+        {err && <Err msg={err} retry={items ? loadMore : load} />}
         {!items && !err && <Skel n={4} h={120} />}
         {items && items.length === 0 && (
           <div class="hub-empty">
@@ -99,6 +109,7 @@ export default function Hub({ minors }: { minors: MinorLite[] }) {
             <a class="btn" href={newHref} onClick={compose}><I n="plus" />{KINDS[kind || 'question'].verb}</a>
           </div>
         )}
+        {items && items.length > 0 && <h2 class="sr-only">Posts</h2>}
         {items && items.length > 0 && (
           <ol class="feed">
             {items.map((p) => <PostCard p={p} m={p.minor_id ? byId.get(p.minor_id) : undefined} s={s} />)}
@@ -111,7 +122,7 @@ export default function Hub({ minors }: { minors: MinorLite[] }) {
 
       <aside class="hub-side" aria-label="About the community">
         <a class="btn ask" href={newHref} onClick={compose}><I n="plus" />{KINDS[kind || 'question'].verb}</a>
-        <section class="side-card">
+        {info !== 'error' && <section class="side-card">
           <h2 class="h5">In numbers</h2>
           {info ? (
             <dl class="nums">
@@ -121,10 +132,10 @@ export default function Hub({ minors }: { minors: MinorLite[] }) {
               <div><dt>Reviews</dt><dd>{info.reviews}</dd></div>
             </dl>
           ) : <Skel n={1} h={96} />}
-        </section>
+        </section>}
         <section class="side-card">
           <div class="side-h"><h2 class="h5">Most helpful this month</h2><a class="small" href={link('/community/leaderboard/')}>All</a></div>
-          {!leaders ? <Skel n={1} h={140} /> : leaders.length === 0 ? (
+          {leaders === 'error' ? <p class="small muted">Couldn't load this just now.</p> : !leaders ? <Skel n={1} h={140} /> : leaders.length === 0 ? (
             <p class="small muted">Nobody yet. Answer a question and you'll be the first name here.</p>
           ) : (
             <ol class="mini-lb">
@@ -143,11 +154,11 @@ export default function Hub({ minors }: { minors: MinorLite[] }) {
           </ul>
           <a class="small" href={link('/community/guidelines/')}>Read the guidelines</a>
         </section>
-        <section class="side-card ai-card">
+        {AI_ON && <section class="side-card ai-card">
           <h2 class="h5">Need an answer now?</h2>
           <p class="small">Ask the handbook assistant. It answers from the minors handbook and shows the page it used.</p>
           <a class="btn small ghost" href={link('/assistant/')}>Ask the assistant</a>
-        </section>
+        </section>}
       </aside>
     </div>
   );

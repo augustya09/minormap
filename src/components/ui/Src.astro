@@ -1,8 +1,8 @@
 ---
-// A source chip: where a fact comes from, and when we last checked it.
+// A source chip: where a fact comes from, with the source's own date so nobody mistakes it for this year's rules.
 import { SOURCE } from '../../lib/data';
 interface Props { page?: number; ours?: boolean; text?: string }
 const { page, ours, text } = Astro.props;
-const label = ours ? (text ?? 'Our take, not from the handbook') : `Handbook p.${page} · checked ${SOURCE.verified}`;
+const label = ours ? (text ?? 'Our take, not from the handbook') : `Handbook ${SOURCE.date}, p.${page}`;
 ---
-<a class:list={['src', { ours }]} href={ours ? '/about/#our-take' : `/sources/#p${page}`} title={ours ? 'Written by MinorMap, not taken from an official source' : `${SOURCE.title} (${SOURCE.date}), page ${page}`}>{label}</a>
+<a class:list={['src', { ours }]} href={ours ? '/about/#our-take' : `/sources/#p${page}`} title={ours ? 'Written by MinorMap, not taken from an official source' : `${SOURCE.title} from ${SOURCE.date}, page ${page}. Rules may have changed since, so check with AUGSD.`}>{label}</a>

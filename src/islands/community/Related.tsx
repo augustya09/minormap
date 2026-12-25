@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { rpc, type Post } from '../../lib/community';
 import { link } from '../util';
-import { useSession, Skel, I, Offline, LIVE, type MinorLite } from './ui';
+import { useSession, Err, Skel, I, Offline, LIVE, type MinorLite } from './ui';
 import { PostCard } from './Hub';
 
 /** Threads about one minor or course, with a way to ask a new one. */
@@ -10,15 +10,17 @@ export default function Related({ minor, course, name, minors }: { minor?: strin
   const byId = useMemo(() => new Map(minors.map((m) => [m.id, m])), [minors]);
   const s = useSession();
   const [items, setItems] = useState<Post[] | null>(null);
-  useEffect(() => {
-    if (!s.ready) return;
-    rpc<Post[]>('related_posts', { p_minor: minor || null, p_course: course || null, p_limit: 5 }).then(setItems).catch(() => setItems([]));
-  }, [s.ready]);
+  const [err, setErr] = useState('');
+  const load = () => {
+    setErr('');
+    rpc<Post[]>('related_posts', { p_minor: minor || null, p_course: course || null, p_limit: 5 }).then(setItems).catch((e) => setErr(e.message));
+  };
+  useEffect(() => { if (s.ready) load(); }, [s.ready]);
   const ask = link(`/community/new/?kind=question${minor ? `&minor=${minor}` : ''}${course ? `&course=${encodeURIComponent(course)}` : ''}`);
   const all = link(`/community/?${minor ? `minor=${minor}` : `q=${encodeURIComponent(course || '')}`}`);
   return (
     <div class="related">
-      {!items ? <Skel n={2} h={100} /> : items.length === 0 ? (
+      {err ? <Err msg={err} retry={load} /> : !items ? <Skel n={2} h={100} /> : items.length === 0 ? (
         <div class="rel-empty">
           <p><strong>No questions about {name} yet.</strong> Ask one, and seniors who took it can answer.</p>
         </div>

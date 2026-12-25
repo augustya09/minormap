@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Crumbs from '../components/ui/Crumbs.astro';
 ---
-<Base title="About" description="What MinorMap is, who it's for, where the information comes from and what it does with your data (nothing).">
+<Base title="About" description="What MinorMap is, who it's for, where the information comes from and what it does with your data.">
   <section class="band"><div class="wrap prose">
     <Crumbs items={[['Home', '/'], ['About']]} />
     <h1>About MinorMap</h1>
@@ -12,9 +12,10 @@ import Crumbs from '../components/ui/Crumbs.astro';
     <h2 id="our-take">Facts and our take</h2>
     <p>Every fact from the handbook carries a green-dot chip with its page number. Anything we wrote ourselves, such as one-line course summaries, “good fit if” notes, career ideas and the matchmaker's scoring, carries an amber-dot chip. When the handbook contradicts itself or leaves something out, we say so on the page instead of guessing.</p>
     <h2>Your data</h2>
-    <p>There are no accounts, no analytics and no trackers. Your ticks, plans, grades and shortlist are saved in your browser's local storage on this device and never leave it. Clearing your browser data removes them.</p>
+    <p>You can read everything and use every planning tool without an account. Your ticks, plans, grades and shortlist are saved in your browser on this device and never leave it. Clearing your browser data removes them.</p>
+    <p>You only need an account to post, rate or vote in the community. We count page views without cookies and without knowing who you are. There are no ads. <a href="/privacy/">Exactly what we store, and for how long</a>.</p>
     <h2>How it's built</h2>
-    <p>A static site: plain HTML pages, a little JavaScript for the tools, and a set of data files checked at build time, so a typo in a course code stops the site from building rather than reaching you. It works without JavaScript for reading, and offline once you've visited (where the browser allows it).</p>
+    <p>The guide is plain HTML pages with a little JavaScript for the tools. Its facts sit in data files that are checked every time the site is built, so a typo in a course code stops the build instead of reaching you. You can read it without JavaScript, and offline once you've visited. The community runs on a small database, separate from the guide, so the guide keeps working if the community is down.</p>
     <h2>Always check</h2>
     <p>This site is a guide. Rules, fees, courses and dates change. Confirm anything important with AUGSD before you register.</p>
   </div></section>

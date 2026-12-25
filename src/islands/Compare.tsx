@@ -45,9 +45,9 @@ export default function Compare({ minors, titles }: { minors: Card[]; titles: Re
       <p class="small muted">Pick up to three. The link updates as you go, so you can share this exact comparison. <button class="linkish small" type="button" onClick={() => copy(location.href, 'Link copied')}>Copy link</button></p>
       {picked.length === 0 ? <p class="note">Pick at least one minor.</p> : (
         <div class="cmp scroll" tabindex={0} role="region" aria-label="Comparison table">
-          <table class="cmp-t" style={{ '--n': picked.length } as any}>
-            <thead><tr><th scope="col"><span class="sr-only">Row</span></th>{picked.map((m) => <th scope="col" style={{ '--c': m.color } as any}><a href={link(`/minors/${m.id}/`)} class="cmp-h"><Badge c={m.color} line={m.line} />{m.name}</a></th>)}</tr></thead>
-            <tbody>{rows.map(([h, f]) => <tr><th scope="row">{h}</th>{picked.map((m, i) => <td>{f(m, i)}</td>)}</tr>)}</tbody>
+          <table class="cmp-t" role="table" style={{ '--n': picked.length } as any}>
+            <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader"><span class="sr-only">Row</span></th>{picked.map((m) => <th scope="col" role="columnheader" style={{ '--c': m.color } as any}><a href={link(`/minors/${m.id}/`)} class="cmp-h"><Badge c={m.color} line={m.line} />{m.name}</a></th>)}</tr></thead>
+            <tbody role="rowgroup">{rows.map(([h, f]) => <tr role="row"><th scope="row" role="rowheader">{h}</th>{picked.map((m, i) => <td role="cell">{f(m, i)}</td>)}</tr>)}</tbody>
           </table>
         </div>
       )}

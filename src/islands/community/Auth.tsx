@@ -18,11 +18,11 @@ export function SignIn() {
   if (!s.ready) return <Skel n={1} h={240} />;
   if (s.me) return (
     <div class="card si-inline">
-      <h2 class="si-h">You're signed in as {s.me.handle}</h2>
+      <h1 class="si-h">You're signed in as {s.me.handle}</h1>
       <div class="row"><a class="btn" href={link(next)}>Carry on</a><a class="btn ghost" href={link('/community/me/')}>Your account</a></div>
     </div>
   );
-  return <div class="card si-inline"><SignInCard why="to MinorMap" next={next} /></div>;
+  return <div class="card si-inline"><SignInCard why="to MinorMap" next={next} level={1} /></div>;
 }
 
 /** Google sends people back here. The Supabase client swaps the code for a session on its own. */
@@ -33,7 +33,7 @@ export function Callback() {
     const hashP = new URLSearchParams(location.hash.slice(1));
     const e = u.searchParams.get('error_description') || hashP.get('error_description') || u.searchParams.get('error');
     if (e) {
-      const domain = /database error|saving new user|MM_DOMAIN|not allowed/i.test(e);
+      const domain = /database error|saving new user|MM_DOMAIN|MM_PROVIDER|not allowed/i.test(e);
       setMsg(domain
         ? { t: `MinorMap is only for BITS Pilani accounts`, d: `Sign in with your @${DOMAIN} Google account. If that's what you used, try again in a minute.` }
         : { t: "Sign-in didn't finish", d: e.replace(/\+/g, ' ') });
@@ -51,7 +51,7 @@ export function Callback() {
     return () => { sub.subscription.unsubscribe(); clearTimeout(t); };
   }, []);
   if (!LIVE) return <Offline what="Accounts are" />;
-  if (!msg) return <div class="cb" role="status"><span class="tl-bar" aria-hidden="true" /><p>Signing you in…</p></div>;
+  if (!msg) return <div class="cb" role="status"><span class="tl-bar" aria-hidden="true" /><h1 class="cb-h">Signing you in…</h1></div>;
   return (
     <div class="card si-inline">
       <h1 class="si-h">{msg.t}</h1>

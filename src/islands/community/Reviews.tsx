@@ -2,7 +2,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { rpc, terms, type Review, type Stats } from '../../lib/community';
 import { MIN_RATINGS } from '../../lib/config';
 import { toast } from '../util';
-import { useSession, Who, Rich, Err, Skel, Helpful, ReportBtn, Confirm, Toggle, Area, I, Offline, LIVE, openSignIn } from './ui';
+import { useSession, Who, Rich, Err, Skel, Helpful, ReportBtn, Confirm, ModActs, Toggle, Area, I, Offline, LIVE, openSignIn } from './ui';
 
 export const SCALES = [
   { k: 'difficulty', l: 'Difficulty', lo: 'Easy', hi: 'Very hard', req: true },
@@ -60,7 +60,7 @@ export default function Reviews({ kind, target, name }: { kind: 'course' | 'mino
         {n >= MIN_RATINGS ? (
           <>
             <div class="rv-big">
-              <p class="rv-rec"><strong>{Math.round(stats!.recommend * 100)}%</strong> would recommend it</p>
+              <p class="rv-rec"><strong>{Math.round((stats!.recommend ?? 0) * 100)}%</strong> would recommend it</p>
               <p class="small muted">From {n} {n === 1 ? 'student' : 'students'}{stats!.terms ? `, across ${Object.keys(stats!.terms).length} ${Object.keys(stats!.terms).length === 1 ? 'semester' : 'semesters'}` : ''}. Ratings are 1 to 5.</p>
             </div>
             <div class="meters">{SCALES.map((x) => <Meter v={stats![x.k as Scale] as number | null} lo={x.lo} hi={x.hi} label={x.l} />)}</div>
@@ -94,6 +94,7 @@ function ReviewItem({ r, s, reload }: { r: Review; s: ReturnType<typeof useSessi
       <div class="rv-top">
         <span class={`rec ${r.recommend ? 'yes' : 'no'}`}>{r.recommend ? 'Recommends' : "Doesn't recommend"}</span>
         {r.term && <span class="tag">{r.term}</span>}
+        {r.hidden && <span class="tag warn">Hidden from others</span>}
         <span class="rv-sc small">{SCALES.filter((x) => r[x.k as Scale] != null).map((x) => <span>{x.l} <strong>{r[x.k as Scale]}</strong></span>)}</span>
       </div>
       {r.body && <Rich text={r.body} />}
@@ -102,6 +103,7 @@ function ReviewItem({ r, s, reload }: { r: Review; s: ReturnType<typeof useSessi
         <div class="acts">
           <Helpful kind="review" id={r.id} score={r.score} voted={r.voted} mine={r.mine} s={s} compact />
           {r.mine ? <Confirm label="Delete" ask="Delete review?" onYes={async () => { try { await rpc('delete_review', { p_id: r.id }); toast('Deleted'); reload(); } catch (e: any) { toast(e.message); } }} /> : <ReportBtn kind="review" id={r.id} s={s} />}
+          {!r.mine && s.me && s.me.role !== 'member' && <ModActs kind="review" id={r.id} hidden={r.hidden} reload={reload} />}
         </div>
       </div>
     </li>

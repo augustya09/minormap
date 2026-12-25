@@ -1,21 +1,28 @@
 ---
 import Base from './Base.astro';
 import '../styles/community.css';
+import { AI_ON } from '../lib/config';
 
-interface Props { title: string; description: string; here?: 'feed' | 'ratings' | 'leaderboard' | 'guidelines' | 'assistant' | 'me' }
-const { title, description, here } = Astro.props;
+interface Props { title: string; description: string; canonical?: string; noindex?: boolean; here?: 'feed' | 'ratings' | 'leaderboard' | 'guidelines' | 'assistant' | 'me' }
+const { title, description, here, canonical, noindex } = Astro.props;
 const cur = (k: string) => (here === k ? 'page' : undefined);
 ---
-<Base title={title} description={description}>
+<Base title={title} description={description} canonical={canonical} noindex={noindex}>
   <nav class="cm-sub" aria-label="Community">
     <div class="cm-sub-in">
       <a href="/community/" aria-current={cur('feed')}>Feed</a>
       <a href="/community/ratings/" aria-current={cur('ratings')}>Difficulty Index</a>
       <a href="/community/leaderboard/" aria-current={cur('leaderboard')}>Leaderboard</a>
-      <a href="/assistant/" aria-current={cur('assistant')}>Handbook assistant</a>
+      {(AI_ON || here === 'assistant') && <a href="/assistant/" aria-current={cur('assistant')}>Handbook assistant</a>}
       <a href="/community/guidelines/" aria-current={cur('guidelines')}>Guidelines</a>
       <a class="cm-me" href="/community/me/" aria-current={cur('me')} data-acct-sub>Your account</a>
     </div>
   </nav>
   <slot />
 </Base>
+<script>
+  // On phones the tabs scroll sideways, so bring the current one into view.
+  const bar = document.querySelector<HTMLElement>('.cm-sub-in');
+  const at = bar?.querySelector<HTMLElement>('[aria-current]');
+  if (bar && at) bar.scrollLeft = at.offsetLeft - (bar.clientWidth - at.offsetWidth) / 2;
+</script>

@@ -26,6 +26,18 @@ const titles = Object.fromEntries(courses.map((c) => [c.code, c.title]));
   .cmp-t th[scope='row'] { width: 160px; color: var(--ink-2); font-weight: 700; position: sticky; left: 0; background: var(--bg); z-index: 1; }
   .cmp-t thead th { border-top: 8px solid var(--c, transparent); padding-top: var(--s4); }
   .cmp-t td, .cmp-t th { padding: var(--s4); }
+  /* Phones: each row's name sits above its cells, so two minors fit side by side without scrolling. */
+  @media (max-width: 700px) {
+    .cmp-t { display: block; min-width: calc(var(--n) * 148px); }
+    .cmp-t thead, .cmp-t tbody { display: block; }
+    .cmp-t tr { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); border-bottom: 1px solid var(--rule); }
+    .cmp-t thead th:first-child { display: none; }
+    .cmp-t th, .cmp-t td { padding: var(--s3); border: 0; overflow-wrap: anywhere; }
+    .cmp-t thead th { border-top: 8px solid var(--c, transparent); }
+    .cmp-t th[scope='row'] { grid-column: 1 / -1; width: auto; position: static; padding: var(--s2) var(--s3); background: var(--bg-2); color: var(--ink); }
+    .cmp-t td + td { border-left: 1px solid var(--rule); }
+    .cmp-t .cmp-h { font-size: var(--t-md); }
+  }
   .cmp-h { display: inline-flex; gap: var(--s2); align-items: center; color: var(--ink); text-decoration: none; font-size: var(--t-lg); font-weight: 800; line-height: 1.15; }
   .cmp-pitch { font-weight: 600; }
   .cmp-c { list-style: none; padding: 0; margin: 0; }

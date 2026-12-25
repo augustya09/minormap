@@ -2,7 +2,7 @@
 // on PS-2, prerequisites, known offering patterns (odd/even), and how many minor units you want per semester.
 
 export type Sem = { id: string; label: string; parity: 'odd' | 'even' | 'summer'; locked?: boolean };
-export type PlanCourse = { code: string; u: number; offered?: 'odd' | 'even'; requires?: string[] };
+export type PlanCourse = { code: string; u: number; offered?: 'odd' | 'even'; requires?: string[]; core?: boolean };
 export type Placement = Record<string, string | null>; // course code -> semester id (null = unplanned)
 export type Warning = { code?: string; sem?: string; level: 'info' | 'warn' | 'error'; text: string };
 
@@ -22,13 +22,22 @@ export function semesters({ years, ps2, from, summers }: PlanOptions): Sem[] {
 const unitsIn = (sem: string, placement: Placement, byCode: Map<string, PlanCourse>) =>
   Object.entries(placement).filter(([, s]) => s === sem).reduce((a, [c]) => a + (byCode.get(c)?.u ?? 0), 0);
 
-/** Greedy auto-plan: the most constrained courses go first, each into the earliest semester that works. */
+/** The course number's first digit is its level: F2xx before F4xx. */
+const level = (code: string) => Number(code.match(/[A-Z](\d)\d\d/)?.[1] ?? 9);
+
+/** Auto-plan: core courses first, easier levels before harder ones, always after their prerequisites. Each goes into the earliest semester that works. */
 export function autoPlan(courses: PlanCourse[], sems: Sem[], cap: number, pinned: Placement = {}): Placement {
   const byCode = new Map(courses.map((c) => [c.code, c]));
-  const order = (c: PlanCourse) => (c.offered ? 0 : 1) * 10 + (c.requires?.length ? 0 : 1);
-  const depth = (c: PlanCourse, seen = new Set<string>()): number =>
-    seen.has(c.code) ? 0 : 1 + Math.max(0, ...(c.requires ?? []).map((r) => (byCode.get(r) ? depth(byCode.get(r)!, new Set([...seen, c.code])) : 0)));
-  const queue = [...courses].sort((a, b) => depth(a) - depth(b) || order(a) - order(b) || a.code.localeCompare(b.code));
+  const sorted = [...courses].sort((a, b) => Number(b.core ?? false) - Number(a.core ?? false) || level(a.code) - level(b.code) || Number(!a.offered) - Number(!b.offered) || a.code.localeCompare(b.code));
+  const queue: PlanCourse[] = [];
+  const seen = new Set<string>();
+  const visit = (c: PlanCourse) => {
+    if (seen.has(c.code)) return;
+    seen.add(c.code);
+    for (const r of c.requires ?? []) if (byCode.has(r)) visit(byCode.get(r)!);
+    queue.push(c);
+  };
+  sorted.forEach(visit);
   const plan: Placement = {};
   for (const c of courses) plan[c.code] = pinned[c.code] ?? null;
   const idx = (id: string | null) => (id ? sems.findIndex((s) => s.id === id) : -1);

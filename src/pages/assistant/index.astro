@@ -4,13 +4,15 @@ import Crumbs from '../../components/ui/Crumbs.astro';
 import Loading from '../../components/ui/Loading.astro';
 import Assistant from '../../islands/community/Assistant';
 import handbook from '../../generated/handbook.json';
+import { AI_ON } from '../../lib/config';
 const pageCount = handbook.pages.length;
 ---
-<Community title="Handbook assistant" description="Ask questions about BITS Pilani minors and get answers from the minors handbook, with a link to the page each fact comes from. Or attach your own notes and ask about those." here="assistant">
+<Community title="Handbook assistant" description="Ask questions about BITS Pilani minors and get answers from the minors handbook, with a link to the page each fact comes from. Or attach your own notes and ask about those." here="assistant" noindex={!AI_ON}>
   <section class="band tight ai-band"><div class="wrap ai-wrap">
     <Crumbs items={[['Home', '/'], ['Community', '/community/'], ['Handbook assistant']]} />
     <h1>Ask the handbook.</h1>
-    <p class="lede">All {pageCount} pages of the minors handbook, ready to answer questions. Every fact links to the page it came from, so you can check it. Switch to <em>My notes</em> to ask about your own notes or a past paper.</p>
+    {!AI_ON ? <p class="lede">Questions in plain words, answered from the {pageCount} pages of the minors handbook, with a link to the page each fact comes from.</p> :
+    <p class="lede">All {pageCount} pages of the minors handbook, ready to answer questions. Every fact links to the page it came from, so you can check it. Switch to <em>My notes</em> to ask about your own notes or a past paper.</p>}
     <Assistant client:only="preact"><Loading slot="fallback" what="assistant" /></Assistant>
   </div></section>
 </Community>

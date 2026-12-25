@@ -3,7 +3,6 @@ import Base from '../../layouts/Base.astro';
 import Badge from '../../components/ui/Badge.astro';
 import Src from '../../components/ui/Src.astro';
 import Crumbs from '../../components/ui/Crumbs.astro';
-import Empty from '../../components/ui/Empty.astro';
 import Report from '../../components/ui/Report.astro';
 import Term from '../../components/ui/Term.astro';
 import { loadAll, slug, lpu } from '../../lib/data';
@@ -68,19 +67,28 @@ const minorsLite = minors.map((m) => ({ id: m.id, name: m.name, line: m.line, co
     </div>
   </section>
 
-  <section class="band" aria-labelledby="facts-h">
-    <div class="wrap grid" style="--min:300px">
-      <div>
-        <h2 id="facts-h" class="h3">Prerequisites</h2>
-        {pre ? <p>Needs {pre.requires.map((x) => <a href={`/courses/${slug(x)}/`}><code>{x}</code> {byCode.get(x)!.title}</a>)} first. {pre.note} <Src page={pre.page} /></p>
-          : <Empty title="Not recorded">The handbook doesn't list prerequisites for this course. AUGSD publishes a prerequisite list; check it before you plan.</Empty>}
-        {unlocks.length > 0 && <p>Opens up: {unlocks.map((u) => <a href={`/courses/${slug(u.course)}/`}><code>{u.course}</code> {byCode.get(u.course)!.title}</a>)}</p>}
-      </div>
-      <div>
-        <h2 class="h3">When it runs</h2>
-        {off ? <p>Usually in the <strong>{off.pattern}</strong> semester ({off.campus}). {off.note} <Src page={off.page} /></p>
-          : <Empty title="No offering history yet">Which semesters it has run in. Share an old timetable and we'll add it.</Empty>}
-      </div>
+  <section class="band tight" aria-labelledby="facts-h">
+    <div class="wrap">
+      {pre || off || unlocks.length > 0 ? (
+        <div class="grid" style="--min:300px">
+          <div>
+            <h2 id="facts-h" class="h3">Prerequisites</h2>
+            {pre ? <p>Needs {pre.requires.map((x) => <a href={`/courses/${slug(x)}/`}><code>{x}</code> {byCode.get(x)!.title}</a>)} first. {pre.note} <Src page={pre.page} /></p>
+              : <p class="muted">The handbook doesn't list any. Check AUGSD's prerequisite list before you plan.</p>}
+            {unlocks.length > 0 && <p>Opens up: {unlocks.map((u) => <a href={`/courses/${slug(u.course)}/`}><code>{u.course}</code> {byCode.get(u.course)!.title}</a>)}</p>}
+          </div>
+          <div>
+            <h2 class="h3">When it runs</h2>
+            {off ? <p>Usually in the <strong>{off.pattern}</strong> semester ({off.campus}). {off.note} <Src page={off.page} /></p>
+              : <p class="muted">We don't know which semesters it runs in. Check the timetable.</p>}
+          </div>
+        </div>
+      ) : (
+        <div class="unk">
+          <h2 id="facts-h" class="h3">Check before you plan</h2>
+          <p>The handbook doesn't say what this course needs first or which semester it runs in. Look in AUGSD's prerequisite list and the timetable. <a href="/contribute/">Know the answer? Tell us.</a></p>
+        </div>
+      )}
     </div>
   </section>
 
@@ -132,6 +140,8 @@ const minorsLite = minors.map((m) => ({ id: m.id, name: m.name, line: m.line, co
   .lines a { display: flex; gap: var(--s4); align-items: center; padding: var(--s4); border-radius: var(--r2); background: var(--bg); border-left: 8px solid var(--c); color: var(--ink); text-decoration: none; }
   .lines a:hover { box-shadow: var(--shadow); }
   .lines a > span:last-child { display: grid; }
+  .unk { border-left: 6px solid var(--warn); padding-left: var(--s4); }
+  .unk p { margin: var(--s1) 0 0; max-width: 70ch; }
   .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s7); align-items: start; }
   @media (max-width: 760px) { .two { grid-template-columns: 1fr; } }
   .mylinks { display: grid; gap: var(--s3); }

@@ -2,7 +2,7 @@
 import { render, type ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { subscribe, rpc, signIn, googleEnabled, batchLabel, ago, KINDS, type Author, type Kind, type SessionState } from '../../lib/community';
-import { LIVE, LIVE_URL, DOMAIN } from '../../lib/config';
+import { LIVE, LIVE_URL, DOMAIN, AI_ON } from '../../lib/config';
 import { link, toast, onColor } from '../util';
 
 export type MinorLite = { id: string; name: string; line: string; color: string };
@@ -54,12 +54,14 @@ export function I({ n, size = 18 }: { n: keyof typeof PATHS; size?: number }) {
 
 const SWATCH = ['#f06400', '#0a4fe0', '#00875a', '#c2185b', '#7b3fe4', '#9a6b00', '#00838f', '#d32f2f', '#3d5afe', '#2e7d32'];
 const hash = (s: string) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
+// Sizes carry their unit: this version of Preact doesn't add "px" to plain numbers.
+const px = (n: number) => `${Math.round(n)}px`;
 export function Avatar({ a, size = 36 }: { a: Author; size?: number }) {
-  if (!a) return <span class="av anon" style={{ width: size, height: size }} aria-hidden="true"><I n="mask" size={Math.round(size * 0.55)} /></span>;
+  if (!a) return <span class="av anon" style={{ width: px(size), height: px(size) }} aria-hidden="true"><I n="mask" size={Math.round(size * 0.55)} /></span>;
   const caps = a.handle.match(/[A-Z0-9]/g) || [];
   const ini = (caps.length >= 2 ? caps[0] + caps[1] : a.handle.slice(0, 2)).toUpperCase();
   const bg = SWATCH[hash(a.handle.toLowerCase()) % SWATCH.length];
-  return <span class="av" style={{ width: size, height: size, background: bg, color: onColor(bg), fontSize: Math.round(size * 0.38) }} aria-hidden="true">{ini}</span>;
+  return <span class="av" style={{ width: px(size), height: px(size), background: bg, color: onColor(bg), fontSize: px(size * 0.38) }} aria-hidden="true">{ini}</span>;
 }
 
 export function Who({ a, op, size = 32, when, edited }: { a: Author; op?: boolean; size?: number; when?: string; edited?: string | null }) {
@@ -147,7 +149,8 @@ function SignInDialog({ why }: { why: string }) {
     </dialog>
   );
 }
-export function SignInCard({ why, heading, next }: { why: string; heading?: string; next?: string }) {
+/** `level` is the heading level: 1 when the card is the whole page. `note` adds a reason below the heading. */
+export function SignInCard({ why, heading, next, level = 2, note }: { why: string; heading?: string; next?: string; level?: 1 | 2; note?: string }) {
   const [on, setOn] = useState<boolean | null | undefined>(undefined);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
@@ -156,17 +159,22 @@ export function SignInCard({ why, heading, next }: { why: string; heading?: stri
     setBusy(true); setErr('');
     try { await signIn(next); } catch (e: any) { setErr(e.message); setBusy(false); }
   };
+  const H = level === 1 ? 'h1' : 'h2';
+  if (on === false) return (
+    <div class="si">
+      <H id={heading} class="si-h">Sign-in isn't open yet</H>
+      <p class="muted">You'll need a BITS Pilani Google account {why}, and we haven't switched that on yet. Everything on MinorMap can be read without one.</p>
+      <div class="row"><a class="btn small" href={link('/community/')}>Read the community</a><a class="btn small ghost" href={link('/minors/')}>Browse the minors</a></div>
+    </div>
+  );
   return (
     <div class="si">
-      <h2 id={heading} class="si-h">Sign in {why}</h2>
+      <H id={heading} class="si-h">Sign in {why}</H>
+      {note && <p>{note}</p>}
       <p class="muted">Use your BITS Pilani Google account (ending <strong>@{DOMAIN}</strong>). It keeps the community to students, and nobody sees your email or name: you post under a handle you choose.</p>
-      {on === false ? (
-        <div class="note"><div>Sign-in is being set up and isn't open yet. You can read everything in the meantime.</div></div>
-      ) : (
-        <button class="btn gbtn" type="button" onClick={go} disabled={busy || on === undefined}>
-          <span class="g-ic"><I n="google" size={20} /></span>{busy ? 'Opening Google…' : 'Continue with Google'}
-        </button>
-      )}
+      <button class="btn gbtn" type="button" onClick={go} disabled={busy || on === undefined}>
+        <span class="g-ic"><I n="google" size={20} /></span>{busy ? 'Opening Google…' : 'Continue with Google'}
+      </button>
       {on === null && <p class="small muted">We couldn't check the sign-in service just now. The button may still work.</p>}
       {err && <p class="err-t" role="alert">{err}</p>}
       <p class="small muted">By joining you agree to the <a href={link('/community/guidelines/')}>community guidelines</a>. See what we store in the <a href={link('/privacy/')}>privacy note</a>.</p>
@@ -175,9 +183,9 @@ export function SignInCard({ why, heading, next }: { why: string; heading?: stri
 }
 
 /** Shows children to signed-in members, and a sign-in card to everyone else. */
-export function Gate({ s, why, children }: { s: SessionState; why: string; children: ComponentChildren }) {
+export function Gate({ s, why, note, level, children }: { s: SessionState; why: string; note?: string; level?: 1 | 2; children: ComponentChildren }) {
   if (!s.ready) return <Skel n={1} />;
-  if (!s.session) return <div class="card si-inline"><SignInCard why={why} /></div>;
+  if (!s.session) return <div class="card si-inline"><SignInCard why={why} note={note} level={level} /></div>;
   if (!s.me) return <Err msg="Your account is signed in but has no profile. Sign out and in again; if that fails, your email may not be a BITS Pilani one." />;
   return <>{children}</>;
 }
@@ -186,7 +194,7 @@ export function Err({ msg, retry }: { msg: string; retry?: () => void }) {
   return <div class="note err" role="alert"><div>{msg} {retry && <button class="linkish" type="button" onClick={retry}>Try again</button>}</div></div>;
 }
 export function Skel({ n = 3, h = 88 }: { n?: number; h?: number }) {
-  return <div class="skel-list" role="status" aria-label="Loading">{Array.from({ length: n }, () => <div class="skel" style={{ height: h }} />)}</div>;
+  return <div class="skel-list" role="status" aria-label="Loading">{Array.from({ length: n }, () => <div class="skel" style={{ height: px(h) }} />)}</div>;
 }
 export function Offline({ what }: { what: string }) {
   return (
@@ -196,7 +204,14 @@ export function Offline({ what }: { what: string }) {
     </div>
   );
 }
-export { LIVE };
+export { LIVE, AI_ON };
+
+/** Whether people can sign in right now: null until known, or when the server can't be reached. */
+export function useSignInOpen() {
+  const [on, setOn] = useState<boolean | null>(null);
+  useEffect(() => { googleEnabled().then(setOn); }, []);
+  return on;
+}
 
 // ── Helpful mark ─────────────────────────────────────────────────────────────────────────────
 export function Helpful({ kind, id, score, voted, mine, s, compact }: { kind: 'post' | 'reply' | 'review' | 'resource'; id: number; score: number; voted: boolean; mine: boolean; s: SessionState; compact?: boolean }) {
@@ -248,7 +263,7 @@ export function ReportBtn({ kind, id, s }: { kind: 'post' | 'reply' | 'review' |
           </fieldset>
           <div class="field"><label for={`rpn-${kind}-${id}`}>Anything moderators should know? <span class="muted">(optional)</span></label>
             <textarea id={`rpn-${kind}-${id}`} rows={3} maxLength={500} value={note} onInput={(e) => setNote((e.target as HTMLTextAreaElement).value)} /></div>
-          <p class="small muted">When three people report the same thing, it's hidden until a moderator checks it.</p>
+          <p class="small muted">A moderator looks at every report. If several people report the same thing, it's hidden until they do.</p>
           <div class="row"><button class="btn small" disabled={busy}>{busy ? 'Sending…' : 'Send report'}</button><button class="btn small ghost" type="button" onClick={() => ref.current?.close()}>Cancel</button></div>
         </form>
       </dialog>
@@ -266,6 +281,17 @@ export function Confirm({ label, ask, onYes, icon = 'trash' }: { label: string; 
     <button type="button" class="act danger" disabled={busy} onClick={async () => { setBusy(true); try { await onYes(); } finally { setBusy(false); setArm(false); } }}>
       <I n={icon} /><span>{busy ? 'Working…' : ask}</span>
     </button>
+  );
+}
+
+/** Hide and delete, for moderators, wherever something is shown. */
+export function ModActs({ kind, id, hidden, reload }: { kind: 'post' | 'reply' | 'review' | 'resource'; id: number; hidden: boolean; reload: () => void }) {
+  const run = async (fn: string, args: Record<string, unknown>, ok: string) => { try { await rpc(fn, args); toast(ok); reload(); } catch (e: any) { toast(e.message); } };
+  return (
+    <>
+      <button type="button" class="act" onClick={() => run('mod_set_hidden', { p_kind: kind, p_id: id, p_hidden: !hidden }, hidden ? 'Visible again' : 'Hidden')}><I n={hidden ? 'eye' : 'eyeoff'} /><span>{hidden ? 'Unhide' : 'Hide'}</span></button>
+      <Confirm label="Delete" ask="Delete for good?" onYes={() => run(`delete_${kind}`, { p_id: id }, 'Deleted')} />
+    </>
   );
 }
 

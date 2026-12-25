@@ -14,7 +14,7 @@ const pre = Object.fromEntries([...prereqs].map(([k, v]) => [k, v.requires]));
   <section class="band tight"><div class="wrap">
     <Crumbs items={[['Home', '/'], ['Plan', '/plan/'], ['Semester planner']]} />
     <h1>Plan your semesters</h1>
-    <p class="lede">Put each course in a semester. We'll flag PS-2 clashes, prerequisites in the wrong order and semesters that get too heavy.</p>
+    <p class="lede">Put each course in a semester. We'll flag PS-2 clashes and semesters that get too heavy, and tell you what to look up yourself.</p>
   </div></section>
   <section class="band tight"><div class="wrap">
     <Roadmap client:only="preact" minors={minors.map(toCard)} titles={titles} offered={off} prereqs={pre} ><Loading slot="fallback" what="planner" /></Roadmap>
@@ -30,6 +30,12 @@ const pre = Object.fromEntries([...prereqs].map(([k, v]) => [k, v.requires]));
   .rm-sel fieldset { border: 0; padding: 0; margin: 0 0 var(--s3); }
   .rm-el { max-height: 360px; overflow-y: auto; }
   .rm-sel .check { font-size: var(--t-sm); padding: 4px 0; }
+  .rm-note { margin-top: var(--s4); }
+  .rm-note .row { margin-top: var(--s3); }
+  .rm-eg { color: var(--warn); }
+  .rm-unk { margin-top: var(--s4); padding: var(--s4); border: 1px solid var(--rule); border-radius: var(--r1); font-size: var(--t-sm); }
+  .rm-unk p { margin: 0 0 var(--s2); }
+  .rm-unk > :last-child { margin: 0; }
   .ok-t { color: var(--ok); font-weight: 700; }
   .bad-t { color: var(--err); font-weight: 700; }
   .rm-act { margin: var(--s4) 0 var(--s2); }

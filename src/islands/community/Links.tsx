@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { rpc, type Resource } from '../../lib/community';
 import { link, toast } from '../util';
-import { useSession, Err, Skel, Helpful, ReportBtn, Confirm, I, Offline, LIVE, openSignIn } from './ui';
+import { useSession, Err, Skel, Helpful, ReportBtn, Confirm, ModActs, I, Offline, LIVE, openSignIn } from './ui';
 
 const KIND: Record<string, string> = { notes: 'Notes', pyq: 'Past papers', slides: 'Slides', book: 'Book', video: 'Video', other: 'Other' };
 
@@ -45,6 +45,7 @@ export default function Links({ code }: { code: string }) {
               <span class="acts">
                 <Helpful kind="resource" id={r.id} score={r.score} voted={r.voted} mine={r.mine} s={s} compact />
                 {r.mine ? <Confirm label="Remove" ask="Remove link?" onYes={async () => { try { await rpc('delete_resource', { p_id: r.id }); load(); } catch (e: any) { toast(e.message); } }} /> : <ReportBtn kind="resource" id={r.id} s={s} />}
+                {!r.mine && s.me && s.me.role !== 'member' && <ModActs kind="resource" id={r.id} hidden={r.hidden} reload={load} />}
               </span>
             </li>
           ))}

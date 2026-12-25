@@ -1,27 +1,54 @@
 ---
-// "Report something wrong": builds a ready-to-send report the student can copy.
-interface Props { what: string }
-const { what } = Astro.props;
+// "Report something wrong": sends a note to the moderators' inbox. In the offline copy, which has no server, it copies the text.
+import { LIVE, SUPABASE_KEY, SUPABASE_URL } from '../../lib/config';
+interface Props { what: string; label?: string; heading?: string; hint?: string }
+const { what, label = 'Report something wrong', heading = "What's wrong on this page?", hint = 'Tell us what you saw and, if you can, where the right information is' } = Astro.props;
 const id = 'rep-' + what.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 ---
 <div class="report noprint">
-  <button class="btn ghost small" type="button" data-report={id}>Report something wrong</button>
+  <button class="btn ghost small" type="button" data-report={id}>{label}</button>
   <dialog id={id} aria-labelledby={`${id}-h`}>
-    <h2 id={`${id}-h`}>What's wrong on this page?</h2>
-    <p class="muted small">We'll connect this to a public issue form when the site's repository goes live. For now, copy the report and send it to the maintainers.</p>
-    <div class="field"><label for={`${id}-t`}>Tell us what you saw and, if you can, where the right information is</label>
-    <textarea id={`${id}-t`} rows="4" data-page={what}></textarea></div>
-    <div class="row" style="margin-top:var(--s4)">
-      <button class="btn small" type="button" data-report-copy={id}>Copy report</button>
-      <form method="dialog"><button class="btn ghost small">Close</button></form>
-    </div>
+    <form data-report-form data-page={what} data-url={LIVE ? SUPABASE_URL : undefined} data-key={LIVE ? SUPABASE_KEY : undefined}>
+      <h2 id={`${id}-h`}>{heading}</h2>
+      <p class="muted small">{LIVE ? "It goes to the moderators' inbox with the page you're on. We don't know who sent it, so we can't write back." : "This is the offline copy, so nothing can be sent from here. Copy the text and send it from the website."}</p>
+      <div class="field"><label for={`${id}-t`}>{hint}</label>
+      <textarea id={`${id}-t`} rows="5" minlength="5" maxlength="1900" required></textarea></div>
+      <p class="small rep-msg" role="status"></p>
+      <div class="row">
+        <button class="btn small">{LIVE ? 'Send' : 'Copy'}</button>
+        <button class="btn ghost small" type="button" data-report-close>Close</button>
+      </div>
+    </form>
   </dialog>
 </div>
+<style>
+  .rep-msg { min-height: 1.5em; margin: var(--s3) 0; }
+  dialog { width: min(520px, calc(100vw - 24px)); }
+</style>
 <script>
   document.querySelectorAll<HTMLButtonElement>('[data-report]').forEach((b) => b.addEventListener('click', () => (document.getElementById(b.dataset.report!) as HTMLDialogElement).showModal()));
-  document.querySelectorAll<HTMLButtonElement>('[data-report-copy]').forEach((b) => b.addEventListener('click', async () => {
-    const ta = document.querySelector<HTMLTextAreaElement>(`#${b.dataset.reportCopy} textarea`)!;
-    const text = `MinorMap report\nPage: ${ta.dataset.page} (${location.pathname})\n\n${ta.value.trim() || '(no details)'}`;
-    try { await navigator.clipboard.writeText(text); (window as any).mmToast?.('Report copied. Thank you.'); } catch { ta.select(); (window as any).mmToast?.('Copy was blocked. The text is selected, so copy it yourself.'); }
+  document.querySelectorAll<HTMLButtonElement>('[data-report-close]').forEach((b) => b.addEventListener('click', () => b.closest('dialog')!.close()));
+  document.querySelectorAll<HTMLFormElement>('[data-report-form]').forEach((f) => f.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const ta = f.querySelector('textarea')!, msg = f.querySelector('.rep-msg')!, btn = f.querySelector<HTMLButtonElement>('.btn:not(.ghost)')!;
+    const text = ta.value.trim();
+    if (text.length < 5) { msg.textContent = 'Write a few words first.'; return; }
+    if (!f.dataset.url) {
+      try { await navigator.clipboard.writeText(`MinorMap report: ${f.dataset.page} (${location.pathname})\n\n${text}`); msg.textContent = 'Copied.'; } catch { ta.select(); msg.textContent = 'Copying was blocked. The text is selected, so copy it yourself.'; }
+      return;
+    }
+    btn.disabled = true; msg.textContent = 'Sending…';
+    try {
+      const r = await fetch(`${f.dataset.url}/rest/v1/rpc/send_feedback`, {
+        method: 'POST', headers: { 'content-type': 'application/json', apikey: f.dataset.key! },
+        body: JSON.stringify({ p_kind: 'problem', p_message: text, p_page: location.pathname }),
+      });
+      if (r.ok) { ta.value = ''; msg.textContent = 'Sent. Thank you.'; }
+      else {
+        const j = await r.json().catch(() => ({}));
+        msg.textContent = /^MM_LIMIT/.test(j.message || '') ? 'The inbox is full for today. Please try again tomorrow.' : "That didn't send. Your text is still here, so try again in a moment.";
+      }
+    } catch { msg.textContent = "That didn't send. Check your connection and try again. Your text is still here."; }
+    finally { btn.disabled = false; }
   }));
 </script>

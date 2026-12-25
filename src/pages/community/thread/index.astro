@@ -2,11 +2,57 @@
 import Community from '../../../layouts/Community.astro';
 import Loading from '../../../components/ui/Loading.astro';
 import Thread from '../../../islands/community/Thread';
+import { Rich } from '../../../islands/community/ui';
+import type { Post, Reply } from '../../../lib/community';
+import { KINDS } from '../../../lib/community';
+import { LIVE } from '../../../lib/config';
+import { publicRpc } from '../../../lib/server';
 import { lite } from '../../../lib/lite';
+
+// On the live site this page is drawn by the server (integrations/minormap.mjs), as a visitor who isn't signed in would
+// see it, so links show the question when shared. The island then takes over with votes, replies and anything
+// only this person can see. The offline copy has no server, so it only has the island.
 const { minors } = await lite();
+type T = { post: Post; replies: Reply[] };
+let t: T | null = null;
+let missing = false;
+const id = LIVE ? Number(Astro.url.searchParams.get('id')) : 0;
+if (LIVE) {
+  if (!Number.isSafeInteger(id) || id <= 0) missing = true;
+  else {
+    try { t = await publicRpc<T | null>('get_thread', { p_id: id }); missing = !t; }
+    catch (e: any) { console.error('thread page', e?.message); } // the island will try again and say so
+  }
+  // Short, shared caching: a popular link doesn't ask the database every time.
+  Astro.response.headers.set('cache-control', t ? 'public, max-age=0, s-maxage=30, stale-while-revalidate=300' : 'no-store');
+  if (missing) Astro.response.status = 404;
+}
+const words = (s: string, n: number) => { const x = s.replace(/[*_`#>]/g, '').replace(/\s+/g, ' ').trim(); return x.length > n ? `${x.slice(0, n - 1).replace(/\s\S*$/, '')}…` : x; };
+const p = t?.post;
+const title = p ? words(p.title, 90) : missing ? "This thread isn't here" : 'Thread';
+const count = t ? t.replies.length : 0;
+const about = p && !p.deleted ? `${KINDS[p.kind].label}${count ? ` with ${count} ${count === 1 ? 'reply' : 'replies'}` : ''}: ` : '';
+const description = p && !p.deleted ? `${about}${words(p.body || p.title, 180)}` : 'A question or discussion from the MinorMap community.';
 ---
-<Community title="Thread" description="A question or discussion from the MinorMap community." here="feed">
+<Community title={title} description={description} here="feed" canonical={id ? `/community/thread/?id=${id}` : undefined} noindex={LIVE && (!p || p.deleted)}>
   <section class="band tight"><div class="wrap">
-    <Thread client:only="preact" minors={minors}><Loading slot="fallback" what="thread" /></Thread>
+    <Thread client:only="preact" minors={minors}>
+      <div slot="fallback">
+        {p ? (
+          <article class="post pre">
+            <h1 class="post-t">{p.title}</h1>
+            <div class="post-b">{p.body && <Rich text={p.body} />}</div>
+            {count > 0 && <h2 class="h4">{count} {count === 1 ? 'reply' : 'replies'}</h2>}
+            <ol class="rep-list">{t!.replies.map((r) => <li class="reply"><Rich text={r.body} /></li>)}</ol>
+          </article>
+        ) : missing ? (
+          <div class="hub-empty">
+            <h1 class="h3">This thread isn't here</h1>
+            <p class="muted">It may have been deleted by its author, or hidden while a moderator checks a report.</p>
+            <a class="btn" href="/community/">Back to the community</a>
+          </div>
+        ) : <Loading what="thread" />}
+      </div>
+    </Thread>
   </div></section>
 </Community>

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
-import { rpc, signOut, refreshMe, batchLabel, ago, DEGREE, type Post, type Me as MeT } from '../../lib/community';
+import { rpc, signOut, refreshMe, batchLabel, ago, DEGREE, type Post, type Notice, type Me as MeT } from '../../lib/community';
 import { link, toast } from '../util';
-import { useSession, Gate, Who, Avatar, Err, Skel, Toggle, Confirm, I, Offline, LIVE, qp, type MinorLite } from './ui';
+import { useSession, Gate, Who, Avatar, Err, Skel, Toggle, Area, Confirm, I, Offline, LIVE, qp, type MinorLite } from './ui';
 import { PostCard } from './Hub';
 
 type Profile = { handle: string; role: string; branch: string | null; bio: string | null; batch: number | null; degree: string | null; joined: string; banned: boolean; points: number; answers: number; accepted: number; replies: { id: number; post_id: number; title: string; body: string; score: number; accepted: boolean; created_at: string }[] };
@@ -114,7 +114,7 @@ export function Me({ minors }: { minors: MinorLite[] }) {
   const byId = useMemo(() => new Map(minors.map((m) => [m.id, m])), [minors]);
   const s = useSession();
   return (
-    <Gate s={s} why="to see your activity">
+    <Gate s={s} why="to see your activity" level={1}>
       {s.me && <MeInner me={s.me} s={s} byId={byId} />}
     </Gate>
   );
@@ -128,7 +128,18 @@ function MeInner({ me, s, byId }: { me: MeT; s: ReturnType<typeof useSession>; b
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const [confirmText, setConfirmText] = useState('');
-  useEffect(() => { rpc('my_activity').then(setAct).catch((e) => setErr(e.message)); }, []);
+  const [notes, setNotes] = useState<Notice[] | null>(null);
+  const load = async () => {
+    setErr('');
+    try {
+      const [a, n] = await Promise.all([rpc('my_activity'), rpc<{ unread: number; items: Notice[] }>('my_notices')]);
+      setAct(a); setNotes(n.items);
+      if (n.unread) { await rpc('mark_notices_seen'); refreshMe(); }
+    } catch (e: any) { setErr(e.message); }
+  };
+  useEffect(() => { load(); }, []);
+  // The appeal form and profile are drawn by this script, so go to a linked one once it exists.
+  useEffect(() => { if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView(); }, [!!notes]);
   const save = async (e: Event) => {
     e.preventDefault(); setBusy(true); setErr('');
     try { await rpc('update_me', { p_handle: handle.trim(), p_branch: branch, p_bio: bio, p_show_batch: showBatch }); await refreshMe(); toast('Profile saved'); }
@@ -150,21 +161,19 @@ function MeInner({ me, s, byId }: { me: MeT; s: ReturnType<typeof useSession>; b
           </div>
         </div>
       </header>
-      {me.banned && <div class="note err"><div>Your account is suspended. You can read, but not post or rate.</div></div>}
-      {err && <Err msg={err} />}
+      {me.banned && <div class="note err"><div>Your account is suspended. You can read, but not post or rate. If you think that's a mistake, <a href="#appeal">ask for another look</a>.</div></div>}
+      {err && <Err msg={err} retry={load} />}
 
       <section class="me-sec" aria-labelledby="act-h">
-        <h2 id="act-h" class="h4">Replies to your posts</h2>
-        {!act ? <Skel n={2} h={60} /> : act.replies_to_me.length === 0 ? <p class="muted">No replies yet.</p> : (
-          <ul class="pf-rep">{act.replies_to_me.map((r: any) => (
-            <li><a href={link(`/community/thread/?id=${r.post_id}#r${r.id}`)}><strong>{r.title}</strong></a><p class="small">{r.body}</p><p class="small muted">{r.author ? r.author.handle : 'Anonymous student'} · {ago(r.created_at)}</p></li>
-          ))}</ul>
+        <h2 id="act-h" class="h4">Notifications</h2>
+        {!notes ? (err ? null : <Skel n={2} h={60} />) : notes.length === 0 ? <p class="muted">Nothing yet. Replies to your posts, answers marked as helpful and messages from moderators show up here.</p> : (
+          <ul class="pf-rep nt">{notes.map((n) => <NoticeItem n={n} />)}</ul>
         )}
         <h2 class="h4">Your posts</h2>
-        {!act ? <Skel n={2} /> : act.posts.length === 0 ? <p class="muted">You haven't posted yet. <a href={link('/community/new/')}>Ask a question</a></p> : <ol class="feed">{act.posts.map((p: Post) => <PostCard p={p} m={p.minor_id ? byId.get(p.minor_id) : undefined} s={s} />)}</ol>}
+        {!act ? (err ? null : <Skel n={2} />) : act.posts.length === 0 ? <p class="muted">You haven't posted yet. <a href={link('/community/new/')}>Ask a question</a></p> : <ol class="feed">{act.posts.map((p: Post) => <PostCard p={p} m={p.minor_id ? byId.get(p.minor_id) : undefined} s={s} />)}</ol>}
         {act && act.reviews.length > 0 && (<>
           <h2 class="h4">Your ratings</h2>
-          <ul class="pills">{act.reviews.map((r: any) => <li><a href={link(r.kind === 'course' ? `/courses/${r.target.toLowerCase().replace(/\s+/g, '-')}/#reviews` : `/minors/${r.target}/#reviews`)}>{r.kind === 'minor' ? byId.get(r.target)?.name || r.target : r.target}</a> {r.recommend ? '👍' : '👎'}</li>)}</ul>
+          <ul class="pills">{act.reviews.map((r: any) => <li><a href={link(r.kind === 'course' ? `/courses/${r.target.toLowerCase().replace(/\s+/g, '-')}/#reviews` : `/minors/${r.target}/#reviews`)}>{r.kind === 'minor' ? byId.get(r.target)?.name || r.target : r.target}</a> <span class="muted small">{r.recommend ? 'Recommended' : 'Not recommended'}</span></li>)}</ul>
         </>)}
         {act && act.resources.length > 0 && (<>
           <h2 class="h4">Links you shared</h2>
@@ -185,9 +194,15 @@ function MeInner({ me, s, byId }: { me: MeT; s: ReturnType<typeof useSession>; b
         </form>
       </section>
 
+      <section class="me-sec" id="appeal" aria-labelledby="ap-h">
+        <h2 id="ap-h" class="h4">Write to the moderators</h2>
+        <p class="muted">If something of yours was hidden or your account was suspended and you think that's wrong, say why. A moderator will read it, and see your handle but not your name or email.</p>
+        <Appeal />
+      </section>
+
       <section class="me-sec danger-zone" aria-labelledby="del-h">
         <h2 id="del-h" class="h4">Delete your account</h2>
-        <p>This removes your profile and everything you wrote: posts, answers, ratings and links, including anonymous ones. Threads you started disappear with their replies. It can't be undone.</p>
+        <p>This removes your profile and everything you wrote: posts, answers, ratings and links, including anonymous ones. If other people replied to something you posted, your words go and their replies stay. It can't be undone.</p>
         <div class="field"><label for="del-c">Type your handle to confirm</label><input id="del-c" type="text" value={confirmText} autocomplete="off" onInput={(e) => setConfirmText((e.target as HTMLInputElement).value)} /></div>
         {confirmText === me.handle && <Confirm label="Delete my account" ask="Delete everything now" onYes={async () => { try { await rpc('delete_me'); await signOut(); location.href = link('/community/?deleted=1'); } catch (e: any) { toast(e.message); } }} />}
       </section>
@@ -195,6 +210,53 @@ function MeInner({ me, s, byId }: { me: MeT; s: ReturnType<typeof useSession>; b
   );
 }
 
+const THING: Record<string, string> = { post: 'post', reply: 'reply', review: 'review', resource: 'link' };
+function NoticeItem({ n }: { n: Notice }) {
+  const href = n.post_id ? link(`/community/thread/?id=${n.post_id}${n.reply_id ? `#r${n.reply_id}` : ''}`) : null;
+  const what = <strong>{n.label || 'something you wrote'}</strong>;
+  const title = href ? <a href={href}>{what}</a> : what;
+  const thing = THING[n.target_kind];
+  const about = n.target_kind === 'post' || n.target_kind === 'resource' ? <>Your {thing} {title}</> : <>Your {thing} on {title}</>;
+  const reasons: Record<string, string> = { spam: 'spam', abuse: 'rude or hateful', personal: 'personal details', wrong: 'wrong or misleading', other: 'other' };
+  const why = n.reason?.split(', ').map((r) => reasons[r] || r).join(', ');
+  return (
+    <li class={n.seen ? '' : 'new'}>
+      <p>
+        {!n.seen && <span class="sr-only">New: </span>}
+        {n.kind === 'reply' && <>{n.author ? n.author.handle : 'An anonymous student'} replied on {title}</>}
+        {n.kind === 'accepted' && <><span class="ans"><I n="check" size={16} />Marked as the answer</span>{about}</>}
+        {n.kind === 'hidden' && <>{about} was hidden from others{why ? `. Reported as: ${why}` : ''}. <a href="#appeal">Ask for another look</a></>}
+        {n.kind === 'restored' && <>{about} is visible again. A moderator checked the reports.</>}
+        {n.kind === 'removed' && <>{about} was deleted by a moderator. <a href={link('/community/guidelines/')}>Guidelines</a></>}
+      </p>
+      {n.body && <p class="small muted">{n.body}</p>}
+      <p class="small muted">{ago(n.created_at)}</p>
+    </li>
+  );
+}
+
+function Appeal() {
+  const [msg, setMsg] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [sent, setSent] = useState(false);
+  const send = async (e: Event) => {
+    e.preventDefault(); setBusy(true);
+    try { await rpc('send_feedback', { p_kind: 'appeal', p_message: msg, p_page: null }); setSent(true); setMsg(''); }
+    catch (err: any) { toast(err.message); }
+    finally { setBusy(false); }
+  };
+  if (sent) return <p class="note ok" role="status"><span>Sent. If a moderator changes something, you'll see it in your notifications.</span></p>;
+  return (
+    <form class="stack pf-form" onSubmit={send}>
+      <Area id="ap-m" label="Your message" value={msg} set={setMsg} max={2000} min={5} rows={4} required />
+      <div class="row"><button class="btn small" disabled={busy || msg.trim().length < 5}>{busy ? 'Sending…' : 'Send'}</button></div>
+    </form>
+  );
+}
+
+type Mail = { id: number; kind: 'problem' | 'appeal'; page: string | null; message: string; by: string | null; banned: boolean | null; at: string };
+type LogRow = { id: number; by: string | null; action: string; kind: string | null; target: number | null; detail: string | null; at: string };
+type ErrRow = { message: string; page: string; n: number; last_at: string };
 type QueueItem = { kind: string; id: number; count: number; reasons: string[]; notes: string[] | null; last_at: string; item: any };
 export function Mod() {
   if (!LIVE) return <Offline what="Moderation is" />;
@@ -203,7 +265,16 @@ export function Mod() {
   const [err, setErr] = useState('');
   const [ban, setBan] = useState('');
   const [role, setRole] = useState({ h: '', r: 'mod' });
-  const load = async () => { setErr(''); try { setQ(await rpc<QueueItem[]>('mod_queue')); } catch (e: any) { setErr(e.message); } };
+  const [mail, setMail] = useState<Mail[] | null>(null);
+  const [log, setLog] = useState<LogRow[]>([]);
+  const [errors, setErrors] = useState<ErrRow[]>([]);
+  const load = async () => {
+    setErr('');
+    try {
+      const [a, b, c, d] = await Promise.all([rpc<QueueItem[]>('mod_queue'), rpc<Mail[]>('mod_inbox'), rpc<LogRow[]>('mod_history'), rpc<ErrRow[]>('mod_errors')]);
+      setQ(a); setMail(b); setLog(c); setErrors(d);
+    } catch (e: any) { setErr(e.message); }
+  };
   useEffect(() => { if (s.me && s.me.role !== 'member') load(); }, [s.me?.role]);
   const run = async (fn: string, args: Record<string, unknown>, ok: string) => { try { await rpc(fn, args); toast(ok); load(); } catch (e: any) { toast(e.message); } };
   return (
@@ -214,7 +285,7 @@ export function Mod() {
             <div class="section-head"><h2 class="h4">Reports waiting ({q?.length ?? '…'})</h2><button class="btn small ghost" type="button" onClick={load}>Refresh</button></div>
             {err && <Err msg={err} retry={load} />}
             {!q && !err && <Skel n={2} />}
-            {q && q.length === 0 && <p class="muted">Nothing to review. 🎉</p>}
+            {q && q.length === 0 && <p class="muted">Nothing to review.</p>}
             {q && q.length > 0 && (
               <ol class="mq-list">{q.map((x) => (
                 <li class="card">
@@ -234,12 +305,26 @@ export function Mod() {
               ))}</ol>
             )}
           </section>
+          <section>
+            <h2 class="h4">Messages ({mail?.length ?? '…'})</h2>
+            {mail && mail.length === 0 && <p class="muted">No messages. Problem reports from any page, and appeals from members, arrive here.</p>}
+            {mail && mail.length > 0 && (
+              <ol class="mq-list">{mail.map((x) => (
+                <li class="card">
+                  <p class="row"><span class={`tag ${x.kind === 'appeal' ? 'warn' : ''}`}>{x.kind === 'appeal' ? 'Appeal' : 'Problem on the site'}</span><span class="small muted">{x.by ? <a href={link(`/community/u/?h=${encodeURIComponent(x.by)}`)}>{x.by}</a> : 'Not signed in'}{x.banned && ' (suspended)'} · {ago(x.at)}</span></p>
+                  {x.page && <p class="small">{/^\/[\w\-/]*$/.test(x.page) ? <a href={link(x.page)}>{x.page}</a> : x.page}</p>}
+                  <p class="mq-body small">{x.message}</p>
+                  <div class="row"><button class="btn small ghost" type="button" onClick={() => run('mod_inbox_done', { p_id: x.id }, 'Done')}>Mark as dealt with</button></div>
+                </li>
+              ))}</ol>
+            )}
+          </section>
           <section class="grid" style={{ '--min': '280px' } as any}>
-            <form class="card stack" onSubmit={(e) => { e.preventDefault(); run('mod_ban', { p_handle: ban, p_banned: true }, `${ban} suspended`); }}>
+            <form class="card stack" onSubmit={(e) => e.preventDefault()}>
               <h2 class="h5">Suspend a member</h2>
               <p class="small muted">They can still read and delete their account, but can't post, edit, rate or vote.</p>
               <div class="field"><label for="ban-h">Handle</label><input id="ban-h" type="text" required value={ban} onInput={(e) => setBan((e.target as HTMLInputElement).value)} /></div>
-              <div class="row"><button class="btn small">Suspend</button><button class="btn small ghost" type="button" onClick={() => ban && run('mod_ban', { p_handle: ban, p_banned: false }, `${ban} restored`)}>Lift suspension</button></div>
+              <div class="row">{ban.trim() ? <Confirm label="Suspend" ask={`Suspend ${ban.trim()}?`} icon="shield" onYes={() => run('mod_ban', { p_handle: ban.trim(), p_banned: true }, `${ban.trim()} suspended`)} /> : <span class="small muted">Type a handle first.</span>}{ban.trim() && <button class="act" type="button" onClick={() => run('mod_ban', { p_handle: ban.trim(), p_banned: false }, `${ban.trim()} restored`)}><I n="check" /><span>Lift suspension</span></button>}</div>
             </form>
             {s.me?.role === 'admin' && (
               <form class="card stack" onSubmit={(e) => { e.preventDefault(); run('admin_set_role', { p_handle: role.h, p_role: role.r }, 'Role updated'); }}>
@@ -250,6 +335,16 @@ export function Mod() {
               </form>
             )}
           </section>
+          {errors.length > 0 && (
+            <details class="mod-log"><summary>Errors visitors ran into ({errors.length})</summary>
+              <ul class="small">{errors.map((x) => <li><code>{x.message}</code> <span class="muted">{x.page} · {x.n}× · last {ago(x.last_at)}</span></li>)}</ul>
+            </details>
+          )}
+          {log.length > 0 && (
+            <details class="mod-log"><summary>What moderators did</summary>
+              <ul class="small">{log.map((x) => <li><strong>{x.by || 'Automatic'}</strong>: {x.action}{x.kind ? ` ${THING[x.kind]} ${x.target}` : ''}{x.detail ? `, “${x.detail}”` : ''} <span class="muted">{ago(x.at)}</span></li>)}</ul>
+            </details>
+          )}
         </div>
       )}
     </Gate>

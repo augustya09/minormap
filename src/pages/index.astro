@@ -8,6 +8,7 @@ import Icon from '../components/ui/Icon.astro';
 import Deadline from '../components/ui/Deadline.astro';
 import { loadAll } from '../lib/data';
 import { getCollection } from 'astro:content';
+import { AI_ON } from '../lib/config';
 const { minors, courses, interchanges } = await loadAll();
 const quotes = (await getCollection('quotes')).map((q) => q.data);
 const rules = Object.fromEntries((await getCollection('rules')).map((r) => [r.id, r.data]));
@@ -45,7 +46,7 @@ const order = ['explore', 'decide', 'plan'];
       <div class="section-head">
         <h2 id="map-h" class="sr-only">The map</h2>
         <div class="legend small muted" aria-hidden="true">
-          <span><svg width="34" height="14"><line x1="4" y1="7" x2="30" y2="7" stroke="var(--ink)" stroke-width="22" stroke-linecap="round"/><line x1="4" y1="7" x2="30" y2="7" stroke="var(--bg)" stroke-width="12" stroke-linecap="round"/></svg>Shared course (interchange)</span>
+          <span><svg width="32" height="16" viewBox="0 0 44 22"><line x1="11" y1="11" x2="33" y2="11" stroke="var(--ink)" stroke-width="22" stroke-linecap="round"/><line x1="11" y1="11" x2="33" y2="11" stroke="var(--bg)" stroke-width="13" stroke-linecap="round"/></svg>Shared course (interchange)</span>
           <span><svg width="18" height="18"><circle cx="9" cy="9" r="6" fill="var(--bg)" stroke="var(--ink-2)" stroke-width="4"/></svg>Notable stop</span>
           <span><svg width="28" height="20"><rect x="1" y="2" width="26" height="16" rx="5" fill="var(--ink)"/></svg>Line start: the minor</span>
         </div>
@@ -112,16 +113,21 @@ const order = ['explore', 'decide', 'plan'];
     <section class="band reveal" data-sec="plan" aria-labelledby="ask-h">
       <div class="wrap ask">
         <div class="ask-copy">
-          <h2 id="ask-h">The handbook gives you the rules. Seniors tell you what it's actually like.</h2>
-          <p class="lede">Ask students who took the minor, read their ratings of difficulty, workload and grading, and see what they built. Posting needs a BITS Pilani Google account.</p>
-          <div class="ask-cta"><a class="btn" href="/community/"><Icon name="chat" />Ask a senior</a><a class="btn ghost" href="/community/ratings/">Difficulty Index</a></div>
+          <h2 id="ask-h">The handbook gives you the rules. Seniors know what it's actually like.</h2>
+          <p class="lede">The community is where students ask, answer, and rate difficulty, workload and grading. It's new, so the first questions and ratings are still to come. Anyone can read; posting needs a BITS Pilani Google account.</p>
+          <div class="ask-cta"><a class="btn" href="/community/"><Icon name="chat" />Open the community</a><a class="btn ghost" href="/community/ratings/">Difficulty Index</a></div>
         </div>
-        <a class="ask-card" href="/assistant/">
+        {AI_ON ? <a class="ask-card" href="/assistant/">
           <span class="ask-k"><Icon name="search" />Handbook assistant</span>
           <span class="ask-q">“Can a course count towards both my degree and a minor?”</span>
           <span class="ask-d">Ask in plain words. Answers come from the handbook and link to the page they're from, so you can check them.</span>
           <span class="ask-go">Ask the handbook <span aria-hidden="true">→</span></span>
-        </a>
+        </a> : <a class="ask-card" href="/guides/rules/">
+          <span class="ask-k"><Icon name="book" />Quick answers</span>
+          <span class="ask-q">“Can a course count towards both my degree and a minor?”</span>
+          <span class="ask-d">Yes, up to two of them. Every rule is written out in plain words, with the handbook page it comes from.</span>
+          <span class="ask-go">Read the rules <span aria-hidden="true">→</span></span>
+        </a>}
       </div>
     </section>
   </div>

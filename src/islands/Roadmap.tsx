@@ -9,6 +9,8 @@ type Props = { minors: Card[]; titles: Record<string, string>; offered: Record<s
 const B36 = '0123456789abcdefghijklmnopqrstuvwxyz';
 const ALL_SEMS = (o: Opts) => semesters({ years: o.years, ps2: null, from: '1-1', summers: o.summers });
 
+const isCore = (m: Card, code: string) => m.core.some((s) => s.options.some((o) => o.code === code));
+
 export default function Roadmap({ minors, titles, offered, prereqs }: Props) {
   const byId = Object.fromEntries(minors.map((m) => [m.id, m]));
   const [hash, setHash] = useHash();
@@ -19,6 +21,9 @@ export default function Roadmap({ minors, titles, offered, prereqs }: Props) {
   const sems = useMemo(() => semesters({ years: opts.years, ps2: opts.ps2, from: opts.from, summers: opts.summers }), [opts]);
   const defaultSel = () => fit({ minor: m, overlap: new Set(store.get<string[]>('mm:overlap', [])), isCS: store.get('mm:cs', false) }).chosen.map((c) => c.code);
   const [sel, setSel] = useState<string[]>(() => store.get(`mm:plan-sel:${m.id}`, defaultSel()));
+  // True while the electives are ones we filled in, not ones the student picked.
+  const [example, setExample] = useState<boolean>(() => store.get(`mm:plan-eg:${m.id}`, !store.get(`mm:plan-sel:${m.id}`, null)));
+  const [choosing, setChoosing] = useState(false);
   const [hist, setHist] = useState<{ past: Placement[]; now: Placement; future: Placement[] }>(() => ({ past: [], now: store.get(`mm:plan:${m.id}`, {}), future: [] }));
   const plan = hist.now;
   const [picked, setPicked] = useState<string | null>(null);
@@ -44,14 +49,14 @@ export default function Roadmap({ minors, titles, offered, prereqs }: Props) {
         if (!code) continue;
         codes.push(code); pl[code] = p[i + 2] === 'z' ? null : s[B36.indexOf(p[i + 2])]?.id ?? null;
       }
-      setOpts(next); setSel(codes); setHist({ past: [], now: pl, future: [] });
+      setOpts(next); setExample(false); setSel(codes); setHist({ past: [], now: pl, future: [] });
       toast('Loaded the plan from the link');
     } catch {}
   }, []);
 
   const courses: PlanCourse[] = useMemo(() => sel.map((c) => {
     const opt = [...m.core, ...m.electives].flatMap((s) => s.options).find((x) => x.code === c)!;
-    return { code: c, u: opt?.u ?? 3, offered: offered[c], requires: prereqs[c] };
+    return { code: c, u: opt?.u ?? 3, offered: offered[c], requires: prereqs[c], core: isCore(m, c) };
   }), [sel, m.id]);
   const warnings = useMemo(() => check(courses, sems, opts.cap, plan), [courses, sems, opts.cap, plan]);
   const units = unitsBySem(courses, sems, plan);
@@ -59,13 +64,13 @@ export default function Roadmap({ minors, titles, offered, prereqs }: Props) {
 
   // Persist, and keep the link in sync so it can be shared.
   useEffect(() => {
-    store.set('mm:plan-minor', m.id); store.set('mm:plan-opts', opts); store.set(`mm:plan-sel:${m.id}`, sel); store.set(`mm:plan:${m.id}`, plan);
+    store.set('mm:plan-minor', m.id); store.set('mm:plan-opts', opts); store.set(`mm:plan-sel:${m.id}`, sel); store.set(`mm:plan:${m.id}`, plan); store.set(`mm:plan-eg:${m.id}`, example);
     if (!loaded.current) return;
     const all = ALL_SEMS(opts);
     const o = `${opts.years}${B36[all.findIndex((s) => s.id === opts.from)]}${opts.ps2 ? B36[all.findIndex((s) => s.id === opts.ps2)] : 'z'}${opts.summers ? 1 : 0}${B36[opts.cap]}`;
     const p = sel.map((c) => { const i = flat.indexOf(c); const si = sems.findIndex((s) => s.id === plan[c]); return B36[Math.floor(i / 36)] + B36[i % 36] + (si < 0 ? 'z' : B36[si]); }).join('');
     setHash(`${m.id}--${o}--${p}`);
-  }, [m.id, opts, sel, plan]);
+  }, [m.id, opts, sel, plan, example]);
 
   const commit = (next: Placement) => setHist((h) => ({ past: [...h.past.slice(-49), h.now], now: next, future: [] }));
   const undo = () => setHist((h) => (h.past.length ? { past: h.past.slice(0, -1), now: h.past[h.past.length - 1], future: [h.now, ...h.future] } : h));
@@ -86,20 +91,22 @@ export default function Roadmap({ minors, titles, offered, prereqs }: Props) {
     setId(nid);
     const s = store.get<string[] | null>(`mm:plan-sel:${nid}`, null) ?? fit({ minor: nm, overlap: new Set(store.get<string[]>('mm:overlap', [])), isCS: store.get('mm:cs', false) }).chosen.map((c) => c.code);
     const saved = store.get<Placement>(`mm:plan:${nid}`, {});
-    const cs = s.map((c) => { const o = [...nm.core, ...nm.electives].flatMap((x) => x.options).find((x) => x.code === c); return { code: c, u: o?.u ?? 3, offered: offered[c], requires: prereqs[c] }; });
+    const cs = s.map((c) => { const o = [...nm.core, ...nm.electives].flatMap((x) => x.options).find((x) => x.code === c); return { code: c, u: o?.u ?? 3, offered: offered[c], requires: prereqs[c], core: isCore(nm, c) }; });
+    setExample(store.get(`mm:plan-eg:${nid}`, !store.get(`mm:plan-sel:${nid}`, null)));
     setSel(s); setHist({ past: [], now: Object.values(saved).some(Boolean) ? saved : autoPlan(cs, sems, opts.cap), future: [] }); setPicked(null);
   };
   const auto = (keep: boolean) => commit(autoPlan(courses, sems, opts.cap, keep ? Object.fromEntries(Object.entries(plan).filter(([c, s]) => s && sems.some((x) => x.id === s && !x.locked) && sel.includes(c))) : {}));
 
   // Requirement check for the selected set (simple form; the fit checker does the full overlap maths).
   const coreCodes = m.core.map((s) => s.options.find((c) => sel.includes(c.code)));
-  const elec = sel.filter((c) => !m.core.some((s) => s.options.some((o) => o.code === c)));
+  const elec = sel.filter((c) => !isCore(m, c));
   const uOf = (c: string) => courses.find((x) => x.code === c)?.u ?? 0;
   const totalU = sel.reduce((a, c) => a + uOf(c), 0);
   const okSet = coreCodes.every(Boolean) && elec.length >= 2 && sel.length >= m.requirement.courses && totalU >= m.requirement.units;
   const toggleSel = (code: string, slotCodes?: string[]) => {
     let next = slotCodes ? [...sel.filter((c) => !slotCodes.includes(c)), code] : sel.includes(code) ? sel.filter((c) => c !== code) : [...sel, code];
     setSel(next);
+    if (!isCore(m, code)) setExample(false);
     if (!next.includes(code)) commit(Object.fromEntries(Object.entries(plan).filter(([c]) => c !== code)));
   };
 
@@ -148,11 +155,13 @@ export default function Roadmap({ minors, titles, offered, prereqs }: Props) {
           onKeyDown={(e) => onCardKey(e as any, code)} onPointerDown={(e) => onPointerDown(e as any, code)}>
           <span class="rm-code">{code}</span>
           <span class="rm-t">{titles[code]}</span>
-          <span class="rm-meta">{c.u}u{c.offered && ` · ${c.offered} sem`}{c.requires?.length ? ` · after ${c.requires.join(', ')}` : ''}</span>
+          <span class="rm-meta">{c.u}u{c.offered && ` · ${c.offered} sem`}{c.requires?.length ? ` · after ${c.requires.join(', ')}` : ''}{example && !c.core && <b class="rm-eg"> · example</b>}</span>
         </button>
       </li>
     );
   };
+  const unknown = sel.filter((c) => !prereqs[c]);
+  const noTerm = sel.filter((c) => !offered[c]);
   const unplaced = sel.filter((c) => !plan[c] || !sems.some((s) => s.id === plan[c]));
 
   const asText = () => [`${m.name} minor plan (MinorMap)`, ...sems.map((s) => `${s.label}${s.locked ? ' (PS-2)' : ''}: ${sel.filter((c) => plan[c] === s.id).map((c) => `${c} ${titles[c]}`).join('; ') || '—'}`), unplaced.length ? `Not placed: ${unplaced.join(', ')}` : '', `Link: ${location.href}`].filter(Boolean).join('\n');
@@ -173,15 +182,19 @@ export default function Roadmap({ minors, titles, offered, prereqs }: Props) {
         <label class="check"><input type="checkbox" checked={opts.summers} onChange={(e) => setOpts({ ...opts, summers: (e.target as HTMLInputElement).checked })} /><span>Show summer terms</span></label>
       </div>
 
-      <details class="rm-sel">
+      {example && elec.length > 0 && (
+        <div class="note rm-note"><div><strong>The {elec.length} electives here are examples.</strong> We picked them only because they meet the minimum with the fewest courses. Swap in the ones you want.
+          <div class="row"><button class="btn small" type="button" onClick={() => { setChoosing(true); requestAnimationFrame(() => document.getElementById('rm-elec')?.scrollIntoView({ block: 'center' })); }}>Choose my electives</button><button class="btn small ghost" type="button" onClick={() => setExample(false)}>Keep these</button></div></div></div>
+      )}
+      <details class="rm-sel" open={choosing} onToggle={(e) => setChoosing((e.target as HTMLDetailsElement).open)}>
         <summary><Badge c={m.color} line={m.line} /> <strong>{sel.length} courses, {totalU} units</strong> <span class={okSet ? 'ok-t' : 'bad-t'}>{okSet ? 'meets the minimum' : `needs ${m.requirement.courses} courses and ${m.requirement.units} units, with every core and 2+ electives`}</span> <span class="muted small">Change courses</span></summary>
         <div class="rm-sel-b">
-          <div><h3 class="h-s">Core</h3>{m.core.map((s, k) => (
+          <div><h2 class="h-s">Core</h2>{m.core.map((s, k) => (
             <fieldset><legend class="small muted">Core {k + 1}</legend>{s.options.map((c) => (
               <label class="check"><input type={s.options.length > 1 ? 'radio' : 'checkbox'} name={`core-${k}`} checked={sel.includes(c.code)} onChange={() => (s.options.length > 1 ? toggleSel(c.code, s.options.map((o) => o.code)) : toggleSel(c.code))} /><span><code>{c.code}</code> {titles[c.code]} <span class="muted">{c.u}u</span></span></label>
             ))}</fieldset>
           ))}</div>
-          <div><h3 class="h-s">Electives <span class="muted small">({elec.length} picked)</span></h3>
+          <div id="rm-elec"><h2 class="h-s">Electives <span class="muted small">({elec.length} picked)</span></h2>
             <div class="rm-el">{m.electives.flatMap((s) => s.options.map((c) => (
               <label class="check"><input type="checkbox" checked={sel.includes(c.code)} onChange={() => toggleSel(c.code)} /><span><code>{c.code}</code> {titles[c.code]} <span class="muted">{c.u}u{s.pool && ` · ${s.pool}`}{c.kind === 'project' && ' · project'}</span></span></label>
             )))}</div>
@@ -226,10 +239,16 @@ export default function Roadmap({ minors, titles, offered, prereqs }: Props) {
       <div class="rm-foot">
         <div>
           <h2 class="h3">Checks</h2>
-          {warnings.length === 0 ? <p class="note ok"><span>No problems found. Still confirm offerings in the timetable each semester.</span></p> : (
+          {warnings.length === 0 ? <p class="note ok"><span><strong>No clashes with PS-2 or your unit limit.</strong> That's most of what we can check, so read the next part too.</span></p> : (
             <ul class="rm-w">{warnings.map((w) => <li class={w.level}>{w.text}</li>)}</ul>
           )}
-          <p class="small muted">We only know prerequisites and offering patterns for a few courses (handbook p.25). Check the rest with AUGSD's prerequisite list.</p>
+          {unknown.length > 0 && (
+            <div class="rm-unk">
+              <h3 class="h-s">What we couldn't check</h3>
+              <p>The handbook doesn't list prerequisites for {unknown.length === sel.length ? 'any of these courses' : `${unknown.length} of these ${sel.length} courses`}. Look {unknown.length === 1 ? 'it' : 'them'} up in AUGSD's prerequisite list before you rely on this order: {unknown.map((c, i) => <>{i > 0 && ', '}<code>{c}</code></>)}.</p>
+              <p>{noTerm.length === sel.length ? "We also don't know which semester any of them runs in." : noTerm.length > 0 ? `We know which semester ${sel.length - noTerm.length} of them usually run${sel.length - noTerm.length === 1 ? 's' : ''} in, and not the rest.` : ''} Confirm in the timetable each semester.</p>
+            </div>
+          )}
         </div>
         <div>
           <h2 class="h3">What if PS-2 moves?</h2>

@@ -10,14 +10,24 @@ import { DOMAIN } from '../lib/config';
     <p class="lede">As little as we can. Reading MinorMap needs no account and stores nothing about you on our servers.</p>
 
     <h2>On your device</h2>
-    <p>Your shortlist, plans, saved links, drafts and theme are kept in your browser's local storage. They never leave your device unless you copy or share them yourself.</p>
+    <p>Your shortlist, plans, saved links, drafts and theme are kept in your browser's local storage. They never leave your device unless you copy or share them yourself. Past papers you add to the analyser are read on your device and never uploaded. Signing out removes your drafts and assistant chat from the browser.</p>
+
+    <h2>Every visit</h2>
+    <ul>
+      <li><strong>Page counts.</strong> Vercel counts page views for us, with the page, the site you came from, your rough location (country or city), and your browser and device type. It uses no cookies and doesn't follow you between days or sites.</li>
+      <li><strong>Errors.</strong> When something breaks in your browser, the error message and the page's address are counted so we can fix it. Nothing about you is included. They're deleted after 30 days without a repeat.</li>
+      <li><strong>Problem reports.</strong> If you send one, we keep your message and the page it's about. It's deleted 180 days after we've dealt with it.</li>
+    </ul>
 
     <h2>If you sign in</h2>
     <ul>
       <li><strong>Sign-in.</strong> You sign in with Google. Supabase, which runs our sign-in and database, keeps what Google sends: your email address, name and profile picture. MinorMap doesn't show any of these. We read your email only to check it ends in @{DOMAIN}, and to work out your batch and degree from the start of it (for example, f2022… becomes FD ’22).</li>
       <li><strong>Profile.</strong> A handle (random until you change it), your batch and degree (which you can hide), and an optional branch and short bio.</li>
       <li><strong>What you post.</strong> Questions, answers, ratings, shared links, helpful marks and reports. Anonymous posts still record which account wrote them, so the rules can be enforced, but that's never shown publicly.</li>
-      <li><strong>Daily counters.</strong> How many posts, votes and assistant questions you've made today, to stop spam. They're kept by date.</li>
+      <li><strong>Notifications.</strong> Replies to your posts and messages about moderation, deleted 120 days after you've seen them.</li>
+      <li><strong>Messages to moderators.</strong> If you ask for another look at a decision, moderators see your handle and what you wrote.</li>
+      <li><strong>Moderation log.</strong> What moderators hid, restored, deleted or suspended, kept for 180 days.</li>
+      <li><strong>Daily counters.</strong> How many posts, votes and assistant questions you've made, to stop spam. They're deleted after a few days.</li>
     </ul>
 
     <h2>The handbook assistant</h2>
@@ -26,13 +36,19 @@ import { DOMAIN } from '../lib/config';
     <h2>Who processes it</h2>
     <ul>
       <li><strong>Supabase</strong> stores the database and sign-in, in its Mumbai region.</li>
-      <li><strong>Vercel</strong> hosts the site and keeps standard server logs.</li>
+      <li><strong>Vercel</strong> hosts the site, counts page views and keeps standard server logs.</li>
       <li><strong>Anthropic</strong> answers assistant questions.</li>
       <li><strong>Google</strong> confirms who you are when you sign in.</li>
     </ul>
-    <p>There are no ads and no third-party tracking scripts.</p>
+    <p>There are no ads, and nothing that follows you around the web.</p>
 
     <h2>Deleting your account</h2>
-    <p>On <a href="/community/me/">your account page</a>, delete your account. That removes your sign-in record and profile, and everything you posted: questions, answers, ratings, links and helpful marks, including anonymous ones. It happens at once and can't be undone. Backups kept by Supabase age out on their own schedule.</p>
+    <p>On <a href="/community/me/">your account page</a>, delete your account. That removes your sign-in record and profile, and everything you wrote: questions, answers, ratings, links and helpful marks, including anonymous ones. It happens at once and can't be undone.</p>
+    <p>Two things stay:</p>
+    <ul>
+      <li>If other people replied to something you posted, their replies stay, under a post that says “Deleted question” with your words and handle gone.</li>
+      <li>A scrambled code made from your email address, so that deleting an account can't be used to get round a suspension or the daily limits. It can't be turned back into your address. It's deleted within about three days, unless your account was suspended.</li>
+    </ul>
+    <p>Backups kept by Supabase age out on their own schedule.</p>
   </div></section>
 </Base>

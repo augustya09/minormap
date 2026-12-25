@@ -5,15 +5,23 @@ import '../styles/global.css';
 import { getCollection } from 'astro:content';
 import Icon from '../components/ui/Icon.astro';
 
-interface Props { title: string; description: string; accent?: string; og?: string; wide?: boolean; search?: string }
-const { title, description, accent, og = "/og.png", search } = Astro.props;
+interface Props {
+  title: string; description: string; accent?: string; og?: string; wide?: boolean; search?: string;
+  /** Path (with any query) this page should be known by. Defaults to its own address without the query. */
+  canonical?: string;
+  /** Keep personal and utility pages out of search engines. */
+  noindex?: boolean;
+}
+const { title, description, accent, og = "/og.png", search, canonical, noindex } = Astro.props;
 const full = title === 'MinorMap' ? 'MinorMap: BITS minors, mapped' : `${title} · MinorMap`;
 const codes = (await getCollection('courses')).map((c) => c.data.code);
 const live = import.meta.env.PUBLIC_MM_TARGET !== 'static';
+const onVercel = import.meta.env.PUBLIC_MM_TARGET === 'vercel';
 const glossary = Object.fromEntries((await getCollection('glossary')).map((g) => [g.id, [g.data.term, g.data.def]]));
 const path = Astro.url.pathname;
 const on = (p: string) => (path.startsWith(p) ? 'page' : undefined);
 const ogUrl = og && Astro.site ? new URL(og, Astro.site).href : og;
+const self = Astro.site ? new URL(canonical ?? path.replace(/\/?$/, '/'), Astro.site).href : undefined;
 const searchMeta = search ?? 'MinorMap is an unofficial, student-run guide to the minor programmes at BITS Pilani, drawn as a metro map. Students explore minors and courses, check eligibility and overlap, compare minors, and plan semesters. White pages, bold Figtree type and coloured metro lines.';
 ---
 <!doctype html>
@@ -26,12 +34,16 @@ const searchMeta = search ?? 'MinorMap is an unofficial, student-run guide to th
   <meta name="description" content={description} />
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#0e1116" media="(prefers-color-scheme: dark)" />
+  {noindex ? <meta name="robots" content="noindex" /> : self && <link rel="canonical" href={self} />}
+  {self && <meta property="og:url" content={self} />}
+  <meta property="og:site_name" content="MinorMap" />
   <meta property="og:title" content={full} />
   <meta property="og:description" content={description} />
   <meta property="og:type" content="website" />
   {ogUrl && <meta property="og:image" content={ogUrl} />}
   {ogUrl && <meta name="twitter:card" content="summary_large_image" />}
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   <link rel="manifest" href="/manifest.webmanifest" />
   <script is:inline>
     try { const t = localStorage.getItem('mm:theme'); if (t) document.documentElement.dataset.theme = t; if (localStorage.getItem('mm:compre')) document.documentElement.classList.add('compre'); } catch {}
@@ -58,7 +70,7 @@ const searchMeta = search ?? 'MinorMap is an unofficial, student-run guide to th
         </button>
         <a class="iconbtn guides-m" href="/guides/" aria-label="Guides"><Icon name="book" /></a>
         <button class="iconbtn" type="button" id="theme" aria-label="Switch light or dark theme"><Icon name="theme" /></button>
-        {live && <a class="acct-chip" href="/community/signin/" data-acct><Icon name="user" size={20} /><span>Sign in</span></a>}
+        {live && <a class="acct-chip" href="/community/signin/" data-acct aria-label="Sign in"><Icon name="user" size={20} /><span>Sign in</span></a>}
       </div>
     </div>
   </header>
@@ -73,7 +85,7 @@ const searchMeta = search ?? 'MinorMap is an unofficial, student-run guide to th
       </div>
       <nav aria-label="Footer" class="foot-links">
         <a href="/about/">About</a><a href="/sources/">Sources and changelog</a><a href="/contribute/">Contribute</a>
-        <a href="/community/">Community</a><a href="/guides/glossary/">Glossary</a><a href="/privacy/">Privacy</a><a href="/styleguide/">Styleguide</a>
+        <a href="/community/">Community</a><a href="/guides/glossary/">Glossary</a><a href="/privacy/">Privacy</a>
         <button type="button" class="linkish" data-open-keys>Keyboard shortcuts</button>
       </nav>
     </div>
@@ -104,6 +116,7 @@ const searchMeta = search ?? 'MinorMap is an unofficial, student-run guide to th
       <tr><td><kbd>g</kbd> then <kbd>m</kbd></td><td>Minors</td></tr>
       <tr><td><kbd>g</kbd> then <kbd>c</kbd></td><td>Courses</td></tr>
       <tr><td><kbd>g</kbd> then <kbd>p</kbd></td><td>Plan</td></tr>
+      <tr><td><kbd>g</kbd> then <kbd>g</kbd></td><td>Guides</td></tr>
       <tr><td><kbd>g</kbd> then <kbd>h</kbd></td><td>Home</td></tr>
       <tr><td><kbd>?</kbd></td><td>This list</td></tr>
     </tbody></table>
@@ -113,6 +126,7 @@ const searchMeta = search ?? 'MinorMap is an unofficial, student-run guide to th
   <script type="application/json" id="glossary-data" set:html={JSON.stringify(glossary)} />
   <script type="application/json" id="mm-codes" set:html={JSON.stringify(codes)} />
   <script src="../scripts/site.ts"></script>
+  {onVercel && <script is:inline defer src="/_vercel/insights/script.js"></script>}
 </body>
 </html>
 
@@ -131,6 +145,8 @@ const searchMeta = search ?? 'MinorMap is an unofficial, student-run guide to th
   .acct-chip { display: inline-flex; align-items: center; gap: var(--s2); min-height: 44px; padding: 0 var(--s4) 0 var(--s3); border-radius: var(--pill); border: 1px solid var(--rule); color: var(--ink); text-decoration: none; font-weight: 700; font-size: var(--t-sm); white-space: nowrap; }
   .acct-chip:hover { background: var(--bg-2); }
   .acct-chip.in { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .acct-chip { position: relative; }
+  .acct-chip[data-n]::after { content: attr(data-n); position: absolute; top: -4px; right: -4px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 99px; background: light-dark(#d92d4a, #ff7a90); color: light-dark(#fff, #1a0a0d); font: 800 12px/20px var(--f-sans); text-align: center; }
   .acct-chip span { max-width: 12ch; overflow: hidden; text-overflow: ellipsis; }
   @media (max-width: 1100px) { .searchbtn { min-width: 0; } .searchbtn span, .searchbtn kbd { display: none; } }
   @media (max-width: 520px) { .acct-chip span { display: none; } .acct-chip { padding: 0; width: 44px; justify-content: center; } }

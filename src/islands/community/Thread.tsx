@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { rpc, KINDS, type Post, type Reply } from '../../lib/community';
 import { link, toast, copy, Badge } from '../util';
-import { useSession, Who, KindTag, MinorTag, Rich, Err, Skel, Helpful, ReportBtn, Confirm, Area, Toggle, I, Offline, LIVE, qp, openSignIn, courseSlug, type MinorLite } from './ui';
+import { useSession, Who, KindTag, MinorTag, Rich, Err, Skel, Helpful, ReportBtn, Confirm, Area, Toggle, ModActs, I, Offline, LIVE, AI_ON, qp, openSignIn, courseSlug, type MinorLite } from './ui';
 import { PostCard } from './Hub';
 
 type T = { post: Post; replies: Reply[]; can_moderate: boolean };
@@ -31,6 +31,15 @@ export default function Thread({ minors }: { minors: MinorLite[] }) {
     }
   }, [t?.post.id]);
 
+  // The replies arrive after the page does, so go to the linked one (or the list) once they're drawn.
+  useEffect(() => {
+    if (!t || !location.hash) return;
+    const el = document.getElementById(location.hash.slice(1));
+    if (!el) return;
+    requestAnimationFrame(() => el.scrollIntoView({ block: el.classList.contains('reply') ? 'center' : 'start' }));
+    if (el.classList.contains('reply')) el.classList.add('linked');
+  }, [!!t]);
+
   if (err) return <Err msg={err} retry={load} />;
   if (t === undefined) return <Skel n={3} h={140} />;
   if (t === null) return (
@@ -51,9 +60,9 @@ export default function Thread({ minors }: { minors: MinorLite[] }) {
         <PostView t={t} s={s} m={m} reload={load} />
         <section id="replies" class="replies" aria-labelledby="rep-h">
           <h2 id="rep-h" class="h4">{t.replies.length === 0 ? (p.kind === 'question' ? 'No answers yet' : 'No replies yet') : `${t.replies.length} ${p.kind === 'question' ? (t.replies.length === 1 ? 'answer' : 'answers') : t.replies.length === 1 ? 'reply' : 'replies'}`}</h2>
-          {p.kind === 'question' && t.replies.length > 0 && !accepted && p.mine && <p class="note ok small"><span>When an answer solves it, mark it with <strong>This answered it</strong> so the next person finds it first.</span></p>}
+          {p.kind === 'question' && t.replies.some((r) => !r.mine) && !accepted && p.mine && <p class="note ok small"><span>When an answer solves it, mark it with <strong>This answered it</strong> so the next person finds it first.</span></p>}
           <ol class="rep-list">{t.replies.map((r) => <ReplyView r={r} post={p} s={s} mod={t.can_moderate} reload={load} />)}</ol>
-          <Composer post={p} s={s} done={load} />
+          {p.deleted ? <p class="muted">This thread is closed to new replies.</p> : <Composer post={p} s={s} done={load} />}
         </section>
       </div>
       <aside class="th-side" aria-label="Related">
@@ -76,11 +85,11 @@ export default function Thread({ minors }: { minors: MinorLite[] }) {
             <ol class="feed mini">{related.map((x) => <PostCard p={x} m={x.minor_id ? byId.get(x.minor_id) : undefined} s={s} />)}</ol>
           </section>
         )}
-        <section class="side-card ai-card">
+        {AI_ON && <section class="side-card ai-card">
           <h2 class="h5">Check the handbook</h2>
           <p class="small">The assistant answers from the minors handbook and cites the page.</p>
           <a class="btn small ghost" href={link('/assistant/')}>Ask the assistant</a>
-        </section>
+        </section>}
       </aside>
     </div>
   );
@@ -104,10 +113,14 @@ function PostView({ t, s, m, reload }: { t: T; s: ReturnType<typeof useSession>;
     try { await rpc('delete_post', { p_id: p.id }); toast('Deleted'); location.href = link('/community/'); }
     catch (err: any) { toast(err.message); }
   };
-  const hide = async (h: boolean) => {
-    try { await rpc('mod_set_hidden', { p_kind: 'post', p_id: p.id, p_hidden: h }); toast(h ? 'Hidden' : 'Visible again'); reload(); }
-    catch (err: any) { toast(err.message); }
-  };
+  if (p.deleted) return (
+    <article class="post" aria-labelledby="post-h">
+      <div class="pc-tags"><KindTag k={p.kind} />{m && <MinorTag m={m} />}{p.hidden && <span class="tag warn">Hidden from others</span>}</div>
+      <h1 id="post-h" class="post-t">{p.title}</h1>
+      <p class="muted">The {p.kind} is gone, but what other people wrote underneath is still here.</p>
+      {t.can_moderate && <div class="acts"><ModActs kind="post" id={p.id} hidden={p.hidden} reload={reload} /></div>}
+    </article>
+  );
   return (
     <article class="post" aria-labelledby="post-h">
       <div class="pc-tags">
@@ -126,6 +139,7 @@ function PostView({ t, s, m, reload }: { t: T; s: ReturnType<typeof useSession>;
       ) : (
         <>
           <h1 id="post-h" class="post-t">{p.title}</h1>
+          {p.hidden && p.mine && <HiddenNote />}
           <Who a={p.author} size={40} when={p.created_at} edited={p.edited_at} />
           <Rich text={p.body} class="post-b" />
           {p.url && (
@@ -140,8 +154,8 @@ function PostView({ t, s, m, reload }: { t: T; s: ReturnType<typeof useSession>;
           <Helpful kind="post" id={p.id} score={p.score} voted={p.voted} mine={p.mine} s={s} />
           <button type="button" class="act" onClick={() => copy(location.href, 'Link copied')}><I n="link" /><span>Share</span></button>
           {p.mine && <button type="button" class="act" onClick={() => setEditing(true)}><I n="edit" /><span>Edit</span></button>}
-          {(p.mine || t.can_moderate) && <Confirm label="Delete" ask="Delete for good?" onYes={del} />}
-          {t.can_moderate && <button type="button" class="act" onClick={() => hide(!p.hidden)}><I n={p.hidden ? 'eye' : 'eyeoff'} /><span>{p.hidden ? 'Unhide' : 'Hide'}</span></button>}
+          {p.mine && <Confirm label="Delete" ask={t.replies.some((r) => !r.mine) ? 'Delete it? Replies stay' : 'Delete for good?'} onYes={del} />}
+          {t.can_moderate && !p.mine && <ModActs kind="post" id={p.id} hidden={p.hidden} reload={reload} />}
           {!p.mine && <ReportBtn kind="post" id={p.id} s={s} />}
         </div>
       )}
@@ -169,7 +183,7 @@ function ReplyView({ r, post, s, mod, reload }: { r: Reply; post: Post; s: Retur
           <div class="row"><button class="btn small" disabled={busy}>Save</button><button class="btn small ghost" type="button" onClick={() => setEditing(false)}>Cancel</button></div>
         </form>
       ) : <Rich text={r.body} />}
-      {r.hidden && <p class="tag warn">Hidden from others</p>}
+      {r.hidden && (r.mine ? <HiddenNote /> : <p class="tag warn">Hidden from others</p>)}
       {!editing && (
         <div class="acts">
           <Helpful kind="reply" id={r.id} score={r.score} voted={r.voted} mine={r.mine} s={s} />
@@ -179,14 +193,19 @@ function ReplyView({ r, post, s, mod, reload }: { r: Reply; post: Post; s: Retur
               : <button type="button" class="act accept" disabled={busy} onClick={() => act('accept_reply', { p_post: post.id, p_reply: r.id }, 'Marked as the answer')}><I n="check" /><span>This answered it</span></button>
           )}
           {r.mine && <button type="button" class="act" onClick={() => setEditing(true)}><I n="edit" /><span>Edit</span></button>}
-          {(r.mine || mod) && <Confirm label="Delete" ask="Delete for good?" onYes={() => act('delete_reply', { p_id: r.id }, 'Deleted')} />}
-          {mod && <button type="button" class="act" onClick={() => act('mod_set_hidden', { p_kind: 'reply', p_id: r.id, p_hidden: !r.hidden }, r.hidden ? 'Visible again' : 'Hidden')}><I n={r.hidden ? 'eye' : 'eyeoff'} /><span>{r.hidden ? 'Unhide' : 'Hide'}</span></button>}
+          {r.mine && <Confirm label="Delete" ask="Delete for good?" onYes={() => act('delete_reply', { p_id: r.id }, 'Deleted')} />}
+          {mod && !r.mine && <ModActs kind="reply" id={r.id} hidden={r.hidden} reload={reload} />}
           {!r.mine && <ReportBtn kind="reply" id={r.id} s={s} />}
           <button type="button" class="act" onClick={() => copy(`${location.origin}${location.pathname}${location.search}#r${r.id}`, 'Link copied')} aria-label="Copy link to this reply"><I n="link" /></button>
         </div>
       )}
     </li>
   );
+}
+
+/** Tells an author that nobody else can see what they wrote, and what they can do about it. */
+function HiddenNote() {
+  return <div class="note"><div>Only you and the moderators can see this. It was hidden after reports. If you think that's a mistake, <a href={link('/community/me/#appeal')}>ask for another look</a>.</div></div>;
 }
 
 function Composer({ post, s, done }: { post: Post; s: ReturnType<typeof useSession>; done: () => void }) {

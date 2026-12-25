@@ -1,70 +1,83 @@
-import { useMemo, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { analyse } from '../lib/pyq';
 
-const STOP = new Set(('a about above after again all also am an and any are as at be because been before being below between both but by can could did do does doing down during each few for from further had has have having he her here hers him his how i if in into is it its itself just me more most my no nor not now of off on once only or other our out over own same she should so some such than that the their them then there these they this those through to too under until up very was we were what when where which while who whom why will with would you your yes using use used given following find show prove explain define describe write briefly brief short note notes discuss state derive calculate compute determine obtain evaluate compare consider suppose assume let marks mark question questions answer answers part parts section q total time hours hour maximum max attempt all any two three four five one six seven eight nine ten neatly clearly suitable necessary must may also b c d e f g ii iii iv v vi etc fig figure respectively example eg ie'.split(' ')));
-const VERBS = ['explain', 'define', 'derive', 'prove', 'calculate', 'compute', 'compare', 'design', 'describe', 'discuss', 'write', 'draw', 'find', 'show', 'evaluate', 'analyse', 'analyze', 'implement', 'list', 'justify'];
-
-function analyse(papers: string[]) {
-  const docs = papers.map((p) => p.toLowerCase().replace(/[^a-z0-9\s-]/g, ' ').split(/\s+/).filter((w) => w.length > 2 && !/^\d+$/.test(w)));
-  const tf = new Map<string, number>(), df = new Map<string, number>();
-  docs.forEach((ws) => {
-    const seen = new Set<string>();
-    const terms: string[] = [];
-    ws.forEach((w, i) => {
-      if (!STOP.has(w)) terms.push(w);
-      const n = ws[i + 1];
-      if (n && !STOP.has(w) && !STOP.has(n)) terms.push(`${w} ${n}`);
-    });
-    terms.forEach((t) => { tf.set(t, (tf.get(t) ?? 0) + 1); seen.add(t); });
-    seen.forEach((t) => df.set(t, (df.get(t) ?? 0) + 1));
-  });
-  // Prefer phrases over their parts when the phrase explains most uses of the word.
-  const ranked = [...tf.entries()].filter(([t, n]) => n >= 2 || docs.length === 1)
-    .map(([t, n]) => ({ t, n, d: df.get(t)!, s: (df.get(t)! / docs.length) * Math.log2(1 + n) * (t.includes(' ') ? 1.25 : 1) }))
-    .sort((a, b) => b.s - a.s);
-  const out: typeof ranked = [];
-  for (const r of ranked) {
-    if (out.length >= 30) break;
-    if (!r.t.includes(' ') && out.some((o) => o.t.includes(' ') && o.t.split(' ').includes(r.t) && o.n >= r.n * 0.6)) continue;
-    out.push(r);
-  }
-  const all = docs.flat();
-  const verbs = VERBS.map((v) => ({ v, n: all.filter((w) => w === v).length })).filter((x) => x.n).sort((a, b) => b.n - a.n);
-  return { terms: out, verbs, words: all.length };
-}
+type Paper = { id: number; name: string; text: string; busy?: string; note?: string; err?: string };
+let next = 1;
+const blank = (over: Partial<Paper> = {}): Paper => ({ id: next++, name: '', text: '', ...over });
 
 export default function Pyq() {
-  const [papers, setPapers] = useState<string[]>(['', '']);
+  const [papers, setPapers] = useState<Paper[]>(() => [blank()]);
   const [ran, setRan] = useState(false);
-  const filled = papers.filter((p) => p.trim().length > 40);
-  const res = useMemo(() => (ran && filled.length ? analyse(filled) : null), [ran, papers]);
+  const [over, setOver] = useState(false);
+  const ctl = useRef<AbortController | null>(null);
+  const out = useRef<HTMLDivElement>(null);
+  const filled = papers.filter((p) => p.text.trim().length > 40);
+  const reading = papers.some((p) => p.busy);
+  const res = useMemo(() => (ran && filled.length ? analyse(filled.map((p) => p.text)) : null), [ran, papers]);
   const max = res?.terms[0]?.s ?? 1;
-  const load = async (i: number, f: FileList | null) => {
-    if (!f?.length) return;
-    const texts = await Promise.all([...f].map((x) => x.text()));
-    const next = [...papers]; texts.forEach((t, k) => (next[i + k] = t)); setPapers(next);
+  const patch = (id: number, p: Partial<Paper>) => setPapers((all) => all.map((x) => (x.id === id ? { ...x, ...p } : x)));
+  useEffect(() => () => ctl.current?.abort(), []);
+  useEffect(() => { if (res) out.current?.focus(); }, [!!res]);
+
+  // One file at a time: reading scans is heavy work for a phone.
+  const add = async (list: FileList | File[] | null | undefined) => {
+    const files = [...(list ?? [])];
+    if (!files.length || reading) return;
+    setRan(false);
+    const rows = files.map((f) => blank({ name: f.name, busy: 'Waiting' }));
+    setPapers((all) => [...all.filter((p) => p.text.trim() || p.name), ...rows]);
+    const c = (ctl.current = new AbortController());
+    const { readPaper, closeOcr } = await import('../lib/read-paper');
+    for (let i = 0; i < files.length; i++) {
+      const id = rows[i].id;
+      if (c.signal.aborted) { patch(id, { busy: undefined, err: 'Stopped.' }); continue; }
+      try {
+        const r = await readPaper(files[i], (busy) => patch(id, { busy }), c.signal);
+        const short = r.text.trim().length <= 40;
+        patch(id, { busy: undefined, text: r.text.trim(), note: r.note, err: short ? 'No readable text in this file. You can paste the text instead.' : undefined });
+      } catch (e: any) {
+        patch(id, { busy: undefined, err: e?.name === 'AbortError' ? 'Stopped.' : e?.message || "This file couldn't be read." });
+      }
+    }
+    closeOcr();
   };
+
   return (
     <div class="pq">
-      <p class="note"><span>Everything runs in your browser. Nothing you paste is uploaded or stored.</span></p>
+      <div class={`pq-drop${over ? ' over' : ''}`} onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={(e) => { e.preventDefault(); setOver(false); add(e.dataTransfer?.files); }}>
+        <div>
+          <p class="pq-dt">Add your past papers</p>
+          <p class="small muted">PDFs, scans, photos or text files, several at once. They're read on this device and never uploaded. Scans take a few seconds a page, and the first one downloads the text reader (about 6 MB).</p>
+        </div>
+        <label class={`btn${reading ? ' off' : ''}`}>
+          {reading ? 'Reading…' : 'Choose files'}
+          <input class="sr-only" type="file" multiple disabled={reading} accept=".pdf,.txt,.md,application/pdf,text/plain,image/png,image/jpeg,image/webp" onChange={(e) => { const el = e.target as HTMLInputElement; add([...(el.files ?? [])]); el.value = ''; }} />
+        </label>
+      </div>
       <div class="pq-in">
         {papers.map((p, i) => (
           <div class="field">
-            <label for={`pq-${i}`}>Paper {i + 1}</label>
-            <textarea id={`pq-${i}`} rows={7} placeholder="Paste the text of one question paper" value={p} onInput={(e) => { const n = [...papers]; n[i] = (e.target as HTMLTextAreaElement).value; setPapers(n); setRan(false); }} />
-            <input type="file" accept=".txt,text/plain" multiple aria-label={`Load paper ${i + 1} from a text file`} onChange={(e) => load(i, (e.target as HTMLInputElement).files)} />
+            <div class="pq-h"><label for={`pq-${p.id}`}>Paper {i + 1}{p.name && <span class="muted small">: {p.name}</span>}</label>
+              {(papers.length > 1 || p.text) && !p.busy && <button class="linkish small" type="button" aria-label={`Remove paper ${i + 1}`} onClick={() => { setRan(false); setPapers((all) => { const n = all.filter((x) => x.id !== p.id); return n.length ? n : [blank()]; }); }}>Remove</button>}</div>
+            {p.busy ? <p class="pq-busy" role="status"><span class="pq-spin" aria-hidden="true" />{p.busy}…</p> : (
+              <textarea id={`pq-${p.id}`} rows={p.name ? 5 : 7} placeholder="Or paste the text of one question paper" value={p.text} onInput={(e) => { patch(p.id, { text: (e.target as HTMLTextAreaElement).value, err: undefined }); setRan(false); }} />
+            )}
+            {p.err && <p class="small bad" role="alert">{p.err}</p>}
+            {p.note && !p.err && <p class="small muted">{p.note}</p>}
           </div>
         ))}
       </div>
       <div class="row">
-        <button class="btn ghost small" type="button" onClick={() => setPapers([...papers, ''])}>Add another paper</button>
-        <button class="btn" type="button" disabled={!filled.length} onClick={() => setRan(true)}>Find the repeat topics</button>
-        {papers.some(Boolean) && <button class="btn ghost small" type="button" onClick={() => { setPapers(['', '']); setRan(false); }}>Clear</button>}
+        <button class="btn" type="button" disabled={!filled.length || reading} onClick={() => setRan(true)}>Find the repeat topics</button>
+        {reading ? <button class="btn ghost small" type="button" onClick={() => ctl.current?.abort()}>Stop reading</button> : <button class="btn ghost small" type="button" onClick={() => setPapers([...papers, blank()])}>Paste another paper</button>}
+        {!reading && filled.length > 0 && <button class="btn ghost small" type="button" onClick={() => { setPapers([blank()]); setRan(false); }}>Clear all</button>}
       </div>
-      <p class="small muted">Text files only. For a PDF, open it, select all, copy, and paste here. Three or more papers from the same course give the most useful results.</p>
+      <p class="small muted">Three or more papers from the same course give the most useful results.</p>
       {res && (
-        <div class="pq-out">
+        <div class="pq-out" ref={out} tabindex={-1}>
           <h2 class="h3">Topics that keep coming up</h2>
           <p class="muted small">From {filled.length} paper{filled.length > 1 ? 's' : ''} ({res.words} words). Ranked by how many papers mention a topic, then how often.</p>
+          {res.terms.length === 0 && <p>Nothing repeats yet. Add another paper from the same course.</p>}
           <ol class="pq-bars">{res.terms.map((t) => (
             <li><span class="pq-t">{t.t}</span><span class="pq-bar" aria-hidden="true"><i style={{ width: `${(t.s / max) * 100}%` }} /></span><span class="small muted">{t.d}/{filled.length} papers · {t.n}×</span></li>
           ))}</ol>
