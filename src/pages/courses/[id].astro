@@ -171,4 +171,10 @@ const minorsLite = minors.map((m) => ({ id: m.id, name: m.name, line: m.line, co
     .proj, .fact:has(+ .from), .fact:has(+ .proj) { border-right: 0; margin-right: 0; }
     .from { margin-left: 0; flex-basis: 100%; border-top: 1px solid var(--board-ink); }
   }
+  /* On paper: the facts. Ratings, questions and links keep changing, so they stay on the site. */
+  @media print {
+    #reviews, #community, .copy, section:has(> .wrap > .mylinks) { display: none; }
+    .code { font-size: 96px; }
+    .lines { --row: 60px; }
+  }
 </style>

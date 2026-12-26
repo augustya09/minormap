@@ -80,7 +80,15 @@ Things to know:
 
 A job in the Worker clears out old rows every night.
 
+## Design
+
+The site is drawn as the station it describes: yellow says where you are, black is what you can press, and a line's colour says which minor. Every colour, size and corner is a named value in `src/styles/tokens.css`, and `/styleguide/` shows them all, with contrast worked out on every build.
+
+The lettering is [Anek Latin](https://github.com/EkType/Anek) by Ek Type (SIL Open Font Licence 1.1, in `src/fonts/OFL.txt`), cut down to the characters the site uses.
+
 ## Generated files
 
+- `public/og.png` and the app icons: the share picture and icons, drawn from the site's own lettering and map. After changing the map, the logo or the colours, run `node scripts/gen-brand.mjs http://localhost:4321` with `npm run dev` going.
+- `src/fonts/*.woff2`: made with [fontTools](https://github.com/fonttools/fonttools) from Anek Latin's variable font, keeping weights 400 to 800 and widths 75 to 125. `unicode-range` in `src/styles/tokens.css` lists the characters in each file. If the site starts using a new character, add it to one of them.
 - `src/generated/handbook.json`: the handbook text the assistant reads, built by `scripts/gen-knowledge.mjs` from the extracted handbook text (not in this repo).
 - `cloudflare/migrations/0002_catalog.sql`: the minors and courses catalogue, built by `scripts/gen-catalog-sql.mjs` from `src/content`. After changing `src/content`, write the output to a new migration: `node scripts/gen-catalog-sql.mjs 0003_catalog_update.sql`.

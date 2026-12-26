@@ -64,6 +64,8 @@ const az = [...minors].sort((a, b) => a.name.localeCompare(b.name));
   .az :global(.badge) { font-size: 1rem; }
   .az:hover { text-decoration: underline 2px; text-underline-offset: 0.2em; }
   td a:not(.az) { display: inline-block; padding: 6px 4px 4px 0; }
+  /* On a phone the name heads its own block, so it needs no label. */
+  @media (max-width: 600px) { .stack-t td:first-child { padding-left: 0; } .stack-t td:first-child::before { content: none; } }
 </style>
 <script>
   const q = document.getElementById('mq') as HTMLInputElement;

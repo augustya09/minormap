@@ -13,6 +13,7 @@ import Icon from './Icon.astro';
   .dl-out { order: -1; margin: 0 calc(-1 * var(--s5)); padding: 26px var(--s5) 14px; background: var(--here-ink); color: #ffd21f; font: 800 clamp(2.3rem, 1.5rem + 3vw, 3.9rem)/1 var(--f-board); font-stretch: 75%; }
   .dl > .small { margin: 0; }
   .dl > .row:has(+ .small) { margin: 0; }
+  @media print { .dl { break-inside: avoid; } }
 </style>
 <script>
   document.querySelectorAll<HTMLElement>('[data-deadline]').forEach((box) => {

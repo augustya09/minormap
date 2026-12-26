@@ -1,10 +1,9 @@
 // Turns the static build (dist/) into a self-contained folder that works from any sub-path or a sandboxed
 // viewer: every root-absolute link becomes relative, directory links get index.html, and each page learns
-// where the site root is (data-root) so scripts build links the same way. Also renders a share image.
+// where the site root is (data-root) so scripts build links the same way.
 // Usage: node scripts/export-artifact.mjs [out-dir]   (default: artifact/)
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
-import { createRequire } from 'node:module';
 
 const dist = path.resolve('dist');
 const out = path.resolve(process.argv[2] || 'artifact');
@@ -63,20 +62,3 @@ for await (const f of walk(out)) {
   await fs.writeFile(f, html);
 }
 console.log(`Exported ${pages} pages (${links} links rewritten) to ${path.relative(process.cwd(), out)}/`);
-
-// Share image: the home page's first screen at 1200x630, if a browser is available.
-try {
-  const require = createRequire(import.meta.url);
-  const { chromium } = require('playwright');
-  const b = await chromium.launch();
-  const p = await b.newPage({ viewport: { width: 1200, height: 630 }, colorScheme: 'light', reducedMotion: 'reduce' });
-  await p.goto('file://' + path.join(out, 'index.html'), { waitUntil: 'load' });
-  await p.addStyleTag({ content: '.hero{padding-top:28px!important} .stats,.hero-cta,.kicker,header.top,.map-band .section-head{display:none!important} .hero-h{font-size:64px!important} .lede{font-size:18px!important}' });
-  await p.evaluate(() => document.fonts.ready);
-  await p.screenshot({ path: path.join(out, 'og.png') });
-  await fs.copyFile(path.join(out, 'og.png'), path.join(dist, 'og.png'));
-  await b.close();
-  console.log('Wrote og.png');
-} catch (e) {
-  console.log('Skipped the share image (no browser available):', e.message.split('\n')[0]);
-}

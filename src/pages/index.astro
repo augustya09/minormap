@@ -153,7 +153,8 @@ const order = ['explore', 'decide', 'plan'];
   .kicker, .hero-h { grid-column: 1 / -1; }
   .kicker { margin: 0; }
   .hero-h { font-size: clamp(3.4rem, 10.15vw, 8.05rem); font-stretch: 75%; line-height: 0.86; letter-spacing: -0.012em; margin: 0.12em 0 0.16em -0.03em; white-space: nowrap; }
-  @media (min-width: 901px) { .hero-h br { display: none; } }
+  /* On one line it's 9.6 times as wide as it is tall, so 9.35vw always fits between the margins. */
+  @media (min-width: 901px) { .hero-h { font-size: min(9.35vw, 8.05rem); } .hero-h br { display: none; } }
   .hero-say { display: grid; gap: var(--s4); align-content: start; }
   .front .lede { color: var(--ink); font-weight: 500; margin: 0; max-width: 62ch; }
   .stats { margin: 6px 0 0; border-top: var(--frame) solid; }
@@ -246,6 +247,12 @@ const order = ['explore', 'decide', 'plan'];
     .sixty li > :last-child { grid-column: 1; }
     .index { background: none; }
     .persona .row { gap: var(--s2); }
+  }
+  @media print {
+    .hero-cta, .where, .dirs, .deadline, .ask, .map-list { display: none; }
+    .hero .wrap { display: block; }
+    .map-frame { display: block; border: 0; }
+    .legend { position: static; display: flex; justify-content: center; gap: 24px; width: auto; margin-top: 10px; }
   }
 </style>
 

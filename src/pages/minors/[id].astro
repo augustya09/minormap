@@ -408,7 +408,27 @@ const minorsLite = minors.map((x) => ({ id: x.id, name: x.name, line: x.line, co
     .mhero h1 { margin-top: 0.22em; font-size: min(17vw, calc((100vw - 2 * var(--gutter)) / (var(--w) * 0.44))); }
     .mh-act .btn { flex: 1 1 auto; padding-inline: var(--s3); }
   }
-  @media print { .lp > section > .wrap::before { display: none; } }
+  td:nth-last-child(2) { white-space: nowrap; }
+  @media print {
+    .mhero { background: none; color: var(--ink); border-top: 14px solid var(--c); view-transition-name: none; }
+    .mhero .band { padding-block: 10px; }
+    .mhero :global(.mhero-pat), .mh-act, .jump, .el-f, .rate-wrap, .ask-wrap, .last, .two > div:has(.mylinks), .two > aside:not(:has(blockquote)), .stop.end > a { display: none; }
+    .mh-code { background: var(--c); color: var(--on); }
+    .mhero h1 { font-size: 72px; }
+    .mh-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 0; }
+    .mh-stats div, .mh-stats div + div:nth-child(3) { padding-left: 10px; border-top: 0; border-left: 1px solid; }
+    .mh-stats div:first-child { padding-left: 0; border-left: 0; }
+    .lp { --rail: 22px; --rail-w: 8px; }
+    .lp .band { padding-left: 42px; padding-right: 0; }
+    .lp h2:not(.sr-only)::before { width: 22px; height: 22px; left: calc(var(--rail) * -1 - 11px); top: calc(0.46em - 11px); border-width: 5px; }
+    .stop, .stop:last-child { padding: 10px 0 8px; }
+    .stop::before { width: 30px; height: 30px; border-width: 6px; left: calc(var(--rail) * -1 - 15px); top: 34px; }
+    .stop.end::before { width: 22px; height: 22px; border-width: 5px; left: calc(var(--rail) * -1 - 11px); top: 12px; }
+    .stop-c, .fit, .tiles { grid-template-columns: 1fr 1fr; }
+    .career { grid-template-columns: 1fr 1fr 1fr; }
+    .arrow { display: none; }
+    .el td { padding-block: 3px 1px; }
+  }
 </style>
 
 <script>

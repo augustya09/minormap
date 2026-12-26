@@ -90,4 +90,16 @@ const pre = Object.fromEntries([...prereqs].map(([k, v]) => [k, v.requires]));
   .rm-w li.error { background: var(--err-bg); box-shadow: inset 6px 0 0 var(--err); }
   .rm-what { list-style: none; padding: 0; margin: 0 0 var(--s4); border-top: var(--frame) solid var(--ink); }
   .rm-what li { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s4); align-items: center; justify-content: space-between; margin: 0; padding: 6px 0; border-bottom: 1px solid var(--rule); }
+  /* On paper the semesters stand three across instead of scrolling away. */
+  @media print {
+    #rm-help, .rm-act, .rm-note .row, .rm-foot > div:last-child, .rm-col.tray:not(:has(li)), .rm-sel > summary .muted { display: none; }
+    .rm-bar { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .rm-bar .check { grid-column: 1 / -1; min-height: 0; }
+    .rm-sel { margin: 12px 0; }
+    .rm-sel > summary { min-height: 40px; }
+    .rm-sel > summary::after { content: none; }
+    .rm-board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); overflow: visible; }
+    .rm-col { min-height: 84px; border: 2px solid var(--ink); break-inside: avoid; }
+    .rm-foot { grid-template-columns: 1fr; margin-top: 12px; }
+  }
 </style>

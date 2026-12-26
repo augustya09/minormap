@@ -347,7 +347,7 @@ ul.res { list-style: none; padding: 0; margin: 0; display: block; border-top: va
 ul.res li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0 var(--s4); align-items: center; margin: 0; padding: 6px 0; border-bottom: 1px solid var(--rule); }
 @media (max-width: 620px) { ul.res li { grid-template-columns: auto minmax(0, 1fr); } ul.res .acts { grid-column: 1 / -1; } }
 .res-a { display: grid; align-content: center; min-height: 48px; color: var(--ink); text-decoration: none; line-height: 1.25; }
-.res-a strong { overflow: hidden; text-overflow: ellipsis; }
+.res-a strong { overflow-wrap: anywhere; }
 .res-a:hover strong { text-decoration: underline 2px; text-underline-offset: 0.2em; }
 .res-form { display: grid; gap: var(--s4); }
 div.links > .btn { justify-self: start; }

@@ -1,4 +1,5 @@
 ---
+// The design system, shown with the real thing: colours are read from tokens.css, and contrast is worked out on every build.
 import Base from '../layouts/Base.astro';
 import Crumbs from '../components/ui/Crumbs.astro';
 import Badge from '../components/ui/Badge.astro';
@@ -6,40 +7,96 @@ import Src from '../components/ui/Src.astro';
 import Note from '../components/ui/Note.astro';
 import Empty from '../components/ui/Empty.astro';
 import Term from '../components/ui/Term.astro';
+import tokens from '../styles/tokens.css?raw';
 import { loadAll } from '../lib/data';
 import { contrast, onColor } from '../lib/color';
+
 const { minors } = await loadAll();
-const sizes = [['--t-hero', 'Hero'], ['--t-2xl', 'Page title'], ['--t-xl', 'Section'], ['--t-lg', 'Lead and card titles'], ['--t-md', 'Body, 17px'], ['--t-sm', 'Secondary'], ['--t-xs', 'Labels, 13px floor']];
+type Tok = { n: string; light: string; dark: string; job: string };
+const named: Tok[] = [...tokens.split('--f-sans')[0].matchAll(/--([\w-]+):\s*(?:light-dark\((#\w{6}),\s*(#\w{6})\)|(#\w{6}));(?:[ \t]*\/\*\s*(.*?)\s*\*\/)?/g)]
+  .map(([, n, l, d, one, job]) => ({ n, light: l ?? one, dark: d ?? one, job: job ?? '' }));
+const of = (n: string) => named.find((t) => t.n === n)!;
+// Lines are lifted a little at night. The same sum as --line in tokens.css.
+const atNight = (hex: string) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * 0.78 + 255 * 0.22).toString(16).padStart(2, '0')).join('');
+const r = (a: string, b: string) => contrast(a, b).toFixed(1);
+const pairs: [string, string, string][] = [['Words on a plate', 'ink', 'bg'], ['Words on the ground', 'ink', 'ground'], ['Quieter words on the ground', 'ink-2', 'ground'], ['Words on a name board', 'board-ink', 'board'], ['Smaller words on a name board', 'board-2', 'board'], ['Words on yellow', 'here-ink', 'here'], ['Words on the overhead sign', 'sign-ink', 'sign']];
+const widths: [string, string, string][] = [['75%', 'Name boards', 'Computational Economics'], ['80%', 'Headings', 'Computational Economics'], ['88%', 'Course codes', 'ECON F241'], ['100%', 'Text', 'Where lines meet, a course counts towards more than one minor.']];
+const sizes: [string, string][] = [['--t-hero', 'Hero'], ['--t-2xl', 'Page title'], ['--t-xl', 'Section'], ['--t-lg', 'Lead and small headings'], ['--t-md', 'Body'], ['--t-sm', 'Secondary'], ['--t-xs', 'The smallest there is']];
+const px = (v: string) => { const m = tokens.match(new RegExp(`${v}:\\s*(?:clamp\\(([\\d.]+)rem[^;]*?([\\d.]+)rem\\)|([\\d.]+)rem);`))!; return m[3] ? `${+m[3] * 16}px` : `${+(+m[1] * 16).toFixed(1)} to ${+(+m[2] * 16).toFixed(1)}px`; };
 ---
 <Base noindex title="Styleguide" description="MinorMap's design system: line colours, type, spacing and components.">
-  <section class="band"><div class="wrap">
+  <section class="band board"><div class="wrap">
     <Crumbs items={[['Home', '/'], ['Styleguide']]} />
     <h1>Styleguide</h1>
-    <p class="lede">One typeface, white space, and sixteen line colours that carry each minor's identity everywhere: map, cards, pages and share images.</p>
+    <p class="lede">MinorMap is drawn as the station it describes. Three kinds of colour have one job each, and nothing else is allowed to do it.</p>
+  </div></section>
 
-    <h2 class="sg-h">Line colours</h2>
-    <p class="muted small">Text on each colour is chosen automatically for at least 4.5:1 contrast. Ratios are computed at build time.</p>
-    <ul class="sg-sw">{minors.map((m) => { const on = onColor(m.color); return (
-      <li><span class="sw" style={`background:${m.color};color:${on}`}><Badge color={on} line={m.line} /><span>{m.color}</span></span><strong>{m.name}</strong><span class="small muted">text {on === '#ffffff' ? 'white' : 'ink'} · {contrast(m.color, on).toFixed(1)}:1 · on white {contrast(m.color, '#ffffff').toFixed(1)}:1</span></li>
-    ); })}</ul>
+  <section class="band tight alt"><div class="wrap">
+    <ul class="jobs">
+      <li class="j-y"><strong>Yellow</strong><span>says where you are</span></li>
+      <li class="j-k"><strong>Black</strong><span>is what you can press, and turns white at night</span></li>
+      <li class="j-l"><strong>A line’s colour</strong><span>says which minor</span></li>
+    </ul>
+  </div></section>
 
-    <h2 class="sg-h">Type</h2>
-    <p class="muted small">Figtree (variable) for everything; JetBrains Mono only for course codes and numbers in tables.</p>
-    <div class="sg-type">{sizes.map(([v, l]) => <div><span class="small muted mono">{v}</span><p style={`font-size:var(${v});font-weight:800;line-height:1.05;margin:0`}>{l}</p></div>)}</div>
-    <p><code>CS F320</code> · <code>3-0-3</code></p>
+  <section class="band tight"><div class="wrap">
+    <h2>Line colours</h2>
+    <p class="prose">Letters on each colour are black or white, whichever reads better, and always at least 4.5 to 1. At night the lines are lifted a little, so the dark blues and browns still show. Every line also has a two-letter code, because colour is never the only signal.</p>
+    <div class="scroll" tabindex="0" role="region" aria-label="Line colours and their contrast"><table class="ln-t">
+      <thead><tr><th scope="col">Line</th><th scope="col">Colour</th><th scope="col">Letters on it</th><th scope="col">On white</th><th scope="col">At night</th></tr></thead>
+      <tbody>{minors.map((m) => <tr>
+        <th scope="row"><span class="ln-n" style={`--c:${m.color}`}><Badge color={m.color} line={m.line} /><span class="nm">{m.name}</span></span></th>
+        <td><code>{m.color}</code></td>
+        <td>{onColor(m.color) === '#ffffff' ? 'White' : 'Black'}, {r(m.color, onColor(m.color))}</td>
+        <td>{r(m.color, of('bg').light)}</td>
+        <td>{r(atNight(m.color), of('bg').dark)}</td>
+      </tr>)}</tbody>
+    </table></div>
+  </div></section>
 
-    <h2 class="sg-h">Components</h2>
+  <section class="band tight alt"><div class="wrap">
+    <h2>Every other colour</h2>
+    <ul class="toks">{named.map((t) => <li><span class="tk" aria-hidden="true"><i style={`background:${t.light}`}></i><i style={`background:${t.dark}`}></i></span><span><code>--{t.n}</code>{t.job && <span class="small muted">{t.job}</span>}<span class="small muted">{t.light === t.dark ? t.light : `${t.light} by day, ${t.dark} at night`}</span></span></li>)}</ul>
+    <h3 class="sg-h3">Words on them</h3>
+    <table class="pair-t">
+      <thead><tr><th scope="col">Used for</th><th scope="col">By day</th><th scope="col">At night</th></tr></thead>
+      <tbody>{pairs.map(([l, a, b]) => <tr><th scope="row">{l}</th><td>{r(of(a).light, of(b).light)}</td><td>{r(of(a).dark, of(b).dark)}</td></tr>)}</tbody>
+    </table>
+  </div></section>
+
+  <section class="band tight"><div class="wrap">
+    <h2>Lettering</h2>
+    <p class="prose">One typeface, Anek Latin, by Ek Type in Mumbai. Its letters can be drawn narrower or wider, so a long name is squeezed to fit its board the way a sign painter would, instead of being shrunk.</p>
+    <dl class="wd">{widths.map(([w, l, s]) => <div><dt>{l}<span class="small muted">{w} wide</span></dt><dd style={`font-stretch:${w}`} class:list={{ txt: w === '100%' }}>{s}</dd></div>)}</dl>
+    <ol class="sz">{sizes.map(([v, l]) => <li><span class="small muted"><code>{v}</code> {px(v)}</span><span style={`font-size:var(${v})`}>{l}</span></li>)}</ol>
+  </div></section>
+
+  <section class="band tight alt"><div class="wrap">
+    <h2>What a shape means</h2>
+    <ul class="shapes">
+      <li><svg viewBox="0 0 120 60" aria-hidden="true"><path class="s-l" d="M0 30H120" /><circle class="s-r" cx="60" cy="30" r="11" /></svg><div><strong>A ring</strong><span>One stop: a course, an answer, a person or a semester.</span></div></li>
+      <li><svg viewBox="0 0 120 60" aria-hidden="true"><path class="s-l" d="M0 20H120" /><path class="s-l two" d="M0 40H120" /><rect class="s-r" x="47" y="8" width="26" height="44" rx="13" /></svg><div><strong>A capsule</strong><span>An interchange: one course that counts towards more than one minor.</span></div></li>
+      <li><svg viewBox="0 0 120 60" aria-hidden="true"><path class="s-l" d="M0 30H120" /><rect class="s-t" x="38" y="18" width="44" height="24" rx="7" /><path class="s-w" d="M50 26v8M60 26v8M70 26v8" /></svg><div><strong>The train</strong><span>Where you are on the page, or that something is on its way.</span></div></li>
+      <li><svg viewBox="0 0 120 60" aria-hidden="true"><path class="s-d" d="M0 30H120" /><circle class="s-r q" cx="60" cy="30" r="11" /></svg><div><strong>Dashes</strong><span>Not built yet: an empty list, or a button that needs something from you first.</span></div></li>
+    </ul>
+  </div></section>
+
+  <section class="band tight"><div class="wrap">
+    <h2>Components</h2>
     <div class="sg-c">
-      <div class="row"><button class="btn">Primary</button><button class="btn ghost">Secondary</button><button class="btn small">Small</button><button class="chip" aria-pressed="true">Chip on</button><button class="chip" aria-pressed="false">Chip off</button></div>
+      <div class="row"><button class="btn" type="button">Primary</button><button class="btn ghost" type="button">Secondary</button><button class="btn small" type="button">Small</button><button class="btn" type="button" disabled>Not yet</button></div>
+      <div class="row"><button class="chip" type="button" aria-pressed="true">Chip on</button><button class="chip" type="button" aria-pressed="false">Chip off</button></div>
       <div class="row"><Src page={4} /><Src ours /><span>A <Term t="cdc">glossary term</Term> in running text.</span></div>
       <Note title="Unclear in the handbook.">Used when the source contradicts itself or leaves something out.</Note>
       <Note kind="err" title="Problem.">A rule is broken, such as a course placed in the PS-2 semester.</Note>
       <Note kind="ok" title="All good.">Every requirement is met.</Note>
       <Empty title="Designed empty state">Says what belongs here and how to help fill it, instead of a blank or a fake number.</Empty>
     </div>
+  </div></section>
 
-    <h2 class="sg-h">Principles</h2>
-    <ol>
+  <section class="band tight alt"><div class="wrap">
+    <h2>Principles</h2>
+    <ol class="prin">
       <li>Every fact shows where it came from.</li>
       <li>Show the cost before the choice: courses, units and semesters, not adjectives.</li>
       <li>No fake numbers. An honest empty state beats a made-up rating.</li>
@@ -50,12 +107,51 @@ const sizes = [['--t-hero', 'Hero'], ['--t-2xl', 'Page title'], ['--t-xl', 'Sect
   </div></section>
 </Base>
 <style>
-  .sg-h { margin-top: var(--s8); }
-  .sg-sw { list-style: none; padding: 0; display: grid; gap: var(--s4); grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); }
-  .sg-sw li { display: grid; gap: 2px; margin: 0; }
-  .sw { display: flex; justify-content: space-between; align-items: end; height: 96px; padding: var(--s3); border-radius: var(--r2); font: 500 var(--t-xs) var(--f-mono); margin-bottom: var(--s2); }
-  .sw .badge { color: inherit; }
-  .sg-type { display: grid; gap: var(--s4); }
-  .mono { font-family: var(--f-mono); }
-  .sg-c { display: grid; gap: var(--s4); max-width: 760px; }
+  .jobs { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s4); }
+  .jobs li { display: grid; align-content: end; gap: 6px; min-height: 220px; margin: 0; padding: var(--s5); border-radius: var(--r2); font-weight: 600; }
+  .jobs strong { font: 800 clamp(2.2rem, 1.4rem + 2.6vw, 3.8rem)/0.92 var(--f-board); font-stretch: 75%; }
+  .j-y { background: var(--here); color: var(--here-ink); }
+  .j-k { background: var(--ink); color: var(--bg); }
+  .j-l { position: relative; overflow: hidden; border: var(--frame) solid var(--ink); }
+  .j-l::before { content: ''; position: absolute; inset: 24px 0 auto; height: 58px; background: linear-gradient(#f06400 0 12px, #0000 12px 23px, #00965a 23px 35px, #0000 35px 46px, #6d3cf5 46px); }
+  .ln-t th[scope='row'] { min-width: 280px; }
+  .ln-n { display: flex; align-items: center; gap: var(--s4); background: linear-gradient(var(--line), var(--line)) 0 50% / 100% 8px no-repeat; }
+  .ln-n .badge { font-size: 1rem; }
+  .ln-n { padding-right: 48px; }
+  .ln-n .nm { background: var(--ground); padding: 2px 12px 0; margin-left: -4px; }
+  .toks { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: var(--s5) var(--s6); }
+  .toks li { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: var(--s3); align-items: start; margin: 0; }
+  .toks li > span:last-child { display: grid; }
+  .tk { display: flex; height: 52px; border: 2px solid var(--ink); border-radius: var(--r1); overflow: hidden; }
+  .tk i { flex: 1; }
+  .sg-h3 { margin-top: var(--s7); }
+  .pair-t { max-width: 720px; }
+  .wd { margin: var(--s6) 0; border-top: var(--frame) solid var(--ink); }
+  .wd > div { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: var(--s2) var(--s5); align-items: center; padding: 14px 0 10px; border-bottom: 1px solid var(--rule); }
+  .wd dt { display: grid; font-weight: 700; }
+  .wd dd { margin: 0; font: 800 clamp(2rem, 1.2rem + 3.4vw, 4rem)/1 var(--f-board); }
+  .wd dd.txt { font: 400 var(--t-md)/1.5 var(--f-sans); }
+  .sz { list-style: none; padding: 0; }
+  .sz li { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 2px var(--s5); align-items: baseline; margin-bottom: var(--s4); }
+  .sz li > span:last-child { font-family: var(--f-board); font-weight: 800; font-stretch: var(--w-board); line-height: 1; }
+  .sz li:nth-last-child(-n+3) > span:last-child { font: 500 1em/1.4 var(--f-sans); }
+  .shapes { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--s7); }
+  .shapes li { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: var(--s4); align-items: center; margin: 0; padding: var(--s3) 0; border-bottom: 1px solid var(--rule); }
+  .shapes strong { display: block; font: 800 1.5rem/1.1 var(--f-board); font-stretch: var(--w-board); }
+  .shapes svg { width: 120px; height: 60px; fill: none; stroke-width: 10; }
+  .s-l { stroke: #f06400; } .s-l.two { stroke: #6d3cf5; } .s-d { stroke: var(--ink-2); stroke-dasharray: 10 8; }
+  .s-r { fill: var(--bg); stroke: var(--ink); stroke-width: 6; } .s-r.q { stroke: var(--ink-2); }
+  .s-t { fill: #ffd21f; stroke: #16140f; stroke-width: 4; } .s-w { stroke: #16140f; stroke-width: 4; }
+  .sg-c { display: grid; gap: var(--s5); max-width: 760px; }
+  .prin { max-width: var(--measure); font-size: var(--t-lg); line-height: 1.3; }
+  .prin li::marker { font-weight: 800; }
+  @media (max-width: 760px) {
+    .jobs { grid-template-columns: minmax(0, 1fr); }
+    .jobs li { min-height: 128px; }
+    .j-l { min-height: 196px !important; }
+    .wd > div, .sz li { grid-template-columns: minmax(0, 1fr); }
+    .shapes { grid-template-columns: minmax(0, 1fr); }
+    .shapes li { grid-template-columns: 96px minmax(0, 1fr); }
+    .shapes svg { width: 96px; }
+  }
 </style>
