@@ -8,10 +8,12 @@ import { MIN_RATINGS } from '../../../lib/config';
 const { minors, courses } = await lite();
 ---
 <Community title="Difficulty Index" description="How hard, how much work and how fairly graded each BITS Pilani minor and course is, rated by students who took them." here="ratings">
-  <section class="band tight"><div class="wrap">
+  <section class="band board"><div class="wrap">
     <Crumbs items={[['Home', '/'], ['Community', '/community/'], ['Difficulty Index']]} />
     <h1>Difficulty Index</h1>
     <p class="lede">Every minor and course, rated by the students who took them: difficulty, workload, grading and how useful it turned out. A score appears once {MIN_RATINGS} people have rated it.</p>
+  </div></section>
+  <section class="band tight alt"><div class="wrap">
     <Ratings client:only="preact" minors={minors} courses={courses.map(({ code, title }) => ({ code, title }))}><Loading slot="fallback" what="index" /></Ratings>
   </div></section>
 </Community>

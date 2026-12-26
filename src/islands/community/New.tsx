@@ -68,7 +68,7 @@ export default function New({ minors, courses }: { minors: MinorLite[]; courses:
         <div class="field">
           <label for="n-t">{kind === 'question' ? 'Your question' : 'Title'}</label>
           <input id="n-t" type="text" value={title} minLength={8} maxLength={160} required placeholder={PROMPTS[kind].title} onInput={(e) => setTitle((e.target as HTMLInputElement).value)} />
-          <p class="count small">{title.trim().length < 8 ? `${8 - title.trim().length} more characters needed` : `${title.trim().length} / 160`}</p>
+          <p class="count small">{title.trim().length < 8 ? `${8 - title.trim().length} more ${title.trim().length === 7 ? 'character' : 'characters'} needed` : `${title.trim().length} / 160`}</p>
         </div>
 
         <div class="two-f">

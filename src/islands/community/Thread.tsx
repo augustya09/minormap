@@ -44,7 +44,7 @@ export default function Thread({ minors }: { minors: MinorLite[] }) {
   if (t === undefined) return <Skel n={3} h={140} />;
   if (t === null) return (
     <div class="hub-empty">
-      <h1 class="h3">This thread isn't here</h1>
+      <h1>This thread isn't here</h1>
       <p class="muted">It may have been deleted by its author, or hidden while a moderator checks a report.</p>
       <a class="btn" href={link('/community/')}>Back to the community</a>
     </div>
@@ -56,14 +56,25 @@ export default function Thread({ minors }: { minors: MinorLite[] }) {
   return (
     <div class="thread" style={m ? ({ '--c': m.color } as any) : undefined}>
       <div class="th-main">
-        <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href={link('/')}>Home</a></li><li><a href={link('/community/')}>Community</a></li><li><a href={link(`/community/?kind=${p.kind}`)}>{KINDS[p.kind].plural}</a></li></ol></nav>
-        <PostView t={t} s={s} m={m} reload={load} />
+        <header class="th-head board bleed">
+          <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href={link('/')}>Home</a></li><li><a href={link('/community/')}>Community</a></li><li><a href={link(`/community/?kind=${p.kind}`)}>{KINDS[p.kind].plural}</a></li></ol></nav>
+          <div class="pc-tags">
+            <KindTag k={p.kind} />
+            {m && <MinorTag m={m} />}
+            {!p.deleted && p.course_code && <a class="cc" href={link(`/courses/${courseSlug(p.course_code)}/`)}><code>{p.course_code}</code></a>}
+            {p.hidden && <span class="lbl warn">Hidden from others</span>}
+          </div>
+          <h1 id="post-h">{p.title}</h1>
+        </header>
+        <div class="th-body">
+        <PostView t={t} s={s} reload={load} />
         <section id="replies" class="replies" aria-labelledby="rep-h">
           <h2 id="rep-h" class="h4">{t.replies.length === 0 ? (p.kind === 'question' ? 'No answers yet' : 'No replies yet') : `${t.replies.length} ${p.kind === 'question' ? (t.replies.length === 1 ? 'answer' : 'answers') : t.replies.length === 1 ? 'reply' : 'replies'}`}</h2>
           {p.kind === 'question' && t.replies.some((r) => !r.mine) && !accepted && p.mine && <p class="note ok small"><span>When an answer solves it, mark it with <strong>This answered it</strong> so the next person finds it first.</span></p>}
           <ol class="rep-list">{t.replies.map((r) => <ReplyView r={r} post={p} s={s} mod={t.can_moderate} reload={load} />)}</ol>
           {p.deleted ? <p class="muted">This thread is closed to new replies.</p> : <Composer post={p} s={s} done={load} />}
         </section>
+        </div>
       </div>
       <aside class="th-side" aria-label="Related">
         {m && (
@@ -95,7 +106,7 @@ export default function Thread({ minors }: { minors: MinorLite[] }) {
   );
 }
 
-function PostView({ t, s, m, reload }: { t: T; s: ReturnType<typeof useSession>; m?: MinorLite; reload: () => void }) {
+function PostView({ t, s, reload }: { t: T; s: ReturnType<typeof useSession>; reload: () => void }) {
   const p = t.post;
   const [editing, setEditing] = useState(false);
   const [title, setTitle] = useState(p.title);
@@ -115,20 +126,12 @@ function PostView({ t, s, m, reload }: { t: T; s: ReturnType<typeof useSession>;
   };
   if (p.deleted) return (
     <article class="post" aria-labelledby="post-h">
-      <div class="pc-tags"><KindTag k={p.kind} />{m && <MinorTag m={m} />}{p.hidden && <span class="tag warn">Hidden from others</span>}</div>
-      <h1 id="post-h" class="post-t">{p.title}</h1>
       <p class="muted">The {p.kind} is gone, but what other people wrote underneath is still here.</p>
       {t.can_moderate && <div class="acts"><ModActs kind="post" id={p.id} hidden={p.hidden} reload={reload} /></div>}
     </article>
   );
   return (
     <article class="post" aria-labelledby="post-h">
-      <div class="pc-tags">
-        <KindTag k={p.kind} />
-        {m && <MinorTag m={m} />}
-        {p.course_code && <a class="cc" href={link(`/courses/${courseSlug(p.course_code)}/`)}><code>{p.course_code}</code></a>}
-        {p.hidden && <span class="tag warn">Hidden from others</span>}
-      </div>
       {editing ? (
         <form class="stack edit" onSubmit={save}>
           <div class="field"><label for="e-t">Title</label><input id="e-t" type="text" value={title} minLength={8} maxLength={160} required onInput={(e) => setTitle((e.target as HTMLInputElement).value)} /></div>
@@ -138,7 +141,6 @@ function PostView({ t, s, m, reload }: { t: T; s: ReturnType<typeof useSession>;
         </form>
       ) : (
         <>
-          <h1 id="post-h" class="post-t">{p.title}</h1>
           {p.hidden && p.mine && <HiddenNote />}
           <Who a={p.author} size={40} when={p.created_at} edited={p.edited_at} />
           <Rich text={p.body} class="post-b" />
@@ -176,14 +178,14 @@ function ReplyView({ r, post, s, mod, reload }: { r: Reply; post: Post; s: Retur
   return (
     <li id={`r${r.id}`} class={`reply ${r.accepted ? 'accepted' : ''} ${r.hidden ? 'is-hidden' : ''}`}>
       {r.accepted && <p class="acc-flag"><I n="check" size={16} />Marked as the answer by the asker</p>}
-      <Who a={r.author} op={r.is_op} size={34} when={r.created_at} edited={r.edited_at} />
+      <Who a={r.author} op={r.is_op} size={40} when={r.created_at} edited={r.edited_at} />
       {editing ? (
         <form class="stack edit" onSubmit={(e) => { e.preventDefault(); act('edit_reply', { p_id: r.id, p_body: body }, 'Saved').then(() => setEditing(false)); }}>
           <Area id={`er-${r.id}`} label="Your reply" value={body} set={setBody} max={6000} min={1} rows={6} />
           <div class="row"><button class="btn small" disabled={busy}>Save</button><button class="btn small ghost" type="button" onClick={() => setEditing(false)}>Cancel</button></div>
         </form>
       ) : <Rich text={r.body} />}
-      {r.hidden && (r.mine ? <HiddenNote /> : <p class="tag warn">Hidden from others</p>)}
+      {r.hidden && (r.mine ? <HiddenNote /> : <p class="lbl warn">Hidden from others</p>)}
       {!editing && (
         <div class="acts">
           <Helpful kind="reply" id={r.id} score={r.score} voted={r.voted} mine={r.mine} s={s} />

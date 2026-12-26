@@ -93,13 +93,13 @@ function ReviewItem({ r, s, reload }: { r: Review; s: ReturnType<typeof useSessi
     <li class={`rv-item ${r.hidden ? 'is-hidden' : ''}`}>
       <div class="rv-top">
         <span class={`rec ${r.recommend ? 'yes' : 'no'}`}>{r.recommend ? 'Recommends' : "Doesn't recommend"}</span>
-        {r.term && <span class="tag">{r.term}</span>}
-        {r.hidden && <span class="tag warn">Hidden from others</span>}
+        {r.term && <span class="lbl">{r.term}</span>}
+        {r.hidden && <span class="lbl warn">Hidden from others</span>}
         <span class="rv-sc small">{SCALES.filter((x) => r[x.k as Scale] != null).map((x) => <span>{x.l} <strong>{r[x.k as Scale]}</strong></span>)}</span>
       </div>
       {r.body && <Rich text={r.body} />}
       <div class="rv-f">
-        <Who a={r.author} size={26} when={r.created_at} edited={r.updated_at} />
+        <Who a={r.author} size={34} when={r.created_at} edited={r.updated_at} />
         <div class="acts">
           <Helpful kind="review" id={r.id} score={r.score} voted={r.voted} mine={r.mine} s={s} compact />
           {r.mine ? <Confirm label="Delete" ask="Delete review?" onYes={async () => { try { await rpc('delete_review', { p_id: r.id }); toast('Deleted'); reload(); } catch (e: any) { toast(e.message); } }} /> : <ReportBtn kind="review" id={r.id} s={s} />}

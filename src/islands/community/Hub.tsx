@@ -71,17 +71,20 @@ export default function Hub({ minors }: { minors: MinorLite[] }) {
 
   return (
     <div class="hub">
-      <div class="hub-main">
-        {open === false && <div class="note hub-note"><div><strong>Posting isn't open yet.</strong> We still have to switch on sign-in with BITS Pilani Google accounts. You can read everything until then.</div></div>}
+      <div class="hub-top">
         <div class="tabs-seg" role="tablist" aria-label="What to show">
           {TABS.map(([k, l]) => (
             <button role="tab" type="button" aria-selected={kind === k} class={kind === k ? 'on' : ''} onClick={() => { setKind(k); if (k !== 'question' && sort === 'unanswered') setSort('active'); }}>{l}</button>
           ))}
         </div>
+        <a class="btn ask" href={newHref} onClick={compose}><I n="plus" />{KINDS[kind || 'question'].verb}</a>
+      </div>
+      <div class="hub-main">
+        {open === false && <div class="note hub-note"><div><strong>Posting isn't open yet.</strong> We still have to switch on sign-in with BITS Pilani Google accounts. You can read everything until then.</div></div>}
         <div class="hub-bar">
           <label class="hub-q">
             <span class="sr-only">Search posts</span>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13Zm5-1.5L20 20" /></svg>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" aria-hidden="true"><path d="M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13Zm5-1.5L20 20" /></svg>
             <input type="search" placeholder="Search questions and posts" value={typed} onInput={(e) => setTyped((e.target as HTMLInputElement).value)} />
           </label>
           <label class="hub-m">
@@ -103,8 +106,7 @@ export default function Hub({ minors }: { minors: MinorLite[] }) {
         {!items && !err && <Skel n={4} h={120} />}
         {items && items.length === 0 && (
           <div class="hub-empty">
-            <svg viewBox="0 0 200 60" width="180" aria-hidden="true"><path d="M6 44 H70 L96 18 H194" fill="none" stroke="var(--rule)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" /><circle cx="96" cy="18" r="11" fill="var(--bg)" stroke="var(--act)" stroke-width="5" /></svg>
-            <h2 class="h4">{q ? `Nothing matches “${q}”` : minor ? `No ${kind ? KINDS[kind].plural.toLowerCase() : 'posts'} about ${byId.get(minor)?.name} yet` : 'Nothing here yet'}</h2>
+            <h2>{q ? `Nothing matches “${q}”` : minor ? `No ${kind ? KINDS[kind].plural.toLowerCase() : 'posts'} about ${byId.get(minor)?.name} yet` : 'Nothing here yet'}</h2>
             <p class="muted">{q ? 'Try fewer words, or ask it as a new question: someone who took the minor may know.' : 'Be the first. A good question now saves the next batch a week of asking around.'}</p>
             <a class="btn" href={newHref} onClick={compose}><I n="plus" />{KINDS[kind || 'question'].verb}</a>
           </div>
@@ -121,8 +123,7 @@ export default function Hub({ minors }: { minors: MinorLite[] }) {
       </div>
 
       <aside class="hub-side" aria-label="About the community">
-        <a class="btn ask" href={newHref} onClick={compose}><I n="plus" />{KINDS[kind || 'question'].verb}</a>
-        {info !== 'error' && <section class="side-card">
+        {info !== 'error' && !(info && !info.members && !info.posts) && <section class="side-card">
           <h2 class="h5">In numbers</h2>
           {info ? (
             <dl class="nums">
@@ -140,7 +141,7 @@ export default function Hub({ minors }: { minors: MinorLite[] }) {
           ) : (
             <ol class="mini-lb">
               {leaders.map((l, i) => (
-                <li><span class="rk">{i + 1}</span><Who a={{ handle: l.handle, role: l.role as any, batch: l.batch, degree: l.degree as any }} size={28} /><span class="pts">{l.points}</span></li>
+                <li><span class="rk">{i + 1}</span><Who a={{ handle: l.handle, role: l.role as any, batch: l.batch, degree: l.degree as any }} size={34} /><span class="pts">{l.points}</span></li>
               ))}
             </ol>
           )}
@@ -168,17 +169,17 @@ export function PostCard({ p, m, s }: { p: Post; m?: MinorLite; s: ReturnType<ty
   const href = link(`/community/thread/?id=${p.id}`);
   const answered = p.kind === 'question' && p.accepted_reply_id;
   return (
-    <li class={`pc ${p.hidden ? 'is-hidden' : ''}`} style={m ? ({ '--c': m.color } as any) : undefined}>
+    <li class={`pc ${answered ? 'answered' : ''} ${p.hidden ? 'is-hidden' : ''}`} style={m ? ({ '--c': m.color } as any) : undefined}>
       <div class="pc-tags">
         <KindTag k={p.kind} />
         {m && <MinorTag m={m} />}
         {p.course_code && <a class="cc" href={link(`/courses/${p.course_code.toLowerCase().replace(/\s+/g, '-')}/`)}><code>{p.course_code}</code></a>}
-        {p.hidden && <span class="tag warn">Hidden</span>}
+        {p.hidden && <span class="lbl warn">Hidden</span>}
       </div>
       <h3 class="pc-t"><a href={href}>{p.title}</a></h3>
       <p class="pc-b">{p.body.replace(/\s+/g, ' ')}</p>
       <div class="pc-f">
-        <Who a={p.author} size={26} when={p.created_at} />
+        <Who a={p.author} size={34} when={p.created_at} />
         <span class="pc-stats">
           {answered ? <span class="ans" title="The asker marked an answer"><I n="check" size={16} />Answered</span> : null}
           <a class="act" href={`${href}#replies`} aria-label={`${p.reply_count} ${p.reply_count === 1 ? 'reply' : 'replies'}`}><I n="chat" /><span>{p.reply_count}</span></a>

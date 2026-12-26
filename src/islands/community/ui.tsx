@@ -3,7 +3,7 @@ import { render, type ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { subscribe, rpc, refreshMe, signIn, googleEnabled, batchLabel, ago, KINDS, type Author, type Kind, type SessionState } from '../../lib/community';
 import { LIVE, LIVE_URL, DOMAIN, AI_ON } from '../../lib/config';
-import { link, toast, onColor } from '../util';
+import { link, toast, Badge } from '../util';
 
 export type MinorLite = { id: string; name: string; line: string; color: string };
 
@@ -49,30 +49,28 @@ export function I({ n, size = 18 }: { n: keyof typeof PATHS; size?: number }) {
       <path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.2-3.2A11 11 0 0 0 2.1 7l3.7 2.9C6.7 7.3 9.1 5.4 12 5.4Z" />
     </svg>
   );
-  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={PATHS[n]} /></svg>;
+  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path d={PATHS[n]} /></svg>;
 }
 
-const SWATCH = ['#f06400', '#0a4fe0', '#00875a', '#c2185b', '#7b3fe4', '#9a6b00', '#00838f', '#d32f2f', '#3d5afe', '#2e7d32'];
-const hash = (s: string) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
 // Sizes carry their unit: this version of Preact doesn't add "px" to plain numbers.
-const px = (n: number) => `${Math.round(n)}px`;
+const px = (n: number) => `${Math.round(n * 2) / 2}px`;
+/** A person is a ring, like a stop. Never coloured, because colour says which minor. */
 export function Avatar({ a, size = 36 }: { a: Author; size?: number }) {
-  if (!a) return <span class="av anon" style={{ width: px(size), height: px(size) }} aria-hidden="true"><I n="mask" size={Math.round(size * 0.55)} /></span>;
+  if (!a) return <span class="av anon" style={{ width: px(size), height: px(size), fontSize: px(size * 0.38) }} aria-hidden="true"><I n="mask" size={Math.round(size * 0.55)} /></span>;
   const caps = a.handle.match(/[A-Z0-9]/g) || [];
   const ini = (caps.length >= 2 ? caps[0] + caps[1] : a.handle.slice(0, 2)).toUpperCase();
-  const bg = SWATCH[hash(a.handle.toLowerCase()) % SWATCH.length];
-  return <span class="av" style={{ width: px(size), height: px(size), background: bg, color: onColor(bg), fontSize: px(size * 0.38) }} aria-hidden="true">{ini}</span>;
+  return <span class="av" style={{ width: px(size), height: px(size), fontSize: px(Math.max(12.5, size * 0.38)) }} aria-hidden="true">{ini}</span>;
 }
 
-export function Who({ a, op, size = 32, when, edited }: { a: Author; op?: boolean; size?: number; when?: string; edited?: string | null }) {
+export function Who({ a, op, size = 36, when, edited }: { a: Author; op?: boolean; size?: number; when?: string; edited?: string | null }) {
   return (
     <span class="who">
       <Avatar a={a} size={size} />
       <span class="who-t">
         <span class="who-n">
           {a ? <a href={link(`/community/u/?h=${encodeURIComponent(a.handle)}`)}>{a.handle}</a> : <span>Anonymous student</span>}
-          {a?.role && a.role !== 'member' && <span class="tag mod" title="Moderator"><I n="shield" size={12} />{a.role === 'admin' ? 'Admin' : 'Mod'}</span>}
-          {op && <span class="tag">Asker</span>}
+          {a?.role && a.role !== 'member' && <span class="lbl mod" title="Moderator"><I n="shield" size={12} />{a.role === 'admin' ? 'Admin' : 'Mod'}</span>}
+          {op && <span class="lbl">Asker</span>}
         </span>
         {(a?.batch || when) && (
           <span class="who-s">
@@ -92,7 +90,7 @@ export function KindTag({ k }: { k: Kind }) {
 }
 export function MinorTag({ m }: { m?: MinorLite }) {
   if (!m) return null;
-  return <a class="mt" href={link(`/minors/${m.id}/`)} style={{ '--c': m.color } as any}><span class="mt-dot" aria-hidden="true" />{m.name}</a>;
+  return <a class="mt" href={link(`/minors/${m.id}/`)} style={{ '--c': m.color } as any}><Badge c={m.color} line={m.line} />{m.name}</a>;
 }
 export const courseSlug = (code: string) => code.toLowerCase().replace(/\s+/g, '-');
 
@@ -141,7 +139,8 @@ export function openSignIn(why = 'to post, rate and mark answers helpful') {
 }
 function SignInDialog({ why }: { why: string }) {
   const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => { ref.current?.showModal(); }, []);
+  // The Google button is off until we know sign-in is open, so focus starts on the heading, not on a link after the button.
+  useEffect(() => { ref.current?.showModal(); ref.current?.querySelector<HTMLElement>('#si-h')?.focus(); }, []);
   return (
     <dialog ref={ref} class="si-dlg" aria-labelledby="si-h" onClose={() => render(null, document.getElementById('mm-signin')!)}>
       <SignInCard why={why} heading="si-h" />
@@ -160,14 +159,14 @@ export function SignInCard({ why, heading, next, level = 2, note }: { why: strin
   const H = level === 1 ? 'h1' : 'h2';
   if (on === false) return (
     <div class="si">
-      <H id={heading} class="si-h">Sign-in isn't open yet</H>
+      <H id={heading} class="si-h" tabIndex={-1}>Sign-in isn't open yet</H>
       <p class="muted">You'll need a BITS Pilani Google account {why}, and we haven't switched that on yet. Everything on MinorMap can be read without one.</p>
       <div class="row"><a class="btn small" href={link('/community/')}>Read the community</a><a class="btn small ghost" href={link('/minors/')}>Browse the minors</a></div>
     </div>
   );
   return (
     <div class="si">
-      <H id={heading} class="si-h">Sign in {why}</H>
+      <H id={heading} class="si-h" tabIndex={-1}>Sign in {why}</H>
       {note && <p>{note}</p>}
       <p class="muted">Use your BITS Pilani Google account (ending <strong>@{DOMAIN}</strong>). It keeps the community to students, and nobody sees your email or name: you post under a handle you choose.</p>
       <button class="btn gbtn" type="button" onClick={go} disabled={busy || on === undefined}>
@@ -301,7 +300,7 @@ export function Area({ id, label, value, set, max, min = 0, rows = 6, hint, plac
       {hint && <p class="small muted hint" id={`${id}-h`}>{hint}</p>}
       <textarea id={id} rows={rows} maxLength={max} value={value} placeholder={placeholder} required={required} aria-describedby={hint ? `${id}-h` : undefined}
         onInput={(e) => set((e.target as HTMLTextAreaElement).value)} />
-      <p class={`count small ${n > max * 0.9 ? 'warn' : ''}`} aria-live="polite">{n < min ? `${min - n} more characters needed` : `${n.toLocaleString('en-IN')} / ${max.toLocaleString('en-IN')}`}</p>
+      <p class={`count small ${n > max * 0.9 ? 'warn' : ''}`} aria-live="polite">{n < min ? `${min - n} more ${min - n === 1 ? 'character' : 'characters'} needed` : `${n.toLocaleString('en-IN')} / ${max.toLocaleString('en-IN')}`}</p>
     </div>
   );
 }

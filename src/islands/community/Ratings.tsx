@@ -75,7 +75,7 @@ export default function Ratings({ minors, courses }: { minors: MinorLite[]; cour
                     <td>{tab === 'minor' && m
                       ? <a class="di-name" href={link(`/minors/${id}/#reviews`)}><Badge c={m.color} line={m.line} />{m.name}</a>
                       : <a class="di-name" href={link(`/courses/${id.toLowerCase().replace(/\s+/g, '-')}/#reviews`)}><code>{id}</code> {titles.get(id)}</a>}</td>
-                    <td>{s?.n || 0}{(s?.n || 0) < MIN_RATINGS && <span class="small muted"> / {MIN_RATINGS}</span>}</td>
+                    <td>{(s?.n || 0) < MIN_RATINGS && <span class="di-need" aria-hidden="true">{Array.from({ length: MIN_RATINGS }, (_, i) => <i class={i < (s?.n || 0) ? 'on' : ''} />)}</span>}{s?.n || 0}{(s?.n || 0) < MIN_RATINGS && <span class="small muted"> / {MIN_RATINGS}</span>}</td>
                     {SCALES.map((x) => <td>{cell(s, x.k as Col)}</td>)}
                     <td>{cell(s, 'recommend')}</td>
                   </tr>

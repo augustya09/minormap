@@ -40,7 +40,7 @@ export default function Links({ code }: { code: string }) {
         <ul class="res">
           {items.map((r) => (
             <li class={r.hidden ? 'is-hidden' : ''}>
-              <span class="tag">{KIND[r.kind] || r.kind}</span>
+              <span class="lbl">{KIND[r.kind] || r.kind}</span>
               <a class="res-a" href={r.url} target="_blank" rel="nofollow ugc noopener noreferrer"><strong>{r.title}</strong><span class="small muted">{host(r.url)}</span></a>
               <span class="acts">
                 <Helpful kind="resource" id={r.id} score={r.score} voted={r.voted} mine={r.mine} s={s} compact />

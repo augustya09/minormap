@@ -35,19 +35,25 @@ const about = p && !p.deleted ? `${KINDS[p.kind].label}${count ? ` with ${count}
 const description = p && !p.deleted ? `${about}${words(p.body || p.title, 180)}` : 'A question or discussion from the MinorMap community.';
 ---
 <Community title={title} description={description} here="feed" canonical={id ? `/community/thread/?id=${id}` : undefined} noindex={LIVE && (!p || p.deleted)}>
-  <section class="band tight"><div class="wrap">
+  <section class="band tight alt from-top"><div class="wrap">
     <Thread client:only="preact" minors={minors}>
       <div slot="fallback">
         {p ? (
-          <article class="post pre">
-            <h1 class="post-t">{p.title}</h1>
-            <div class="post-b">{p.body && <Rich text={p.body} />}</div>
-            {count > 0 && <h2 class="h4">{count} {count === 1 ? 'reply' : 'replies'}</h2>}
-            <ol class="rep-list">{t!.replies.map((r) => <li class="reply"><Rich text={r.body} /></li>)}</ol>
-          </article>
+          <div class="thread"><div class="th-main">
+            <header class="th-head board bleed"><h1>{p.title}</h1></header>
+            <div class="th-body">
+              <article class="post">
+                <div class="post-b">{p.body && <Rich text={p.body} />}</div>
+              </article>
+              <section class="replies">
+                {count > 0 && <h2 class="h4">{count} {count === 1 ? 'reply' : 'replies'}</h2>}
+                <ol class="rep-list">{t!.replies.map((r) => <li class="reply"><Rich text={r.body} /></li>)}</ol>
+              </section>
+            </div>
+          </div></div>
         ) : missing ? (
           <div class="hub-empty">
-            <h1 class="h3">This thread isn't here</h1>
+            <h1>This thread isn't here</h1>
             <p class="muted">It may have been deleted by its author, or hidden while a moderator checks a report.</p>
             <a class="btn" href="/community/">Back to the community</a>
           </div>

@@ -13,16 +13,18 @@ const rules: [string, string][] = [
 ];
 ---
 <Community title="Community guidelines" description="How the MinorMap community works: who can post, what's allowed, and how moderation works." here="guidelines">
-  <section class="band tight"><div class="wrap prose">
+  <section class="band board"><div class="wrap">
     <Crumbs items={[['Home', '/'], ['Community', '/community/'], ['Guidelines']]} />
     <h1>Guidelines</h1>
     <p class="lede">The community is here so juniors can hear from seniors who took a minor. These rules keep it useful and safe.</p>
+  </div></section>
+  <section class="band tight alt"><div class="wrap notice">
 
     <h2>Who can post</h2>
     <p>Anyone can read. To post, answer, rate or mark things helpful you sign in with a BITS Pilani Google account (ending <strong>@{DOMAIN}</strong>). You get a random handle, which you can change. Nobody sees your name or email.</p>
 
     <h2>The rules</h2>
-    <ol class="g-rules">{rules.map(([h, p]) => <li><strong>{h}.</strong> {p}</li>)}</ol>
+    <ol class="g-rules">{rules.map(([h, p]) => <li><div><strong>{h}.</strong> {p}</div></li>)}</ol>
 
     <h2>Ratings</h2>
     <p>Rate only what you took, once per course or minor. You can change your rating at any time. Averages appear only after {MIN_RATINGS} people have rated, so a single angry or happy rating can't set the score. Ratings are anonymous unless you choose otherwise.</p>
@@ -40,4 +42,10 @@ const rules: [string, string][] = [
     <p><a href="/privacy/">What we store about you</a></p>
   </div></section>
 </Community>
-<style>.g-rules li { margin-bottom: var(--s3); }</style>
+<style>
+  .g-rules { list-style: none; padding-inline: 0; counter-reset: r; }
+  .g-rules li { counter-increment: r; display: grid; grid-template-columns: 52px minmax(0, 1fr); margin: 0; padding: 14px 0 10px; border-bottom: 1px solid var(--rule); }
+  .g-rules li:first-child { padding-top: 0; }
+  .g-rules li::before { content: counter(r); grid-row: span 2; font: 800 2.6rem/0.9 var(--f-board); font-stretch: 75%; }
+  .g-rules strong { display: block; font: 800 1.35rem/1.1 var(--f-board); font-stretch: 86%; }
+</style>

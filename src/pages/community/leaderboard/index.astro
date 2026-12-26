@@ -5,14 +5,16 @@ import Loading from '../../../components/ui/Loading.astro';
 import { Leaders } from '../../../islands/community/People';
 ---
 <Community title="Leaderboard" description="The seniors who help most on MinorMap: answers, accepted answers and helpful marks." here="leaderboard">
-  <section class="band tight"><div class="wrap">
+  <section class="band board"><div class="wrap">
     <Crumbs items={[['Home', '/'], ['Community', '/community/'], ['Leaderboard']]} />
     <h1>Thank-you board</h1>
     <p class="lede">The students whose answers help most. Points come from other people finding your posts useful, never from posting a lot.</p>
-    <ul class="pills pts-key" aria-label="How points work">
+    <ul class="pts-key" aria-label="How points work">
       <li><strong>+2</strong> for each question you answer</li><li><strong>+10</strong> when the asker marks yours as the answer</li><li><strong>+1</strong> for each helpful mark on your posts, answers, ratings and links</li>
     </ul>
     <p class="small muted">Answering your own question earns nothing. Neither do anonymous posts, so they stay anonymous.</p>
+  </div></section>
+  <section class="band tight alt"><div class="wrap">
     <Leaders client:only="preact"><Loading slot="fallback" what="leaderboard" /></Leaders>
   </div></section>
 </Community>

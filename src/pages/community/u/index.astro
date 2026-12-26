@@ -6,7 +6,7 @@ import { lite } from '../../../lib/lite';
 const { minors } = await lite();
 ---
 <Community noindex title="Profile" description="A MinorMap community member's answers and posts." here="leaderboard">
-  <section class="band tight"><div class="wrap">
+  <section class="band tight alt from-top"><div class="wrap">
     <Profile client:only="preact" minors={minors}><Loading slot="fallback" what="profile" /></Profile>
   </div></section>
 </Community>

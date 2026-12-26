@@ -297,7 +297,7 @@ function Chat() {
           <div class="ai-empty">
             <p class="ai-empty-h">{mode === 'handbook' ? 'Ask anything the minors handbook covers. Answers link to the page they come from.' : 'Attach your notes, slides or a past paper, then ask about them.'}</p>
             <div class="ai-starters">
-              {STARTERS[mode].map((t) => <button type="button" class="ai-starter" onClick={() => ask(t)} disabled={busy}><I n="spark" size={16} />{t}</button>)}
+              {STARTERS[mode].map((t) => <button type="button" class="ai-starter" onClick={() => ask(t)} disabled={busy}><I n="arrow" size={22} />{t}</button>)}
             </div>
           </div>
         )}

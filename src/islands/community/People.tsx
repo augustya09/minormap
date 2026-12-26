@@ -26,21 +26,21 @@ export function Profile({ minors }: { minors: MinorLite[] }) {
   useEffect(() => { if (s.ready) load(); }, [s.ready]);
   if (err) return <Err msg={err} retry={load} />;
   if (p === undefined) return <Skel n={3} />;
-  if (!p) return <div class="hub-empty"><h1 class="h3">No one called “{h}”</h1><p class="muted">Handles can change. Try the leaderboard.</p><a class="btn" href={link('/community/leaderboard/')}>Leaderboard</a></div>;
+  if (!p) return <div class="hub-empty"><h1>No one called “{h}”</h1><p class="muted">Handles can change. Try the leaderboard.</p><a class="btn" href={link('/community/leaderboard/')}>Leaderboard</a></div>;
   const a = { handle: p.handle, role: p.role as any, batch: p.batch, degree: p.degree as any };
   const own = s.me?.handle.toLowerCase() === p.handle.toLowerCase();
   return (
     <div class="profile">
-      <header class="pf-head">
-        <Avatar a={a} size={88} />
+      <div class="pf-top board bleed"><header class="pf-head">
+        <Avatar a={a} size={112} />
         <div>
-          <h1 class="pf-h">{p.handle} {p.role !== 'member' && <span class="tag mod"><I n="shield" size={14} />{p.role === 'admin' ? 'Admin' : 'Moderator'}</span>}</h1>
+          <h1 class="pf-h">{p.handle} {p.role !== 'member' && <span class="lbl mod"><I n="shield" size={14} />{p.role === 'admin' ? 'Admin' : 'Moderator'}</span>}</h1>
           <p class="muted">{[p.batch && `${p.degree ? DEGREE[p.degree] + ' ' : ''}batch of ${p.batch}`, p.branch, `joined ${new Date(p.joined).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })}`].filter(Boolean).join(' · ')}</p>
           {p.bio && <p class="pf-bio">{p.bio}</p>}
-          {p.banned && <p class="tag warn">Suspended</p>}
+          {p.banned && <p class="lbl warn">Suspended</p>}
           {own && <a class="btn small ghost" href={link('/community/me/#profile')}><I n="edit" />Edit profile</a>}
         </div>
-      </header>
+      </header></div>
       <dl class="pf-stats">
         <div><dt>Helpful points</dt><dd>{p.points}</dd></div>
         <div><dt>Answers</dt><dd>{p.answers}</dd></div>
@@ -99,7 +99,7 @@ export function Leaders() {
             <table class="lb-t stack-t">
               <thead><tr><th>#</th><th>Member</th><th>Points</th><th>Answers</th><th>Marked as answer</th></tr></thead>
               <tbody>{rows.slice(3).map((r, i) => (
-                <tr><td data-l="Rank">{i + 4}</td><td data-l="Member"><Who a={{ handle: r.handle, role: r.role as any, batch: r.batch, degree: r.degree as any }} size={28} /></td><td data-l="Points"><strong>{r.points}</strong></td><td data-l="Answers">{r.answers}</td><td data-l="Marked">{r.accepted}</td></tr>
+                <tr><td data-l="Rank">{i + 4}</td><td data-l="Member"><Who a={{ handle: r.handle, role: r.role as any, batch: r.batch, degree: r.degree as any }} size={34} /></td><td data-l="Points"><strong>{r.points}</strong></td><td data-l="Answers">{r.answers}</td><td data-l="Marked">{r.accepted}</td></tr>
               ))}</tbody>
             </table>
           )}
@@ -149,8 +149,8 @@ function MeInner({ me, s, byId }: { me: MeT; s: ReturnType<typeof useSession>; b
   const a = { handle: me.handle, role: me.role, batch: me.show_batch ? me.batch : null, degree: me.show_batch ? (me.degree as any) : null };
   return (
     <div class="me">
-      <header class="pf-head">
-        <Avatar a={a} size={72} />
+      <div class="pf-top board bleed"><header class="pf-head">
+        <Avatar a={a} size={112} />
         <div>
           <h1 class="pf-h">Hi, {me.handle}</h1>
           <p class="muted">Signed in as {me.email}. Only you see this address.</p>
@@ -160,7 +160,7 @@ function MeInner({ me, s, byId }: { me: MeT; s: ReturnType<typeof useSession>; b
             <button class="btn small ghost" type="button" onClick={async () => { await signOut(); location.href = link('/community/'); }}>Sign out</button>
           </div>
         </div>
-      </header>
+      </header></div>
       {me.banned && <div class="note err"><div>Your account is suspended. You can read, but not post or rate. If you think that's a mistake, <a href="#appeal">ask for another look</a>.</div></div>}
       {err && <Err msg={err} retry={load} />}
 
@@ -289,7 +289,7 @@ export function Mod() {
             {q && q.length > 0 && (
               <ol class="mq-list">{q.map((x) => (
                 <li class="card">
-                  <p class="row"><span class="tag">{x.kind}</span><strong>{x.count} {x.count === 1 ? 'report' : 'reports'}</strong><span class="small muted">{x.reasons.join(', ')} · {ago(x.last_at)}</span>{x.item?.hidden && <span class="tag warn">Hidden</span>}</p>
+                  <p class="row"><span class="lbl">{x.kind}</span><strong>{x.count} {x.count === 1 ? 'report' : 'reports'}</strong><span class="small muted">{x.reasons.join(', ')} · {ago(x.last_at)}</span>{x.item?.hidden && <span class="lbl warn">Hidden</span>}</p>
                   {x.item ? (<>
                     {x.item.title && <p><strong>{x.item.title}</strong></p>}
                     <p class="mq-body small">{String(x.item.body || '').slice(0, 600)}</p>
@@ -311,7 +311,7 @@ export function Mod() {
             {mail && mail.length > 0 && (
               <ol class="mq-list">{mail.map((x) => (
                 <li class="card">
-                  <p class="row"><span class={`tag ${x.kind === 'appeal' ? 'warn' : ''}`}>{x.kind === 'appeal' ? 'Appeal' : 'Problem on the site'}</span><span class="small muted">{x.by ? <a href={link(`/community/u/?h=${encodeURIComponent(x.by)}`)}>{x.by}</a> : 'Not signed in'}{x.banned && ' (suspended)'} · {ago(x.at)}</span></p>
+                  <p class="row"><span class={`lbl ${x.kind === 'appeal' ? 'warn' : ''}`}>{x.kind === 'appeal' ? 'Appeal' : 'Problem on the site'}</span><span class="small muted">{x.by ? <a href={link(`/community/u/?h=${encodeURIComponent(x.by)}`)}>{x.by}</a> : 'Not signed in'}{x.banned && ' (suspended)'} · {ago(x.at)}</span></p>
                   {x.page && <p class="small">{/^\/[\w\-/]*$/.test(x.page) ? <a href={link(x.page)}>{x.page}</a> : x.page}</p>}
                   <p class="mq-body small">{x.message}</p>
                   <div class="row"><button class="btn small ghost" type="button" onClick={() => run('mod_inbox_done', { p_id: x.id }, 'Done')}>Mark as dealt with</button></div>
