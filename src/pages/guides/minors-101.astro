@@ -3,6 +3,10 @@ import Base from '../../layouts/Base.astro';
 import Crumbs from '../../components/ui/Crumbs.astro';
 import Src from '../../components/ui/Src.astro';
 import Term from '../../components/ui/Term.astro';
+import { loadAll } from '../../lib/data';
+// Two real lines from the map, so the drawing speaks the same language.
+const { minors } = await loadAll();
+const [one, two] = ['data-science', 'computational-economics'].map((id) => minors.find((m) => m.id === id)!.color);
 const steps = [
   { h: 'Your degree is a line', p: 'Your degree has its own set of compulsory courses: discipline core courses and general institute requirements. Picture them as stops on one line.', page: 4, t: 'cdc' },
   { h: 'A minor is a second line', p: 'A minor is a set of courses outside your degree: at least 5 courses and 15 units. A few minors ask for 6 courses and 18 units.', page: 4 },
@@ -15,68 +19,83 @@ const steps = [
 ];
 ---
 <Base title="Minors 101" description="How a minor at BITS Pilani works, in eight steps, with the handbook page for every rule.">
-  <section class="band tight"><div class="wrap">
+  <section class="band board"><div class="wrap">
     <Crumbs items={[['Home', '/'], ['Guides', '/guides/'], ['Minors 101']]} />
     <h1>Minors 101</h1>
     <p class="lede">How a minor works, in eight stops. Scroll, and the map builds itself.</p>
   </div></section>
-  <section class="band tight"><div class="wrap scrolly">
+  <section class="band tight"><div class="wrap scrolly" style={`--c:${one};--c2:${two}`}>
     <figure class="sfig" id="sfig" aria-hidden="true">
-      <svg viewBox="0 0 400 420">
-        <g data-s="1"><path d="M30 80 H370" class="deg" /><circle cx="80" cy="80" r="11" class="st" /><circle cx="160" cy="80" r="11" class="st" /><circle cx="240" cy="80" r="11" class="st" /><circle cx="320" cy="80" r="11" class="st" /><text x="30" y="50">Your degree</text></g>
-        <g data-s="2"><path d="M30 260 H130 L200 190 H370" class="mn" /><text x="30" y="300" class="mt">A minor · 5+ courses, 15+ units</text></g>
-        <g data-s="3"><circle cx="80" cy="260" r="12" class="core" /><circle cx="250" cy="190" r="12" class="core" /><circle cx="320" cy="190" r="12" class="core" /><text x="236" y="168" class="sm">core</text></g>
-        <g data-s="4"><path d="M200 190 L200 360" class="mn dash" /><circle cx="200" cy="300" r="10" class="el" /><circle cx="200" cy="350" r="10" class="el" /><text x="216" y="330" class="sm">electives you pick</text></g>
-        <g data-s="5"><path d="M160 80 L160 160 L130 190" class="deg thin" /><rect x="136" y="70" width="48" height="20" rx="10" class="ix" /><text x="96" y="125" class="sm">shared, max 2</text></g>
-        <g data-s="6"><path d="M370 240 H300 L250 290" class="other" /><text x="300" y="232" class="sm">another minor</text><line x1="262" y1="258" x2="288" y2="284" class="x" /><line x1="288" y1="258" x2="262" y2="284" class="x" /></g>
-        <g data-s="7"><text x="30" y="400" class="big">GPA ≥ 4.5</text></g>
-        <g data-s="8"><text x="250" y="400" class="big">2-2 → degree</text></g>
+      <svg viewBox="0 0 400 338">
+        <g data-s="2"><path d="M-300 200 H96 L164 132 H700" class="mn" /><text x="16" y="236">A minor <tspan x="16" dy="21" class="sm">5+ courses, 15+ units</tspan></text></g>
+        <g data-s="1"><path d="M-300 56 H700" class="deg" /><circle cx="60" cy="56" r="9" class="st" /><circle cx="130" cy="56" r="9" class="st" /><circle cx="230" cy="56" r="9" class="st" /><circle cx="330" cy="56" r="9" class="st" /><text x="16" y="26">Your degree</text></g>
+        <g data-s="4"><path d="M214 132 V262" class="mn dash" /><circle cx="214" cy="196" r="10" class="el" /><circle cx="214" cy="250" r="10" class="el" /><text x="236" y="202" class="sm">electives you pick</text></g>
+        <g data-s="3"><circle cx="56" cy="200" r="10" class="core" /><circle cx="282" cy="132" r="10" class="core" /><circle cx="350" cy="132" r="10" class="core" /><text x="299" y="110" class="sm">core</text></g>
+        <g data-s="5"><path d="M130 56 V166" class="ix" /><path d="M130 56 V166" class="ix-in" /><text x="154" y="102" class="sm">shared, max 2</text></g>
+        <g data-s="6"><path d="M700 250 H274" class="other" /><text x="284" y="284" class="sm">another minor</text><path d="M236 238 L260 262 M260 238 L236 262" class="x" /></g>
+        <g data-s="7"><text x="16" y="323" class="big">GPA ≥ 4.5</text></g>
+        <g data-s="8"><text x="214" y="323" class="big">2-2 → degree</text></g>
       </svg>
     </figure>
     <ol class="ssteps">
       {steps.map((s, i) => (
         <li data-step={i + 1} class="sstep">
-          <p class="kicker">{String(i + 1).padStart(2, '0')}</p>
-          <h2>{s.h}</h2>
+          <p class="s-n">{String(i + 1).padStart(2, '0')}</p>
+          <div><h2>{s.h}</h2>
           <p>{s.p} {s.t && <>(<Term t={s.t}>what's a CDC?</Term>)</>}</p>
-          <Src page={s.page} />
+          <Src page={s.page} /></div>
         </li>
       ))}
     </ol>
   </div></section>
-  <section class="band alt"><div class="wrap row" style="justify-content:space-between">
-    <p class="h3" style="margin:0">Ready to try it on your degree?</p>
+  <section class="band tight alt"><div class="wrap row next">
+    <p class="next-t">Ready to try it on your degree?</p>
     <div class="row"><a class="btn" href="/plan/fit/">Check my fit</a><a class="btn ghost" href="/guides/rules/">Read every rule</a></div>
   </div></section>
 </Base>
 <style>
-  .scrolly { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s7); align-items: start; }
-  .sfig { position: sticky; top: 120px; margin: 0; padding: var(--s5); background: var(--bg-2); border-radius: var(--r3); }
-  .sfig text { font: 700 15px var(--f-sans); fill: var(--ink); }
-  .sfig .sm { font-size: 13px; fill: var(--ink-2); }
-  .sfig .mt { fill: #c55200; }
-  .sfig .big { font-size: 24px; font-weight: 800; }
-  .deg { fill: none; stroke: var(--ink-2); stroke-width: 10; stroke-linecap: round; stroke-linejoin: round; }
-  .deg.thin { stroke-width: 6; stroke-dasharray: 2 10; }
-  .mn { fill: none; stroke: #f06400; stroke-width: 12; stroke-linecap: round; stroke-linejoin: round; }
-  .mn.dash { stroke-dasharray: 14 10; }
-  .other { fill: none; stroke: #6d3df2; stroke-width: 12; stroke-linecap: round; stroke-linejoin: round; opacity: 0.6; }
-  .x { stroke: var(--err); stroke-width: 5; stroke-linecap: round; }
-  .st { fill: var(--bg); stroke: var(--ink-2); stroke-width: 5; }
-  .core { fill: var(--bg); stroke: #f06400; stroke-width: 6; }
-  .el { fill: var(--bg); stroke: #f06400; stroke-width: 5; }
-  .ix { fill: var(--bg); stroke: var(--ink); stroke-width: 5; }
-  .sfig g { transition: opacity var(--d-slow) var(--e-standard), transform var(--d-slow) var(--e-out); }
-  :global(.js-101) .sfig g:not(.on) { opacity: 0.07; }
-  .ssteps { list-style: none; padding: 0; margin: 0; }
-  .sstep { min-height: 70vh; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; margin: 0; padding-left: var(--s5); border-left: 6px solid transparent; color: var(--ink-2); transition: color var(--d-moderate), border-color var(--d-moderate); }
-  .sstep.on, :global(html:not(.js-101)) .sstep { color: var(--ink); border-color: #f06400; }
-  .sstep h2 { font-size: var(--t-xl); }
+  .scrolly { --line2: light-dark(var(--c2), color-mix(in srgb, var(--c2) 72%, #fff)); display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); gap: var(--s8); align-items: start; }
+  .sfig { position: sticky; top: 96px; margin: 0; padding: 20px 0; background: var(--bg); border: var(--frame) solid var(--ink); border-radius: var(--r2); overflow: hidden; }
+  .sfig svg { display: block; width: 100%; max-height: calc(100vh - 160px); overflow: visible; }
+  .sfig text { font: 800 21px/1 var(--f-board); font-stretch: var(--w-board); fill: var(--ink); }
+  .sfig .sm { font: 700 16px/1 var(--f-sans); font-stretch: 92%; }
+  .sfig .big { font-size: 33px; font-stretch: 75%; }
+  .sfig path { fill: none; stroke-linejoin: round; }
+  .deg { stroke: var(--ink); stroke-width: 13; }
+  .mn { stroke: var(--line); stroke-width: 15; }
+  .mn.dash { stroke-width: 9; stroke-dasharray: 12 8; }
+  .other { stroke: var(--line2); stroke-width: 13; }
+  .x { stroke: var(--err); stroke-width: 8; stroke-linecap: round; }
+  .st, .core { fill: var(--bg); stroke: var(--ink); stroke-width: 6; }
+  .el { fill: var(--bg); stroke: var(--line); stroke-width: 6; }
+  .ix, .ix-in { stroke: var(--ink); stroke-width: 34; stroke-linecap: round; }
+  .ix-in { stroke: var(--bg); stroke-width: 21; }
+  .sfig g { transition: opacity var(--d-slow) var(--e-standard); }
+  :global(.js-101) .sfig g:not(.on) { opacity: 0.08; }
+
+  /* Eight stops on one line; the one you're reading is lit. */
+  .ssteps { --ring: 62px; list-style: none; padding: 0; margin: 0; }
+  .sstep { --at: 20vh; position: relative; display: grid; grid-template-columns: var(--ring) minmax(0, 1fr); gap: 0 var(--s5); align-content: start; min-height: 64vh; margin: 0; padding-top: var(--at); }
+  .sstep::before { content: ''; position: absolute; left: calc(var(--ring) / 2 - 6px); top: 0; bottom: 0; width: 12px; background: var(--line); }
+  .sstep:first-child { --at: 24px; }
+  .sstep:first-child::before { top: 40px; }
+  .sstep:last-child { min-height: 40vh; }
+  .sstep:last-child::before { bottom: auto; height: calc(var(--at) + 30px); }
+  .s-n { position: relative; width: var(--ring); height: var(--ring); margin: 0; padding-top: 3px; display: grid; place-items: center; align-self: start; border-radius: 50%; border: 9px solid var(--ink); background: var(--bg); font: 800 1.35rem/1 var(--f-board); font-stretch: var(--w-board); transition: background var(--d-moderate), color var(--d-moderate); }
+  .sstep.on .s-n, :global(html:not(.js-101)) .s-n { background: var(--here); color: var(--here-ink); }
+  .sstep h2 { margin: 12px 0 var(--s3); }
+  .sstep p { margin-bottom: var(--s2); }
+  .next { justify-content: space-between; }
+  .next-t { margin: 0; font: 800 var(--t-xl)/1 var(--f-board); font-stretch: var(--w-board); padding-top: 4px; }
   @media (max-width: 760px) {
-    .scrolly { grid-template-columns: 1fr; }
-    .sfig { top: 64px; z-index: 2; padding: var(--s3); }
-    .sfig svg { max-height: 34vh; width: 100%; }
-    .sstep { min-height: 60vh; }
+    .scrolly { grid-template-columns: minmax(0, 1fr); gap: var(--s4); }
+    .sfig { top: 56px; z-index: 2; border-top: 0; padding: 10px 0; margin-inline: calc(-1 * var(--gutter)); border-inline: 0; border-radius: 0; }
+    .sfig svg { max-height: 36vh; }
+    .ssteps { --ring: 50px; }
+    .sstep { --at: 28px; gap: 0 var(--s4); min-height: 48vh; }
+    .sstep:last-child { min-height: 0; }
+    .s-n { border-width: 8px; font-size: 1.1rem; }
+    .sstep h2 { margin-top: 9px; }
   }
 </style>
 <script>

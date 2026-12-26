@@ -35,7 +35,7 @@ export default function Match({ minors }: { minors: Card[] }) {
     <div class="mm">
       {!done ? (
         <div class="mm-q" key={i}>
-          <div class="mm-prog" role="progressbar" aria-valuemin={0} aria-valuemax={steps.length} aria-valuenow={i + 1} aria-label={`Question ${i + 1} of ${steps.length}`}><i style={{ width: `${((i + 1) / steps.length) * 100}%` }} /></div>
+          <div class="mm-prog" style={{ '--n': steps.length } as any} role="progressbar" aria-valuemin={0} aria-valuemax={steps.length} aria-valuenow={i + 1} aria-label={`Question ${i + 1} of ${steps.length}`}><i style={{ width: `${((i + 1) / steps.length) * 100}%` }} /></div>
           <p class="kicker">Question {i + 1} of {steps.length}</p>
           <h2 class="mm-h" tabindex={-1}>{step.q}</h2>
           {step.hint && <p class="muted">{step.hint}</p>}

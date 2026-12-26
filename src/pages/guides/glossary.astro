@@ -6,12 +6,14 @@ const terms = (await getCollection('glossary')).map((g) => ({ id: g.id, ...g.dat
 const letters = [...new Set(terms.map((t) => t.term[0].toUpperCase()))];
 ---
 <Base title="Glossary" description="BITS words explained: CDC, OPEL, HUEL, PS-2, AUGSD, units, L-P-U and more.">
-  <section class="band"><div class="wrap">
+  <section class="band board"><div class="wrap">
     <Crumbs items={[['Home', '/'], ['Guides', '/guides/'], ['Glossary']]} />
     <h1>Glossary</h1>
     <p class="lede">BITS has its own vocabulary. Wherever you see a dotted underline on this site, tap it for the meaning.</p>
     <nav class="az" aria-label="Jump to letter">{letters.map((l) => <a href={`#l-${l}`}>{l}</a>)}</nav>
-    <div class="field" style="max-width:420px;margin:var(--s5) 0"><label for="gq">Filter</label><input id="gq" type="search" placeholder="Type a term" /></div>
+    <div class="field gq"><label for="gq">Filter</label><input id="gq" type="search" placeholder="Type a term" /></div>
+  </div></section>
+  <section class="band tight alt"><div class="wrap">
     <div class="gl">
       {letters.map((l) => (
         <section class="gl-s" aria-labelledby={`l-${l}`}>
@@ -25,17 +27,27 @@ const letters = [...new Set(terms.map((t) => t.term[0].toUpperCase()))];
   </div></section>
 </Base>
 <style>
-  .az { display: flex; flex-wrap: wrap; gap: var(--s1); margin-top: var(--s5); }
-  .az a { min-width: 40px; min-height: 40px; display: grid; place-items: center; border-radius: var(--r1); background: var(--bg-2); color: var(--ink); text-decoration: none; font-weight: 800; }
-  .az a:hover { background: var(--ink); color: var(--bg); }
-  .gl { max-width: var(--measure); }
-  .gl-l { font-size: var(--t-xl); margin: var(--s6) 0 var(--s3); }
-  .gl-i { padding: var(--s3) 0; border-top: 1px solid var(--rule); scroll-margin-top: 90px; }
-  .gl-i:target { background: var(--warn-bg); box-shadow: -12px 0 0 var(--warn-bg), 12px 0 0 var(--warn-bg); }
-  dt { font-weight: 800; font-size: var(--t-lg); }
-  dd { margin: var(--s1) 0 0; color: var(--ink-2); }
-  .gl-a { color: var(--ink-2); text-decoration: none; font-weight: 400; opacity: 0; }
+  .az { display: flex; flex-wrap: wrap; gap: 6px; margin-top: var(--s5); }
+  .az a { min-width: 44px; min-height: 44px; display: grid; place-items: center; padding-top: 3px; border-radius: var(--r1); background: var(--board-ink); color: var(--board); text-decoration: none; font: 800 1.35rem/1 var(--f-board); font-stretch: var(--w-board); }
+  .az a:hover { background: #fff; color: #16140f; }
+  .gq { max-width: 420px; margin-top: var(--s4); }
+  /* A directory: the letter, the word, what it means. */
+  .gl-s { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 0 var(--s5); border-top: var(--frame) solid var(--ink); padding: 14px 0 var(--s5); }
+  .gl-s + .gl-s { margin-top: var(--s2); }
+  .gl-l { margin: 0; font-size: 5.4rem; line-height: 0.8; font-stretch: 75%; padding-top: 0.1em; scroll-margin-top: 80px; }
+  dl { margin: 0; }
+  .gl-i { display: grid; grid-template-columns: minmax(0, 0.62fr) minmax(0, 1fr); gap: 0 var(--s6); align-items: baseline; padding: 10px 0 8px; border-bottom: 1px solid var(--rule); scroll-margin-top: 80px; }
+  .gl-i:last-child { border-bottom: 0; }
+  .gl-i:target { background: var(--here); color: var(--here-ink); box-shadow: -12px 0 var(--here), 12px 0 var(--here); }
+  dt { font: 800 1.5rem/1.05 var(--f-board); font-stretch: var(--w-board); }
+  dd { margin: 0; }
+  .gl-a { display: inline-block; padding: 2px 6px 0; color: inherit; text-decoration: none; opacity: 0; }
   .gl-i:hover .gl-a, .gl-a:focus { opacity: 1; }
+  @media (max-width: 860px) {
+    .gl-s { grid-template-columns: 52px minmax(0, 1fr); gap: 0 var(--s3); }
+    .gl-l { font-size: 3.2rem; }
+    .gl-i { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  }
 </style>
 <script>
   const q = document.getElementById('gq') as HTMLInputElement;

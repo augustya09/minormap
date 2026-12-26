@@ -9,7 +9,7 @@ const { minors, courses } = await loadAll();
 const titles = Object.fromEntries(courses.map((c) => [c.code, c.title]));
 ---
 <Base title="Fit and eligibility checker" description="Tick what your degree already makes you take, and see what each BITS minor would cost you on top, under the handbook's overlap rule.">
-  <section class="band tight">
+  <section class="band board">
     <div class="wrap">
       <Crumbs items={[['Home', '/'], ['Plan', '/plan/'], ['Fit checker']]} />
       <h1>What would each minor cost me?</h1>
@@ -22,39 +22,51 @@ const titles = Object.fromEntries(courses.map((c) => [c.code, c.title]));
   </div></section>
 </Base>
 <style is:global>
-  .fit { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); gap: var(--s7); align-items: start; }
-  @media (max-width: 900px) { .fit { grid-template-columns: 1fr; } }
-  .fit-in { position: sticky; top: 80px; max-height: calc(100vh - 96px); overflow-y: auto; padding: var(--s5); background: var(--bg-2); border-radius: var(--r2); }
-  @media (max-width: 900px) { .fit-in { position: static; max-height: none; } }
-  .fit-in .h-s { font-size: var(--t-md); margin-top: var(--s5); }
-  .fit-list details { border-top: 1px solid var(--rule); padding: var(--s2) 0; }
-  .fit-list summary { cursor: pointer; padding: var(--s2) 0; min-height: 36px; }
-  .fit-list .check { font-size: var(--t-sm); }
-  .fit-rows { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s3); }
+  .fit { display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); gap: var(--s7); align-items: start; }
+  .fit-in { position: sticky; top: 80px; max-height: calc(100vh - 96px); overflow-y: auto; padding: var(--s5); background: var(--bg); border: var(--frame) solid var(--ink); border-radius: var(--r2); }
+  @media (max-width: 1000px) { .fit { grid-template-columns: minmax(0, 1fr); } .fit-in { position: static; max-height: none; } }
+  .fit-in .h-s { margin-top: var(--s5); }
+  .fit-list { border-bottom: 1px solid var(--rule); }
+  .fit-list details { border-top: 1px solid var(--rule); }
+  .fit-list details[open] { padding-bottom: var(--s3); }
+  .fit-list summary strong { font: 800 1.3rem/1 var(--f-board); font-stretch: var(--w-board); padding-top: 4px; }
+
+  /* What it costs, drawn as a line: filled stops you already have to take, open ones are extra. */
+  .fit-rows { list-style: none; padding: 0; margin: 0; border-top: var(--frame) solid var(--ink); }
   .fit-rows li { margin: 0; }
-  .fit-row { border: 1px solid var(--rule); border-left: 6px solid var(--c); border-radius: var(--r2); background: var(--bg); }
-  .fit-row.pinned { box-shadow: 0 0 0 3px var(--c); margin-bottom: var(--s5); }
-  .fit-row > summary { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: 'b n s' 'b bar bar'; gap: 4px var(--s4); align-items: center; padding: var(--s4); cursor: pointer; list-style: none; }
-  .fit-row > summary::-webkit-details-marker { display: none; }
-  .fit-row > summary .badge { grid-area: b; }
-  .fr-n { grid-area: n; display: grid; }
-  .fr-s { grid-area: s; font-weight: 800; text-align: right; }
+  .fit-rows > li { border-bottom: 1px solid var(--rule); }
+  .fit-row > summary { display: grid; grid-template: 'b n bar s m' auto / 42px minmax(0, 1fr) 138px 13.2em 22px; gap: 2px var(--s4); min-height: 74px; padding: 9px 0 7px; }
+  .fit-row > summary:hover { background: var(--here); color: var(--here-ink); --bg: var(--here); box-shadow: -12px 0 var(--here), 12px 0 var(--here); }
+  .fit-row > summary:hover :is(.muted, .fr-s) { color: inherit; }
+  .fit-row > summary::after { grid-area: m; justify-self: center; }
+  .fit-row > summary .badge { grid-area: b; font-size: 1.3rem; }
+  .fr-n { grid-area: n; display: grid; line-height: 1.25; }
+  .fr-n strong { font: 800 1.5rem/1 var(--f-board); font-stretch: var(--w-board); padding-top: 3px; }
+  .fr-s { grid-area: s; font: 800 1.2rem/1.1 var(--f-board); font-stretch: 86%; padding-top: 3px; }
   .fr-s.good { color: var(--ok); }
   .fr-s.bad { color: var(--err); }
-  .fr-bar { grid-area: bar; display: flex; height: 8px; border-radius: 99px; background: var(--bg-3); overflow: hidden; }
-  .fr-bar i { display: block; height: 100%; }
-  .fr-bar .ov { background: var(--ok); }
-  .fr-bar .ex { background: var(--c); }
-  @media (max-width: 520px) { .fit-row > summary { grid-template-areas: 'b n' 'b s' 'bar bar'; grid-template-columns: auto minmax(0, 1fr); } .fr-s { text-align: left; } }
-  .fr-body { padding: 0 var(--s4) var(--s4); display: grid; gap: var(--s3); }
-  .fr-list { list-style: none; padding: 0; margin: 0; }
-  .fr-list li { display: grid; grid-template-columns: 5.5em minmax(0, 1fr) 3em 11em; gap: var(--s3); align-items: baseline; padding: var(--s2) 0; border-bottom: 1px solid var(--rule); margin: 0; font-size: var(--t-sm); }
-  .fr-list a { color: var(--ink); }
-  .fr-k { font-size: var(--t-xs); font-weight: 700; color: var(--ink-2); }
-  .fr-tag { font-size: var(--t-xs); font-weight: 700; }
+  .fr-bar { grid-area: bar; container-type: inline-size; display: flex; height: 22px; background: linear-gradient(var(--line) 0 0) 50% 50% / calc(100% - 100% / var(--n)) 5px no-repeat; }
+  .fr-bar i { flex: none; display: block; height: 100%; background: radial-gradient(circle, var(--dot) 0 5px, var(--line) 5.6px 8.6px, transparent 9.2px) 0 0 / calc(100cqw / var(--n)) 100% repeat-x; }
+  .fr-bar .ov { --dot: var(--line); }
+  .fr-bar .ex { --dot: var(--bg); }
+  .fit-row[open] { background: var(--bg); box-shadow: -16px 0 var(--bg), 16px 0 var(--bg); }
+  .fit-row.pinned { border: var(--frame) solid var(--ink); border-top: 14px solid var(--line); border-radius: var(--r2); margin-bottom: var(--s6); padding-inline: var(--s4); box-shadow: none; }
+  .fr-body { padding: 0 0 var(--s5) 58px; display: grid; gap: var(--s4); }
+  .fr-body p { margin: 0; }
+  .fr-list { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--ink); }
+  .fr-list li { display: grid; grid-template-columns: 4.6em minmax(0, 1fr) 2.4em 13em; gap: var(--s3); align-items: baseline; padding: 8px 0 6px; border-bottom: 1px solid var(--rule); font-size: var(--t-sm); line-height: 1.3; }
+  .fr-list a { color: var(--ink); text-decoration: none; }
+  .fr-list a:hover { text-decoration: underline 2px; }
+  .fr-k, .fr-tag { font-weight: 700; }
   .fr-list .ok .fr-tag { color: var(--ok); }
   .fr-list .mid .fr-tag { color: var(--warn); }
-  .fr-list .ex .fr-tag { color: var(--ink-2); }
-  @media (max-width: 600px) { .fr-list li { grid-template-columns: minmax(0, 1fr) auto; } .fr-k { grid-column: 1 / -1; } .fr-tag { grid-column: 1 / -1; } }
-  .mono { font-family: var(--f-mono); }
+  @media (max-width: 760px) {
+    .fit-row > summary { grid-template: 'b n m' auto 'b s s' auto 'b bar bar' auto / 44px minmax(0, 1fr) 22px; row-gap: 4px; padding: 13px 0 10px; }
+    .fit-row > summary .badge { align-self: start; margin-top: 2px; }
+    .fr-bar { width: 132px; }
+    .fr-body { padding-left: 0; }
+    .fr-list li { grid-template-columns: minmax(0, 1fr) auto; gap: 1px var(--s3); }
+    .fr-k { grid-column: 1; } .fr-list .mono { grid-area: 1 / 2; } .fr-list a, .fr-tag { grid-column: 1 / -1; }
+    .fr-list a { padding: 4px 0; }
+  }
 </style>

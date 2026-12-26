@@ -29,7 +29,7 @@ export async function copy(text: string, ok = 'Copied') {
 export const onColor = (hex: string) => {
   const ch = (i: number) => { const v = parseInt(hex.slice(i, i + 2), 16) / 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
   const L = 0.2126 * ch(1) + 0.7152 * ch(3) + 0.0722 * ch(5);
-  return 1.05 / (L + 0.05) >= 4.5 ? '#ffffff' : '#0e1116';
+  return 1.05 / (L + 0.05) >= 4.5 ? '#ffffff' : '#16140f';
 };
 export function Badge({ c, line, label }: { c: string; line: string; label?: string }) {
   return <span class="badge" style={{ '--c': c, '--on': onColor(c) } as any} aria-hidden={label ? undefined : 'true'} role={label ? 'img' : undefined} aria-label={label}>{line}</span>;

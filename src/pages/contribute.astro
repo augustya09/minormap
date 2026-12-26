@@ -12,18 +12,24 @@ const wants = [
 ];
 ---
 <Base title="Contribute" description="Help improve MinorMap: share timetables, prerequisites, course lists and corrections.">
-  <section class="band"><div class="wrap">
+  <section class="band board"><div class="wrap">
     <Crumbs items={[['Home', '/'], ['Contribute']]} />
     <h1>Help the next batch</h1>
     <p class="lede">Most of what's missing here is stuff seniors know and the handbook doesn't say. This is what would help most.</p>
-    <ul class="wants">{wants.map(([h, p]) => <li class="card"><strong>{h}</strong><span class="muted">{p}</span></li>)}</ul>
-    <h2 style="margin-top:var(--s7)">Send it to us</h2>
-    <p>Short facts and links to files work best: paste a link to the timetable or list instead of describing it. If something is wrong on one page, use “Report something wrong” on that page, so we know which one. Stories and course ratings go in the <a href="/community/">community</a>.</p>
-    <div style="margin-top:var(--s4)"><Report what="General" label="Write to us" heading="What do you know that we don't?" hint="Say which course, minor or branch it's about, and where you got it" /></div>
+  </div></section>
+  <section class="band tight"><div class="wrap">
+    <ul class="wants">{wants.map(([h, p]) => <li><strong>{h}</strong><span>{p}</span></li>)}</ul>
+  </div></section>
+  <section class="band alt"><div class="wrap send">
+    <h2>Send it to us</h2>
+    <div><p>Short facts and links to files work best: paste a link to the timetable or list instead of describing it. If something is wrong on one page, use “Report something wrong” on that page, so we know which one. Stories and course ratings go in the <a href="/community/">community</a>.</p>
+    <Report what="General" label="Write to us" heading="What do you know that we don't?" hint="Say which course, minor or branch it's about, and where you got it" /></div>
   </div></section>
 </Base>
 <style>
-  .wants { list-style: none; padding: 0; margin: var(--s6) 0 0; display: grid; gap: var(--s4); grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
-  .wants li { margin: 0; display: grid; gap: var(--s2); }
-  .wants strong { font-size: var(--t-lg); }
+  .wants { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr)); gap: 0 var(--s7); }
+  .wants li { display: grid; gap: 4px; align-content: start; margin: 0; padding: 16px 0 var(--s5); border-top: var(--frame) solid var(--ink); }
+  .wants strong { font: 800 clamp(1.6rem, 1.3rem + 1.1vw, 2.2rem)/1 var(--f-board); font-stretch: var(--w-board); }
+  .send { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 68ch); gap: var(--s4) var(--s7); align-items: start; }
+  @media (max-width: 860px) { .send { grid-template-columns: minmax(0, 1fr); } }
 </style>

@@ -35,7 +35,7 @@ export default function Gpa({ minors, titles }: { minors: Card[]; titles: Record
             <select aria-label={`Grade in ${c.code}`} value={mrows[c.code] ?? ''} onChange={(e) => setMrows({ ...mrows, [c.code]: (e.target as HTMLSelectElement).value })}><option value="">—</option>{GRADES.map(([l]) => <option>{l}</option>)}</select></li>
         ))}</ul>
         <div class="gp-out">
-          <p class="gp-big">{mg.gpa === null ? '—' : mg.gpa.toFixed(2)}</p>
+          <p class={`gp-big${mg.gpa === null ? ' none' : ''}`}>{mg.gpa === null ? '—' : mg.gpa.toFixed(2)}</p>
           <p>{mg.gpa === null ? 'Add a grade to see your minor GPA.' : mg.gpa >= 4.5 ? `Above the 4.5 line, over ${mg.units} units.` : `Below 4.5 over ${mg.units} units so far.`}</p>
           {mg.units > 0 && left > 0 && (
             <div class="gp-target">
@@ -66,8 +66,8 @@ export default function Gpa({ minors, titles }: { minors: Card[]; titles: Record
           <div class="field"><label for="gp-pu">Units so far</label><input id="gp-pu" type="number" min="0" value={prev.u} onInput={(e) => setPrev({ ...prev, u: (e.target as HTMLInputElement).value })} /></div>
         </div>
         <div class="gp-row">
-          <div><p class="kicker">This semester</p><p class="gp-big">{sem.gpa === null ? '—' : sem.gpa.toFixed(2)}</p></div>
-          <div><p class="kicker">New CGPA</p><p class="gp-big">{cg === null || !pu ? '—' : cg.toFixed(2)}</p></div>
+          <div><p class="kicker">This semester</p><p class={`gp-big${sem.gpa === null ? ' none' : ''}`}>{sem.gpa === null ? '—' : sem.gpa.toFixed(2)}</p></div>
+          <div><p class="kicker">New CGPA</p><p class={`gp-big${cg === null || !pu ? ' none' : ''}`}>{cg === null || !pu ? '—' : cg.toFixed(2)}</p></div>
         </div>
       </section>
       <p class="small muted gp-note">Grade points used: {GRADES.map(([l, p]) => `${l} ${p}`).join(', ')}. Courses with other outcomes (such as NC or W) aren't counted. Check the current Academic Regulations; your official CGPA is what the institute records. Grades for the minor are shared with the <a href={link('/plan/track/')}>progress tracker</a>.</p>

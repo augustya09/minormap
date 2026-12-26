@@ -8,7 +8,7 @@ const areas = [['computing', 'Computing'], ['maths', 'Maths and data'], ['busine
 const az = [...minors].sort((a, b) => a.name.localeCompare(b.name));
 ---
 <Base title="All minors" description="All 16 minors at BITS Pilani, with what each needs. Filter by area or search by name.">
-  <section class="band">
+  <section class="band board">
     <div class="wrap">
       <h1>All minors</h1>
       <p class="lede">Sixteen minors in the December 2022 handbook. Each needs at least 5 courses and 15 units; four ask for 6 and 18.</p>
@@ -19,15 +19,19 @@ const az = [...minors].sort((a, b) => a.name.localeCompare(b.name));
           <button class="chip" type="button" data-heavy aria-pressed="false">Needs 6 courses</button>
         </div>
       </div>
+    </div>
+  </section>
+  <section class="band tight alt res">
+    <div class="wrap">
       <h2 class="sr-only">Results</h2>
-      <p class="muted small" id="mcount" aria-live="polite">Showing all {minors.length}.</p>
-      <div class="grid" style="--min:280px" id="mgrid">
+      <p id="mcount" aria-live="polite">Showing all {minors.length}.</p>
+      <div class="index" id="mgrid">
         {minors.map((m) => <div data-wrap data-heavy={m.requirement.courses > 5 ? '1' : undefined} data-text={`${m.name} ${m.pitch} ${m.about} ${m.careers.skills.join(' ')} ${m.careers.industries.join(' ')}`.toLowerCase()}><MinorCard m={m} /></div>)}
       </div>
       <p id="mnone" hidden class="note">No minor matches. Try fewer filters, or <a href="/plan/match/">let the matchmaker suggest one</a>.</p>
     </div>
   </section>
-  <section class="band alt" id="list" aria-labelledby="az-h">
+  <section class="band" id="list" aria-labelledby="az-h">
     <div class="wrap">
       <h2 id="az-h">A–Z</h2>
       <table class="stack-t">
@@ -48,10 +52,18 @@ const az = [...minors].sort((a, b) => a.name.localeCompare(b.name));
   </section>
 </Base>
 <style>
-  .filters { display: grid; gap: var(--s4); margin: var(--s6) 0 var(--s3); }
-  .grow { max-width: 520px; }
-  .az { display: inline-flex; gap: var(--s3); align-items: center; font-weight: 700; color: var(--ink); text-decoration: none; }
-  .az:hover { text-decoration: underline; }
+  .filters { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); gap: var(--s4) var(--s7); align-items: end; margin-top: var(--s5); }
+  .filters .row { gap: var(--s2); }
+  @media (max-width: 1000px) { .filters { grid-template-columns: 1fr; } .grow { max-width: 520px; } }
+  .res.band { --by: var(--s4); padding-bottom: var(--s8); }
+  #mcount { margin: 0 0 var(--s3); font-weight: 700; }
+  .index { border-top: var(--frame) solid var(--ink); }
+  table { font-size: var(--t-md); }
+  td { vertical-align: middle; }
+  .az { display: inline-flex; gap: var(--s3); align-items: center; min-height: 34px; font: 800 1.35rem/1 var(--f-board); font-stretch: var(--w-board); color: var(--ink); text-decoration: none; }
+  .az :global(.badge) { font-size: 1rem; }
+  .az:hover { text-decoration: underline 2px; text-underline-offset: 0.2em; }
+  td a:not(.az) { display: inline-block; padding: 6px 4px 4px 0; }
 </style>
 <script>
   const q = document.getElementById('mq') as HTMLInputElement;

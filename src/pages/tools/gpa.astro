@@ -9,26 +9,38 @@ const { minors, courses } = await loadAll();
 const titles = Object.fromEntries(courses.map((c) => [c.code, c.title]));
 ---
 <Base title="CGPA and minor GPA" description="Check your minor GPA against the 4.5 minimum, see what you need in the courses left, and work out your CGPA.">
-  <section class="band tight"><div class="wrap">
+  <section class="band board"><div class="wrap">
     <Crumbs items={[['Home', '/'], ['Plan', '/plan/'], ['GPA']]} />
     <h1>Am I above 4.5?</h1>
     <p class="lede">Your minor GPA, what you need in the courses that are left, and a quick CGPA calculator.</p>
+  </div></section>
+  <section class="band tight"><div class="wrap">
     <Gpa client:only="preact" minors={minors.map(toCard)} titles={titles}><Loading slot="fallback" what="calculator" /></Gpa>
   </div></section>
 </Base>
 <style is:global>
-  .gp { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s5); margin-top: var(--s5); align-items: start; }
-  @media (max-width: 900px) { .gp { grid-template-columns: 1fr; } }
+  .gp { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s5); align-items: start; }
+  @media (max-width: 960px) { .gp { grid-template-columns: minmax(0, 1fr); } }
   .gp-c { display: grid; gap: var(--s4); }
-  .gp-c h2 { margin: 0; }
-  .gp-list { list-style: none; padding: 0; margin: 0; max-height: 380px; overflow-y: auto; border-block: 1px solid var(--rule); }
-  .gp-list li { display: flex; justify-content: space-between; gap: var(--s3); align-items: center; padding: var(--s2) 0; border-bottom: 1px solid var(--rule); margin: 0; font-size: var(--t-sm); }
-  .gp-list select { width: auto; min-height: 36px; }
-  .gp-big { font: 800 3rem/1 var(--f-sans); letter-spacing: -0.03em; margin: 0 0 var(--s2); }
-  .gp-target { display: flex; flex-wrap: wrap; gap: var(--s3); align-items: center; padding: var(--s3); background: var(--bg-2); border-radius: var(--r1); }
-  .gp-target input { width: 90px; }
-  .gp-t td { padding: var(--s1); border: 0; }
-  .gp-t input[type='number'] { width: 80px; }
+  .gp-c h2, .gp-c p { margin: 0; }
+  .gp-list { list-style: none; padding: 0; margin: 0; max-height: 420px; overflow-y: auto; border-top: var(--frame) solid var(--ink); border-bottom: 1px solid var(--ink); }
+  .gp-list li { display: flex; justify-content: space-between; gap: var(--s3); align-items: center; padding: 5px 0; border-bottom: 1px solid var(--rule); margin: 0; line-height: 1.3; }
+  .gp-list li:last-child { border-bottom: 0; }
+  .gp-list select { flex: none; width: auto; min-height: 44px; }
+  .gp-big { font: 800 clamp(4rem, 3rem + 3vw, 6rem)/0.86 var(--f-board); font-stretch: 75%; padding-top: 0.12em; }
+  .gp-big.none { font: 400 2.4rem/1 var(--f-sans); padding: 0; color: var(--ink-2); }
+  .gp-target { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s3); align-items: center; margin-top: var(--s4); padding: var(--s3) var(--s4); background: var(--ground); border-radius: var(--r1); }
+  .gp-target input { width: 96px; }
+  .gp-t { font-size: var(--t-md); }
+  .gp-t th { padding: 0 var(--s1) 4px; }
+  .gp-t td { padding: 6px var(--s1) 0; border: 0; }
+  .gp-t tr > :last-child { padding-right: 0; }
+  .gp-t input[type='number'] { width: 76px; }
+  .gp-t select { min-width: 82px; }
+  @media (max-width: 480px) { .gp-t input[type='number'] { width: 56px; } .gp-t select { min-width: 70px; padding-left: var(--s2); } .gp-t th { line-height: 1.2; } .gp-t :is(th, td):first-child { padding-left: 0; } }
+  .gp-c > .btn { justify-self: start; }
   .gp-prev, .gp-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s4); }
-  .gp-note { grid-column: 1 / -1; }
+  .gp-row { border-top: var(--frame) solid var(--ink); padding-top: var(--s4); }
+  .gp-row .kicker { margin-bottom: var(--s1); }
+  .gp-note { grid-column: 1 / -1; max-width: 90ch; }
 </style>

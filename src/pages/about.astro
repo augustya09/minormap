@@ -3,10 +3,12 @@ import Base from '../layouts/Base.astro';
 import Crumbs from '../components/ui/Crumbs.astro';
 ---
 <Base title="About" description="What MinorMap is, who it's for, where the information comes from and what it does with your data.">
-  <section class="band"><div class="wrap prose">
+  <section class="band board"><div class="wrap">
     <Crumbs items={[['Home', '/'], ['About']]} />
     <h1>About MinorMap</h1>
     <p class="lede">An unofficial, student-run guide to the minor programmes at BITS Pilani. Not affiliated with or endorsed by BITS.</p>
+  </div></section>
+  <section class="band tight"><div class="wrap notice">
     <h2>Why it exists</h2>
     <p>The information about minors is spread across a PDF handbook, notices and word of mouth. MinorMap puts it in one place and does the arithmetic for you: what a minor needs, what your degree already covers, how it fits into your semesters.</p>
     <h2 id="our-take">Facts and our take</h2>

@@ -4,11 +4,12 @@ import Crumbs from '../components/ui/Crumbs.astro';
 import { DOMAIN } from '../lib/config';
 ---
 <Base title="Privacy" description="What MinorMap stores, who processes it, and how to delete your account.">
-  <section class="band"><div class="wrap prose">
+  <section class="band board"><div class="wrap">
     <Crumbs items={[['Home', '/'], ['Privacy']]} />
     <h1>What we store</h1>
     <p class="lede">As little as we can. Reading MinorMap needs no account and stores nothing about you on our servers.</p>
-
+  </div></section>
+  <section class="band tight"><div class="wrap notice">
     <h2>On your device</h2>
     <p>Your shortlist, plans, saved links, drafts and theme are kept in your browser's local storage. They never leave your device unless you copy or share them yourself. Past papers you add to the analyser are read on your device and never uploaded. Signing out removes your drafts and assistant chat from the browser.</p>
 

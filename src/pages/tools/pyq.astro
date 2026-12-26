@@ -5,40 +5,43 @@ import Loading from '../../components/ui/Loading.astro';
 import Pyq from '../../islands/Pyq';
 ---
 <Base title="Past-paper analyser" description="Add old question papers (PDFs, scans or text) and see which topics keep coming up. Runs entirely in your browser.">
-  <section class="band tight"><div class="wrap">
+  <section class="band board"><div class="wrap">
     <Crumbs items={[['Home', '/'], ['Plan', '/plan/'], ['Past papers']]} />
     <h1>What keeps coming up?</h1>
     <p class="lede">Add two or more past papers for the same course. We count the topics that repeat across papers, so you know where to start revising.</p>
+  </div></section>
+  <section class="band tight"><div class="wrap">
     <Pyq client:only="preact"><Loading slot="fallback" what="analyser" /></Pyq>
   </div></section>
 </Base>
 <style is:global>
-  .pq { display: grid; gap: var(--s4); margin-top: var(--s5); }
+  .pq { display: grid; gap: var(--s5); }
+  .pq > p { margin: 0; }
   .pq-in { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: var(--s4); }
-  .pq-drop { display: flex; flex-wrap: wrap; gap: var(--s4); align-items: center; justify-content: space-between; padding: var(--s5); border: 2px dashed var(--ink-2); border-radius: var(--r2); }
+  .pq-drop { display: flex; flex-wrap: wrap; gap: var(--s4) var(--s6); align-items: center; justify-content: space-between; padding: var(--s5); background: var(--bg); border: var(--frame) dashed var(--ink); border-radius: var(--r2); }
   .pq-drop > div { flex: 1 1 320px; }
-  .pq-drop.over { border-color: var(--act); background: var(--bg-2); }
-  .pq-drop p { margin: 0; max-width: 60ch; }
-  .pq-dt { font-weight: 800; font-size: var(--t-lg); }
+  .pq-drop.over { background: var(--here); color: var(--here-ink); }
+  .pq-drop.over .muted { color: inherit; }
+  .pq-drop p { margin: 0; max-width: 66ch; }
+  .pq-drop .pq-dt { font: 800 clamp(1.7rem, 1.3rem + 1.4vw, 2.3rem)/1 var(--f-board); font-stretch: var(--w-board); margin-bottom: var(--s2); }
   .pq-drop label { cursor: pointer; position: relative; }
   .pq-drop label.off { opacity: 0.6; cursor: default; }
-  .pq-drop label:has(input:focus-visible) { outline: 3px solid var(--act); outline-offset: 2px; }
+  .pq-drop label:has(input:focus-visible) { outline: 3px solid var(--ink); outline-offset: 3px; box-shadow: 0 0 0 3px var(--here); }
   .pq-in .field { align-content: start; }
   .pq-h { display: flex; justify-content: space-between; gap: var(--s3); align-items: baseline; }
   .pq-h label { overflow-wrap: anywhere; }
+  .pq-h .linkish { min-height: 32px; }
   .pq .bad { color: var(--err); font-weight: 600; margin: 0; }
-  .pq-busy { display: flex; gap: var(--s3); align-items: center; min-height: 120px; padding: var(--s4); margin: 0; background: var(--bg-2); border-radius: var(--r1); font-size: var(--t-sm); }
-  .pq-spin { flex: none; width: 18px; height: 18px; border-radius: 50%; border: 3px solid var(--rule); border-top-color: var(--act); }
+  .pq-busy { display: flex; gap: var(--s3); align-items: center; min-height: 120px; padding: var(--s4); margin: 0; background: var(--bg); border-radius: var(--r1); }
+  .pq-spin { flex: none; width: 20px; height: 20px; border-radius: 50%; border: 4px solid var(--rule); border-top-color: var(--ink); }
   @media (prefers-reduced-motion: no-preference) { .pq-spin { animation: pq-spin 0.9s linear infinite; } }
   @keyframes pq-spin { to { transform: rotate(1turn); } }
-  .pq-out:focus { outline: none; }
-  .pq-out { margin-top: var(--s5); }
-  .pq-bars { list-style: none; padding: 0; display: grid; gap: var(--s2); }
-  .pq-bars li { display: grid; grid-template-columns: minmax(0, 14em) minmax(0, 1fr) 9em; gap: var(--s3); align-items: center; margin: 0; }
+  .pq-out:focus { outline: none; box-shadow: none; }
+  .pq-out { margin-top: var(--s4); }
+  .pq-bars { list-style: none; padding: 0; border-top: var(--frame) solid var(--ink); }
+  .pq-bars li { display: grid; grid-template-columns: minmax(0, 15em) minmax(0, 1fr) 10em; gap: var(--s4); align-items: center; margin: 0; padding: 7px 0 5px; border-bottom: 1px solid var(--rule); }
   .pq-t { font-weight: 700; }
-  .pq-bar { height: 12px; background: var(--bg-2); border-radius: 99px; overflow: hidden; }
-  .pq-bar i { display: block; height: 100%; background: var(--ink); border-radius: 99px; }
-  @media (max-width: 600px) { .pq-bars li { grid-template-columns: 1fr auto; } .pq-bar { grid-column: 1 / -1; grid-row: 2; } }
-  .pills { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s2); }
-  .pills li { margin: 0; padding: var(--s2) var(--s4); background: var(--bg-2); border-radius: var(--pill); font-size: var(--t-sm); }
+  .pq-bar { height: 14px; }
+  .pq-bar i { display: block; height: 100%; background: var(--ink); }
+  @media (max-width: 640px) { .pq-bars li { grid-template-columns: minmax(0, 1fr) auto; gap: 2px var(--s3); } .pq-bar { grid-column: 1 / -1; grid-row: 2; } }
 </style>

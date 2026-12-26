@@ -9,43 +9,62 @@ const { minors, courses } = await loadAll();
 const titles = Object.fromEntries(courses.map((c) => [c.code, c.title]));
 ---
 <Base title="Compare minors" description="Compare up to three BITS Pilani minors side by side: requirements, core courses, electives and the courses they share.">
-  <section class="band tight"><div class="wrap">
+  <section class="band board"><div class="wrap">
     <Crumbs items={[['Home', '/'], ['Plan', '/plan/'], ['Compare']]} />
     <h1>Compare minors</h1>
     <p class="lede">Side by side, with the courses they share highlighted.</p>
+  </div></section>
+  <section class="band tight"><div class="wrap">
     <Compare client:only="preact" minors={minors.map(toCard)} titles={titles} ><Loading slot="fallback" what="comparison" /></Compare>
   </div></section>
 </Base>
 <style is:global>
-  .cmp-pick { display: flex; flex-wrap: wrap; gap: var(--s2); margin: var(--s5) 0 var(--s3); }
+  .cmp-pick { display: flex; flex-wrap: wrap; gap: var(--s2); margin: 0 0 var(--s3); }
   .cmp-pick .chip { padding-left: 6px; }
-  .cmp-pick .chip .badge { font-size: 11px; }
+  .cmp-pick .chip .badge { font-size: 0.95rem; order: -1; }
+  .cmp-pick .chip[aria-pressed='true']::before { order: 1; margin: -4px 0 0 2px; }
   .cmp-pick .chip[aria-pressed='true'] .badge { box-shadow: 0 0 0 2px var(--bg); }
-  .cmp { margin-top: var(--s5); border: 1px solid var(--rule); border-radius: var(--r2); }
-  .cmp-t { table-layout: fixed; min-width: calc(160px + var(--n) * 260px); font-size: var(--t-sm); }
-  .cmp-t th[scope='row'] { width: 160px; color: var(--ink-2); font-weight: 700; position: sticky; left: 0; background: var(--bg); z-index: 1; }
-  .cmp-t thead th { border-top: 8px solid var(--c, transparent); padding-top: var(--s4); }
-  .cmp-t td, .cmp-t th { padding: var(--s4); }
-  /* Phones: each row's name sits above its cells, so two minors fit side by side without scrolling. */
-  @media (max-width: 700px) {
-    .cmp-t { display: block; min-width: calc(var(--n) * 148px); }
-    .cmp-t thead, .cmp-t tbody { display: block; }
-    .cmp-t tr { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); border-bottom: 1px solid var(--rule); }
-    .cmp-t thead th:first-child { display: none; }
-    .cmp-t th, .cmp-t td { padding: var(--s3); border: 0; overflow-wrap: anywhere; }
-    .cmp-t thead th { border-top: 8px solid var(--c, transparent); }
-    .cmp-t th[scope='row'] { grid-column: 1 / -1; width: auto; position: static; padding: var(--s2) var(--s3); background: var(--bg-2); color: var(--ink); }
-    .cmp-t td + td { border-left: 1px solid var(--rule); }
-    .cmp-t .cmp-h { font-size: var(--t-md); }
-  }
-  .cmp-h { display: inline-flex; gap: var(--s2); align-items: center; color: var(--ink); text-decoration: none; font-size: var(--t-lg); font-weight: 800; line-height: 1.15; }
-  .cmp-pitch { font-weight: 600; }
+  .cmp-pick .chip[disabled] { border-color: var(--rule); color: var(--ink-2); cursor: not-allowed; }
+  .cmp-pick .chip[disabled]:hover { background: var(--bg); }
+  .cmp { margin-top: var(--s4); border: var(--frame) solid var(--ink); border-radius: var(--r2); background: var(--bg); }
+  .cmp-t { table-layout: fixed; min-width: calc(160px + var(--n) * 260px); }
+  .cmp-t th[scope='row'] { width: 168px; font-weight: 700; position: sticky; left: 0; background: var(--bg); z-index: 1; }
+  .cmp-t td, .cmp-t th, .cmp-t tr > :first-child { padding: 14px var(--s4) 11px; }
+  .cmp-t thead th { border-top: 16px solid var(--line, var(--bg)); border-bottom: var(--frame) solid var(--ink); vertical-align: bottom; }
+  .cmp-t td + td, .cmp-t th + th, .cmp-t th + td { border-left: 1px solid var(--rule); }
+  .cmp-t tbody tr:last-child > * { border-bottom: 0; }
+  .cmp-h { display: grid; gap: 10px; justify-items: start; color: var(--ink); text-decoration: none; font: 800 1.9rem/0.98 var(--f-board); font-stretch: var(--w-board); }
+  .cmp-h .badge { font-size: 1.1rem; }
+  .cmp-h:hover { text-decoration: underline 3px; text-underline-offset: 0.12em; }
+  .cmp-pitch { font-weight: 600; font-size: var(--t-md); }
   .cmp-c { list-style: none; padding: 0; margin: 0; }
-  .cmp-c li { padding: 4px 6px; margin: 0 0 4px; border-radius: 6px; }
-  .cmp-c li.sh { background: var(--warn-bg); box-shadow: inset 3px 0 0 var(--warn); }
-  .cmp-c a { color: var(--ink); }
-  .big-n { font-size: 1.6rem; font-weight: 800; }
+  .cmp-c li { padding: 5px 0 3px; margin: 0; line-height: 1.35; border-bottom: 1px solid var(--rule); }
+  .cmp-c li:last-child { border-bottom: 0; }
+  .cmp-c li.sh { background: var(--here); color: var(--here-ink); box-shadow: -8px 0 var(--here), 8px 0 var(--here); }
+  .cmp-c a { color: inherit; text-decoration: none; }
+  .cmp-c a:hover { text-decoration: underline 2px; }
+  .cmp-c li.sh .muted { color: inherit; }
+  .big-n { font: 800 2.3rem/1 var(--f-board); font-stretch: var(--w-board); }
   .cmp-t p, .cmp-t ul { margin: 0; }
   .bad { color: var(--err); font-weight: 700; }
   .cmp-shared { margin-top: var(--s7); }
+  .cmp-shared ul { list-style: none; padding: 0; margin: 0; border-top: var(--frame) solid var(--ink); }
+  .cmp-shared li { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); align-items: center; justify-content: space-between; margin: 0; padding: 9px 0 7px; border-bottom: 1px solid var(--rule); }
+  /* Phones: each row's name sits above its cells, so two minors fit side by side without scrolling. */
+  @media (max-width: 700px) {
+    .cmp-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .cmp-pick .chip { padding-right: 4px; line-height: 1.1; font-stretch: 84%; }
+    .cmp-pick .chip[aria-pressed='true']::before { margin-left: auto; margin-right: 6px; }
+    .cmp-t { display: block; min-width: calc(var(--n) * 150px); }
+    .cmp-t thead, .cmp-t tbody { display: block; }
+    .cmp-t tr { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
+    .cmp-t thead th:first-child { display: none; }
+    .cmp-t th, .cmp-t td, .cmp-t tr > :first-child { padding: 10px var(--s3) 9px; border-bottom: 0; overflow-wrap: anywhere; }
+    .cmp-t thead tr { border-bottom: var(--frame) solid var(--ink); }
+    .cmp-t thead th { border-bottom: 0; }
+    .cmp-t thead th:nth-child(2) { border-left: 0; }
+    .cmp-t th[scope='row'] { grid-column: 1 / -1; width: auto; position: static; padding-block: 7px 4px; background: var(--bg-2); }
+    .cmp-t th + td { border-left: 0; }
+    .cmp-h { font-size: 1.35rem; }
+  }
 </style>

@@ -9,31 +9,41 @@ const { minors, courses } = await loadAll();
 const titles = Object.fromEntries(courses.map((c) => [c.code, c.title]));
 ---
 <Base title="Progress tracker" description="Tick off the minor courses you've done, check every requirement, and get a shareable card and a CV line.">
-  <section class="band tight"><div class="wrap">
+  <section class="band board"><div class="wrap">
     <Crumbs items={[['Home', '/'], ['Plan', '/plan/'], ['Progress']]} />
     <h1>How far along am I?</h1>
     <p class="lede">Tick the courses you've finished and add grades if you like. Everything stays on this device.</p>
+  </div></section>
+  <section class="band tight"><div class="wrap">
     <Track client:only="preact" minors={minors.map(toCard)} titles={titles}><Loading slot="fallback" what="tracker" /></Track>
   </div></section>
 </Base>
 <style is:global>
-  .tr-pick { max-width: 360px; margin: var(--s5) 0; }
-  .tr-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: var(--s7); align-items: start; }
-  @media (max-width: 860px) { .tr-grid { grid-template-columns: 1fr; } }
-  .tr-list { list-style: none; padding: 0; margin: 0 0 var(--s4); }
-  .tr-list li { display: flex; gap: var(--s3); align-items: center; justify-content: space-between; border-bottom: 1px solid var(--rule); margin: 0; }
-  .tr-list li.on { background: color-mix(in srgb, var(--c) 8%, transparent); }
-  .tr-list select { width: auto; min-height: 36px; font-size: 14px; }
-  .tr-side { position: sticky; top: 90px; display: grid; gap: var(--s4); justify-items: center; padding: var(--s5); background: var(--bg-2); border-radius: var(--r2); }
-  .tr-ring { --p: 0; width: 200px; aspect-ratio: 1; border-radius: 50%; background: conic-gradient(var(--c) calc(var(--p) * 1%), var(--bg-3) 0); display: grid; place-items: center; }
-  .tr-ring span { width: 150px; aspect-ratio: 1; border-radius: 50%; background: var(--bg-2); display: grid; place-content: center; text-align: center; font-size: var(--t-sm); }
-  .tr-ring strong { font-size: 2.6rem; line-height: 1; }
-  .tr-checks { list-style: none; padding: 0; width: 100%; }
-  .tr-checks li { display: flex; gap: var(--s3); color: var(--ink-2); }
+  .tr-pick { max-width: 400px; margin: 0 0 var(--s6); }
+  .tr-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: var(--s6) var(--s8); align-items: start; }
+  .tr-list { list-style: none; padding: 0; margin: 0 0 var(--s3); border-top: var(--frame) solid var(--ink); }
+  .tr-list li { display: flex; gap: var(--s3); align-items: center; justify-content: space-between; min-height: 60px; border-bottom: 1px solid var(--rule); margin: 0; }
+  .tr-list li.on { background: linear-gradient(var(--line) 0 0) 0 0 / 9px 100% no-repeat, var(--bg); padding: 0 var(--s2) 0 20px; }
+  .tr-list .check { flex: 1; line-height: 1.35; }
+  .tr-list select { width: auto; min-height: 44px; }
+  .tr-grid details { border-bottom: 1px solid var(--rule); margin-bottom: var(--s4); }
+  .tr-grid summary strong { font: 800 var(--t-lg)/1 var(--f-board); font-stretch: 92%; padding-top: 3px; }
+
+  /* How far along: the line fills up and the train is where you are. */
+  .tr-side { position: sticky; top: 88px; display: grid; gap: var(--s4); padding: var(--s5); background: var(--bg); border: var(--frame) solid var(--ink); border-radius: var(--r2); }
+  .tr-ring { --p: 0; position: relative; padding-bottom: 38px; }
+  .tr-ring span { font-weight: 700; font-size: var(--t-lg); }
+  .tr-ring strong { margin-right: 4px; font: 800 6rem/0.86 var(--f-board); font-stretch: 75%; }
+  .tr-ring::after { content: ''; position: absolute; inset: auto 0 8px; height: 14px; background: linear-gradient(var(--line) 0 0) 0 0 / calc(var(--p) * 1%) 100% no-repeat, var(--bg-3); }
+  .tr-ring::before { content: ''; position: absolute; z-index: 1; bottom: 2px; left: clamp(0px, calc(var(--p) * 1% - 24px), calc(100% - 48px)); width: 48px; height: 26px; border-radius: 8px; background: #ffd21f; border: 4px solid #16140f; }
+  .tr-checks { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--rule); }
+  .tr-checks li { display: flex; gap: var(--s3); margin: 0; padding: 8px 0 6px; border-bottom: 1px solid var(--rule); line-height: 1.3; }
+  .tr-checks li > span { flex: none; width: 1.1em; font-weight: 700; }
   .tr-checks li.ok { color: var(--ok); font-weight: 700; }
+  @media (max-width: 860px) { .tr-grid { grid-template-columns: minmax(0, 1fr); } .tr-side { position: static; grid-row: 1; padding: var(--s4); } .tr-ring strong { font-size: 4.6rem; } }
   .tr-share { margin-top: var(--s8); }
-  .tr-wr { display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); gap: var(--s6); align-items: start; }
-  @media (max-width: 760px) { .tr-wr { grid-template-columns: 1fr; } }
-  .tr-canvas { width: 100%; height: auto; border-radius: var(--r2); box-shadow: var(--shadow); }
-  .tr-cv { font-weight: 600; padding: var(--s3) var(--s4); background: var(--bg-2); border-radius: var(--r1); }
+  .tr-wr { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); gap: var(--s6) var(--s7); align-items: start; }
+  @media (max-width: 760px) { .tr-wr { grid-template-columns: minmax(0, 1fr); } }
+  .tr-canvas { display: block; width: 100%; height: auto; border-radius: var(--r2); }
+  .tr-cv { font-weight: 600; padding: var(--s3) var(--s4) 10px; background: var(--bg); border-radius: var(--r1); }
 </style>

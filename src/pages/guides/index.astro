@@ -4,19 +4,31 @@ import Crumbs from '../../components/ui/Crumbs.astro';
 import { GUIDES } from '../../lib/nav';
 ---
 <Base title="Guides" description="Plain-language guides to BITS minors: how they work, the rules, deadlines, myths and a glossary.">
-  <section class="band"><div class="wrap">
+  <section class="band board"><div class="wrap">
     <Crumbs items={[['Home', '/'], ['Guides']]} />
     <h1>Guides</h1>
     <p class="lede">Short reads. Every rule links to the handbook page it comes from.</p>
-    <div class="grid" style="--min:300px;margin-top:var(--s6)">
-      {GUIDES.map((g, i) => <a class:list={['gd card', { first: i === 0 }]} href={g.u}><strong>{g.t}</strong><span class="muted">{g.s}</span></a>)}
+  </div></section>
+  <section class="band tight"><div class="wrap">
+    <div class="gds">
+      {GUIDES.map((g, i) => <a class:list={['gd', { first: i === 0 }]} href={g.u}><strong>{g.t}</strong><span>{g.s}</span></a>)}
     </div>
   </div></section>
 </Base>
 <style>
-  .gd { display: grid; gap: var(--s2); color: var(--ink); text-decoration: none; min-height: 150px; align-content: end; transition: border-color var(--d-fast), transform var(--d-normal) var(--e-out); }
-  .gd:hover { border-color: var(--ink); transform: translateY(-2px); }
-  .gd strong { font-size: var(--t-lg); }
-  .gd.first { background: var(--ink); color: var(--bg); }
-  .gd.first .muted { color: inherit; opacity: 0.8; }
+  /* The one to start with is the big sign; the rest are listed beside it. */
+  .gds { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); grid-template-rows: repeat(5, auto); gap: 0 var(--s7); }
+  .gd { display: grid; gap: 4px; align-content: center; min-height: 100px; padding: 14px 0 10px; color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--rule); line-height: 1.35; }
+  .gd:nth-child(2) { border-top: var(--frame) solid var(--ink); }
+  .gd strong { font: 800 clamp(1.7rem, 1.3rem + 1.3vw, 2.4rem)/1 var(--f-board); font-stretch: var(--w-board); }
+  .gd:not(.first):hover { background: var(--here); color: var(--here-ink); box-shadow: -16px 0 var(--here), 16px 0 var(--here); }
+  .gd.first { grid-row: 1 / 6; align-content: end; gap: var(--s3); padding: var(--s6); background: var(--sign); color: var(--sign-ink); border: 0; border-radius: var(--r2); font-size: var(--t-lg); }
+  .gd.first strong { font-size: clamp(4rem, 2.4rem + 6.6vw, 8.4rem); line-height: 0.84; font-stretch: 75%; color: #ffd21f; }
+  .gd.first:hover { background: var(--here); color: var(--here-ink); }
+  .gd.first:hover strong { color: inherit; }
+  .gd.first:focus-visible { outline-color: var(--here); outline-offset: -8px; box-shadow: none; }
+  @media (max-width: 760px) {
+    .gds { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+    .gd.first { grid-row: auto; min-height: 220px; padding: var(--s5) var(--s4) var(--s4); margin-bottom: var(--s5); font-size: var(--t-md); }
+  }
 </style>

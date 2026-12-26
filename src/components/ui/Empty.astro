@@ -4,7 +4,6 @@ interface Props { title: string; cta?: string; href?: string }
 const { title, cta = 'Help fill this in', href = '/contribute/' } = Astro.props;
 ---
 <div class="empty">
-  <svg viewBox="0 0 120 40" width="96" aria-hidden="true"><path d="M4 30 H40 L56 14 H116" fill="none" stroke="var(--rule)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 14"/><circle cx="56" cy="14" r="8" fill="var(--bg)" stroke="var(--ink-2)" stroke-width="4"/></svg>
   <div>
     <p class="empty-t">{title}</p>
     <p class="muted small"><slot /></p>
@@ -12,8 +11,10 @@ const { title, cta = 'Help fill this in', href = '/contribute/' } = Astro.props;
   </div>
 </div>
 <style>
-  .empty { display: flex; gap: var(--s4); align-items: flex-start; padding: var(--s5); border: 2px dashed var(--rule); border-radius: var(--r2); }
-  .empty svg { flex: none; margin-top: 4px; }
-  .empty-t { font-weight: 700; margin-bottom: var(--s1); }
-  @media (max-width: 520px) { .empty { flex-direction: column; } }
+  /* A stretch of line that hasn't been built yet: dashes, and one open stop. */
+  .empty { position: relative; padding: 4px 0 4px 58px; }
+  .empty::before { content: ''; position: absolute; left: 13px; top: 0; bottom: 0; width: 12px; background: repeating-linear-gradient(var(--ink-2) 0 12px, transparent 12px 22px); }
+  .empty::after { content: ''; position: absolute; left: 0; top: 0; width: 38px; height: 38px; border-radius: 50%; border: 8px solid var(--ink-2); background: var(--bg); }
+  .empty-t { margin: 0 0 var(--s1); font: 800 1.5rem/1.05 var(--f-board); font-stretch: var(--w-board); padding-top: 6px; }
+  .empty p.muted { max-width: 60ch; margin-bottom: var(--s3); }
 </style>

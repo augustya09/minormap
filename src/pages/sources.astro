@@ -32,9 +32,11 @@ const gaps = [
 ];
 ---
 <Base title="Sources and changelog" description="Where every fact on MinorMap comes from, page by page, what the handbook doesn't tell us, and what changed.">
-  <section class="band"><div class="wrap">
+  <section class="band board"><div class="wrap">
     <Crumbs items={[['Home', '/'], ['Sources']]} />
     <h1>Sources and changelog</h1>
+  </div></section>
+  <section class="band tight"><div class="wrap">
     <div class="two">
       <div class="prose">
         <h2 class="h3">The source</h2>
@@ -42,9 +44,9 @@ const gaps = [
         <p>Text with an amber dot is our own writing: summaries, “is it for me?” notes and career ideas. We label it everywhere so you can tell the difference.</p>
         <p>Page numbers are the handbook's printed page numbers.</p>
       </div>
-      <div class="card">
+      <div class="gaps">
         <h2 class="h3">What the handbook doesn't tell us</h2>
-        <ul>{gaps.map((g) => <li>{g}</li>)}</ul>
+        <ul class="crosses">{gaps.map((g) => <li>{g}</li>)}</ul>
         <a href="/contribute/">Help fill a gap</a>
       </div>
     </div>
@@ -61,25 +63,33 @@ const gaps = [
       ))}
     </div>
   </div></section>
-  <section class="band" aria-labelledby="log-h"><div class="wrap prose">
+  <section class="band" aria-labelledby="log-h"><div class="wrap">
     <h2 id="log-h">Changelog</h2>
-    <ol class="log">{log.map((c: any) => <li><time datetime={c.date.toISOString().slice(0, 10)}>{c.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}</time><strong>{c.title}</strong><p>{c.text}</p></li>)}</ol>
+    <ol class="log">{log.map((c: any) => <li><time datetime={c.date.toISOString().slice(0, 10)}>{c.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}</time><div><strong>{c.title}</strong><p>{c.text}</p></div></li>)}</ol>
   </div></section>
 </Base>
 <style>
-  .two { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: var(--s7); margin-top: var(--s5); }
-  @media (max-width: 860px) { .two { grid-template-columns: 1fr; } }
-  .pg-nav { display: flex; flex-wrap: wrap; gap: var(--s2); margin-bottom: var(--s5); }
-  .pg-nav a { padding: var(--s1) var(--s3); background: var(--bg); border-radius: var(--pill); font: 500 var(--t-xs) var(--f-mono); color: var(--ink); text-decoration: none; }
-  .pgs { columns: 2 380px; column-gap: var(--s6); }
-  .pg { break-inside: avoid; padding: var(--s4); background: var(--bg); border-radius: var(--r2); margin-bottom: var(--s4); scroll-margin-top: 90px; }
-  .pg:target { box-shadow: 0 0 0 3px var(--act); }
-  .pg h3 { font-size: var(--t-md); }
-  .pg ul { list-style: none; padding: 0; margin: 0; font-size: var(--t-sm); }
-  .pg li { display: flex; gap: var(--s2); align-items: baseline; margin-bottom: var(--s2); }
-  .pg li .badge { font-size: 10px; flex: none; }
-  .log { list-style: none; padding: 0; }
-  .log li { display: grid; gap: 2px; padding: var(--s4) 0; border-top: 1px solid var(--rule); }
-  .log time { font-size: var(--t-sm); color: var(--ink-2); }
-  .log p { margin: 0; }
+  .two { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: var(--s6) var(--s8); align-items: start; }
+  .two h2 { font-size: var(--t-xl); font-stretch: var(--w-board); line-height: 0.95; }
+  .gaps { padding: var(--s5); background: var(--bg); border: var(--frame) solid var(--ink); border-radius: var(--r2); }
+  @media (max-width: 860px) { .two { grid-template-columns: minmax(0, 1fr); } .gaps { padding: var(--s4); } }
+  .pg-nav { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: var(--s6); }
+  .pg-nav a { display: grid; place-items: center; min-width: 56px; min-height: 44px; padding: 3px var(--s2) 0; background: var(--ink); color: var(--bg); border-radius: var(--r1); font: 800 1.2rem/1 var(--f-board); font-stretch: var(--w-board); text-decoration: none; }
+  .pg-nav a:hover { background: var(--here); color: var(--here-ink); }
+  .pgs { columns: 2 380px; column-gap: var(--s7); }
+  .pg { break-inside: avoid; padding: 12px 0 var(--s5); border-top: var(--frame) solid var(--ink); scroll-margin-top: 80px; }
+  .pg:target { background: var(--here); color: var(--here-ink); box-shadow: -12px 0 var(--here), 12px 0 var(--here); --act: var(--here-ink); --ink: var(--here-ink); --ink-2: var(--here-ink); }
+  .pg h3 { display: flex; align-items: baseline; justify-content: space-between; font-size: 1.9rem; font-stretch: var(--w-board); margin-bottom: var(--s2); }
+  .pg h3 .small { font: 500 var(--t-sm)/1 var(--f-sans); }
+  .pg ul { list-style: none; padding: 0; margin: 0; font-size: var(--t-sm); line-height: 1.35; }
+  .pg li { display: flex; gap: var(--s3); align-items: baseline; margin: 0; padding: 7px 0 5px; border-top: 1px solid var(--rule); }
+  .pg li .badge { flex: none; font-size: 0.875rem; }
+  .pg li a { text-decoration: none; }
+  .pg li a:hover { text-decoration: underline 2px; background: none; box-shadow: none; }
+  .log { list-style: none; padding: 0; margin: 0; border-top: var(--frame) solid var(--ink); }
+  .log li { display: grid; grid-template-columns: 11em minmax(0, 68ch); gap: 0 var(--s7); align-items: baseline; margin: 0; padding: 14px 0 12px; border-bottom: 1px solid var(--rule); }
+  .log time { font-weight: 700; }
+  .log strong { font: 800 1.5rem/1.1 var(--f-board); font-stretch: var(--w-board); }
+  .log p { margin: 2px 0 0; }
+  @media (max-width: 700px) { .log li { grid-template-columns: minmax(0, 1fr); } }
 </style>

@@ -83,7 +83,7 @@ function Row({ m, r, open, titles, pinned, onUnpin }: { m: Card; r: FitResult; o
         <span class="fr-n"><strong>{m.name}</strong><span class="small muted">needs {need.courses} courses, {need.units} units</span></span>
         <span class={`fr-s${!r.eligible || !r.feasible ? ' bad' : r.extraCourses <= 3 ? ' good' : ''}`}>{summary}</span>
         {r.eligible && r.feasible && (
-          <span class="fr-bar" aria-hidden="true"><i class="ov" style={{ width: pct(r.counted.length) }} /><i class="ex" style={{ width: pct(r.extraCourses) }} /></span>
+          <span class="fr-bar" style={{ '--n': need.courses } as any} aria-hidden="true"><i class="ov" style={{ width: pct(r.counted.length) }} /><i class="ex" style={{ width: pct(r.extraCourses) }} /></span>
         )}
       </summary>
       <div class="fr-body">

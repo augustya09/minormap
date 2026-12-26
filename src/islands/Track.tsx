@@ -87,28 +87,36 @@ export default function Track({ minors, titles }: { minors: Card[]; titles: Reco
 function Wrapped({ m, name, units, courses, gpaV, pct, titles }: { m: Card; name: string; units: number; courses: number; gpaV: number | null; pct: number; titles: string[] }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
-    const cv = ref.current!; const x = cv.getContext('2d')!;
-    const W = 1080, H = 1350, on = onColor(m.color);
-    const font = getComputedStyle(document.body).fontFamily;
-    x.fillStyle = m.color; x.fillRect(0, 0, W, H);
-    // track motif
-    x.strokeStyle = on; x.globalAlpha = 0.16; x.lineWidth = 34; x.lineCap = 'round'; x.lineJoin = 'round';
-    x.beginPath(); x.moveTo(-40, 980); x.lineTo(380, 980); x.lineTo(640, 720); x.lineTo(1120, 720); x.stroke();
-    x.beginPath(); x.moveTo(-40, 1100); x.lineTo(500, 1100); x.lineTo(760, 840); x.lineTo(1120, 840); x.stroke();
-    x.globalAlpha = 1;
-    x.fillStyle = on;
-    x.font = `800 44px ${font}`; x.fillText('MY MINOR', 80, 140);
-    x.fillStyle = on; x.beginPath(); (x as any).roundRect(80, 190, 150, 110, 24); x.fill();
-    x.fillStyle = m.color; x.font = `800 64px ${font}`; x.textAlign = 'center'; x.fillText(m.line, 155, 268); x.textAlign = 'left';
-    x.fillStyle = on; x.font = `800 96px ${font}`;
-    const words = m.name.split(' '); let line = '', y = 430;
-    for (const w of words) { const t = line ? `${line} ${w}` : w; if (x.measureText(t).width > 920) { x.fillText(line, 80, y); y += 104; line = w; } else line = t; }
-    x.fillText(line, 80, y);
-    const stats: [string, string][] = [[String(courses), 'courses done'], [String(units), 'units'], [gpaV === null ? '—' : gpaV.toFixed(1), 'minor GPA']];
-    stats.forEach(([n, l], i) => { const sx = 80 + i * 320; x.font = `800 120px ${font}`; x.fillText(n, sx, y + 230); x.font = `600 36px ${font}`; x.fillText(l, sx, y + 280); });
-    x.fillRect(80, 1180, 920 * (pct / 100), 16); x.globalAlpha = 0.3; x.fillRect(80, 1180, 920, 16); x.globalAlpha = 1;
-    x.font = `700 36px ${font}`; x.fillText(name ? `${name} · ${pct}% there` : `${pct}% there`, 80, 1250);
-    x.font = `600 28px ${font}`; x.globalAlpha = 0.8; x.fillText('MinorMap · unofficial student guide · BITS Pilani', 80, 1300); x.globalAlpha = 1;
+    const draw = () => {
+      const x = ref.current?.getContext('2d'); if (!x) return;
+      const W = 1080, H = 1350, L = 80, on = onColor(m.color);
+      const family = getComputedStyle(document.body).fontFamily;
+      const type = (weight: number, size: number, width = '') => { x.font = `${weight} ${width} ${size}px ${family}`; };
+      x.textAlign = 'left'; x.fillStyle = m.color; x.fillRect(0, 0, W, H);
+      x.fillStyle = on; type(700, 44); x.fillText('MY MINOR', L, 132);
+      x.beginPath(); (x as any).roundRect(L, 176, 150, 124, 24); x.fill();
+      x.fillStyle = m.color; type(800, 74, 'semi-condensed'); x.textAlign = 'center'; x.fillText(m.line, L + 75, 266); x.textAlign = 'left';
+      // the name, as large as its longest word allows
+      const words = m.name.split(' '); let size = 176;
+      type(800, size, 'condensed');
+      while (size > 90 && words.some((w) => x.measureText(w).width > W - 2 * L)) { size -= 6; type(800, size, 'condensed'); }
+      const lines: string[] = [];
+      for (const w of words) { const t = [lines.at(-1), w].filter(Boolean).join(' '); if (lines.length && x.measureText(t).width <= W - 2 * L) lines[lines.length - 1] = t; else lines.push(w); }
+      if (lines.length > 2) { const k = 2.35 / lines.length; size = Math.round(size * k); type(800, size, 'condensed'); }
+      x.fillStyle = on;
+      lines.forEach((t, i) => x.fillText(t, L - 4, 336 + size * 0.78 + i * size * 0.88));
+      const stats: [string, string][] = [[String(courses), 'courses done'], [String(units), 'units'], [gpaV === null ? '—' : gpaV.toFixed(1), 'minor GPA']];
+      stats.forEach(([n, l], i) => { const sx = L + i * 320; type(800, 150, 'condensed'); x.fillText(n, sx, 946); type(600, 38); x.fillText(l, sx, 996); });
+      // the line, filled as far as you've got, with the train where you are
+      const at = Math.max(L + 60, Math.min(W - 60, W * (pct / 100)));
+      x.globalAlpha = 0.28; x.fillRect(0, 1084, W, 44); x.globalAlpha = 1; x.fillRect(0, 1084, at, 44);
+      x.beginPath(); (x as any).roundRect(at - 62, 1066, 124, 80, 26); x.fillStyle = '#16140f'; x.fill();
+      x.beginPath(); (x as any).roundRect(at - 48, 1080, 96, 52, 14); x.fillStyle = '#ffd21f'; x.fill();
+      x.fillStyle = on;
+      type(700, 42); x.fillText(name ? `${name} · ${pct}% there` : `${pct}% there`, L, 1222);
+      type(500, 30); x.fillText('MinorMap · unofficial student guide · BITS Pilani', L, 1278);
+    };
+    draw(); document.fonts?.ready.then(draw);
   }, [m.id, name, units, courses, gpaV, pct, titles.join()]);
   return <canvas ref={ref} width={1080} height={1350} class="tr-canvas" role="img" aria-label={`Card: ${m.name} minor, ${courses} courses, ${units} units, ${pct}% complete`} />;
 }
