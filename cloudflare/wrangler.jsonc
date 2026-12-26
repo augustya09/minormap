@@ -3,13 +3,15 @@
   "name": "minormap-api",
   "main": "src/index.ts",
   "compatibility_date": "2026-12-01",
+  // The database is in Tokyo. Running next to it keeps the several questions behind one request quick.
+  "placement": { "region": "aws:ap-northeast-1" },
   "workers_dev": true,
   "preview_urls": false,
   // Settings added in the Cloudflare dashboard (the Google ones) stay when this is deployed.
   "keep_vars": true,
   "vars": { "SITE": "https://minormap.vercel.app" },
   "d1_databases": [
-    { "binding": "DB", "database_name": "minormap", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" }
+    { "binding": "DB", "database_name": "minormap", "database_id": "f1032ef5-bdba-4d05-a696-76d51e6ac89c", "migrations_dir": "migrations" }
   ],
   // 03:23 in the morning in India: clear out old rows.
   "triggers": { "crons": ["53 21 * * *"] },

@@ -13,7 +13,7 @@ if (target === 'node') adapter = (await import('@astrojs/node')).default({ mode:
 
 // The database's API, a Cloudflare Worker (see cloudflare/). Browsers never call it by this address: the site passes
 // /api/rpc/ and /api/auth/ on to it, so sign-in cookies belong to the site itself.
-const api = process.env.MM_API_URL || 'https://minormap-api.workers.dev';
+const api = process.env.MM_API_URL || 'https://minormap-api.minormap.workers.dev';
 const ai = target !== 'static' && process.env.ANTHROPIC_API_KEY ? 'on' : 'off';
 
 export default defineConfig({
