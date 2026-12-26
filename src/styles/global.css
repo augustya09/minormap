@@ -2,6 +2,8 @@
 
 *, *::before, *::after { box-sizing: border-box; min-width: 0; }
 html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: color-mix(in srgb, var(--here) 60%, transparent); scroll-padding-top: 88px; background: var(--ground); }
+@media (max-width: 860px) { html { scroll-padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)); } } /* the bottom menu never covers what the keyboard has reached */
+:where(.jump, .cm-sub) ~ * :where(a, button, input, select, textarea, summary, [tabindex]) { scroll-margin-top: 44px; } /* nor does a second menu under the header */
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 body {
   margin: 0; min-height: 100dvh; display: flex; flex-direction: column; background: var(--ground); color: var(--ink);

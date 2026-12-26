@@ -261,6 +261,15 @@ document.querySelectorAll<HTMLFormElement>('form[data-mylinks]').forEach((f) => 
   }
 }
 
+/* The menus that slide sideways on a phone: when the keyboard reaches a tab that's half out of sight, slide it in. Browsers leave it there. */
+document.addEventListener('focusin', (e) => {
+  const tab = e.target as HTMLElement, bar = tab.closest<HTMLElement>('.cm-sub-in, .jump-in');
+  if (!bar || !tab.matches(':focus-visible')) return; // a finger or mouse is already on it, and moving it would lose the press
+  const t = tab.getBoundingClientRect(), b = bar.getBoundingClientRect(), air = 28;
+  if (t.left < b.left) bar.scrollLeft += t.left - b.left - air;
+  else if (t.right > b.right) bar.scrollLeft += t.right - b.right + air;
+});
+
 /* The ride: the strip, row or link you press opens into its minor's coloured board, where the browser can animate between pages. */
 {
   const rides = '.metro-pick, .mcard, .nb-list a, .pn a, .lines a, .rideable';

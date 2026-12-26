@@ -474,7 +474,8 @@ tr.thin td { color: var(--ink-2); }
 .ai-files-h { font-size: var(--t-sm); color: var(--ink-2); flex: 1 1 260px; }
 
 .ai-log { display: grid; gap: var(--s5); }
-.ai-end { height: 1px; margin-top: calc(-1 * var(--s5)); scroll-margin-bottom: 116px; } /* clears the question box */
+.ai-end { height: 1px; margin-top: calc(-1 * var(--s5)); scroll-margin-bottom: 116px; }
+.ai-log :is(a, button) { scroll-margin-bottom: 116px; } /* both clear the question box */
 .ai-empty-h { margin: 0 0 var(--s4); max-width: 56ch; }
 .ai-starters { border-top: 1px solid var(--rule); }
 .ai-starter { display: flex; flex-direction: row-reverse; align-items: center; justify-content: space-between; gap: var(--s4); width: 100%; min-height: 56px; padding: 10px 0 7px; border: 0; border-bottom: 1px solid var(--rule); background: none; color: var(--ink); text-align: left; font-weight: 700; line-height: 1.25; cursor: pointer; }
@@ -518,7 +519,7 @@ a.cite:hover { background: var(--here); color: var(--here-ink); }
 .ai-send:hover:not([disabled]) { background: var(--here); color: var(--here-ink); }
 .ai-send[disabled] { background: var(--bg-2); color: var(--ink-2); cursor: default; }
 .ai-fine { margin: calc(-1 * var(--s2)) 0 0; font-size: var(--t-xs); color: var(--ink-2); }
-@media (max-width: 860px) { .ai-form { bottom: calc(76px + env(safe-area-inset-bottom)); } .ai-end { scroll-margin-bottom: 176px; } }
+@media (max-width: 860px) { .ai-form { bottom: calc(76px + env(safe-area-inset-bottom)); } .ai-end, .ai-log :is(a, button) { scroll-margin-bottom: 100px; } }
 @media (max-width: 560px) { .ai-bubble { max-width: 90%; } .ai-av { display: none; } }
 
 @keyframes ai-in { from { opacity: 0; } }

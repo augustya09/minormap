@@ -24,7 +24,7 @@ const titles = Object.fromEntries(courses.map((c) => [c.code, c.title]));
   .tr-grid p.small { max-width: 72ch; }
   .tr-list { list-style: none; padding: 0; margin: 0 0 var(--s3); border-top: var(--frame) solid var(--ink); }
   .tr-list li { display: flex; gap: var(--s3); align-items: center; justify-content: space-between; min-height: 60px; border-bottom: 1px solid var(--rule); margin: 0; }
-  .tr-list li.on { background: linear-gradient(var(--line) 0 0) 0 0 / 9px 100% no-repeat, var(--bg); padding: 0 var(--s2) 0 20px; }
+  .tr-list li.on { background: var(--bg); box-shadow: inset 9px 0 var(--line); padding: 0 var(--s2) 0 20px; }
   .tr-list .check { flex: 1; line-height: 1.35; }
   .tr-list select { width: auto; min-height: 44px; }
   .tr-grid details { border-bottom: 1px solid var(--rule); margin-bottom: var(--s4); }

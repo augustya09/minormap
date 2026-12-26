@@ -95,7 +95,7 @@ const minorsLite = minors.map((m) => ({ id: m.id, name: m.name, line: m.line, co
   <section class="band alt" id="reviews" aria-labelledby="rv-h">
     <div class="wrap">
       <div class="section-head"><h2 id="rv-h">What students say</h2><span class="src ours">Ratings from students, not the handbook</span></div>
-      <Reviews client:visible kind="course" target={c.code} name={c.code} />
+      <Reviews client:visible={{ rootMargin: '400px' }} kind="course" target={c.code} name={c.code} />
     </div>
   </section>
 
@@ -103,11 +103,11 @@ const minorsLite = minors.map((m) => ({ id: m.id, name: m.name, line: m.line, co
     <div class="wrap two">
       <div>
         <h2 id="cq-h" class="h3">Questions about {c.code}</h2>
-        <Related client:visible course={c.code} name={c.code} minors={minorsLite} />
+        <Related client:visible={{ rootMargin: '400px' }} course={c.code} name={c.code} minors={minorsLite} />
       </div>
       <div>
         <h2 class="h3">Notes, papers and links</h2>
-        <Links client:visible code={c.code} />
+        <Links client:visible={{ rootMargin: '400px' }} code={c.code} />
       </div>
     </div>
   </section>

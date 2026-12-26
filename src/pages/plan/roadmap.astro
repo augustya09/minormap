@@ -66,13 +66,13 @@ const pre = Object.fromEntries([...prereqs].map(([k, v]) => [k, v.requires]));
   .rm-lock { margin: 0; padding: 5px var(--s2); font-weight: 700; background: var(--bg); color: var(--warn); }
   .rm-drop { margin: auto 0 0; text-align: center; font-weight: 700; padding: var(--s3) var(--s2) 10px; background: var(--here); color: var(--here-ink); border-radius: var(--r1); }
   .rm-empty { margin: 0; padding: 0 var(--s1); }
-  .rm-card { all: unset; box-sizing: border-box; display: grid; gap: 1px; width: 100%; padding: 9px var(--s3) 7px 20px; border-radius: var(--r1); background: linear-gradient(var(--line) 0 0) 0 0 / 9px 100% no-repeat, var(--ground); color: var(--ink); cursor: grab; touch-action: none; user-select: none; }
+  .rm-card { all: unset; box-sizing: border-box; display: grid; gap: 1px; width: 100%; padding: 9px var(--s3) 7px 11px; border-left: 9px solid var(--line); border-radius: var(--r1); background: var(--ground); color: var(--ink); cursor: grab; touch-action: none; user-select: none; }
   .rm-card:hover { background-color: var(--here); color: var(--here-ink); }
   .rm-card:hover .rm-meta { color: inherit; }
   .rm-card:focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; box-shadow: inset 0 0 0 6px var(--here); }
   .rm-card.on { background-color: var(--here); color: var(--here-ink); }
   .rm-card.on :is(.rm-meta, .rm-eg) { color: inherit; }
-  .rm-card.bad { background: linear-gradient(var(--err) 0 0) 0 0 / 9px 100% no-repeat, var(--err-bg); }
+  .rm-card.bad { background: var(--err-bg); border-left-color: var(--err); }
   .rm-card.bad:hover, .rm-card.bad.on { color: var(--ink); }
   .rm-card.ghosted { opacity: 0.35; }
   .rm-code { font: 800 1.12rem/1.1 var(--f-board); font-stretch: var(--w-code); }

@@ -94,6 +94,7 @@ const steps = [
     .sfig svg { max-height: 36vh; }
     .ssteps { --ring: 50px; }
     .sstep { --at: 28px; gap: 0 var(--s4); min-height: 48vh; }
+    .sstep :global(:is(a, button)) { scroll-margin-top: calc(36vh + 8px); } /* clear of the drawing that stays at the top */
     .sstep:last-child { min-height: 0; }
     .s-n { border-width: 8px; font-size: 1.1rem; }
     .sstep h2 { margin-top: 9px; }
