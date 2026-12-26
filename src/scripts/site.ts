@@ -254,3 +254,20 @@ document.querySelectorAll<HTMLFormElement>('form[data-mylinks]').forEach((f) => 
     addEventListener('storage', (e) => { if (e.key === 'mm:me') paint(cached()); });
   }
 }
+
+/* The ride: the strip, row or link you press opens into its minor's coloured board, where the browser can animate between pages. */
+{
+  const rides = '.metro-pick, .mcard, .nb-list a, .lines a, .rideable';
+  let on: HTMLElement | null = null;
+  addEventListener('pageswap', (e) => {
+    const to = (e as any).activation?.entry?.url as string | undefined;
+    if (!(e as any).viewTransition || !to || document.querySelector('.mhero')) return;
+    const path = new URL(to).pathname;
+    if (!/\/minors\/[^/]+\//.test(path)) return;
+    const seen = (el: HTMLElement) => { const r = el.getBoundingClientRect(); return !!r.height && r.bottom > 0 && r.top < innerHeight; };
+    on = [...document.querySelectorAll<HTMLAnchorElement>(rides)].find((a) => !a.hidden && a.pathname === path && seen(a)) || null;
+    if (on) (on.style as any).viewTransitionName = 'line';
+  });
+  // Coming back from the browser's memory: the row lets go of the name again.
+  addEventListener('pageshow', () => { if (on) (on.style as any).viewTransitionName = ''; on = null; });
+}

@@ -1,14 +1,18 @@
 ---
 import Icon from './Icon.astro';
 ---
-<div class="card dl" data-deadline>
+<div class="dl" data-deadline>
   <div class="field"><label for="dl-date">Declaration deadline from the AUGSD notice</label><input type="date" id="dl-date" /></div>
   <p class="dl-out" aria-live="polite">No date set yet.</p>
   <div class="row"><button class="btn small ghost" type="button" data-dl-cal disabled><Icon name="calendar" />Copy calendar entry</button><button class="btn small ghost" type="button" data-dl-clear hidden>Clear</button></div>
   <p class="small muted">The calendar entry is copied as text. Paste it into a file ending in .ics and open it to add the reminder.</p>
 </div>
 <style>
-  .dl-out { font-weight: 800; font-size: var(--t-lg); margin: var(--s4) 0; }
+  /* A departure indicator: the answer lit up on top, its controls underneath. */
+  .dl { display: grid; gap: var(--s4); padding: 0 var(--s5) var(--s5); border: var(--frame) solid var(--ink); border-radius: var(--r2); background: var(--bg); overflow: hidden; }
+  .dl-out { order: -1; margin: 0 calc(-1 * var(--s5)); padding: 26px var(--s5) 14px; background: var(--here-ink); color: #ffd21f; font: 800 clamp(2.3rem, 1.5rem + 3vw, 3.9rem)/1 var(--f-board); font-stretch: 75%; }
+  .dl > .small { margin: 0; }
+  .dl > .row:has(+ .small) { margin: 0; }
 </style>
 <script>
   document.querySelectorAll<HTMLElement>('[data-deadline]').forEach((box) => {

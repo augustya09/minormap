@@ -4,4 +4,4 @@ const lum = (hex: string) => {
 };
 export const contrast = (a: string, b: string) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
 /** Text colour for a label sitting on a line colour. */
-export const onColor = (hex: string) => (contrast(hex, '#ffffff') >= 4.5 ? '#ffffff' : '#0e1116');
+export const onColor = (hex: string) => (contrast(hex, '#ffffff') >= 4.5 ? '#ffffff' : '#16140f');

@@ -1,10 +1,10 @@
 ---
-import { loadAll, slug } from '../../lib/data';
-import { LINES, STATIONS, SIZE, UNIT, geometry, rounded, type Dir } from '../../lib/metro';
+import { loadAll, slug, lpu } from '../../lib/data';
+import { LINES, STATIONS, ZONES, WIDE, TALL, UNIT, geometry, type Dir, type NameAt, type Zone } from '../../lib/metro';
 import { onColor } from '../../lib/color';
 
-interface Props { focus?: string; id?: string; compact?: boolean }
-const { focus, id = 'metro', compact = false } = Astro.props;
+interface Props { focus?: string; id?: string }
+const { focus, id = 'metro' } = Astro.props;
 const { minors, interchanges, roles, byCode } = await loadAll();
 
 // Build-time guard: the drawn interchanges must match the data exactly.
@@ -14,121 +14,235 @@ for (const c of interchanges) {
   for (const r of roles.get(c.code)!) if (!LINES[r.minor.id].route.includes(c.code)) throw new Error(`Line ${r.minor.id} must pass ${c.code}`);
 }
 for (const k of drawn) if (!interchanges.some((c) => c.code === k)) throw new Error(`${k} is drawn as an interchange but is not shared by two minors`);
-for (const m of minors) if (!LINES[m.id]) throw new Error(`No metro line for ${m.id}`);
+for (const m of minors) {
+  if (!LINES[m.id]) throw new Error(`No metro line for ${m.id}`);
+  if (LINES[m.id].name.join(' ') !== m.name) throw new Error(`The map calls ${m.id} something else`);
+  for (const s of geometry(m.id).own) if (!roles.get(s.code)?.some((r) => r.minor.id === m.id)) throw new Error(`${s.code} is not in ${m.id}`);
+}
 
-// A line that ends at a station (shared or its own) ends there; only open ends get a roundel.
-const lines = minors.map((m) => { const r = LINES[m.id].route; const last = r[r.length - 1]; return { m, g: geometry(m.id), on: onColor(m.color), endsAtStop: !Array.isArray(last) }; });
-const W = SIZE[0] * UNIT, H = SIZE[1] * UNIT;
-// Station labels sit outside the interchange capsule, whatever its size.
+const count = (n: number, s: string) => `${n} ${s}${n === 1 ? '' : 's'}`;
+const meets = (a: string) => minors.filter((o) => o.id === a || interchanges.some((c) => { const r = roles.get(c.code)!; return r.some((x) => x.minor.id === a) && r.some((x) => x.minor.id === o.id); })).map((o) => o.id);
+const near = focus ? meets(focus) : [];
+const lines = minors.map((m) => {
+  const L = LINES[m.id], last = L.route[L.route.length - 1], n = interchanges.filter((c) => roles.get(c.code)!.some((r) => r.minor.id === m.id)).length;
+  return {
+    m, L, g: geometry(m.id), on: onColor(m.color), open: Array.isArray(last),
+    say: `${m.requirement.courses} courses, ${m.requirement.units} units${n ? `, ${count(n, 'shared course')}` : ''}`,
+    state: focus && (focus === m.id ? 'me' : near.includes(m.id) ? 'near' : 'far'),
+  };
+});
+// Station names sit outside the interchange, whatever its size.
 const PAD = 11;
 const place = (d: Dir, [x0, y0]: number[], [x1, y1]: number[]): [number, number, string] => {
   const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
   return ({
-    n: [cx, y0 - PAD - 7, 'middle'], s: [cx, y1 + PAD + 15, 'middle'], e: [x1 + PAD + 6, cy + 4, 'start'], w: [x0 - PAD - 6, cy + 4, 'end'],
-    ne: [x1 + PAD - 2, y0 - PAD - 3, 'start'], nw: [x0 - PAD + 2, y0 - PAD - 3, 'end'], se: [x1 + PAD - 2, y1 + PAD + 12, 'start'], sw: [x0 - PAD + 2, y1 + PAD + 12, 'end'],
+    n: [cx, y0 - PAD - 8, 'middle'], s: [cx, y1 + PAD + 17, 'middle'], e: [x1 + PAD + 7, cy + 5, 'start'], on: [x0 - 9, y0 - PAD - 8, 'start'],
+    ne: [x1 + PAD, y0 - PAD - 3, 'start'], nw: [x0 - PAD, y0 - PAD - 3, 'end'], se: [x1 + PAD, y1 + PAD + 13, 'start'], sw: [x0 - PAD, y1 + PAD + 13, 'end'],
   } as Record<Dir, [number, number, string]>)[d];
 };
 const stations = Object.entries(STATIONS).map(([code, s]) => {
   const pts = lines.filter((l) => l.g.stations[code]).map((l) => l.g.stations[code]);
   const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
   const a = [Math.min(...xs), Math.min(...ys)], b = [Math.max(...xs), Math.max(...ys)];
-  const course = byCode.get(code)!;
-  const who = roles.get(code)!.map((r) => r.minor.name).join(', ');
-  return { code, a, b, t: place(s.label, a, b), title: `${code}: ${course.title}. Shared by ${who}.`, href: `/courses/${slug(code)}/` };
+  const course = byCode.get(code)!, on = roles.get(code)!.map((r) => r.minor);
+  const mine = !focus || on.some((m) => m.id === focus);
+  return { code, zone: s.zone, a, b, t: place(s.label, a, b), course, on, mine, title: `${code}: ${course.title}. Shared by ${on.map((m) => m.name).join(', ')}.`, href: `/courses/${slug(code)}/` };
 });
-const ann = (l: (typeof lines)[number]) => {
-  const [x, y] = l.g.start;
-  const t = l.g.label;
-  return t === 'l' ? { x: x - 22, y: y + 5, a: 'end' } : t === 'r' ? { x: x + 22, y: y + 5, a: 'start' } : { x, y: y - 22, a: 'middle' };
+// Names: x, side to align, and the first line's distance from the stop (em, so it follows the size of the letters).
+const NAME: Record<NameAt, { dx: number; dy: number; anchor: string; em: (n: number) => number }> = {
+  r: { dx: 24, dy: 0, anchor: 'start', em: (n) => 0.34 - (n - 1) / 2 }, l: { dx: -24, dy: 0, anchor: 'end', em: (n) => 0.34 - (n - 1) / 2 },
+  up: { dx: 0, dy: -20, anchor: 'middle', em: (n) => 1 - n }, 'up-l': { dx: -17, dy: -20, anchor: 'start', em: (n) => 1 - n }, 'up-r': { dx: 17, dy: -20, anchor: 'end', em: (n) => 1 - n },
+  'down-l': { dx: -17, dy: 19, anchor: 'start', em: () => 0.72 }, 'down-r': { dx: 17, dy: 19, anchor: 'end', em: () => 0.72 },
 };
+const W = Math.round(WIDE[0] * UNIT), H = Math.round(WIDE[1] * UNIT), TW = Math.round(TALL[0] * UNIT), TH = Math.round(TALL[1] * UNIT);
+const at = (z: Zone) => { const { wide, tall } = ZONES[z]; return `--wx:${wide[0] * UNIT}px;--wy:${wide[1] * UNIT}px;--tx:${tall[0] * UNIT}px;--ty:${tall[1] * UNIT}px`; };
 ---
-<figure class:list={['metro', { compact, focused: !!focus }]} id={id}>
+<figure class:list={['metro', { focused: !!focus }]} id={id} style={`--w:${W};--h:${H};--tw:${TW};--th:${TH}`}>
   <div class="metro-scroll scroll" role="region" tabindex="0" aria-label="Metro map of all minors">
-    <svg viewBox={`0 0 ${W} ${H}`} role="group" aria-labelledby={`${id}-t`} class="metro-svg">
+    <svg viewBox={`0 0 ${W} ${TH}`} preserveAspectRatio="xMinYMin slice" role="group" aria-labelledby={`${id}-t`} class="metro-svg">
       <title id={`${id}-t`}>Map of the 16 minors as metro lines. Stations where lines meet are courses shared by more than one minor.</title>
-      {lines.map((l, i) => (
-        <a href={`/minors/${l.m.id}/`} class:list={['ln', { dim: focus && focus !== l.m.id }]} style={`--c:${l.m.color};--i:${i}`} aria-label={`${l.m.name} line`}>
-          <path class="track" d={rounded(l.g.pts)} pathLength="1" />
-          <path class="hit" d={rounded(l.g.pts)} />
-          {l.g.own.map((s) => { const p = l.g.stations[s.code]; return <circle class="own" cx={p[0]} cy={p[1]} r="6" />; })}
-          {(l.endsAtStop ? [l.g.start] : [l.g.start, l.g.end]).map((p, j) => (
-            <g class="tm" transform={`translate(${p[0]} ${p[1]})`}>
-              <rect x="-15" y="-12" width="30" height="24" rx="6" />
-              <text y="4.5" text-anchor="middle" fill={l.on}>{l.m.line}</text>
-            </g>
+      {(Object.keys(ZONES) as Zone[]).map((z) => (
+        <g class="zone" style={at(z)}>
+          {lines.filter((l) => l.L.zone === z).map((l, i) => (
+            <a href={`/minors/${l.m.id}/`} class:list={['ln', l.state]} style={`--c:${l.m.color};--on:${l.on};--i:${i}`} aria-label={`${l.m.name} line`} data-line={l.m.line} data-name={l.m.name} data-say={l.say}>
+              <path class="case" d={l.g.d} />
+              <path class="track" d={l.g.d} pathLength="1" />
+              <path class="hit" d={l.g.d} />
+              {l.g.own.map((s) => { const p = l.g.stations[s.code]; return <Fragment><circle class="own" cx={p[0]} cy={p[1]} r="7" /><text class="code" x={p[0]} y={p[1] + 29} text-anchor="middle">{s.code}</text></Fragment>; })}
+              {(l.open ? [l.g.start, l.g.end] : [l.g.start]).map((p) => (
+                <g transform={`translate(${p[0]} ${p[1]})`}><g class="tm">
+                  <rect x="-17" y="-13" width="34" height="26" rx="4" />
+                  <text y="5.5" text-anchor="middle">{l.m.line}</text>
+                </g></g>
+              ))}
+              {(() => { const n = NAME[l.L.at], x = l.g.start[0] + n.dx, y = l.g.start[1] + n.dy; return (
+                <text class={`name at-${l.L.at}`} x={x} y={y} text-anchor={n.anchor}>{l.L.name.map((t, k) => <tspan x={x} dy={`${k ? 1 : n.em(l.L.name.length)}em`}>{t}{k < l.L.name.length - 1 && ' '}</tspan>)}</text>
+              ); })()}
+            </a>
           ))}
-          {!compact && (() => { const t = ann(l); return <text class="name" x={t.x} y={t.y} text-anchor={t.a}>{l.m.name}</text>; })()}
-        </a>
-      ))}
-      {stations.map((s) => (
-        <a href={s.href} class="ix" data-code={s.code} aria-label={s.title}>
-          <title>{s.title}</title>
-          <line x1={s.a[0]} y1={s.a[1]} x2={s.b[0]} y2={s.b[1]} class="ix-o" />
-          <line x1={s.a[0]} y1={s.a[1]} x2={s.b[0]} y2={s.b[1]} class="ix-i" />
-          {!compact && <text class="code" x={s.t[0]} y={s.t[1]} text-anchor={s.t[2]}>{s.code}</text>}
-        </a>
+          {stations.filter((s) => s.zone === z).map((s) => (
+            <a href={s.href} class:list={['ix', { off: !s.mine }]} data-code={s.code} aria-label={s.title} data-name={s.course.title} data-say={`${lpu(s.course)}, shared by ${s.on.map((m) => m.name).join(', ').replace(/, ([^,]*)$/, ' and $1')}`} data-on={s.on.map((m) => m.line).join(' ')}>
+              <line x1={s.a[0]} y1={s.a[1]} x2={s.b[0]} y2={s.b[1]} class="ix-h" />
+              <line x1={s.a[0]} y1={s.a[1]} x2={s.b[0]} y2={s.b[1]} class="ix-o" />
+              <line x1={s.a[0]} y1={s.a[1]} x2={s.b[0]} y2={s.b[1]} class="ix-i" />
+              <text class="code" x={s.t[0]} y={s.t[1]} text-anchor={s.t[2]}>{s.code}</text>
+            </a>
+          ))}
+        </g>
       ))}
     </svg>
   </div>
-  {!compact && (
-    <figcaption class="metro-hint small muted">
-      <button class="btn small ghost" type="button" data-metro-zoom aria-pressed="false">Zoom in to read the stations</button>
-      <span>Tap a line to open its minor, or <a href="/minors/#list">see them as a list</a>.</span>
-    </figcaption>
-  )}
+  <div class="metro-bar noprint">
+    <button class="btn small ghost" type="button" data-metro-zoom aria-pressed="false">Zoom in to read the stations</button>
+    <p class="metro-hint">Tap a line <span class="twice">to see it, and again </span>to open its minor, or <a href="/minors/#list">see them as a list</a>.</p>
+    <a class="metro-pick" href="/minors/" hidden><span class="mp-k"></span><span class="mp-t"></span><span class="mp-s"></span><svg class="mp-go" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M4 12h15m-7-7 7 7-7 7" /></svg></a>
+  </div>
   <slot />
 </figure>
 
 <style>
-  .metro { margin: 0; }
-  .metro-scroll { border-radius: var(--r2); }
-  .metro-svg { display: block; width: 100%; min-width: 860px; height: auto; font-family: var(--f-sans); }
-  .compact .metro-svg { min-width: 0; }
-  .metro-hint { display: none; margin-top: var(--s3); }
-  /* Small screens: the whole map first, with bigger line badges and no station names. Zooming in brings the names back and scrolls. */
-  @media (max-width: 860px) {
-    .metro-hint { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); align-items: center; }
-    .metro:not(.zoomed) .metro-scroll { overflow: hidden; }
-    /* The drawing leaves room on the left for names that aren't shown here, so use that space. */
-    .metro:not(.zoomed) .metro-svg { min-width: 0; width: 126%; max-width: none; margin-left: -20%; }
-    .metro:not(.zoomed) :is(.name, .code) { display: none; }
-    .metro:not(.zoomed) .track { stroke-width: 15; }
-    .metro:not(.zoomed) .hit { stroke-width: 44; }
-    .zoomed .metro-svg { min-width: 1060px; }
-  }
-  @media (max-width: 860px) { .metro:not(.zoomed) :is(.tm rect, .tm text) { transform: scale(1.5); } }
-  @media (max-width: 560px) { .metro:not(.zoomed) :is(.tm rect, .tm text) { transform: scale(1.9); } }
-  .track { fill: none; stroke: var(--c); stroke-width: var(--line-w); stroke-linecap: round; stroke-linejoin: round; }
-  .hit { fill: none; stroke: transparent; stroke-width: 26; stroke-linecap: round; }
-  .own { fill: var(--bg); stroke: var(--c); stroke-width: 4; }
+  .metro { margin: 0; position: relative; }
+  .metro-svg { display: block; width: 100%; aspect-ratio: var(--w) / var(--h); overflow: hidden; font-family: var(--f-board); }
+  .zone { transform: translate(var(--wx), var(--wy)); }
+
+  .case, .track, .hit { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .case { stroke: var(--bg); stroke-width: 16; }
+  .track { stroke: var(--line); stroke-width: 10; }
+  .hit { stroke: transparent; stroke-width: 30; }
+  .own { fill: var(--bg); stroke: var(--line); stroke-width: 5; }
   .tm rect { fill: var(--c); stroke: var(--bg); stroke-width: 3; }
-  .tm text { font: 800 12px var(--f-sans); letter-spacing: 0.04em; }
-  .name { font: 800 15px var(--f-sans); fill: var(--ink); paint-order: stroke; stroke: var(--bg); stroke-width: 5px; stroke-linejoin: round; }
-  .code { font: 500 11.5px var(--f-mono); fill: var(--ink-2); paint-order: stroke; stroke: var(--bg); stroke-width: 4px; stroke-linejoin: round; }
-  .ix-o { stroke: var(--ink); stroke-width: 22; stroke-linecap: round; }
+  .tm text { font: 800 15px var(--f-sans); fill: var(--on); }
+  .name { font: 800 20px/1 var(--f-board); font-stretch: var(--w-board); fill: var(--ink); }
+  .code { font: 650 14px var(--f-sans); font-stretch: 82%; fill: var(--ink); }
+  .ix-h { stroke: transparent; stroke-width: 42; stroke-linecap: round; }
+  .ix-o { stroke: var(--ink); stroke-width: 24; stroke-linecap: round; }
   .ix-i { stroke: var(--bg); stroke-width: 13; stroke-linecap: round; }
-  .ix:hover .ix-o, .ix:focus-visible .ix-o { stroke: var(--act); }
-  .ix:focus-visible { outline: none; }
-  :global(.mine) .ix-i { stroke: var(--act); }
-  .ln { transition: opacity var(--d-normal) var(--e-standard); }
-  .ln:focus-visible { outline: none; }
-  .ln:focus-visible .track { stroke-width: 16; }
-  .ln.dim { opacity: 0.16; }
-  @media (hover: hover) {
-    .metro-svg:has(.ln:hover) .ln:not(:hover), .metro-svg:has(.ln:focus-visible) .ln:not(:focus-visible) { opacity: 0.16; }
+  :is(.name, .code) { paint-order: stroke; stroke: var(--bg); stroke-width: 5px; stroke-linejoin: round; }
+
+  /* whatever you're on fills with yellow; everything it doesn't touch steps back */
+  .ln, .ix { transition: opacity var(--d-normal) var(--e-standard); cursor: pointer; }
+  .ln:focus-visible, .ix:focus-visible { outline: none; box-shadow: none; }
+  :is(.ix:hover, .ix:focus-visible, .ix.on) .ix-i, .ix.mine .ix-i { stroke: var(--here); }
+  .ln:focus-visible .case { stroke: var(--ink); stroke-width: 18; }
+  .ix:focus-visible .ix-o { stroke-width: 34; }
+  .picked :is(.ln, .ix):not(.on) { opacity: 0.14; }
+
+  /* One minor's page: its line, the lines it meets, and the rest as plain track. */
+  .far { --line: var(--bg-3); }
+  .far :is(.name, .tm, .code), .off .code { display: none; }
+  .off .ix-o { stroke: var(--bg-3); stroke-width: 18; }
+  .off .ix-i { stroke-width: 10; }
+  .near .name { font-weight: 600; }
+
+  .metro-bar { display: grid; align-items: center; min-height: 72px; border-top: var(--frame) solid var(--ink); background: var(--bg); }
+  .metro-bar:has(.metro-pick:not([hidden])) { position: sticky; bottom: 0; z-index: 5; }
+  .metro-bar > * { grid-area: 1 / 1; }
+  .metro-bar > .btn { display: none; }
+  .metro-hint { margin: 0; padding: 0 var(--s5); font-weight: 600; }
+  .metro-hint a { display: inline-block; padding-block: 8px; }
+  @media (hover: hover) { .twice { display: none; } }
+  .metro-pick { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; align-items: center; gap: 0 var(--s4); align-self: stretch; padding: var(--s2) var(--s5); background: var(--c, var(--here)); color: var(--on, var(--here-ink)); text-decoration: none; }
+  .mp-k { font: 800 1.5rem/1 var(--f-board); font-stretch: var(--w-code); padding: 9px 9px 5px; background: var(--on, var(--here-ink)); color: var(--c, var(--here)); border-radius: var(--r1); white-space: nowrap; }
+  .mp-t { font: 800 1.65rem/1 var(--f-board); font-stretch: var(--w-board); padding-top: 4px; }
+  .mp-s { font-weight: 600; line-height: 1.2; padding-top: 4px; }
+  .metro-pick:focus-visible { outline-offset: -8px; outline-color: currentColor; box-shadow: none; }
+
+  /* The train that rides the line you pick */
+  :global(.metro .train) { fill: #ffd21f; stroke: #16140f; stroke-width: 3; pointer-events: none; animation: ride 1.5s var(--e-standard) both; }
+  @keyframes ride { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+
+  /* Mid-size windows: the drawing shrinks, so its letters grow to stay readable. */
+  @media (min-width: 901px) and (max-width: 1180px) {
+    .name { font-size: 24px; } .code { font-size: 18px; font-stretch: 75%; } .tm { transform: scale(1.15); }
+    .at-r { transform: translateX(3px); } .at-l { transform: translateX(-3px); }
   }
+  /* Small screens: the big network on top, the others under it, names at reading size. Zooming in adds the course codes. */
+  @media (max-width: 900px) {
+    .zone { transform: translate(var(--tx), var(--ty)); }
+    .metro-scroll { overflow: hidden; }
+    .metro-svg { aspect-ratio: var(--tw) / var(--th); max-width: 660px; margin-inline: auto; }
+    .metro:not(.zoomed) .code { display: none; }
+    .metro:not(.zoomed) .name { font-size: 27px; font-stretch: 75%; }
+    .metro:not(.zoomed) .tm { transform: scale(1.75); }
+    .metro:not(.zoomed) .at-r { transform: translateX(16px); } .metro:not(.zoomed) .at-l { transform: translateX(-16px); }
+    .metro:not(.zoomed) .at-up { transform: translateY(-10px); }
+    .metro:not(.zoomed) .at-up-l { transform: translate(-12px, -10px); } .metro:not(.zoomed) .at-up-r { transform: translate(12px, -10px); }
+    .metro:not(.zoomed) .at-down-l { transform: translate(-12px, 10px); } .metro:not(.zoomed) .at-down-r { transform: translate(12px, 10px); }
+    .metro:not(.zoomed) .track { stroke-width: 11; }
+    .metro:not(.zoomed) .hit { stroke-width: 52; }
+    .metro:not(.zoomed) .ix-h { stroke-width: 60; }
+    .zoomed .metro-scroll { overflow: auto; max-height: 70vh; }
+    .zoomed .metro-svg { width: 860px; max-width: none; }
+    .metro-bar { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); padding: var(--s3) var(--s4) var(--s2); }
+    .metro-bar:has(.metro-pick:not([hidden])) { bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
+    .metro-bar > .btn { display: inline-flex; }
+    .metro-hint { padding: 0; font-size: var(--t-sm); }
+    .metro-pick { flex: 1 0 100%; margin: calc(-1 * var(--s3)) calc(-1 * var(--s4)); grid-template-columns: auto minmax(0, 1fr) auto; padding: var(--s3) var(--s4); min-height: 76px; }
+    .mp-k { grid-row: 1 / 3; } .mp-t { grid-column: 2; align-self: end; font-size: 1.35rem; } .mp-s { grid-column: 2; align-self: start; font-size: var(--t-sm); padding-top: 2px; } .mp-go { grid-row: 1 / 3; grid-column: 3; }
+    .metro-pick:not([hidden]) ~ *, .metro-bar:has(.metro-pick:not([hidden])) > :not(.metro-pick) { display: none; }
+  }
+  @media (max-width: 340px) { .metro:not(.zoomed) .name { font-size: 29px; } }
   @media (prefers-reduced-motion: no-preference) {
-    .track { stroke-dasharray: 1; stroke-dashoffset: 0; animation: draw 520ms var(--e-out) calc(var(--i) * 18ms) backwards; }
+    .track { stroke-dasharray: 1; stroke-dashoffset: 0; animation: draw 600ms var(--e-out) calc(var(--i) * 25ms) backwards; }
   }
   @keyframes draw { from { stroke-dashoffset: 1; } }
+  @media print { .metro-svg { max-width: 100%; } }
 </style>
 <script>
-  document.querySelectorAll<HTMLButtonElement>('[data-metro-zoom]').forEach((b) => b.addEventListener('click', () => {
-    const fig = b.closest('.metro')!;
-    const on = fig.classList.toggle('zoomed');
-    b.setAttribute('aria-pressed', String(on));
-    b.textContent = on ? 'Fit the whole map' : 'Zoom in to read the stations';
-  }));
+  document.querySelectorAll<HTMLElement>('.metro').forEach((fig) => {
+    const svg = fig.querySelector<SVGSVGElement>('.metro-svg')!, hint = fig.querySelector<HTMLElement>('.metro-hint')!;
+    const pick = fig.querySelector<HTMLAnchorElement>('.metro-pick')!, [k, t, s] = [...pick.children] as HTMLElement[];
+    const all = [...svg.querySelectorAll<SVGAElement>('.ln, .ix')];
+    const calm = matchMedia('(prefers-reduced-motion: reduce)');
+    let now: SVGAElement | null = null, armed: SVGAElement | null = null, touch = false, wait = 0;
+
+    // Lights up one line with its stations, or one station with its lines, and names it in the bar underneath.
+    const show = (a: SVGAElement | null) => {
+      clearTimeout(wait);
+      if (a === now) return;
+      now = a;
+      svg.querySelector('.train')?.remove();
+      svg.classList.toggle('picked', !!a);
+      pick.hidden = !a; hint.hidden = !!a;
+      if (!a) return;
+      const line = a.dataset.line, mine = line ? [line] : a.dataset.on!.split(' ');
+      all.forEach((x) => x.classList.toggle('on', x === a || (x.dataset.line ? !line && mine.includes(x.dataset.line) : !!line && x.dataset.on!.split(' ').includes(line))));
+      pick.href = a.getAttribute('href')!;
+      pick.style.cssText = line ? `--c:${a.style.getPropertyValue('--c')};--on:${a.style.getPropertyValue('--on')}` : '';
+      k.textContent = line ?? a.dataset.code!; t.textContent = a.dataset.name!; s.textContent = a.dataset.say!;
+      if (line && !calm.matches && CSS.supports('offset-path', 'path("M0 0L1 1")')) {
+        const r = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+        r.setAttribute('class', 'train');
+        for (const [n, v] of Object.entries({ x: -15, y: -9, width: 30, height: 18, rx: 5 })) r.setAttribute(n, String(v));
+        r.style.offsetPath = `path("${a.querySelector('.track')!.getAttribute('d')}")`;
+        a.parentElement!.append(r);
+      }
+    };
+    const link = (e: Event) => (e.target as Element).closest<SVGAElement>('.ln, .ix');
+    svg.addEventListener('pointerover', (e) => { if (e.pointerType !== 'touch') { const a = link(e); if (a) show(a); else wait = window.setTimeout(show, 350, null); } });
+    fig.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'touch') show(null); });
+    pick.addEventListener('pointerenter', () => clearTimeout(wait));
+    // On the figure, because an SVG that listens for focus becomes an extra, empty stop for the Tab key.
+    fig.addEventListener('focusin', (e) => { const a = link(e); if (a?.matches(':focus-visible')) show(a); });
+    fig.addEventListener('focusout', (e) => { if (link(e) && e.relatedTarget !== pick) show(null); });
+    fig.addEventListener('keydown', (e) => { if (e.key === 'Escape') { armed = null; show(null); } });
+    // With a finger, lines are close together: the first tap shows which one you hit, the second opens it.
+    svg.addEventListener('pointerdown', (e) => { touch = e.pointerType === 'touch'; });
+    svg.addEventListener('click', (e) => {
+      const a = link(e);
+      if (!touch) return;
+      if (a && a !== armed) { e.preventDefault(); show(a); }
+      armed = a;
+      if (!a) show(null);
+    });
+
+    const zoom = fig.querySelector<HTMLButtonElement>('[data-metro-zoom]')!;
+    zoom.addEventListener('click', () => {
+      const on = fig.classList.toggle('zoomed');
+      zoom.setAttribute('aria-pressed', String(on));
+      zoom.textContent = on ? 'Fit the whole map' : 'Zoom in to read the stations';
+    });
+  });
   // "Your courses" mode: light up stations you marked as compulsory for your degree in the fit checker.
   try {
     const mine: string[] = JSON.parse(localStorage.getItem('mm:overlap') || '[]');

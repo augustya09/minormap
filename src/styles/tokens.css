@@ -1,54 +1,96 @@
-/* Design tokens: Metro direction. White ground, a single typeface, line colours carry identity. */
+/* MinorMap is drawn as a station. Three colours, one job each:
+   yellow says where you are, black is what you can press, and a line's colour says which minor. */
+
+/* Anek Latin, by Ek Type (Mumbai). Its width axis lets a long name be squeezed to fit its board, the way sign painters do. */
+@font-face {
+  font-family: 'Anek Latin'; src: url('../fonts/anek-latin.woff2') format('woff2');
+  font-weight: 400 800; font-stretch: 75% 125%; font-display: swap;
+  unicode-range: U+20-7E, U+A0, U+B0, U+B7, U+D7, U+E9, U+2013-2014, U+2018-2019, U+201C-201D, U+2022, U+2026, U+2039-203A, U+2212;
+}
+/* Accented letters. Only fetched when a page has one. */
+@font-face {
+  font-family: 'Anek Latin'; src: url('../fonts/anek-latin-accents.woff2') format('woff2');
+  font-weight: 400 800; font-stretch: 75% 125%; font-display: swap;
+  unicode-range: U+A1-AF, U+B1-B6, U+B8-D6, U+D8-E8, U+EA-FF, U+152-153, U+201A, U+201E, U+2032-2033, U+20AC, U+2122;
+}
+/* System fonts sized to match, so nothing jumps when the real one arrives. */
+@font-face { font-family: 'Text stand-in'; src: local('Arial'), local('Liberation Sans'); size-adjust: 93.2%; ascent-override: 96.6%; descent-override: 21.5%; line-gap-override: 0%; }
+@font-face { font-family: 'Text stand-in 2'; src: local('Roboto'); size-adjust: 103%; ascent-override: 87.4%; descent-override: 19.4%; line-gap-override: 0%; }
+@font-face { font-family: 'Board stand-in'; src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'); size-adjust: 72.5%; ascent-override: 124%; descent-override: 27.6%; line-gap-override: 0%; }
+@font-face { font-family: 'Board stand-in 2'; src: local('Roboto Bold'), local('Roboto'); size-adjust: 80%; ascent-override: 112%; descent-override: 25%; line-gap-override: 0%; }
+
 :root {
   color-scheme: light dark;
-  --bg: light-dark(#ffffff, #0e1116);
-  --bg-2: light-dark(#f4f5f7, #151a21);
-  --bg-3: light-dark(#e9ebef, #1d232c);
-  --ink: light-dark(#0e1116, #f2f4f7);
-  --ink-2: light-dark(#454c57, #aab3bf);
-  --rule: light-dark(#d9dde3, #2a313b);
-  --act: light-dark(#0a4fe0, #7ea6ff);        /* links, focus, primary actions */
-  --act-ink: light-dark(#ffffff, #0e1116);
-  --warn: light-dark(#8a5a00, #ffc861);
-  --warn-bg: light-dark(#fff4d6, #2b2210);
-  --err: light-dark(#b3160f, #ff8a80);
-  --err-bg: light-dark(#ffe8e6, #2c1514);
-  --ok: light-dark(#006b3f, #6ee0a6);
-  --ok-bg: light-dark(#e3f6ec, #0f2a1d);
 
-  --f-sans: 'Figtree Variable', 'Figtree', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --f-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  /* ground and surfaces */
+  --ground: light-dark(#ecebe5, #100f0b);     /* platform concrete, tunnel */
+  --bg: light-dark(#ffffff, #1d1b16);         /* enamel plate */
+  --bg-2: light-dark(#dfddd5, #2b2821);       /* wells */
+  --bg-3: light-dark(#cfccc2, #3d3a30);       /* the empty part of a meter */
+  --ink: light-dark(#16140f, #f7f3e8);        /* board black */
+  --ink-2: light-dark(#55514a, #bdb6a5);
+  --rule: light-dark(#c6c2b7, #413d32);
+
+  /* yellow: where you are */
+  --here: #ffd21f;                            /* station name-board yellow */
+  --here-ink: #16140f;
+  --board: light-dark(#ffd21f, #1d1b16);      /* page title boards; lit from behind at night */
+  --board-ink: light-dark(#16140f, #ffd21f);
+  --board-2: light-dark(#3c3719, #d9d2bf);    /* smaller words on a board */
+
+  /* black: the overhead sign, and anything you press */
+  --sign: light-dark(#16140f, #080705);
+  --sign-2: light-dark(#38352c, #38352c);
+  --sign-ink: #fffdf4;
+  --act: var(--ink);
+  --act-ink: var(--bg);
+
+  /* status, always with a word beside it */
+  --warn: light-dark(#8f4700, #ffb35c);
+  --warn-bg: light-dark(#ffe7cd, #38260f);
+  --err: light-dark(#b3160f, #ff9185);
+  --err-bg: light-dark(#fde2de, #3a1613);
+  --ok: light-dark(#00693e, #6fdfa5);
+  --ok-bg: light-dark(#d8f1e2, #10301f);
+
+  --f-sans: 'Anek Latin', 'Text stand-in', 'Text stand-in 2', system-ui, sans-serif;
+  --f-board: 'Anek Latin', 'Board stand-in', 'Board stand-in 2', system-ui, sans-serif;
+  --w-board: 80%;          /* width of the letters on boards and headings */
+  --w-code: 88%;           /* and of course codes */
 
   /* type scale (fluid) */
-  --t-xs: 0.8125rem;   /* 13px floor */
-  --t-sm: 0.9375rem;
-  --t-md: 1.0625rem;   /* body 17px */
-  --t-lg: clamp(1.2rem, 1.05rem + 0.6vw, 1.45rem);
-  --t-xl: clamp(1.6rem, 1.2rem + 1.6vw, 2.4rem);
-  --t-2xl: clamp(2.1rem, 1.4rem + 3vw, 3.25rem);
-  --t-hero: clamp(2.6rem, 1.4rem + 5.6vw, 5.6rem);
+  --t-xs: 0.875rem;    /* 14px floor */
+  --t-sm: 1rem;
+  --t-md: 1.125rem;    /* body 18px */
+  --t-lg: clamp(1.3rem, 1.2rem + 0.4vw, 1.55rem);
+  --t-xl: clamp(2rem, 1.6rem + 1.7vw, 3.1rem);
+  --t-2xl: clamp(2.7rem, 1.9rem + 3.4vw, 5rem);
+  --t-hero: clamp(3.6rem, 1.6rem + 8.2vw, 8.6rem);
 
   /* spacing (4px base) */
-  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 64px; --s9: 96px;
-  --gutter: max(5vw, 16px);
-  --measure: 68ch;
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 72px; --s9: 112px;
+  --gutter: max(5vw, 20px);
+  --measure: 64ch;
   --wide: 1240px;
 
-  --r1: 6px; --r2: 12px; --r3: 20px; --pill: 999px;
+  /* plates have small corners; only lines, trains and interchanges are round */
+  --r1: 4px; --r2: 6px; --r3: 8px;
+  --frame: 3px;            /* the painted edge of a board */
   --line-w: 10px;          /* metro line weight */
-  --shadow: 0 1px 2px light-dark(#0e111614, #00000066), 0 8px 24px light-dark(#0e11160f, #00000055);
+  --float: 0 12px 32px light-dark(#16140f40, #000000a0);   /* only for things that float over the page */
 
-  /* motion tokens (motion-system) */
-  --d-instant: 50ms; --d-fast: 120ms; --d-normal: 200ms; --d-moderate: 300ms; --d-slow: 450ms;
+  /* motion */
+  --d-fast: 120ms; --d-normal: 200ms; --d-moderate: 300ms; --d-slow: 450ms;
   --e-standard: cubic-bezier(0.2, 0, 0, 1);
   --e-out: cubic-bezier(0, 0, 0.2, 1);
-  --e-in: cubic-bezier(0.3, 0, 1, 0.3);
-  --e-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 :root[data-theme='light'] { color-scheme: light; }
 :root[data-theme='dark'] { color-scheme: dark; }
 @media (prefers-reduced-motion: reduce) {
-  :root { --d-instant: 0ms; --d-fast: 0ms; --d-normal: 0ms; --d-moderate: 0ms; --d-slow: 0ms; }
+  :root { --d-fast: 0ms; --d-normal: 0ms; --d-moderate: 0ms; --d-slow: 0ms; }
 }
-/* Konami easter egg: Compre Mode */
-:root.compre { --bg: light-dark(#fff1f0, #1a0605); --act: light-dark(#b3160f, #ff8a80); --bg-2: light-dark(#ffe1de, #260b09); }
+/* Konami easter egg: Compre Mode. The boards turn signal red. */
+:root.compre { --ground: light-dark(#fbe4e0, #1a0605); --bg-2: light-dark(#f3cbc5, #360f0b); --here: light-dark(#ff6a5c, #ff8a80); --board: light-dark(#ff6a5c, #260b09); --board-ink: light-dark(#16140f, #ff8a80); }
+/* A line's colour drawn on a plate: lifted a little at night, so the dark blues and browns still show.
+   Worked out on the element that sets --c. */
+[style*='--c:'] { --line: light-dark(var(--c), color-mix(in srgb, var(--c) 78%, #fff)); }

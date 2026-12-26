@@ -16,9 +16,9 @@ const shared = (roles.get(code) ?? []).filter((r) => r.minor.id !== except);
 <style>
   .cl { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s3); }
   .cl-a { color: var(--ink); text-decoration: none; font-weight: 600; }
-  .cl-a:hover .cl-t { text-decoration: underline; }
-  .cl-code { font-size: var(--t-xs); color: var(--ink-2); font-weight: 500; }
-  .cl-u { font: 500 var(--t-xs) var(--f-mono); color: var(--ink-2); }
-  .cl-sh { display: inline-flex; gap: 4px; font-size: 13px; }
-  .cl-sh a { text-decoration: none; }
+  .cl-a:hover .cl-t { text-decoration: underline 2px; }
+  .cl-u { font-weight: 500; color: var(--ink-2); }
+  .cl-sh { display: inline-flex; gap: 8px; font-size: 1.05rem; }
+  .cl-sh a { display: inline-grid; text-decoration: none; }
+  .cl-sh a:hover :global(.badge) { outline: 3px solid var(--ink); }
 </style>
