@@ -158,7 +158,7 @@ const order = ['explore', 'decide', 'plan'];
   .hero-say { display: grid; gap: var(--s4); align-content: start; }
   .front .lede { color: var(--ink); font-weight: 500; margin: 0; max-width: 62ch; }
   .stats { margin: 6px 0 0; border-top: var(--frame) solid; }
-  .stats div { display: flex; flex-direction: row-reverse; justify-content: flex-end; align-items: baseline; gap: var(--s3); border-bottom: 1px solid color-mix(in srgb, currentColor 45%, transparent); padding: 6px 0 2px; line-height: 1.25; }
+  .stats div { display: flex; flex-direction: row-reverse; justify-content: flex-end; align-items: baseline; gap: var(--s3); border-bottom: 1px solid color-mix(in srgb, currentColor 45%, transparent); padding: 4px 0; line-height: 1.25; }
   .stats dt { font-weight: 500; }
   .stats dd { flex: none; margin: 0; min-width: 4.4rem; font-weight: 800; white-space: nowrap; }
   .stats small { font-size: 1em; }
@@ -172,7 +172,7 @@ const order = ['explore', 'decide', 'plan'];
 
   .where { background: var(--sign); color: var(--sign-ink); padding: var(--s4) var(--gutter); }
   .persona { display: flex; flex-wrap: wrap; gap: var(--s3) var(--s6); align-items: center; justify-content: space-between; }
-  .persona-q { margin: 0; font: 800 clamp(1.7rem, 1.4rem + 1.2vw, 2.4rem)/1 var(--f-board); font-stretch: var(--w-board); padding-top: 0.12em; }
+  .persona-q { margin: 0; font: 800 clamp(1.7rem, 1.4rem + 1.2vw, 2.4rem)/1 var(--f-board); font-stretch: var(--w-board); }
   .persona .chip { background: transparent; color: inherit; border-color: currentColor; }
   .persona .chip:is([aria-pressed='true'], :hover) { background: var(--here); color: var(--here-ink); border-color: var(--here); }
   .where :focus-visible { outline-color: var(--sign-ink); }
@@ -193,7 +193,7 @@ const order = ['explore', 'decide', 'plan'];
   .dir-i { grid-row: 1 / 3; color: #ffd21f; margin-top: -3px; }
   .dir-i :global(svg) { width: 44px; height: 44px; }
   .dir strong { font: 800 1.9rem/1 var(--f-board); font-stretch: var(--w-board); padding-top: 4px; }
-  .dir-d { line-height: 1.35; color: #d9d3c3; }
+  .dir-d { line-height: 1.35; color: #d9d3c3; text-wrap: balance; }
   .dir:hover { background: var(--here); color: var(--here-ink); }
   .dir:hover :is(.dir-d, .dir-i) { color: inherit; }
   .dir:focus-visible { outline-color: var(--here); outline-offset: -6px; box-shadow: none; }
@@ -211,7 +211,7 @@ const order = ['explore', 'decide', 'plan'];
   blockquote { margin: 0; }
   blockquote p { margin: 0 0 var(--s2); font-weight: 500; }
   blockquote footer { font-size: var(--t-xs); color: var(--ink-2); }
-  blockquote footer a { display: inline-block; padding: 4px 2px; }
+  blockquote footer a { display: inline-block; padding: 4px 8px; margin: -4px -8px; }
 
   @media (max-width: 1100px) {
     .hero .wrap { grid-template-columns: minmax(0, 1fr) 320px; column-gap: var(--s6); }
@@ -232,6 +232,8 @@ const order = ['explore', 'decide', 'plan'];
     .legend { --m: min(100vw, 660px); left: calc((100vw - var(--m)) / 2 + var(--m) * 0.6); top: calc(var(--m) * 1.13); gap: 8px; width: calc(var(--m) * 0.37); }
     .legend span { gap: var(--s2); }
     .legend svg { flex: none; width: 32px; }
+    /* zoomed in, the map scrolls under your finger, so its key moves out of the way, below */
+    .map-frame:has(:global(.zoomed)) .legend { position: static; order: 2; display: flex; flex-wrap: wrap; gap: 10px 20px; width: auto; padding: var(--s3) var(--s4); border-top: 1px solid var(--rule); }
     .map-list { position: static; order: 3; padding: 0 var(--s4) var(--s2); }
     .deadline, .ask { grid-template-columns: 1fr; }
   }

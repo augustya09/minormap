@@ -240,7 +240,7 @@ export default function Roadmap({ minors, titles, offered, prereqs }: Props) {
         <div>
           <h2 class="h3">Checks</h2>
           {warnings.length === 0 ? <p class="note ok"><span><strong>No clashes with PS-2 or your unit limit.</strong> That's most of what we can check, so read the next part too.</span></p> : (
-            <ul class="rm-w">{warnings.map((w) => <li class={w.level}>{w.text}</li>)}</ul>
+            <ul class="rm-w">{warnings.map((w) => <li class={`note ${w.level === 'error' ? 'err' : ''}`}>{w.text}</li>)}</ul>
           )}
           {unknown.length > 0 && (
             <div class="rm-unk">

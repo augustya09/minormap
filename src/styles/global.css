@@ -1,7 +1,7 @@
 @import './tokens.css';
 
 *, *::before, *::after { box-sizing: border-box; min-width: 0; }
-html { -webkit-text-size-adjust: 100%; scroll-padding-top: 88px; background: var(--ground); }
+html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: color-mix(in srgb, var(--here) 60%, transparent); scroll-padding-top: 88px; background: var(--ground); }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 body {
   margin: 0; min-height: 100dvh; display: flex; flex-direction: column; background: var(--ground); color: var(--ink);
@@ -19,6 +19,8 @@ h3, .h3 { font-size: var(--t-lg); font-stretch: 92%; line-height: 1.1; }
 p { margin: 0 0 var(--s4); text-wrap: pretty; }
 a { color: var(--act); text-underline-offset: 0.2em; text-decoration-thickness: 2px; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); }
 a:hover { text-decoration-color: currentColor; }
+/* Links in a sentence are easier to hit than they look. (Room above and below a run of text doesn't move it.) */
+:where(p > a:not([class])) { padding-block: 4px; }
 :where(p, li, td, dd, dt, figcaption, blockquote, label, .hl) > a:not([class]):hover, .linkish:hover { background: var(--here); color: var(--here-ink); box-shadow: 0 0 0 3px var(--here); border-radius: 1px; }
 
 /* Focus is "where you are" for a keyboard: a yellow ring inside a black one, so it shows on every ground. */
@@ -78,11 +80,11 @@ small, .small { font-size: var(--t-sm); }
 button, .btn, input, select, textarea { font: inherit; color: inherit; }
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: var(--s2);
-  min-height: 48px; padding: 2px var(--s5) 0; border-radius: var(--r1); border: 2px solid var(--ink);
+  min-height: 48px; padding: 0 var(--s5); border-radius: var(--r1); border: 2px solid var(--ink);
   background: var(--ink); color: var(--bg); font-weight: 700; line-height: 1.15; text-decoration: none; cursor: pointer;
   transition: background var(--d-fast), color var(--d-fast), border-color var(--d-fast);
 }
-.btn svg { margin-top: -2px; flex: none; }
+.btn svg { flex: none; }
 .btn.ghost { background: transparent; color: var(--ink); }
 .btn:hover, .btn.ghost:hover, .btn[aria-pressed='true']:hover { background: var(--here); color: var(--here-ink); border-color: var(--here-ink); }
 .btn:active { transform: translateY(2px); }
@@ -98,6 +100,8 @@ input[type='text'], input[type='search'], input[type='number'], input[type='date
   background: var(--bg); color: var(--ink); width: 100%;
 }
 select { padding-right: var(--s2); text-overflow: ellipsis; }
+/* the cross that clears a search, in ink instead of the browser's blue */
+[type='search']::-webkit-search-cancel-button { appearance: none; width: 24px; height: 24px; margin-left: var(--s2); cursor: pointer; background: currentColor; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3'%3E%3Cpath d='M6 6l12 12M18 6 6 18'/%3E%3C/svg%3E") center / contain no-repeat; }
 input::placeholder, textarea::placeholder { color: var(--ink-2); opacity: 1; }
 input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid var(--ink); outline-offset: 0; box-shadow: 0 0 0 7px var(--here); }
 label { font-weight: 700; }
@@ -105,7 +109,7 @@ label { font-weight: 700; }
 
 /* a choice you can switch on: empty plate off, black plate on, with a tick so colour isn't the only sign */
 .chip {
-  display: inline-flex; align-items: center; gap: var(--s2); min-height: 44px; padding: 2px var(--s4) 0;
+  display: inline-flex; align-items: center; gap: var(--s2); min-height: 44px; padding: 0 var(--s4);
   border-radius: var(--r1); border: 2px solid var(--ink); background: var(--bg); cursor: pointer; font-weight: 700; font-size: var(--t-sm); line-height: 1.15;
   color: var(--ink); text-decoration: none; text-align: left;
   transition: background var(--d-fast), color var(--d-fast);
@@ -114,17 +118,25 @@ label { font-weight: 700; }
 .chip[aria-pressed='true']::before { content: ''; flex: none; width: 12px; height: 7px; margin: -4px 2px 0 0; border: solid currentColor; border-width: 0 0 3px 3px; transform: rotate(-45deg); }
 .chip:hover { background: var(--here); color: var(--here-ink); }
 .check { display: flex; gap: var(--s3); align-items: flex-start; padding: var(--s2) 0; font-weight: 500; cursor: pointer; }
-.check input, input[type='checkbox'] { width: 24px; height: 24px; margin: 1px 0 0; accent-color: var(--ink); flex: none; }
+/* a tick box in ink; choosing one of several is a stop on the line, so it's a ring that thickens */
+.check input { appearance: none; flex: none; display: grid; place-items: center; width: 24px; height: 24px; margin: 1px 0 0; border: 2px solid var(--ink); border-radius: 3px; background: var(--bg); cursor: pointer; print-color-adjust: exact; }
+.check input:checked { background: var(--ink); }
+.check input:checked::before { content: ''; width: 13px; height: 7px; margin-top: -4px; border: solid var(--bg); border-width: 0 0 3px 3px; transform: rotate(-45deg); }
+.check input[type='radio'] { border-radius: 50%; }
+.check input[type='radio']:checked { border-width: 7px; background: var(--bg); }
+.check input[type='radio']::before { content: none; }
+.check:hover input:not(:checked) { background: var(--here); }
+@media (forced-colors: active) { .check input { appearance: auto; } .check input::before { content: none; } }
 
 /* things that open: a chevron that turns over */
-summary { display: flex; align-items: center; gap: var(--s2); min-height: 48px; padding-top: 2px; cursor: pointer; list-style: none; }
+summary { display: flex; align-items: center; gap: var(--s2); min-height: 48px; cursor: pointer; list-style: none; }
 summary::-webkit-details-marker { display: none; }
 summary::after { content: ''; flex: none; width: 11px; height: 11px; margin: -7px 5px 0 auto; border: solid currentColor; border-width: 0 3px 3px 0; transform: rotate(45deg); transition: transform var(--d-fast); }
 details[open] > summary::after { transform: rotate(-135deg); margin-top: 5px; }
 
 /* a short list of words, each on its own small plate */
 .pills { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s2); }
-.pills li { margin: 0; padding: 7px var(--s3) 5px; background: var(--bg); border-radius: var(--r1); line-height: 1.25; }
+.pills li { margin: 0; padding: 6px var(--s3); background: var(--bg); border-radius: var(--r1); line-height: 1.25; }
 .band.alt .pills li { background: var(--ground); }
 
 /* plates */
@@ -136,19 +148,25 @@ details[open] > summary::after { transform: rotate(-135deg); margin-top: 5px; }
 .badge {
   --c: var(--ink); display: inline-grid; place-items: center; flex: none;
   width: 2.1em; height: 2.1em; border-radius: 0.42em; background: var(--c); color: var(--on, #fff);
-  font: 800 0.85em/1 var(--f-sans); font-stretch: 92%; padding-top: 0.14em;
+  font: 800 0.85em/1 var(--f-sans); font-stretch: 92%;
 }
 .badge.lg { font-size: 1.3rem; }
 
-/* status: unverified, warnings */
-.note { display: flex; gap: var(--s3); padding: var(--s3) var(--s4); border-radius: var(--r1); background: var(--warn-bg); color: var(--ink); box-shadow: inset 6px 0 0 var(--warn); padding-left: calc(var(--s4) + 6px); font-size: var(--t-sm); }
-.note.err { background: var(--err-bg); box-shadow: inset 6px 0 0 var(--err); }
-.note.ok { background: var(--ok-bg); box-shadow: inset 6px 0 0 var(--ok); }
+/* Notices are station signs: a framed plate with a round sign beside the words, so the meaning never rests on colour alone.
+   "!" take care, a no-entry bar for a problem, a tick for all clear. */
+.note {
+  --sg-c: var(--warn); --sg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M12 0a12 12 0 1 0 0 24 12 12 0 0 0 0-24zM10.4 5h3.2v8.6h-3.2zM10.4 15.8h3.2V19h-3.2z'/%3E%3C/svg%3E");
+  position: relative; padding: 11px var(--s4) 11px 50px; border: 2px solid var(--sg-c); border-radius: var(--r2); background: var(--bg); color: var(--ink); font-size: var(--t-sm);
+}
+.note::before { content: ''; position: absolute; left: 13px; top: 11px; width: 24px; height: 24px; background: var(--sg-c); mask: var(--sg) center / contain no-repeat; print-color-adjust: exact; }
+.note.err { --sg-c: var(--err); --sg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M12 0a12 12 0 1 0 0 24 12 12 0 0 0 0-24zM5 10v4h14v-4z'/%3E%3C/svg%3E"); }
+.note.ok { --sg-c: var(--ok); --sg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M12 0a12 12 0 1 0 0 24 12 12 0 0 0 0-24zM6 12.6l4.4 4.4L18.2 9.2l-2.1-2.1-5.7 5.7-2.3-2.3z'/%3E%3C/svg%3E"); }
 .note > :last-child { margin-bottom: 0; }
+:has(+ .note:not([hidden])):is(#mgrid, #clist) { border: 0; } /* a list with nothing left in it doesn't keep its top line */
 /* where a fact comes from: a solid green dot for the handbook, a hollow amber one for our own words */
 .src { display: inline-flex; align-items: center; gap: 7px; min-height: 28px; font-size: var(--t-xs); font-weight: 500; line-height: 1.2; color: var(--ink-2); text-decoration: none; white-space: nowrap; }
 a.src:hover { color: var(--here-ink); background: var(--here); box-shadow: 0 0 0 4px var(--here); }
-.src::before { content: ''; flex: none; width: 11px; height: 11px; margin-top: -2px; border-radius: 50%; background: var(--ok); }
+.src::before { content: ''; flex: none; width: 11px; height: 11px; border-radius: 50%; background: var(--ok); }
 .src.ours::before { background: none; border: 3px solid var(--warn); }
 
 /* tables */
@@ -174,8 +192,12 @@ tr > :first-child { padding-left: 0; }
 /* cross-document view transitions: the line you press on the map opens into its page */
 @view-transition { navigation: auto; }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: var(--d-normal); }
-::view-transition-group(line) { animation-duration: var(--d-slow); animation-timing-function: var(--e-standard); }
-::view-transition-old(line), ::view-transition-new(line) { height: 100%; object-fit: cover; object-position: left top; animation-duration: var(--d-slow); }
+/* The ride: what you pressed turns its line's colour, loses its words, opens into the board, and the board's words arrive. */
+::view-transition-group(line) { overflow: clip; background: var(--ride, transparent); animation-duration: var(--d-slow); animation-timing-function: var(--e-standard); }
+::view-transition-old(line) { mix-blend-mode: normal; animation: ride-off 90ms linear both; }
+::view-transition-new(line) { mix-blend-mode: normal; animation: ride-on 220ms linear 170ms both; }
+@keyframes ride-off { to { opacity: 0; } }
+@keyframes ride-on { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
 .vt-theme * { view-transition-name: none !important; }
 

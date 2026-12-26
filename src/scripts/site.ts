@@ -141,12 +141,15 @@ export function toast(msg: string) {
 /* Glossary tooltips: any element with data-term. */
 {
   const data: Record<string, [string, string]> = JSON.parse(document.getElementById('glossary-data')?.textContent || '{}');
-  let tip: HTMLDivElement | null = null;
-  const hide = () => { tip?.remove(); tip = null; };
+  let tip: HTMLDivElement | null = null, of: HTMLElement | null = null;
+  let again = false; // is this tap on the word whose meaning was already showing?
+  const word = (e: Event) => (e.target as HTMLElement).closest<HTMLElement>('[data-term]');
+  const hide = () => { tip?.remove(); of?.removeAttribute('aria-describedby'); tip = of = null; };
   const show = (el: HTMLElement) => {
     const g = data[el.dataset.term || ''];
-    if (!g) return;
+    if (!g || of === el) return;
     hide();
+    of = el;
     tip = document.createElement('div');
     tip.className = 'tip'; tip.id = 'tip'; tip.setAttribute('role', 'tooltip');
     const s = document.createElement('strong'); s.textContent = g[0];
@@ -158,10 +161,13 @@ export function toast(msg: string) {
     const top = r.top - h - 8 > 8 ? r.top - h - 8 : r.bottom + 8;
     tip.style.left = `${left}px`; tip.style.top = `${top}px`;
   };
-  document.addEventListener('mouseover', (e) => { const t = (e.target as HTMLElement).closest<HTMLElement>('[data-term]'); if (t) show(t); });
-  document.addEventListener('mouseout', (e) => { if ((e.target as HTMLElement).closest('[data-term]')) hide(); });
-  document.addEventListener('focusin', (e) => { const t = (e.target as HTMLElement).closest<HTMLElement>('[data-term]'); t ? show(t) : hide(); });
-  document.addEventListener('click', (e) => { const t = (e.target as HTMLElement).closest<HTMLElement>('[data-term]'); t ? (tip ? hide() : show(t)) : hide(); });
+  // Hover is for a mouse only: a finger's tap sends the same events, and a leave right after them.
+  document.addEventListener('pointerover', (e) => { const t = word(e); if (t && e.pointerType === 'mouse') show(t); });
+  document.addEventListener('pointerout', (e) => { if (word(e) && e.pointerType === 'mouse') hide(); });
+  document.addEventListener('focusin', (e) => { const t = word(e); t ? show(t) : hide(); });
+  // A tap focuses the word and then clicks it, so the click mustn't undo what the focus did.
+  document.addEventListener('pointerdown', (e) => { again = e.pointerType !== 'mouse' && !!of && of === word(e); }, true);
+  document.addEventListener('click', (e) => { const t = word(e); !t || (e.detail ? again : of === t) ? hide() : show(t); });
   addEventListener('keydown', (e) => { if (e.key === 'Escape') hide(); });
   addEventListener('scroll', hide, { passive: true });
 }
@@ -257,17 +263,22 @@ document.querySelectorAll<HTMLFormElement>('form[data-mylinks]').forEach((f) => 
 
 /* The ride: the strip, row or link you press opens into its minor's coloured board, where the browser can animate between pages. */
 {
-  const rides = '.metro-pick, .mcard, .nb-list a, .lines a, .rideable';
-  let on: HTMLElement | null = null;
+  const rides = '.metro-pick, .mcard, .nb-list a, .pn a, .lines a, .rideable';
+  const named = new Set<HTMLElement>();
+  const name = (el: HTMLElement, n: string) => { (el.style as any).viewTransitionName = n; named.add(el); };
   addEventListener('pageswap', (e) => {
     const to = (e as any).activation?.entry?.url as string | undefined;
-    if (!(e as any).viewTransition || !to || document.querySelector('.mhero')) return;
+    if (!(e as any).viewTransition || !to) return;
     const path = new URL(to).pathname;
     if (!/\/minors\/[^/]+\//.test(path)) return;
     const seen = (el: HTMLElement) => { const r = el.getBoundingClientRect(); return !!r.height && r.bottom > 0 && r.top < innerHeight; };
-    on = [...document.querySelectorAll<HTMLAnchorElement>(rides)].find((a) => !a.hidden && a.pathname === path && seen(a)) || null;
-    if (on) (on.style as any).viewTransitionName = 'line';
+    // From one minor to the next: its own board changes colour if you can see it, or else it hands over to the link you pressed.
+    const board = document.querySelector<HTMLElement>('.mhero');
+    if (board && seen(board)) return;
+    if (board) name(board, 'none');
+    const on = [...document.querySelectorAll<HTMLAnchorElement>(rides)].find((a) => !a.hidden && a.pathname === path && seen(a));
+    if (on) name(on, 'line');
   });
-  // Coming back from the browser's memory: the row lets go of the name again.
-  addEventListener('pageshow', () => { if (on) (on.style as any).viewTransitionName = ''; on = null; });
+  // Coming back from the browser's memory: everything gets its own name back.
+  addEventListener('pageshow', () => { named.forEach((el) => { (el.style as any).viewTransitionName = ''; }); named.clear(); });
 }

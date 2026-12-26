@@ -28,11 +28,11 @@ const { minors } = await loadAll();
     background:
       radial-gradient(circle, var(--ground) 0 6px, var(--ink) 6.6px 11.4px, transparent 12px) 0 0 / calc(100cqw / var(--n)) 100% repeat-x,
       linear-gradient(var(--ink) 0 0) calc(50cqw / var(--n)) 50% / calc(100% - 100cqw / var(--n)) 8px no-repeat; }
-  .mm-prog i::after { content: ''; position: absolute; right: calc(50cqw / var(--n) - 19px); top: 4px; width: 38px; height: 22px; border-radius: 7px; background: #ffd21f; border: 4px solid #16140f; }
+  .mm-prog i::after { content: ''; position: absolute; right: calc(50cqw / var(--n) - 19px); top: 3px; width: 38px; height: 24px; border-radius: 7px; background: #ffd21f; border: 4px solid #16140f; }
   .mm-h { font-size: var(--t-xl); margin-bottom: var(--s3); }
   .mm-h:focus { outline: 0; box-shadow: none; }
   .mm-opts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: var(--s2); margin: var(--s5) 0; }
-  .mm-o { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); min-height: 60px; padding: 5px var(--s4) 3px; text-align: left; font-weight: 700; line-height: 1.2; border-radius: var(--r1); border: 2px solid var(--ink); background: var(--bg); color: var(--ink); cursor: pointer; transition: background var(--d-fast), color var(--d-fast); }
+  .mm-o { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); min-height: 60px; padding: 4px var(--s4); text-align: left; font-weight: 700; line-height: 1.2; border-radius: var(--r1); border: 2px solid var(--ink); background: var(--bg); color: var(--ink); cursor: pointer; transition: background var(--d-fast), color var(--d-fast); }
   .mm-o:hover { background: var(--here); color: var(--here-ink); }
   .mm-o:active { transform: translateY(2px); }
   .mm-o[aria-pressed='true'] { background: var(--ink); color: var(--bg); }
@@ -45,15 +45,15 @@ const { minors } = await loadAll();
   .mm-list > li.first { background: var(--bg); border-top: 14px solid var(--line); padding: var(--s4) var(--s5) var(--s5); margin-bottom: var(--s3); }
   .mm-top { display: flex; align-items: center; gap: var(--s3); }
   .mm-top .badge { font-size: 1.25rem; }
-  .mm-top a { color: var(--ink); text-decoration: none; font: 800 clamp(1.5rem, 1.2rem + 1.4vw, 2.1rem)/1 var(--f-board); font-stretch: var(--w-board); padding-top: 5px; }
+  .mm-top a { color: var(--ink); text-decoration: none; font: 800 clamp(1.5rem, 1.2rem + 1.4vw, 2.1rem)/1 var(--f-board); font-stretch: var(--w-board); }
   .mm-top a:hover { text-decoration: underline 3px; text-underline-offset: 0.14em; }
-  .mm-pct { margin-left: auto; font: 800 clamp(1.6rem, 1.2rem + 1.8vw, 2.5rem)/1 var(--f-board); font-stretch: var(--w-board); padding-top: 5px; text-align: right; }
+  .mm-pct { margin-left: auto; font: 800 clamp(1.6rem, 1.2rem + 1.8vw, 2.5rem)/1 var(--f-board); font-stretch: var(--w-board); text-align: right; }
   .mm-list p { margin: var(--s2) 0 0; }
   .mm-why { margin: var(--s2) 0 var(--s4); }
   .mm-why li { margin-bottom: 2px; }
   .mm-rest { margin: var(--s4) 0; border-bottom: 1px solid var(--rule); }
   .mm-rest summary { font-weight: 700; }
-  .mm-rest li { margin: 0; padding: 6px 0 4px; }
+  .mm-rest li { margin: 0; padding: 5px 0; }
 
   /* Flip through: a plate you can throw left or right */
   .sw { display: grid; justify-items: center; gap: var(--s4); max-width: 520px; margin-inline: auto; text-align: center; }
@@ -62,7 +62,7 @@ const { minors } = await loadAll();
   .sw-card h2 { margin: var(--s2) 0 0; font-size: clamp(2.2rem, 1.6rem + 2.4vw, 3.2rem); }
   .sw-card p { margin: 0; }
   .sw-p { font-size: var(--t-lg); font-weight: 600; line-height: 1.25; }
-  .sw-stamp { position: absolute; top: var(--s4); right: var(--s4); padding: 6px 14px 2px; border-radius: var(--r1); font: 800 1.7rem/1 var(--f-board); color: var(--bg); background: var(--ok); }
+  .sw-stamp { position: absolute; top: var(--s4); right: var(--s4); padding: 4px 14px; border-radius: var(--r1); font: 800 1.7rem/1 var(--f-board); color: var(--bg); background: var(--ok); }
   .sw-stamp.n { background: var(--err); right: auto; left: var(--s4); }
   .sw-b .btn { min-width: 140px; }
   .sw .linkish { min-height: 44px; }

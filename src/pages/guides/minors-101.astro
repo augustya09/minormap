@@ -34,7 +34,7 @@ const steps = [
         <g data-s="5"><path d="M130 56 V166" class="ix" /><path d="M130 56 V166" class="ix-in" /><text x="154" y="102" class="sm">shared, max 2</text></g>
         <g data-s="6"><path d="M700 250 H274" class="other" /><text x="284" y="284" class="sm">another minor</text><path d="M236 238 L260 262 M260 238 L236 262" class="x" /></g>
         <g data-s="7"><text x="16" y="323" class="big">GPA ≥ 4.5</text></g>
-        <g data-s="8"><text x="214" y="323" class="big">2-2 → degree</text></g>
+        <g data-s="8"><text x="214" y="323" class="big">2-2</text><path d="M253 311 H281 M270 299.5 L281.5 311 L270 322.5" class="arr" /><text x="291" y="323" class="big">degree</text></g>
       </svg>
     </figure>
     <ol class="ssteps">
@@ -57,6 +57,7 @@ const steps = [
   .scrolly { --line2: light-dark(var(--c2), color-mix(in srgb, var(--c2) 72%, #fff)); display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); gap: var(--s8); align-items: start; }
   .sfig { position: sticky; top: 96px; margin: 0; padding: 20px 0; background: var(--bg); border: var(--frame) solid var(--ink); border-radius: var(--r2); overflow: hidden; }
   .sfig svg { display: block; width: 100%; max-height: calc(100vh - 160px); overflow: visible; }
+  .arr { fill: none; stroke: var(--ink); stroke-width: 5.5; }
   .sfig text { font: 800 21px/1 var(--f-board); font-stretch: var(--w-board); fill: var(--ink); }
   .sfig .sm { font: 700 16px/1 var(--f-sans); font-stretch: 92%; }
   .sfig .big { font-size: 33px; font-stretch: 75%; }
@@ -81,12 +82,12 @@ const steps = [
   .sstep:first-child::before { top: 40px; }
   .sstep:last-child { min-height: 40vh; }
   .sstep:last-child::before { bottom: auto; height: calc(var(--at) + 30px); }
-  .s-n { position: relative; width: var(--ring); height: var(--ring); margin: 0; padding-top: 3px; display: grid; place-items: center; align-self: start; border-radius: 50%; border: 9px solid var(--ink); background: var(--bg); font: 800 1.35rem/1 var(--f-board); font-stretch: var(--w-board); transition: background var(--d-moderate), color var(--d-moderate); }
+  .s-n { position: relative; width: var(--ring); height: var(--ring); margin: 0; display: grid; place-items: center; align-self: start; border-radius: 50%; border: 9px solid var(--ink); background: var(--bg); font: 800 1.35rem/1 var(--f-board); font-stretch: var(--w-board); transition: background var(--d-moderate), color var(--d-moderate); }
   .sstep.on .s-n, :global(html:not(.js-101)) .s-n { background: var(--here); color: var(--here-ink); }
   .sstep h2 { margin: 12px 0 var(--s3); }
   .sstep p { margin-bottom: var(--s2); }
   .next { justify-content: space-between; }
-  .next-t { margin: 0; font: 800 var(--t-xl)/1 var(--f-board); font-stretch: var(--w-board); padding-top: 4px; }
+  .next-t { margin: 0; font: 800 var(--t-xl)/1 var(--f-board); font-stretch: var(--w-board); }
   @media (max-width: 760px) {
     .scrolly { grid-template-columns: minmax(0, 1fr); gap: var(--s4); }
     .sfig { top: 56px; z-index: 2; border-top: 0; padding: 10px 0; margin-inline: calc(-1 * var(--gutter)); border-inline: 0; border-radius: 0; }

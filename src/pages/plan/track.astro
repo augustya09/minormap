@@ -21,13 +21,14 @@ const titles = Object.fromEntries(courses.map((c) => [c.code, c.title]));
 <style is:global>
   .tr-pick { max-width: 400px; margin: 0 0 var(--s6); }
   .tr-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: var(--s6) var(--s8); align-items: start; }
+  .tr-grid p.small { max-width: 72ch; }
   .tr-list { list-style: none; padding: 0; margin: 0 0 var(--s3); border-top: var(--frame) solid var(--ink); }
   .tr-list li { display: flex; gap: var(--s3); align-items: center; justify-content: space-between; min-height: 60px; border-bottom: 1px solid var(--rule); margin: 0; }
   .tr-list li.on { background: linear-gradient(var(--line) 0 0) 0 0 / 9px 100% no-repeat, var(--bg); padding: 0 var(--s2) 0 20px; }
   .tr-list .check { flex: 1; line-height: 1.35; }
   .tr-list select { width: auto; min-height: 44px; }
   .tr-grid details { border-bottom: 1px solid var(--rule); margin-bottom: var(--s4); }
-  .tr-grid summary strong { font: 800 var(--t-lg)/1 var(--f-board); font-stretch: 92%; padding-top: 3px; }
+  .tr-grid summary strong { font: 800 var(--t-lg)/1 var(--f-board); font-stretch: 92%; }
 
   /* How far along: the line fills up and the train is where you are. */
   .tr-side { position: sticky; top: 88px; display: grid; gap: var(--s4); padding: var(--s5); background: var(--bg); border: var(--frame) solid var(--ink); border-radius: var(--r2); }

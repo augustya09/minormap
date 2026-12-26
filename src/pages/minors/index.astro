@@ -26,7 +26,7 @@ const az = [...minors].sort((a, b) => a.name.localeCompare(b.name));
       <h2 class="sr-only">Results</h2>
       <p id="mcount" aria-live="polite">Showing all {minors.length}.</p>
       <div class="index" id="mgrid">
-        {minors.map((m) => <div data-wrap data-heavy={m.requirement.courses > 5 ? '1' : undefined} data-text={`${m.name} ${m.pitch} ${m.about} ${m.careers.skills.join(' ')} ${m.careers.industries.join(' ')}`.toLowerCase()}><MinorCard m={m} /></div>)}
+        {minors.map((m) => <div data-wrap data-heavy={m.requirement.courses > 5 ? '1' : undefined} data-text={`${m.name} ${m.pitch} ${m.about} ${m.careers.skills.join(' ')} ${m.careers.industries.join(' ')}`.toLowerCase()}><MinorCard m={m} level="h2" /></div>)}
       </div>
       <p id="mnone" hidden class="note">No minor matches. Try fewer filters, or <a href="/plan/match/">let the matchmaker suggest one</a>.</p>
     </div>

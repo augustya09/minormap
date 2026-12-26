@@ -140,6 +140,7 @@ const minorsLite = minors.map((m) => ({ id: m.id, name: m.name, line: m.line, co
   .un { margin-top: var(--s4); }
   .about { margin-top: var(--s5); font-weight: 500; }
   .about .src { margin-left: var(--s2); vertical-align: middle; }
+  @media (max-width: 600px) { .about .src { margin-left: 0; } }
   .copy { margin-top: var(--s5); }
 
   /* The interchange: every line that calls here, run through one station. */
@@ -147,16 +148,16 @@ const minorsLite = minors.map((m) => ({ id: m.id, name: m.name, line: m.line, co
   .lines::before { content: ''; position: absolute; z-index: 1; left: 0; top: calc(var(--row) / 2 - 24px); bottom: calc(var(--row) / 2 - 24px); width: 48px; border: 10px solid var(--ink); border-radius: 24px; background: var(--bg); }
   .lines li { position: relative; margin: 0; min-height: var(--row); display: flex; align-items: center; }
   .lines li::before { content: ''; position: absolute; left: calc(50% - 50vw); right: calc(50% - 50vw); top: 50%; height: 14px; margin-top: -7px; background: var(--line); }
-  .lines a { position: relative; display: flex; gap: var(--s4); align-items: center; margin-left: 92px; padding: 6px var(--s4) 4px; background: var(--bg); color: var(--ink); text-decoration: none; border-radius: var(--r1); }
+  .lines a { position: relative; display: flex; gap: var(--s4); align-items: center; margin-left: 92px; padding: 5px var(--s4); background: var(--bg); color: var(--ink); text-decoration: none; border-radius: var(--r1); }
   .lines a > span:last-child { display: grid; }
-  .lines strong { font: 800 clamp(1.5rem, 1.2rem + 1.2vw, 2.2rem)/1 var(--f-board); font-stretch: var(--w-board); padding-top: 4px; }
+  .lines strong { font: 800 clamp(1.5rem, 1.2rem + 1.2vw, 2.2rem)/1 var(--f-board); font-stretch: var(--w-board); }
   .lines a:hover { background: var(--here); color: var(--here-ink); }
   .lines a:hover .muted { color: inherit; }
 
   .unk { max-width: 76ch; }
   .unk p { margin: 0; }
   .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s6) var(--s8); align-items: start; }
-  .mylinks { display: grid; gap: var(--s3); }
+  .mylinks { display: grid; gap: var(--s3); max-width: 640px; }
   .mylinks h2, .mylinks p { margin: 0; }
   .mylinks .btn { justify-self: start; }
   .ml-list { list-style: none; padding: 0; display: grid; gap: var(--s2); }

@@ -26,23 +26,24 @@ const titles = Object.fromEntries(courses.map((c) => [c.code, c.title]));
   .fit-in { position: sticky; top: 80px; max-height: calc(100vh - 96px); overflow-y: auto; padding: var(--s5); background: var(--bg); border: var(--frame) solid var(--ink); border-radius: var(--r2); }
   @media (max-width: 1000px) { .fit { grid-template-columns: minmax(0, 1fr); } .fit-in { position: static; max-height: none; } }
   .fit-in .h-s { margin-top: var(--s5); }
+  .fit p.small { max-width: 72ch; }
   .fit-list { border-bottom: 1px solid var(--rule); }
   .fit-list details { border-top: 1px solid var(--rule); }
   .fit-list details[open] { padding-bottom: var(--s3); }
-  .fit-list summary strong { font: 800 1.3rem/1 var(--f-board); font-stretch: var(--w-board); padding-top: 4px; }
+  .fit-list summary strong { font: 800 1.3rem/1 var(--f-board); font-stretch: var(--w-board); }
 
   /* What it costs, drawn as a line: filled stops you already have to take, open ones are extra. */
   .fit-rows { list-style: none; padding: 0; margin: 0; border-top: var(--frame) solid var(--ink); }
   .fit-rows li { margin: 0; }
   .fit-rows > li { border-bottom: 1px solid var(--rule); }
-  .fit-row > summary { display: grid; grid-template: 'b n bar s m' auto / 42px minmax(0, 1fr) 138px 13.2em 22px; gap: 2px var(--s4); min-height: 74px; padding: 9px 0 7px; }
+  .fit-row > summary { display: grid; grid-template: 'b n bar s m' auto / 42px minmax(0, 1fr) 138px 13.2em 22px; gap: 2px var(--s4); min-height: 74px; padding: 8px 0; }
   .fit-row > summary:hover { background: var(--here); color: var(--here-ink); --bg: var(--here); box-shadow: -12px 0 var(--here), 12px 0 var(--here); }
   .fit-row > summary:hover :is(.muted, .fr-s) { color: inherit; }
   .fit-row > summary::after { grid-area: m; justify-self: center; }
   .fit-row > summary .badge { grid-area: b; font-size: 1.3rem; }
   .fr-n { grid-area: n; display: grid; line-height: 1.25; }
-  .fr-n strong { font: 800 1.5rem/1 var(--f-board); font-stretch: var(--w-board); padding-top: 3px; }
-  .fr-s { grid-area: s; font: 800 1.2rem/1.1 var(--f-board); font-stretch: 86%; padding-top: 3px; }
+  .fr-n strong { font: 800 1.5rem/1 var(--f-board); font-stretch: var(--w-board); }
+  .fr-s { grid-area: s; font: 800 1.2rem/1.1 var(--f-board); font-stretch: 86%; }
   .fr-s.good { color: var(--ok); }
   .fr-s.bad { color: var(--err); }
   .fr-bar { grid-area: bar; container-type: inline-size; display: flex; height: 22px; background: linear-gradient(var(--line) 0 0) 50% 50% / calc(100% - 100% / var(--n)) 5px no-repeat; }

@@ -35,7 +35,7 @@ export function Profile({ minors }: { minors: MinorLite[] }) {
         <Avatar a={a} size={112} />
         <div>
           <h1 class="pf-h">{p.handle} {p.role !== 'member' && <span class="lbl mod"><I n="shield" size={14} />{p.role === 'admin' ? 'Admin' : 'Moderator'}</span>}</h1>
-          <p class="muted">{[p.batch && `${p.degree ? DEGREE[p.degree] + ' ' : ''}batch of ${p.batch}`, p.branch, `joined ${new Date(p.joined).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })}`].filter(Boolean).join(' · ')}</p>
+          <p class="muted">{[p.batch && `${p.degree ? DEGREE[p.degree] + ' ' : ''}batch of ${p.batch}`, p.branch, `joined ${new Date(p.joined).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })}`].filter(Boolean).join('\u00a0· ')}</p>
           {p.bio && <p class="pf-bio">{p.bio}</p>}
           {p.banned && <p class="lbl warn">Suspended</p>}
           {own && <a class="btn small ghost" href={link('/community/me/#profile')}><I n="edit" />Edit profile</a>}

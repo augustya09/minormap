@@ -31,7 +31,7 @@ export default function Compare({ minors, titles }: { minors: Card[]; titles: Re
     ['Unclear in the handbook', (m) => <p>{m.unclear ? `${m.unclear} point${m.unclear > 1 ? 's' : ''} to check` : 'Nothing flagged'}</p>],
     ['Your extra cost', (m, i) => { const r = fits[i]; return !overlap.size ? <p class="muted small">Tick your degree's courses in the <a href={link('/plan/fit/')}>fit checker</a> to see this.</p> : !r.eligible ? <p class="bad">Not open to you</p> : <p><strong class="big-n">{r.extraCourses}</strong> extra courses · {r.extraUnits} units</p>; }],
     ['Good fit if', (m) => <ul class="small">{m.forWho.map((x) => <li>{x}</li>)}</ul>],
-    ['Skills', (m) => <p class="small">{m.careers.skills.join(' · ')}</p>],
+    ['Skills', (m) => <p class="small">{m.careers.skills.join('\u00a0· ')}</p>],
   ];
 
   return (

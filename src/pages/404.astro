@@ -11,6 +11,7 @@ import Base from '../layouts/Base.astro';
   </div></section>
 </Base>
 <style>
+  :global(main):has(.nf) { display: grid; }
   .nf { min-height: calc(100vh - 420px); display: grid; align-content: center; overflow: hidden; }
   .nf .wrap { width: 100%; }
   .nf .kicker { font: 800 clamp(1.6rem, 1.2rem + 1.4vw, 2.4rem)/1 var(--f-board); margin: 0; }

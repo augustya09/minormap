@@ -74,7 +74,7 @@ const gaps = [
   .gaps { padding: var(--s5); background: var(--bg); border: var(--frame) solid var(--ink); border-radius: var(--r2); }
   @media (max-width: 860px) { .two { grid-template-columns: minmax(0, 1fr); } .gaps { padding: var(--s4); } }
   .pg-nav { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: var(--s6); }
-  .pg-nav a { display: grid; place-items: center; min-width: 56px; min-height: 44px; padding: 3px var(--s2) 0; background: var(--ink); color: var(--bg); border-radius: var(--r1); font: 800 1.2rem/1 var(--f-board); font-stretch: var(--w-board); text-decoration: none; }
+  .pg-nav a { display: grid; place-items: center; min-width: 56px; min-height: 44px; padding: 0 var(--s2); background: var(--ink); color: var(--bg); border-radius: var(--r1); font: 800 1.2rem/1 var(--f-board); font-stretch: var(--w-board); text-decoration: none; }
   .pg-nav a:hover { background: var(--here); color: var(--here-ink); }
   .pgs { columns: 2 380px; column-gap: var(--s7); }
   .pg { break-inside: avoid; padding: 12px 0 var(--s5); border-top: var(--frame) solid var(--ink); scroll-margin-top: 80px; }
@@ -82,9 +82,9 @@ const gaps = [
   .pg h3 { display: flex; align-items: baseline; justify-content: space-between; font-size: 1.9rem; font-stretch: var(--w-board); margin-bottom: var(--s2); }
   .pg h3 .small { font: 500 var(--t-sm)/1 var(--f-sans); }
   .pg ul { list-style: none; padding: 0; margin: 0; font-size: var(--t-sm); line-height: 1.35; }
-  .pg li { display: flex; gap: var(--s3); align-items: baseline; margin: 0; padding: 7px 0 5px; border-top: 1px solid var(--rule); }
+  .pg li { display: flex; gap: var(--s3); align-items: baseline; margin: 0; padding: 6px 0; border-top: 1px solid var(--rule); }
   .pg li .badge { flex: none; font-size: 0.875rem; }
-  .pg li a { text-decoration: none; }
+  .pg li a { text-decoration: none; padding-block: 5px; margin-block: -5px; }
   .pg li a:hover { text-decoration: underline 2px; background: none; box-shadow: none; }
   .log { list-style: none; padding: 0; margin: 0; border-top: var(--frame) solid var(--ink); }
   .log li { display: grid; grid-template-columns: 11em minmax(0, 68ch); gap: 0 var(--s7); align-items: baseline; margin: 0; padding: 14px 0 12px; border-bottom: 1px solid var(--rule); }

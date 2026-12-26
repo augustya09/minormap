@@ -43,6 +43,7 @@ const on = onColor(m.color);
 const minorsLite = minors.map((x) => ({ id: x.id, name: x.name, line: x.line, color: x.color }));
 ---
 <Base title={m.name} description={`${m.name} minor at BITS Pilani: ${m.pitch} Core courses, ${pool.length} electives, rules and what it takes.`} accent={m.color}>
+  <style is:inline set:html={`:root{--ride:${m.color}}`}></style>
   <section class="mhero" style={`--c:${m.color};--on:${on};--n:${m.name.length};--w:${Math.max(...m.name.split(' ').map((w) => w.length))}`}>
     <Pattern seed={m.id} color={on} class="mhero-pat" />
     <div class="band">
@@ -255,11 +256,12 @@ const minorsLite = minors.map((x) => ({ id: x.id, name: x.name, line: x.line, co
   .mhero :global(.mhero-pat) { z-index: -1; opacity: 0.16; left: 40%; mask-image: linear-gradient(90deg, transparent, #000 45%); }
   .mhero.mhero :global(.crumbs ol), .mhero.mhero :global(.crumbs a) { color: var(--on); }
   .mh-top { display: flex; align-items: center; gap: var(--s3); }
-  .mh-code { display: grid; place-items: center; min-width: 64px; height: 48px; padding: 5px 10px 0; border-radius: var(--r2); background: var(--on); color: var(--c); font: 800 2.1rem/1 var(--f-sans); }
-  .mh-k { font-weight: 700; padding-top: 3px; }
+  .mh-code { display: grid; place-items: center; min-width: 64px; height: 48px; padding: 0 10px; border-radius: var(--r2); background: var(--on); color: var(--c); font: 800 2.1rem/1 var(--f-sans); }
+  .mh-k { font-weight: 700; }
   /* A long name is squeezed until it fits its board. */
   .mhero h1 { font-size: clamp(3.3rem, calc((min(100vw, 1380px) - 140px) / (var(--n) * 0.418)), 9rem); font-stretch: 75%; line-height: 0.88; letter-spacing: -0.012em; margin: 0.16em 0 0.14em -0.02em; }
-  .mh-pitch { font-size: clamp(1.4rem, 1.2rem + 0.8vw, 1.9rem); font-weight: 600; line-height: 1.2; margin: 0; max-width: 34em; }
+  .mh-pitch { font-size: clamp(1.4rem, 1.2rem + 0.8vw, 1.9rem); font-weight: 600; line-height: 1.2; margin: 0; max-width: 34em; text-wrap: balance; }
+  .mh-act .iconbtn { width: 48px; height: 48px; }
   .mh-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: var(--s5) 0; border-top: var(--frame) solid; border-bottom: 1px solid; }
   .mh-stats div { padding: 10px var(--s4) 8px 0; }
   .mh-stats div + div { padding-left: var(--s4); border-left: 1px solid; }
@@ -275,7 +277,7 @@ const minorsLite = minors.map((x) => ({ id: x.id, name: x.name, line: x.line, co
   .jump { position: sticky; top: 64px; z-index: 30; background: var(--sign); color: var(--sign-ink); border-top: 1px solid var(--sign-2); }
   .jump-in { max-width: calc(var(--wide) + 2 * var(--gutter)); margin-inline: auto; padding: 0 var(--gutter); display: flex; overflow-x: auto; scrollbar-width: none; }
   .jump-in::-webkit-scrollbar { display: none; }
-  .jump a { flex: none; display: grid; place-items: center; white-space: nowrap; min-height: 48px; padding: 3px 14px 0; color: var(--sign-ink); text-decoration: none; font-weight: 600; }
+  .jump a { flex: none; display: grid; place-items: center; white-space: nowrap; min-height: 48px; padding: 0 14px; color: var(--sign-ink); text-decoration: none; font-weight: 600; }
   .jump a:first-child { margin-left: -14px; }
   .jump a:hover { text-decoration: underline 3px; text-underline-offset: 0.35em; }
   .jump a.on { background: var(--here); color: var(--here-ink); }
@@ -284,14 +286,15 @@ const minorsLite = minors.map((x) => ({ id: x.id, name: x.name, line: x.line, co
 
   /* The line itself. It leaves the coloured board at the top and runs down the edge of every section to the map at the end:
      solid past what's compulsory, broken where the choice is yours. */
-  .lp { --rail: 48px; --rail-w: 12px; position: relative; }
+  .lp { --rail: 48px; --rail-w: 12px; position: relative; display: grid; grid-template-columns: minmax(0, 1fr); }
   .lp > section > .wrap { position: relative; display: flow-root; }
   .lp > section > .wrap::before { content: ''; position: absolute; left: calc(var(--rail) * -1 - var(--rail-w) / 2); width: var(--rail-w); top: calc(-1 * var(--by)); bottom: calc(-1 * var(--by)); background: var(--line); }
   .lp > .open > .wrap::before { background: repeating-linear-gradient(var(--line) 0 22px, transparent 22px 36px); }
   .lp > .last > .wrap::before { bottom: auto; height: calc(var(--by) + 20px); }
   .lp h2:not(.sr-only) { position: relative; }
   .lp h2:not(.sr-only)::before { content: ''; position: absolute; top: calc(0.46em - 14px); left: calc(var(--rail) * -1 - 14px); width: 28px; height: 28px; border-radius: 50%; background: var(--bg); border: 7px solid var(--line); }
-  .ride { position: absolute; inset: 0; z-index: 3; padding-block: 0; pointer-events: none; }
+  /* It has the seven sections above the map to run through, and stops against the buffer at the end. */
+  .ride { position: absolute; inset: 0 0 calc(-1 * var(--by) - 8px); grid-row: 1 / 8; z-index: 3; padding-block: 0; pointer-events: none; }
   .ride .wrap { height: 100%; }
   .train { position: sticky; top: 46vh; display: block; width: 28px; margin-left: calc(var(--rail) * -1 - 14px); }
   .terminus { position: absolute; left: calc(var(--rail) * -1 - 20px); top: 8px; width: 40px; height: var(--rail-w); background: var(--line); }
@@ -317,7 +320,7 @@ const minorsLite = minors.map((x) => ({ id: x.id, name: x.name, line: x.line, co
   .stop-c .or { grid-column: 1 / -1; font-weight: 700; margin: 4px 0 8px; }
   .strip :global(.cl) { row-gap: 6px; }
   .strip :global(.cl-a) { flex: 1 0 100%; font: 800 clamp(1.6rem, 1.3rem + 1.2vw, 2.25rem)/1.02 var(--f-board); font-stretch: var(--w-board); }
-  .strip :global(.cl-code) { color: inherit; font-size: 1em; font-weight: 800; font-stretch: inherit; background: var(--ink); color: var(--bg); padding: 0.14em 0.28em 0; border-radius: var(--r1); margin-right: 0.22em; }
+  .strip :global(.cl-code) { color: inherit; font-size: 1em; font-weight: 800; font-stretch: inherit; background: var(--ink); color: var(--bg); padding: 0.02em 0.28em 0.08em; border-radius: var(--r1); margin-right: 0.22em; }
   .strip :global(.cl-a:hover) { background: var(--here); color: var(--here-ink); box-shadow: 0 0 0 4px var(--here); }
   .stop-a { margin: 4px 0 0; }
   .ours-i { font-size: var(--t-xs); color: var(--ink-2); white-space: nowrap; }
@@ -328,12 +331,14 @@ const minorsLite = minors.map((x) => ({ id: x.id, name: x.name, line: x.line, co
   .el-f input { flex: 1 1 260px; max-width: 420px; }
   .el { font-size: var(--t-md); }
   .el td { padding-block: 9px 7px; vertical-align: middle; }
-  .el-a { display: inline-block; padding: 5px 0 3px; color: var(--ink); text-decoration: none; font-weight: 500; }
+  .el-a { display: inline-block; padding: 4px 0; color: var(--ink); text-decoration: none; font-weight: 500; }
   .el-a code { margin-right: 6px; }
   .el tr:hover { background: var(--here); color: var(--here-ink); }
+  .el tbody tr:hover td:first-child { box-shadow: -12px 0 var(--here); }
+  .el tbody tr:hover td:last-child { box-shadow: 12px 0 var(--here); }
   .el tr:hover :is(.el-a, .muted) { color: inherit; }
   .el thead tr:hover { background: none; color: inherit; }
-  .tag { display: inline-block; margin-left: var(--s2); font-size: var(--t-xs); font-weight: 700; padding: 2px 8px 0; border-radius: var(--r1); background: var(--bg-2); color: var(--ink); }
+  .tag { display: inline-block; margin-left: var(--s2); font-size: var(--t-xs); font-weight: 700; padding: 0 8px; border-radius: var(--r1); background: var(--bg-2); color: var(--ink); }
   .tag.warn { background: var(--warn-bg); color: var(--warn); }
   .nbs { display: inline-flex; gap: 8px; }
   .nb { display: inline-grid; text-decoration: none; font-size: 1.05rem; }
@@ -344,10 +349,12 @@ const minorsLite = minors.map((x) => ({ id: x.id, name: x.name, line: x.line, co
     .el tr { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s4); padding-block: 7px 9px; }
     .el td, .el td::before { display: inline; float: none; width: auto; margin: 0; padding: 0; }
     .el td::before { font-size: var(--t-sm); font-weight: 500; margin-right: 6px; }
+    .el tbody tr:hover { box-shadow: -12px 0 var(--here), 12px 0 var(--here); }
+    .el tbody tr:hover td:is(:first-child, :last-child) { box-shadow: none; }
     .el td:first-child { flex: 1 0 100%; }
     .el td:first-child::before { content: none; }
     .el td:last-child:has(.muted) { display: none; }
-    .el-a { line-height: 1.3; padding: 7px 0 4px; }
+    .el-a { line-height: 1.3; padding: 6px 0 5px; }
     .nbs { vertical-align: middle; }
   }
 
@@ -360,8 +367,8 @@ const minorsLite = minors.map((x) => ({ id: x.id, name: x.name, line: x.line, co
   .mq footer { font-size: var(--t-sm); color: var(--ink-2); }
 
   .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s7); margin: var(--s5) 0 var(--s6); border-top: var(--frame) solid var(--ink); }
-  .tile { display: grid; grid-template-columns: 4.6em minmax(0, 1fr); align-items: center; gap: var(--s4); padding: 10px 0 6px; border-bottom: 1px solid var(--rule); }
-  .t-n { font: 800 2.9rem/1 var(--f-board); font-stretch: var(--w-board); margin: 0; padding-top: 6px; }
+  .tile { display: grid; grid-template-columns: 4.6em minmax(0, 1fr); align-items: baseline; gap: var(--s4); padding: 14px 0 9px; border-bottom: 1px solid var(--rule); }
+  .t-n { font: 800 2.9rem/1 var(--f-board); font-stretch: var(--w-board); margin: 0; }
   .t-n small { font-size: 0.55em; margin-left: 2px; }
   .t-l { margin: 0; line-height: 1.3; }
   @media (max-width: 760px) { .tiles { grid-template-columns: 1fr; } .tile { grid-template-columns: 3.8em minmax(0, 1fr); } }
@@ -382,21 +389,25 @@ const minorsLite = minors.map((x) => ({ id: x.id, name: x.name, line: x.line, co
   .career .kicker { font: 800 var(--t-lg)/1.1 var(--f-board); font-stretch: 92%; border-bottom: var(--frame) solid var(--ink); padding-bottom: var(--s2); }
   .arrow { color: var(--ink); padding-top: 2px; }
   .leads { list-style: none; padding: 0; margin: 0; }
-  .leads li { margin: 0; padding: 7px 0 5px; border-bottom: 1px solid var(--rule); }
+  .leads li { margin: 0; padding: 6px 0; border-bottom: 1px solid var(--rule); }
   @media (max-width: 760px) { .career { grid-template-columns: 1fr; } .arrow { display: none; } }
 
   .ask-wrap { margin-top: var(--s6); scroll-margin-top: 130px; }
-  .mylinks { display: grid; gap: var(--s3); }
+  div + div:has(> .mylinks) { margin-top: var(--s6); }
+  .mylinks { display: grid; gap: var(--s3); max-width: 640px; }
   .mylinks .btn { justify-self: start; }
   .ml-list { list-style: none; padding: 0; margin: var(--s3) 0 0; display: grid; gap: var(--s2); }
 
   .mapbox { border: var(--frame) solid var(--ink); background: var(--bg); }
+  /* The line has ended, so on a phone the map can use the room it took. */
+  @media (max-width: 600px) { .mapbox, .pn { margin-left: -34px; } .mapbox { margin-top: 44px; } }
   .pn { display: grid; grid-template-columns: 1fr 1fr; margin-top: var(--s5); border-top: var(--frame) solid var(--ink); }
   .pn-a { display: grid; gap: 2px; align-content: center; padding: 14px 0 10px; color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--rule); }
   .pn-a.r { justify-items: end; text-align: right; }
   .pn-n { display: inline-flex; align-items: center; gap: var(--s3); font: 800 clamp(1.3rem, 1rem + 1.4vw, 2rem)/1 var(--f-board); font-stretch: var(--w-board); }
   .pn-n :global(.badge) { font-size: 1rem; }
-  .pn-a:hover { background: var(--here); color: var(--here-ink); }
+  .pn-a:hover { background: var(--here); color: var(--here-ink); box-shadow: -12px 0 var(--here); }
+  .pn-a.r:hover { box-shadow: 12px 0 var(--here); }
   .pn-r { grid-column: 1 / -1; padding-top: var(--s4); }
   @media (max-width: 600px) { .pn { grid-template-columns: 1fr; } }
 

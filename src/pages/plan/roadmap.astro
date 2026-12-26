@@ -30,7 +30,7 @@ const pre = Object.fromEntries([...prereqs].map(([k, v]) => [k, v.requires]));
   .rm-note .row { margin-top: var(--s3); }
   .rm-sel { margin: var(--s5) 0 var(--s4); background: var(--bg); border: var(--frame) solid var(--ink); border-top: 14px solid var(--line); border-radius: var(--r2); }
   .rm-sel > summary { flex-wrap: wrap; gap: 2px var(--s3); min-height: 60px; padding: var(--s2) var(--s4); }
-  .rm-sel > summary strong { font: 800 1.5rem/1 var(--f-board); font-stretch: var(--w-board); padding-top: 4px; }
+  .rm-sel > summary strong { font: 800 1.5rem/1 var(--f-board); font-stretch: var(--w-board); }
   .rm-sel > summary:hover { background: var(--here); color: var(--here-ink); }
   .rm-sel > summary:hover span:not(.badge) { color: inherit; }
   .rm-sel-b { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: var(--s6); padding: var(--s3) var(--s4) var(--s4); border-top: 1px solid var(--rule); }
@@ -63,7 +63,7 @@ const pre = Object.fromEntries([...prereqs].map(([k, v]) => [k, v.requires]));
   .rm-col.summer { flex-basis: 190px; }
   .rm-col ul { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s2); }
   .rm-col li { margin: 0; }
-  .rm-lock { margin: 0; padding: 6px var(--s2) 4px; font-weight: 700; background: var(--bg); color: var(--warn); }
+  .rm-lock { margin: 0; padding: 5px var(--s2); font-weight: 700; background: var(--bg); color: var(--warn); }
   .rm-drop { margin: auto 0 0; text-align: center; font-weight: 700; padding: var(--s3) var(--s2) 10px; background: var(--here); color: var(--here-ink); border-radius: var(--r1); }
   .rm-empty { margin: 0; padding: 0 var(--s1); }
   .rm-card { all: unset; box-sizing: border-box; display: grid; gap: 1px; width: 100%; padding: 9px var(--s3) 7px 20px; border-radius: var(--r1); background: linear-gradient(var(--line) 0 0) 0 0 / 9px 100% no-repeat, var(--ground); color: var(--ink); cursor: grab; touch-action: none; user-select: none; }
@@ -86,8 +86,7 @@ const pre = Object.fromEntries([...prereqs].map(([k, v]) => [k, v.requires]));
   .rm-unk { margin-top: var(--s5); }
   .rm-unk p { margin: 0 0 var(--s3); }
   .rm-w { list-style: none; padding: 0; display: grid; gap: var(--s2); }
-  .rm-w li { margin: 0; padding: 9px var(--s4) 7px 22px; border-radius: var(--r1); background: var(--warn-bg); box-shadow: inset 6px 0 0 var(--warn); }
-  .rm-w li.error { background: var(--err-bg); box-shadow: inset 6px 0 0 var(--err); }
+  .rm-w li { margin: 0; }
   .rm-what { list-style: none; padding: 0; margin: 0 0 var(--s4); border-top: var(--frame) solid var(--ink); }
   .rm-what li { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s4); align-items: center; justify-content: space-between; margin: 0; padding: 6px 0; border-bottom: 1px solid var(--rule); }
   /* On paper the semesters stand three across instead of scrolling away. */

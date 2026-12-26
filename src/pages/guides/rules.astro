@@ -37,7 +37,7 @@ const rules = (await getCollection('rules')).map((r) => ({ id: r.id, ...r.data }
   .r-say .linkish { min-height: 44px; }
   @media (max-width: 860px) {
     .rules li { grid-template-columns: 56px minmax(0, 1fr); gap: var(--s2) var(--s3); }
-    .rules li::before { font-size: 3.4rem; }
+    .rules li::before { font-size: 3.4rem; grid-row: 1 / 3; }
     .rules h2 { padding-right: 0; }
     .r-say { grid-column: 2; }
   }
