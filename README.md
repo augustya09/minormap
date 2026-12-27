@@ -85,6 +85,14 @@ Things to know:
 
 A job in the Worker clears out old rows every night.
 
+## What StudyDeck has
+
+The Study page, and a section on every course and minor page, say what [StudyDeck](https://studydeck.bits-sutechteam.org/resources) has for each course. The numbers are in `src/content/studydeck.yaml`, and the date they were counted is in `src/lib/studydeck.ts`.
+
+StudyDeck is run by the Students' Union Technical Team for signed-in BITS students, and this site is open to everyone. So only counts belong here. Don't add its files, the names of files or folders (many carry a student's name), who uploaded them, or its download links, which are tied to the account that made them and stop working after a while. The build refuses any field that isn't a count or a semester.
+
+To count again, sign in to StudyDeck, go through each course's Documents and Videos, then change the numbers and the date.
+
 ## Design
 
 The site is drawn as the station it describes: yellow says where you are, black is what you can press, and a line's colour says which minor. Every colour, size and corner is a named value in `src/styles/tokens.css`, and `/styleguide/` shows them all, with contrast worked out on every build.

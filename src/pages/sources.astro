@@ -4,6 +4,7 @@ import Crumbs from '../components/ui/Crumbs.astro';
 import Badge from '../components/ui/Badge.astro';
 import { getCollection } from 'astro:content';
 import { loadAll, SOURCE } from '../lib/data';
+import { STUDYDECK } from '../lib/studydeck';
 const { minors } = await loadAll();
 const [rules, quotes, myths, offerings, prereqs, changelog] = await Promise.all(['rules', 'quotes', 'myths', 'offerings', 'prerequisites', 'changelog'].map((c) => getCollection(c as any)));
 type Cite = { what: string; href: string; m?: (typeof minors)[number] };
@@ -43,6 +44,8 @@ const gaps = [
         <p>Everything marked with a green dot comes from one document: the <strong>{SOURCE.title}</strong> ({SOURCE.date}), a guide to the minors offered at BITS Pilani. The minor descriptions and course tables are on its printed pages 10 to 31. We last compared our entries with that document on {SOURCE.verified}. That means they match the {SOURCE.date} handbook, not that nothing has changed since then: AUGSD may have newer rules, courses or fees.</p>
         <p>Text with an amber dot is our own writing: summaries, “is it for me?” notes and career ideas. We label it everywhere so you can tell the difference.</p>
         <p>Page numbers are the handbook's printed page numbers.</p>
+        <h3 class="h-s" id="studydeck">What StudyDeck has</h3>
+        <p>A grey dot marks what we counted on <a href={STUDYDECK.url} target="_blank" rel="noopener">StudyDeck</a>, the Students' Union Technical Team's study portal, on {STUDYDECK.checked}. We sorted the files into kinds by their names, so take the numbers as a guide. We keep the counts only: the files, and the names of the students who shared them, stay on StudyDeck.</p>
       </div>
       <div class="gaps">
         <h2 class="h3">What the handbook doesn't tell us</h2>

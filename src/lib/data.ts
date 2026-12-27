@@ -13,8 +13,8 @@ let cache: ReturnType<typeof build> | undefined;
 export const loadAll = () => (cache ??= build());
 
 async function build() {
-  const [minorsRaw, coursesRaw, offerings, prerequisites] = await Promise.all([
-    getCollection('minors'), getCollection('courses'), getCollection('offerings'), getCollection('prerequisites'),
+  const [minorsRaw, coursesRaw, offerings, prerequisites, studydeck] = await Promise.all([
+    getCollection('minors'), getCollection('courses'), getCollection('offerings'), getCollection('prerequisites'), getCollection('studydeck'),
   ]);
   const courses: Course[] = coursesRaw.map((c) => ({ id: c.id, ...c.data }));
   const byCode = new Map(courses.map((c) => [c.code, c]));
@@ -52,8 +52,9 @@ async function build() {
 
   const offered = new Map(offerings.map((o) => [need(o.data.course, 'offerings.yaml').code, o.data]));
   const prereqs = new Map(prerequisites.map((p) => [need(p.data.course, 'prerequisites.yaml').code, { ...p.data, requires: p.data.requires.map((r) => need(r, 'prerequisites.yaml').code) }]));
+  const study = new Map(studydeck.map((s) => [need(s.data.code, 'studydeck.yaml').code, s.data]));
   const interchanges = courses.filter((c) => (roles.get(c.code)?.length ?? 0) > 1);
-  return { minors, courses, byCode, roles, offered, prereqs, interchanges };
+  return { minors, courses, byCode, roles, offered, prereqs, study, interchanges };
 }
 
 /** Compact, serialisable form of a minor for the interactive tools. */

@@ -7,6 +7,7 @@ export const GUIDES = [
   { u: '/guides/glossary/', t: 'Glossary', s: 'BITS words, A to Z.', x: 'terms cdc opel huel del ps augsd' },
   { u: '/guides/show-it/', t: 'Showing your minor', s: 'Putting it on a CV, LinkedIn or an SOP.', x: 'resume cv linkedin sop statement of purpose interview' },
 ];
+export const STUDY = { u: '/study/', t: 'Study resources', s: 'Which courses have past papers, slides, notes and recordings on StudyDeck.', x: 'studydeck material pyq previous year papers midsem compre slides ppt notes tutorials labs lecture videos handout pdf download' };
 export const TOOLS = [
   { u: '/plan/match/', t: 'Matchmaker', s: 'Answer eight questions, get ranked minors with reasons.', x: 'quiz recommend which minor should i take interests career' },
   { u: '/plan/fit/', t: 'Fit and eligibility checker', s: 'What a minor costs on top of your degree, under the overlap rule.', x: 'eligible overlap cdc extra courses cost' },

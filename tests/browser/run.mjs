@@ -65,8 +65,8 @@ const checks = {
     let n = 0;
     for (const [from, html] of pages) for (const [, to] of html.matchAll(/\shref="([/#][^"]*)"/g)) {
       const [, p, , hash] = to.match(/^([^?#]*)(\?[^#]*)?(?:#(.*))?$/), at = p || from; n++;
-      // The planning tools read what follows the # themselves.
-      if (pages.has(at) ? hash && !/^\/(plan|courses)\/([a-z]+\/)?$/.test(at) && !pages.get(at).includes(` id="${hash}"`) : !file(at)) dead.add(`${from} → ${to}`);
+      // The planning tools and the filtered lists read what follows the # themselves.
+      if (pages.has(at) ? hash && !/^\/(plan|courses|study)\/([a-z]+\/)?$/.test(at) && !pages.get(at).includes(` id="${hash}"`) : !file(at)) dead.add(`${from} → ${to}`);
     }
     ok('every link leads somewhere', n > 5000 && !dead.size, [n, ...dead].slice(0, 12));
   },
@@ -85,6 +85,21 @@ const checks = {
     const order = await p.locator('.rm-col .rm-code').allTextContents();
     const t = await text(p, '.rm');
     ok('the planner puts core courses first and says what it cannot check', order.indexOf('BITS F464') < order.indexOf('BITS F453') && /are examples/.test(t) && /What we couldn't check/.test(t), order);
+  },
+  async study() {
+    const p = await open('/study/#finance+papers', { setup: (c) => c.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: SITE }) });
+    const rows = p.locator('#slist tbody tr:visible'), has = (s) => p.locator('#slist tbody tr:visible', { hasText: s }).count();
+    const some = await rows.count(), papers = await has('ECON F413'); // Financial Engineering has a handout and no papers
+    await p.locator('#sk').selectOption(''); const more = await rows.count(), any = await has('ECON F413');
+    await p.locator('#sq').fill('nothing like this'); const note = await p.locator('#snone').isVisible();
+    await p.locator('#sq').fill('econf212');
+    ok('study resources filter by minor, kind and code', some > 0 && more > some && !papers && any === 1 && note && await rows.count() === 1 && /#finance$/.test(p.url()), { some, more, papers, any, note, url: p.url() });
+    // StudyDeck itself is never visited from here.
+    await p.context().route(/bits-sutechteam\.org/, (r) => r.fulfill({ contentType: 'text/html', body: '<title>stand-in</title>' }));
+    const [tab] = await Promise.all([p.context().waitForEvent('page'), p.getByRole('link', { name: 'Copy ECON F212 and open StudyDeck' }).click()]);
+    await tab.waitForLoadState(); await p.bringToFront();
+    const copied = await p.evaluate(() => navigator.clipboard.readText());
+    ok('and open StudyDeck with the course code copied', copied === 'ECON F212' && /^https:\/\/studydeck\.[^?#]+$/.test(tab.url()), { copied, tab: tab.url() });
   },
   async papers() {
     const html = (extra) => `<body style="font:22px/1.6 Georgia;padding:50px;background:#fff;color:#111"><h3>Birla Institute of Technology and Science, Pilani</h3><p>Second Semester 2023-24 Comprehensive Examination. Max marks: 80</p><p>Q1. Explain gradient descent and derive the update rule for logistic regression.</p><p>Q2. Compare decision trees with random forests. ${extra}</p></body>`;
@@ -139,7 +154,7 @@ const checks = {
   },
 };
 // Every kind of page: no accessibility problems, no script errors, nothing wider than the screen.
-const pages = ['/', '/minors/', '/minors/data-science/', '/courses/', '/courses/cs-f320/', '/plan/', '/plan/match/', '/plan/fit/', '/plan/compare/', '/plan/roadmap/', '/plan/track/', '/tools/gpa/', '/tools/pyq/', '/guides/', '/guides/minors-101/', '/guides/rules/', '/guides/deadlines/', '/guides/myths/', '/guides/glossary/', '/guides/show-it/', '/sources/', '/about/', '/contribute/', '/privacy/', '/nope/'];
+const pages = ['/', '/minors/', '/minors/data-science/', '/courses/', '/courses/cs-f320/', '/courses/math-f424/', '/courses/me-f482/', '/study/', '/study/#physics', '/plan/', '/plan/match/', '/plan/fit/', '/plan/compare/', '/plan/roadmap/', '/plan/track/', '/tools/gpa/', '/tools/pyq/', '/guides/', '/guides/minors-101/', '/guides/rules/', '/guides/deadlines/', '/guides/myths/', '/guides/glossary/', '/guides/show-it/', '/sources/', '/about/', '/contribute/', '/privacy/', '/nope/'];
 for (const [name, opts] of [['desktop', DESK], ['phone', PHONE], ['dark', { ...DESK, colorScheme: 'dark' }]]) for (let i = 0; i < 3; i++) checks[`pages-${name}-${i + 1}`] = async () => {
   const bad = [], mine = pages.filter((_, k) => k % 3 === i);
   for (const u of mine) {
@@ -154,7 +169,7 @@ for (const [name, opts] of [['desktop', DESK], ['phone', PHONE], ['dark', { ...D
 };
 // Nothing the reader can see moves while a page loads on a slow line. 0.1 is the usual limit for this score; ours is 0.05.
 for (const [name, opts] of [['phone', PHONE], ['desktop', DESK]]) checks[`steady-${name}`] = async () => {
-  const bad = [], some = ['/', '/minors/data-science/', '/courses/cs-f320/', '/plan/match/', '/plan/fit/', '/plan/compare/', '/plan/roadmap/', '/tools/gpa/'];
+  const bad = [], some = ['/', '/minors/data-science/', '/courses/cs-f320/', '/study/', '/study/#finance', '/plan/match/', '/plan/fit/', '/plan/compare/', '/plan/roadmap/', '/tools/gpa/'];
   await Promise.all([0, 1].map(async (half) => {
     for (const u of some.filter((_, i) => i % 2 === half)) {
       const p = await open(u, { ...opts, setup: async (c, p) => {

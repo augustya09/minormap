@@ -7,8 +7,10 @@ import Term from '../components/ui/Term.astro';
 import Icon from '../components/ui/Icon.astro';
 import Deadline from '../components/ui/Deadline.astro';
 import { loadAll } from '../lib/data';
+import { hasMaterial } from '../lib/studydeck';
 import { getCollection } from 'astro:content';
-const { minors, courses, interchanges } = await loadAll();
+const { minors, courses, interchanges, study } = await loadAll();
+const studied = courses.filter((c) => hasMaterial(study.get(c.code))).length;
 const quotes = (await getCollection('quotes')).map((q) => q.data);
 const rules = Object.fromEntries((await getCollection('rules')).map((r) => [r.id, r.data]));
 const tools = [
@@ -107,6 +109,7 @@ const order = ['explore', 'decide', 'plan'];
           {tools.map((t) => (
             <a class="dir" href={t.h}><span class="dir-i"><Icon name={t.i} size={30} /></span><strong>{t.t}</strong><span class="dir-d">{t.d}</span></a>
           ))}
+          <a class="dir all" href="/study/"><span class="dir-i"><Icon name="folder" size={30} /></span><strong>Study resources</strong><span class="dir-d">Past papers, slides, notes and recordings for {studied} courses, and where to open them on StudyDeck.</span></a>
         </div>
       </div>
     </section>
@@ -172,6 +175,7 @@ const order = ['explore', 'decide', 'plan'];
   .dir-i :global(svg) { width: 44px; height: 44px; }
   .dir strong { font: 800 1.9rem/1 var(--f-board); font-stretch: var(--w-board); padding-top: 4px; }
   .dir-d { line-height: 1.35; color: #d9d3c3; text-wrap: balance; }
+  .dir.all { grid-column: 1 / -1; }
   .dir:hover { background: var(--here); color: var(--here-ink); }
   .dir:hover :is(.dir-d, .dir-i) { color: inherit; }
   .dir:focus-visible { outline-color: var(--here); outline-offset: -6px; box-shadow: none; }

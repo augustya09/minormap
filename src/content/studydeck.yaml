@@ -1,0 +1,150 @@
+# What StudyDeck (the Students' Union Technical Team's study portal) has for the courses on this site: how many files of
+# each kind, and the semesters it has a course handout for. A course that isn't listed had nothing.
+# Counted on the date in src/lib/studydeck.ts, one count per file name, sorted by kind from the file and folder names.
+# StudyDeck is for signed-in BITS students and this site is public, so only counts belong here: no files, names of files
+# or folders, names of uploaders, or download links. Books aren't counted.
+- { code: AN F314, papers: 1, slides: 8 }
+- { code: ME F415, papers: 1, slides: 9, handouts: [2023-24 Sem 1, 2024-25 Sem 1, 2025-26 Sem 1] }
+- { code: ME F452, handouts: [2025-26 Sem 1, 2025-26 Sem 2] }
+- { code: ME F485, slides: 7, other: 2, handouts: [2023-24 Sem 2, 2024-25 Sem 2, 2025-26 Sem 2] }
+- { code: EEE F242, papers: 74, slides: 63, notes: 1, tutorials: 61, recordings: 23, other: 1, handouts: [2023-24 Sem 2, 2024-25 Sem 2, 2025-26 Sem 2] }
+- { code: INSTR F242, papers: 74, slides: 63, notes: 1, tutorials: 61, recordings: 23, other: 1, handouts: [2023-24 Sem 2, 2024-25 Sem 2, 2025-26 Sem 2] }
+- { code: ECE F242, papers: 74, slides: 63, notes: 1, tutorials: 61, recordings: 23, other: 1, handouts: [2023-24 Sem 2, 2024-25 Sem 2, 2025-26 Sem 2] }
+- { code: ME F376, handouts: [2025-26 Sem 1] }
+- { code: ECON F215, handouts: [2023-24 Sem 2, 2024-25 Sem 2] }
+- { code: ECON F241, papers: 24, slides: 5, notes: 11, tutorials: 1, other: 2, handouts: [2023-24 Sem 1, 2023-24 Sem 2, 2024-25 Sem 1, 2024-25 Sem 2, 2025-26 Sem 1, 2025-26 Sem 2] }
+- { code: ECON F242, papers: 14, slides: 27, notes: 1, handouts: [2023-24 Sem 2, 2024-25 Sem 2, 2025-26 Sem 2] }
+- { code: BITS F314, papers: 16, slides: 25, notes: 1, other: 1, handouts: [2023-24 Sem 1, 2023-24 Sem 2, 2024-25 Sem 1, 2025-26 Sem 1, 2025-26 Sem 2] }
+- { code: BITS F464, papers: 41, slides: 43, tutorials: 2, other: 1, handouts: [2023-24 Sem 1, 2024-25 Sem 1, 2024-25 Sem 2, 2025-26 Sem 1, 2025-26 Sem 2] }
+- { code: CS F320, papers: 23, slides: 91, notes: 7, tutorials: 4, labs: 11, other: 3, handouts: [2023-24 Sem 1, 2023-24 Sem 2, 2024-25 Sem 1, 2024-25 Sem 2, 2025-26 Sem 1, 2025-26 Sem 2] }
+- { code: ECON F342, papers: 11, slides: 1, notes: 3, handouts: [2023-24 Sem 2, 2024-25 Sem 2, 2025-26 Sem 2] }
+- { code: MATH F424, handouts: [2023-24 Sem 2, 2024-25 Sem 2, 2025-26 Sem 2] }
+- { code: BITS F232, papers: 1, slides: 17 }
+- { code: CS F372, papers: 82, slides: 28, notes: 5, tutorials: 7, recordings: 48, other: 12, handouts: [2023-24 Sem 1, 2024-25 Sem 1, 2024-25 Sem 2, 2025-26 Sem 1, 2025-26 Sem 2] }
+- { code: CS F407, papers: 1, slides: 20, handouts: [2023-24 Sem 1, 2023-24 Sem 2, 2024-25 Sem 1, 2024-25 Sem 2, 2025-26 Sem 1, 2025-26 Sem 2] }
+- { code: BITS F311, papers: 17, slides: 9, tutorials: 4, handouts: [2023-24 Sem 2, 2024-25 Sem 2, 2025-26 Sem 2] }
+- { code: BITS F452, handouts: [2023-24 Sem 1, 2024-25 Sem 1] }
+- { code: BITS F463, papers: 6, slides: 60, notes: 2, handouts: [2023-24 Sem 2, 2024-25 Sem 2, 2025-26 Sem 1, 2025-26 Sem 2] }
+- { code: CS F212, papers: 106, slides: 76, tutorials: 2, labs: 68, other: 6, handouts: [2023-24 Sem 2, 2024-25 Sem 2, 2025-26 Sem 2] }
+- { code: CS F213, papers: 86, slides: 192, notes: 19, tutorials: 11, labs: 90, recordings: 19, other: 2, handouts: [2023-24 Sem 1, 2023-24 Sem 2, 2024-25 Sem 1, 2024-25 Sem 2, 2025-26 Sem 1, 2025-26 Sem 2] }
+- { code: CS F301, papers: 44, slides: 1, tutorials: 21, recordings: 26, other: 3, handouts: [2023-24 Sem 1, 2024-25 Sem 1, 2025-26 Sem 1] }
+- { code: CS F303, papers: 59, slides: 44, notes: 7, recordings: 25, handouts: [2023-24 Sem 2, 2024-25 Sem 2, 2025-26 Sem 2] }
+- { code: CS F415, papers: 1, slides: 18, handouts: [2023-24 Sem 1, 2024-25 Sem 1, 2024-25 Sem 2, 2025-26 Sem 1] }
+- { code: IS F311, recordings: 1, handouts: [2023-24 Sem 2, 2024-25 Sem 2] }
+- { code: MATH F432, papers: 5, slides: 38, notes: 9, tutorials: 27, recordings: 6, other: 2, handouts: [2023-24 Sem 1, 2024-25 Sem 1, 2025-26 Sem 1] }
+- { code: CS F425, papers: 5, slides: 19, other: 1, handouts: [2023-24 Sem 1, 2023-24 Sem 2, 2024-25 Sem 1, 2024-25 Sem 2, 2025-26 Sem 1, 2025-26 Sem 2] }
+- { code: CS F426, handouts: [2023-24 Sem 1, 2024-25 Sem 1, 2025-26 Sem 2] }
+- { code: CS F429, slides: 20, handouts: [2023-24 Sem 1, 2024-25 Sem 1] }
+- { code: CS F469, handouts: [2023-24 Sem 2, 2024-25 Sem 2] }
+- { code: CS G519, handouts: [2023-24 Sem 1] }
+- { code: MATH F212, papers: 20, slides: 39, notes: 4, other: 1, handouts: [2023-24 Sem 1, 2024-25 Sem 1, 2025-26 Sem 1] }
+- { code: MATH F353, handouts: [2023-24 Sem 2, 2024-25 Sem 2, 2025-26 Sem 2] }
+- { code: MATH F471, handouts: [2023-24 Sem 2, 2024-25 Sem 2] }
+- { code: GS F241, slides: 7, handouts: [2023-24 Sem 2, 2024-25 Sem 2, 2025-26 Sem 2] }
+- { code: GS F221, papers: 15, slides: 7, notes: 2, handouts: [2023-24 Sem 1, 2024-25 Sem 1, 2025-26 Sem 1] }
+- { code: GS F244, papers: 4, handouts: [2023-24 Sem 2, 2024-25 Sem 2, 2025-26 Sem 2] }
+- { code: GS F245, papers: 29, slides: 33, handouts: [2023-24 Sem 2, 2024-25 Sem 1, 2025-26 Sem 2] }
+- { code: HSS F222, papers: 9, slides: 26, other: 1, handouts: [2023-24 Sem 1, 2025-26 Sem 1, 2025-26 Sem 2] }
+- { code: HSS F227, papers: 33, slides: 69, other: 1, handouts: [2023-24 Sem 1, 2023-24 Sem 2, 2024-25 Sem 1, 2025-26 Sem 1] }
+- { code: GS F242, handouts: [2025-26 Sem 2] }
+- { code: GS F322, handouts: [2023-24 Sem 1, 2023-24 Sem 2, 2024-25 Sem 1, 2025-26 Sem 1, 2025-26 Sem 2] }
+- { code: HSS F221, handouts: [2023-24 Sem 1, 2023-24 Sem 2, 2024-25 Sem 2] }
+- { code: HSS F226, handouts: [2025-26 Sem 2] }
+- { code: HSS F316, handouts: [2025-26 Sem 2] }
+- { code: HSS F327, handouts: [2025-26 Sem 1] }
+- { code: HSS F349, other: 1, handouts: [2025-26 Sem 2] }
+- { code: BITS F468, handouts: [2023-24 Sem 1, 2024-25 Sem 1, 2025-26 Sem 1] }
+- { code: BITS F482, handouts: [2023-24 Sem 1, 2023-24 Sem 2, 2024-25 Sem 1, 2024-25 Sem 2, 2025-26 Sem 1, 2025-26 Sem 2] }
+- { code: ECON F414, handouts: [2023-24 Sem 1, 2023-24 Sem 2, 2024-25 Sem 1, 2024-25 Sem 2, 2025-26 Sem 1, 2025-26 Sem 2] }
+- { code: ECON F212, papers: 41, slides: 47, notes: 2, tutorials: 11, recordings: 37, other: 1, handouts: [2023-24 Sem 1, 2023-24 Sem 2, 2024-25 Sem 1, 2024-25 Sem 2, 2025-26 Sem 1, 2025-26 Sem 2] }
+- { code: BITS F326, handouts: [2023-24 Sem 1, 2024-25 Sem 1, 2025-26 Sem 1] }
+- { code: BITS F427, slides: 3, handouts: [2023-24 Sem 2, 2024-25 Sem 2, 2025-26 Sem 2] }
+- { code: GS F223, papers: 25, slides: 20, handouts: [2023-24 Sem 1, 2024-25 Sem 1, 2025-26 Sem 1, 2025-26 Sem 2] }
+- { code: GS F224, papers: 42, slides: 9, notes: 5, other: 1, handouts: [2023-24 Sem 1, 2024-25 Sem 1, 2025-26 Sem 1] }
+- { code: GS F321, papers: 11, slides: 18, tutorials: 5, labs: 1, handouts: [2023-24 Sem 1, 2024-25 Sem 1, 2025-26 Sem 1] }
+- { code: GS F343, handouts: [2024-25 Sem 2, 2025-26 Sem 2] }
+- { code: FIN F315, handouts: [2023-24 Sem 1, 2023-24 Sem 2, 2024-25 Sem 1, 2024-25 Sem 2, 2025-26 Sem 1, 2025-26 Sem 2] }
+- { code: ECON F312, papers: 2, slides: 2, tutorials: 5, handouts: [2023-24 Sem 1, 2024-25 Sem 1, 2025-26 Sem 1] }
+- { code: ECON F355, papers: 78, slides: 43, notes: 3, tutorials: 16, other: 25, handouts: [2023-24 Sem 1, 2023-24 Sem 2, 2024-25 Sem 1, 2024-25 Sem 2, 2025-26 Sem 1, 2025-26 Sem 2] }
+- { code: ECON F413, handouts: [2023-24 Sem 2, 2024-25 Sem 1, 2024-25 Sem 2] }
+- { code: FIN F311, papers: 23, slides: 12, handouts: [2023-24 Sem 2, 2024-25 Sem 1, 2024-25 Sem 2, 2025-26 Sem 1, 2025-26 Sem 2] }
+- { code: FIN F313, papers: 20, slides: 17, tutorials: 5, handouts: [2023-24 Sem 2, 2024-25 Sem 1, 2025-26 Sem 1] }
+- { code: FIN F414, papers: 14, slides: 1, tutorials: 2, handouts: [2023-24 Sem 1, 2024-25 Sem 1, 2024-25 Sem 2, 2025-26 Sem 2] }
+- { code: BITS F428, slides: 7, handouts: [2023-24 Sem 1, 2024-25 Sem 1, 2024-25 Sem 2, 2025-26 Sem 1] }
+- { code: MGTS F211, papers: 35, slides: 52, notes: 8, tutorials: 2, other: 7, handouts: [2023-24 Sem 2, 2024-25 Sem 2, 2025-26 Sem 2] }
+- { code: MGTS F314, handouts: [2023-24 Sem 2, 2024-25 Sem 2, 2025-26 Sem 2] }
+- { code: ECON F415, handouts: [2023-24 Sem 1, 2024-25 Sem 1, 2025-26 Sem 1] }
+- { code: ECON F434, handouts: [2023-24 Sem 2] }
+- { code: ECON F435, handouts: [2023-24 Sem 2, 2024-25 Sem 2, 2025-26 Sem 2] }
+- { code: HSS F328, papers: 15, slides: 9, notes: 4, handouts: [2023-24 Sem 1, 2024-25 Sem 1, 2025-26 Sem 1, 2025-26 Sem 2] }
+- { code: MF F219, papers: 1, slides: 5, tutorials: 5, handouts: [2023-24 Sem 2, 2024-25 Sem 2, 2025-26 Sem 2] }
+- { code: MF F319, papers: 14, slides: 38, other: 2, handouts: [2023-24 Sem 1, 2023-24 Sem 2, 2024-25 Sem 2, 2025-26 Sem 1, 2025-26 Sem 2] }
+- { code: ME F443, other: 1, handouts: [2023-24 Sem 1, 2024-25 Sem 1, 2025-26 Sem 1] }
+- { code: CHE F243, papers: 11, slides: 13, tutorials: 8, other: 2, handouts: [2023-24 Sem 2, 2024-25 Sem 2, 2025-26 Sem 2] }
+- { code: MST F331, handouts: [2025-26 Sem 2] }
+- { code: BITS F416, handouts: [2023-24 Sem 2, 2024-25 Sem 2, 2025-26 Sem 2] }
+- { code: CHEM F336, papers: 5, handouts: [2023-24 Sem 2, 2024-25 Sem 2, 2025-26 Sem 2] }
+- { code: PHY F379, handouts: [2023-24 Sem 1, 2023-24 Sem 2, 2024-25 Sem 1, 2025-26 Sem 1] }
+- { code: PHY F414, handouts: [2023-24 Sem 1] }
+- { code: PHY F416, handouts: [2023-24 Sem 2, 2024-25 Sem 2] }
+- { code: ECON F211, papers: 128, slides: 92, notes: 20, tutorials: 5, recordings: 35, other: 14, handouts: [2023-24 Sem 1, 2023-24 Sem 2, 2024-25 Sem 1, 2024-25 Sem 2, 2025-26 Sem 1, 2025-26 Sem 2] }
+- { code: GS F211, papers: 17, slides: 5, notes: 2, handouts: [2023-24 Sem 1, 2024-25 Sem 1, 2025-26 Sem 1] }
+- { code: HSS F235, papers: 11, slides: 29, other: 2, handouts: [2023-24 Sem 1, 2023-24 Sem 2, 2024-25 Sem 1, 2024-25 Sem 2, 2025-26 Sem 1, 2025-26 Sem 2] }
+- { code: BITS F385, slides: 21, notes: 3, handouts: [2023-24 Sem 1, 2023-24 Sem 2, 2024-25 Sem 1, 2024-25 Sem 2, 2025-26 Sem 1, 2025-26 Sem 2] }
+- { code: GS F231, handouts: [2023-24 Sem 2, 2024-25 Sem 2, 2025-26 Sem 2] }
+- { code: GS F234, slides: 9, handouts: [2023-24 Sem 2, 2024-25 Sem 2, 2025-26 Sem 2] }
+- { code: GS F243, papers: 9, handouts: [2023-24 Sem 2, 2024-25 Sem 1, 2024-25 Sem 2, 2025-26 Sem 1, 2025-26 Sem 2] }
+- { code: GS F312, papers: 10, slides: 2, notes: 1, other: 1, handouts: [2023-24 Sem 1, 2023-24 Sem 2, 2024-25 Sem 1, 2024-25 Sem 2] }
+- { code: GS F313, papers: 10, notes: 1, handouts: [2023-24 Sem 1] }
+- { code: GS F332, handouts: [2023-24 Sem 2, 2025-26 Sem 2] }
+- { code: GS F333, papers: 4, handouts: [2023-24 Sem 2, 2024-25 Sem 2] }
+- { code: HSS F236, papers: 32, slides: 37, notes: 11, tutorials: 1, other: 3, handouts: [2023-24 Sem 1, 2023-24 Sem 2, 2024-25 Sem 1, 2024-25 Sem 2, 2025-26 Sem 1, 2025-26 Sem 2] }
+- { code: HSS F343, papers: 17, slides: 41, handouts: [2023-24 Sem 1, 2023-24 Sem 2, 2024-25 Sem 1, 2024-25 Sem 2] }
+- { code: HSS F345, papers: 1, tutorials: 1 }
+- { code: HSS F346, papers: 15, slides: 4, notes: 4, other: 6, handouts: [2023-24 Sem 1, 2023-24 Sem 2, 2024-25 Sem 1, 2024-25 Sem 2, 2025-26 Sem 1, 2025-26 Sem 2] }
+- { code: PHY F212, papers: 12, slides: 13, notes: 1, recordings: 47, handouts: [2023-24 Sem 1, 2024-25 Sem 1, 2025-26 Sem 1] }
+- { code: ECE F212, papers: 65, slides: 71, notes: 3, tutorials: 32, recordings: 40, other: 1, handouts: [2023-24 Sem 1, 2024-25 Sem 1, 2025-26 Sem 1] }
+- { code: EEE F212, papers: 65, slides: 71, notes: 3, tutorials: 32, recordings: 40, other: 1, handouts: [2023-24 Sem 1, 2024-25 Sem 1, 2025-26 Sem 1] }
+- { code: INSTR F212, papers: 65, slides: 71, notes: 3, tutorials: 32, recordings: 40, other: 1, handouts: [2023-24 Sem 1, 2024-25 Sem 1, 2025-26 Sem 1] }
+- { code: PHY F242, papers: 3, notes: 1, handouts: [2023-24 Sem 2, 2024-25 Sem 2, 2025-26 Sem 2] }
+- { code: PHY F312, papers: 8, slides: 1, notes: 42, tutorials: 7, handouts: [2023-24 Sem 1, 2024-25 Sem 1, 2025-26 Sem 1] }
+- { code: BITS F316, handouts: [2023-24 Sem 2, 2024-25 Sem 2] }
+- { code: BITS F386, papers: 9, tutorials: 7, handouts: [2023-24 Sem 2, 2024-25 Sem 1, 2024-25 Sem 2, 2025-26 Sem 2] }
+- { code: PHY F211, papers: 6, slides: 29, notes: 2, other: 2, handouts: [2023-24 Sem 1, 2024-25 Sem 1, 2025-26 Sem 1] }
+- { code: PHY F213, papers: 18, slides: 10, notes: 47, handouts: [2023-24 Sem 1, 2024-25 Sem 1, 2025-26 Sem 1] }
+- { code: PHY F214, papers: 1, handouts: [2023-24 Sem 1, 2024-25 Sem 1, 2025-26 Sem 1] }
+- { code: PHY F215, papers: 16, notes: 1, tutorials: 32, other: 21, handouts: [2023-24 Sem 2, 2024-25 Sem 2, 2025-26 Sem 2] }
+- { code: PHY F241, papers: 13, slides: 60, notes: 50, tutorials: 37, other: 11, handouts: [2023-24 Sem 2, 2024-25 Sem 2, 2025-26 Sem 2] }
+- { code: PHY F243, papers: 8, slides: 4, notes: 4, tutorials: 22, other: 3, handouts: [2023-24 Sem 2, 2024-25 Sem 2, 2025-26 Sem 2] }
+- { code: PHY F244, papers: 13, slides: 8, labs: 21, recordings: 3, handouts: [2023-24 Sem 2, 2024-25 Sem 2, 2025-26 Sem 2] }
+- { code: PHY F311, papers: 2, tutorials: 2, other: 4, handouts: [2023-24 Sem 1, 2024-25 Sem 1, 2025-26 Sem 1] }
+- { code: PHY F313, notes: 2, tutorials: 1, labs: 19, recordings: 6, handouts: [2023-24 Sem 1, 2024-25 Sem 1, 2025-26 Sem 1] }
+- { code: PHY F315, other: 1, handouts: [2023-24 Sem 2, 2024-25 Sem 2, 2025-26 Sem 2] }
+- { code: PHY F341, other: 1, handouts: [2023-24 Sem 2, 2024-25 Sem 2, 2025-26 Sem 2] }
+- { code: PHY F342, other: 2, handouts: [2023-24 Sem 2, 2024-25 Sem 2, 2025-26 Sem 2] }
+- { code: PHY F343, other: 1, handouts: [2023-24 Sem 2, 2024-25 Sem 2, 2025-26 Sem 2] }
+- { code: PHY F426, handouts: [2025-26 Sem 1] }
+- { code: GS F233, papers: 1, handouts: [2023-24 Sem 2, 2024-25 Sem 1, 2024-25 Sem 2, 2025-26 Sem 1, 2025-26 Sem 2] }
+- { code: HSS F317, handouts: [2024-25 Sem 2] }
+- { code: BITS F441, other: 1, handouts: [2023-24 Sem 2, 2024-25 Sem 2, 2025-26 Sem 2] }
+- { code: BITS F312, handouts: [2024-25 Sem 1] }
+- { code: BITS F415, slides: 11, handouts: [2023-24 Sem 1, 2024-25 Sem 1, 2025-26 Sem 1, 2025-26 Sem 2] }
+- { code: BITS F442, handouts: [2025-26 Sem 2] }
+- { code: ECE F434, papers: 8, notes: 2, recordings: 34, handouts: [2023-24 Sem 1, 2024-25 Sem 1, 2025-26 Sem 1] }
+- { code: EEE F411, handouts: [2023-24 Sem 1, 2024-25 Sem 1, 2025-26 Sem 1] }
+- { code: EEE F422, slides: 2, recordings: 42, handouts: [2023-24 Sem 1, 2024-25 Sem 1, 2025-26 Sem 1] }
+- { code: EEE G512, slides: 37, handouts: [2023-24 Sem 1, 2024-25 Sem 1, 2025-26 Sem 1] }
+- { code: INSTR F343, papers: 21, notes: 1, handouts: [2023-24 Sem 2, 2024-25 Sem 2, 2025-26 Sem 2] }
+- { code: ME F221, papers: 19, slides: 47, handouts: [2023-24 Sem 2, 2024-25 Sem 2, 2025-26 Sem 2] }
+- { code: MF F221, papers: 19, slides: 63, handouts: [2023-24 Sem 2, 2024-25 Sem 2, 2025-26 Sem 2] }
+- { code: MSE G511, handouts: [2023-24 Sem 2, 2024-25 Sem 2, 2025-26 Sem 2] }
+- { code: BITS F455, papers: 4, slides: 15, handouts: [2023-24 Sem 2, 2024-25 Sem 2, 2025-26 Sem 2] }
+- { code: MF F422, slides: 2, handouts: [2023-24 Sem 1, 2024-25 Sem 1, 2025-26 Sem 1] }
+- { code: MF F418, slides: 5, other: 6, handouts: [2025-26 Sem 1] }
+- { code: MF F485, slides: 13, handouts: [2023-24 Sem 1, 2023-24 Sem 2] }
+- { code: ME F320, papers: 3, slides: 17, tutorials: 1, handouts: [2024-25 Sem 2, 2025-26 Sem 2] }
+- { code: MF F320, papers: 3, slides: 17, tutorials: 1, handouts: [2024-25 Sem 2, 2025-26 Sem 2] }
+- { code: MATH F242, papers: 18, notes: 2, handouts: [2023-24 Sem 2, 2024-25 Sem 2, 2025-26 Sem 2] }
+- { code: BIO F266, handouts: [2023-24 Sem 1, 2024-25 Sem 1, 2024-25 Sem 2, 2025-26 Sem 2] }
+- { code: SAN G511, handouts: [2023-24 Sem 1, 2024-25 Sem 1, 2025-26 Sem 1] }
+- { code: SAN G512, handouts: [2023-24 Sem 2] }

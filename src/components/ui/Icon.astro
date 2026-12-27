@@ -1,6 +1,6 @@
 ---
 // Line icons drawn on a 24px grid, stroke = currentColor.
-interface Props { name: 'search' | 'theme' | 'map' | 'list' | 'plan' | 'book' | 'arrow' | 'check' | 'x' | 'flag' | 'copy' | 'calendar' | 'spark' | 'link'; size?: number }
+interface Props { name: 'search' | 'theme' | 'map' | 'list' | 'plan' | 'book' | 'arrow' | 'check' | 'x' | 'flag' | 'copy' | 'calendar' | 'spark' | 'link' | 'folder'; size?: number }
 const { name, size = 22 } = Astro.props;
 const d: Record<string, string> = {
   search: 'M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13Zm5-1.5L20 20',
@@ -16,6 +16,7 @@ const d: Record<string, string> = {
   copy: 'M9 9h11v11H9zM5 15H4V4h11v1',
   calendar: 'M4 6h16v14H4zM4 10h16M8 3v4m8-4v4',
   spark: 'M12 3v5m0 8v5M3 12h5m8 0h5M6 6l3 3m6 6 3 3M18 6l-3 3m-6 6-3 3',
+  folder: 'M3 6h6.5l2 2.5H21V19H3zM3 12h18',
   link: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7L12 6.3M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',
 };
 ---
