@@ -11,7 +11,7 @@ const pageCount = handbook.pages.length;
   <section class="band board"><div class="wrap">
     <Crumbs items={[['Home', '/'], ['Community', '/community/'], ['Handbook assistant']]} />
     <h1>Ask the handbook.</h1>
-    {!AI_ON ? <p class="lede">Questions in plain words, answered from the {pageCount} pages of the minors handbook, with a link to the page each fact comes from.</p> :
+    {!AI_ON ? <p class="lede" style="--m:17em">Questions in plain words, answered from the {pageCount} pages of the minors handbook, with a link to the page each fact comes from.</p> :
     <p class="lede" style="--m:15.7em;--m-s:14.7em">All {pageCount} pages of the minors handbook, ready to answer questions. Every fact links to the page it came from, so you can check it. Switch to <em>My notes</em> to ask about your own notes or a past paper.</p>}
   </div></section>
   <section class="band tight alt"><div class="wrap">
