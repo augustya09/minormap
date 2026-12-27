@@ -1,0 +1,49 @@
+---
+// When a course ran, drawn as lines: one track per campus and semester, newest year at the top, a stop for every timetable that lists it.
+import { yearOf, type Timetable } from '../../lib/runs';
+interface Props { code: string; campuses: string[]; timetables: Timetable[] }
+const { code, campuses, timetables } = Astro.props;
+const regular = timetables.filter((t) => t.sem !== 'summer');
+const years = [...new Set(regular.map((t) => t.year))].sort((a, b) => b - a);
+const at = (campus: string, year: number, sem: 1 | 2) => regular.find((t) => t.campus === campus && t.year === year && t.sem === sem);
+// The first year each campus's timetables go back to. Everything older is one cell that says so.
+const from = Object.fromEntries(campuses.map((c) => [c, Math.min(...regular.filter((t) => t.campus === c).map((t) => t.year))]));
+---
+<table class="rg">
+  <caption class="sr-only">Which semester's timetable listed {code}</caption>
+  <thead>
+    <tr><td></td>{campuses.map((c) => <th colspan="2" scope="colgroup">{c}</th>)}</tr>
+    <tr><th scope="col">Year</th>{campuses.map(() => <><th scope="col">Sem 1</th><th scope="col">Sem 2</th></>)}</tr>
+  </thead>
+  <tbody>
+    {years.map((y) => (
+      <tr>
+        <th scope="row">{yearOf(y)}</th>
+        {campuses.map((c) => y < from[c]
+          ? y === from[c] - 1 && <td colspan="2" rowspan={years.filter((x) => x < from[c]).length} class="gone">We don't have older ones</td>
+          : ([1, 2] as const).map((s) => { const t = at(c, y, s); return t
+            ? <td class={t.courses.includes(code) ? 'on' : 'off'}><span class="sr-only">{t.courses.includes(code) ? 'Listed' : 'Not listed'}</span></td>
+            : <td class="soon">Not out yet</td>; }))}
+      </tr>
+    ))}
+  </tbody>
+</table>
+<p class="rg-key"><span aria-hidden="true"></span>A stop means it was in that semester's timetable.</p>
+<style>
+  .rg { width: min(100%, 460px); table-layout: fixed; font-size: var(--t-sm); }
+  .rg :is(th, td) { padding: 0 6px; height: 31px; border: 0; vertical-align: middle; text-align: center; line-height: 1.1; }
+  .rg tr > :first-child { width: 5.4em; padding-left: 0; text-align: left; }
+  .rg thead tr:first-child th { font: 800 1.35rem/1 var(--f-board); font-stretch: var(--w-board); padding-bottom: 2px; }
+  .rg thead tr:last-child > * { height: 28px; border-bottom: var(--frame) solid var(--ink); }
+  .rg tbody th { font-weight: 600; }
+  /* The track, and a stop on it. Drawn with borders, so they print. */
+  .rg td.on, .rg td.off { position: relative; }
+  .rg td:is(.on, .off)::before { content: ''; position: absolute; left: calc(50% - 2px); top: 0; bottom: 0; border-left: 4px solid var(--rule); }
+  .rg td.on::after { content: ''; position: absolute; left: calc(50% - 10px); top: calc(50% - 10px); width: 20px; height: 20px; box-sizing: border-box; border: 6px solid var(--ink); border-radius: 50%; background: var(--bg); }
+  .rg .soon, .rg .gone { font-size: var(--t-xs); color: var(--ink-2); }
+  .rg .gone { padding-inline: 10px; text-wrap: balance; }
+  .rg-key { display: flex; align-items: center; gap: 9px; margin: var(--s3) 0 0; font-size: var(--t-sm); color: var(--ink-2); }
+  .rg-key span { flex: none; width: 20px; height: 20px; box-sizing: border-box; border: 6px solid var(--ink); border-radius: 50%; background: var(--bg); }
+  @media (max-width: 480px) { .rg :is(th, td) { padding-inline: 2px; } .rg tr > :first-child { width: 4.6em; } }
+  @media print { .rg { break-inside: avoid; } .rg :is(th, td) { padding-inline: 2px; height: 25px; } .rg tr > :first-child { width: 4.6em; } }
+</style>

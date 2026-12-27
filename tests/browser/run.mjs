@@ -6,6 +6,7 @@ import { mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync
 import { createRequire } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
+import { parse } from 'yaml';
 import { mock } from './mock.mjs';
 import { dist, SITE, startSite } from './site.mjs';
 
@@ -69,6 +70,8 @@ const checks = {
       if (pages.has(at) ? hash && !/^\/(plan|courses|study)\/([a-z]+\/)?$/.test(at) && !pages.get(at).includes(` id="${hash}"`) : !file(at)) dead.add(`${from} → ${to}`);
     }
     ok('every link leads somewhere', n > 5000 && !dead.size, [n, ...dead].slice(0, 12));
+    const out = new Set([...pages.values()].flatMap((html) => [...html.matchAll(/<a [^>]*?href="(https?:[^"]*)"/g)].map((m) => new URL(m[1]).host)));
+    ok('links that leave the site go only to BITS and StudyDeck', out.size > 0 && [...out].every((h) => /^((www|academic|library)\.bits-pilani\.ac\.in|studydeck\.bits-sutechteam\.org)$/.test(h)), [...out]);
   },
   async report() {
     const p = await open('/courses/cs-f320/');
@@ -84,7 +87,43 @@ const checks = {
     await p.waitForSelector('.rm-card');
     const order = await p.locator('.rm-col .rm-code').allTextContents();
     const t = await text(p, '.rm');
-    ok('the planner puts core courses first and says what it cannot check', order.indexOf('BITS F464') < order.indexOf('BITS F453') && /are examples/.test(t) && /What we couldn't check/.test(t), order);
+    const core = ['BITS F464', 'CS F320', 'MATH F432'].map((c) => order.indexOf(c)), rest = order.map((_, i) => i).filter((i) => !core.includes(i));
+    ok('the planner puts core courses first and says what it cannot check', core.every((i) => i >= 0 && rest.every((r) => i < r)) && /are examples/.test(t) && /What to check yourself/.test(t), order);
+
+    const card = p.locator('.rm-card', { hasText: /Sem [12]/ }).first(), code = await card.getAttribute('data-card'); // one that runs in a single semester
+    const sem = () => p.locator('.rm-col', { has: p.locator(`[data-card="${code}"]`) }).getAttribute('data-sem');
+    const from = await sem(); await card.focus(); await p.keyboard.press('ArrowRight'); const to = await sem();
+    ok('it says when a course is put in a semester it does not run in', from.slice(-1) !== to.slice(-1) && (await text(p, '.rm-foot')).includes(`${code} is in ${to}, but Pilani `), [code, from, to, await text(p, '.rm-foot')]);
+
+    await p.getByRole('button', { name: 'Re-plan everything' }).click();
+    const at = {};
+    for (const c of ['Goa', 'Hyderabad']) { await p.getByLabel('Campus').selectOption(c); at[c] = await text(p, '.rm-foot'); }
+    ok('it follows the campus', /haven't found any Goa timetables/.test(at.Goa) && /No clashes with PS-2, the timetables or/.test(at.Hyderabad), at);
+    const plan = (q) => q.locator('.rm-col').evaluateAll((cols) => cols.map((c) => [c.dataset.sem, ...[...c.querySelectorAll('.rm-code')].map((x) => x.textContent)].join(' ')));
+    await p.waitForFunction(() => /^#[\w-]+?--\w{5}1--/.test(location.hash)); // Hyderabad, in the link
+    const mine = await plan(p), link = await p.evaluate(() => location.hash);
+    const [now, old] = await Promise.all([link, link.replace(/^(#[\w-]+?--\w{5})\d--/, '$1--')].map(async (h) => { const q = await open('/plan/roadmap/' + h); await q.waitForSelector('.rm-card'); return [h, await q.locator('#rm-x').inputValue(), await plan(q)]; }));
+    ok('a shared plan opens the same, and links from before there was a campus still work', now[1] === 'Hyderabad' && old[1] === 'Pilani' && old[0].length === link.length - 1 && [now, old].every((x) => x[2].join() === mine.join()), [mine, now, old]);
+  },
+  /** What BITS's timetables say, on the pages that use it. */
+  async timetables() {
+    const yaml = (f) => parse(readFileSync(new URL(`../../src/content/${f}.yaml`, import.meta.url), 'utf8'));
+    const all = yaml('timetables'), tables = all.filter((t) => t.sem !== 'summer'), never = yaml('courses').find((c) => !all.some((t) => t.courses.includes(c.code)));
+    const newest = (campus, sem) => tables.filter((t) => t.campus === campus && t.sem === sem).sort((a, b) => b.year - a.year)[0].courses;
+    let p = await open('/courses/cs-f320/');
+    const says = await text(p, '.says'), stops = await p.locator('.rg td.on').count(), listed = tables.filter((t) => t.courses.includes('CS F320')).length;
+    ok('a course page says when it runs and shows the timetables behind it', stops === listed && [...says.matchAll(/(\d+) of \d+/g)].reduce((n, m) => n + +m[1], 0) === listed && await p.locator('.outs a').count() === 3, [says, stops, listed]);
+    p = await open(`/courses/${never.code.toLowerCase().replace(' ', '-')}/`);
+    ok('and says so when no timetable lists the course', /None of the timetables we have lists this course/.test(await text(p)) && await p.locator('.rg').count() === 0);
+    p = await open('/minors/data-science/');
+    const claim = +(await text(p, '#electives .prose')).match(/(\d+) runs? at Pilani/)[1];
+    await p.getByRole('button', { name: 'Runs at Pilani' }).click();
+    const shown = await p.locator('table.el tbody tr:visible td[data-l="Pilani"]').allTextContents();
+    ok('electives can be cut down to what runs at a campus', shown.length === claim && shown.every((t) => /^(Sem [12]|Both)$/.test(t.trim())), [claim, shown]);
+    p = await open('/courses/');
+    const counts = [];
+    for (const [campus, sem] of [['Pilani', 1], ['Hyderabad', 2]]) { await p.getByLabel('Runs at').selectOption({ label: `${campus}, Semester ${sem}` }); counts.push([await p.locator('#clist li:visible').count(), newest(campus, sem).length]); }
+    ok('the course list can be cut down to one campus and semester', counts.every(([a, b]) => a === b && a > 0), counts);
   },
   async study() {
     const p = await open('/study/#finance+papers', { setup: (c) => c.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: SITE }) });
@@ -154,7 +193,7 @@ const checks = {
   },
 };
 // Every kind of page: no accessibility problems, no script errors, nothing wider than the screen.
-const pages = ['/', '/minors/', '/minors/data-science/', '/courses/', '/courses/cs-f320/', '/courses/math-f424/', '/courses/me-f482/', '/study/', '/study/#physics', '/plan/', '/plan/match/', '/plan/fit/', '/plan/compare/', '/plan/roadmap/', '/plan/track/', '/tools/gpa/', '/tools/pyq/', '/guides/', '/guides/minors-101/', '/guides/rules/', '/guides/deadlines/', '/guides/myths/', '/guides/glossary/', '/guides/show-it/', '/sources/', '/about/', '/contribute/', '/privacy/', '/nope/'];
+const pages = ['/', '/minors/', '/minors/data-science/', '/minors/aeronautics/', '/courses/', '/courses/cs-f320/', '/courses/fin-f242/', '/courses/math-f424/', '/courses/me-f482/', '/study/', '/study/#physics', '/plan/', '/plan/match/', '/plan/fit/', '/plan/compare/', '/plan/roadmap/', '/plan/track/', '/tools/gpa/', '/tools/pyq/', '/guides/', '/guides/minors-101/', '/guides/rules/', '/guides/deadlines/', '/guides/myths/', '/guides/glossary/', '/guides/show-it/', '/sources/', '/about/', '/contribute/', '/privacy/', '/nope/'];
 for (const [name, opts] of [['desktop', DESK], ['phone', PHONE], ['dark', { ...DESK, colorScheme: 'dark' }]]) for (let i = 0; i < 3; i++) checks[`pages-${name}-${i + 1}`] = async () => {
   const bad = [], mine = pages.filter((_, k) => k % 3 === i);
   for (const u of mine) {

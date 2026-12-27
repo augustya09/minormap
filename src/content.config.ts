@@ -73,6 +73,28 @@ const studydeck = defineCollection({
     handouts: z.array(z.string().regex(/^20\d\d-\d\d Sem [12]$/, 'Semesters look like "2025-26 Sem 1"')).default([]),
   }).strict(),
 });
+// Everything below comes from BITS's own pages, so a link to anywhere else is a mistake.
+const bits = z.url().refine((u) => /^https:\/\/([a-z]+\.)+?bits-pilani\.ac\.in\//.test(u), 'Only https links to bits-pilani.ac.in');
+const campus = z.enum(['Pilani', 'Hyderabad', 'Goa']);
+const timetables = defineCollection({
+  loader: yamlList('src/content/timetables.yaml'),
+  schema: z.object({ campus, year: z.number().int().min(2010), sem: z.union([z.literal(1), z.literal(2), z.literal('summer')]), url: bits, courses: z.array(code).min(1) }),
+});
+const textbooks = defineCollection({
+  loader: yamlList('src/content/textbooks.yaml', (t) => slug(t.course)),
+  schema: z.object({
+    course: code,
+    lists: z.array(z.object({
+      in: z.string(),
+      page: z.number().int().min(1),
+      books: z.array(z.object({ title: z.string(), by: z.string().optional(), note: z.string().optional(), free: z.boolean().optional() })),
+    })).min(1),
+  }),
+});
+const papers = defineCollection({
+  loader: yamlList('src/content/papers.yaml'),
+  schema: z.object({ campus, url: bits, note: z.string() }),
+});
 const quotes = defineCollection({
   loader: yamlList('src/content/quotes.yaml'),
   schema: z.object({ text: z.string(), who: z.string(), page }),
@@ -90,4 +112,4 @@ const changelog = defineCollection({
   schema: z.object({ date: z.coerce.date(), title: z.string(), text: z.string() }),
 });
 
-export const collections = { minors, courses, rules, offerings, prerequisites, studydeck, quotes, myths, glossary, changelog };
+export const collections = { minors, courses, rules, offerings, prerequisites, timetables, textbooks, papers, studydeck, quotes, myths, glossary, changelog };

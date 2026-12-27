@@ -10,7 +10,9 @@ import CourseLink from '../../components/ui/CourseLink.astro';
 import MetroMap from '../../components/viz/MetroMap.astro';
 import Icon from '../../components/ui/Icon.astro';
 import Term from '../../components/ui/Term.astro';
+import Papers from '../../components/ui/Papers.astro';
 import { loadAll, units, lpu, slug, type Minor } from '../../lib/data';
+import { longOf, shortOf, termOf } from '../../lib/runs';
 import { MATERIAL, hasMaterial } from '../../lib/studydeck';
 import { onColor } from '../../lib/color';
 
@@ -18,7 +20,7 @@ export async function getStaticPaths() {
   const { minors } = await loadAll();
   return minors.map((m) => ({ params: { id: m.id }, props: { id: m.id } }));
 }
-const { minors, roles, offered, prereqs, byCode, study } = await loadAll();
+const { minors, roles, offered, prereqs, byCode, campuses, runs, books, study } = await loadAll();
 const m = minors.find((x) => x.id === Astro.props.id) as Minor;
 const coreUnits = units(m.coreSlots);
 const pool = m.electiveSlots.flatMap((s) => s.options.map((c) => ({ c, pool: s.pool })));
@@ -35,8 +37,18 @@ const neighbours = minors
 const projects = pool.filter((p) => p.c.kind === 'project').length;
 const knownPre = myCodes.filter((c) => prereqs.has(c));
 const knownOff = myCodes.filter((c) => offered.has(c));
+// How many electives are in each campus's newest timetables, out of everything the handbook lists.
+const live = campuses.map((_, k) => pool.filter((p) => runs.get(p.c.code)![k].now).length);
+// What a campus isn't running at the moment: core stops with nothing on, or fewer electives than the minor asks for.
+const short = campuses.map((x, k) => {
+  const all = m.coreSlots.length, off = m.coreSlots.filter((s) => !s.options.some((c) => runs.get(c.code)![k].now)).length;
+  const core = off === 0 ? '' : off < all ? `${off} of the ${all} core courses ${off === 1 ? "isn't" : "aren't"}` : all === 2 ? 'neither core course is' : `none of the ${all} core courses are`;
+  const elec = live[k] >= needE ? '' : live[k] === 0 ? 'none of the electives are' : `only ${live[k]} of the ${needE} electives you need ${live[k] === 1 ? 'is' : 'are'}`;
+  const [a, b] = [core, elec].filter(Boolean);
+  return a && `At ${x}, ${a} in the newest timetables${b ? `, and ${b}` : ''}.`;
+}).filter(Boolean);
+const coreBooks = m.coreSlots.flatMap((s) => s.options).map((c) => ({ c, l: books.get(c.code)?.find((x) => x.books.length) })).filter((x) => x.l);
 const studied = myCodes.filter((c) => hasMaterial(study.get(c)));
-const dated = myCodes.filter((c) => study.get(c)?.handouts.length);
 const i = minors.indexOf(m);
 const prev = minors[(i - 1 + minors.length) % minors.length], next = minors[(i + 1) % minors.length];
 const on = onColor(m.color);
@@ -79,14 +91,16 @@ const on = onColor(m.color);
 
   <section class="band" id="route" aria-labelledby="route-h">
     <div class="wrap">
-      <div class="section-head"><h2 id="route-h">The route</h2><Src page={m.pages.table} /></div>
+      <div class="section-head"><h2 id="route-h">The route</h2><div class="srcs"><Src page={m.pages.table} /><Src tt /></div></div>
       <p class="prose">Take every core course. Where a stop lists alternatives, any one of them does. Coloured roundels mark other minors that count the same course.</p>
+      {short.length > 0 && <div class="note short"><div><strong>Not all of it is running everywhere.</strong> {short.join(' ')} Ask the department before you declare this minor there.</div></div>}
       <ol class="strip">
         {m.coreSlots.map((s, k) => (
           <li class="stop">
             <p class="stop-k">Core {k + 1}{s.options.length > 1 && ` · any one of ${s.options.length}`}</p>
             {s.options.map((c, j) => (
-              <div class="stop-c">{j > 0 && <span class="or">or</span>}<CourseLink code={c.code} except={m.id} />{j === 0 && c.about && <p class="stop-a">{c.about} <span class="ours-i">(our summary)</span></p>}</div>
+              <div class="stop-c">{j > 0 && <span class="or">or</span>}<CourseLink code={c.code} except={m.id} /><div class="stop-a">{j === 0 && c.about && <p>{c.about} <span class="ours-i">(our summary)</span></p>}
+                <ul class="stop-w" aria-label="When it runs">{runs.get(c.code)!.map((r) => <li><strong>{r.campus}</strong> {longOf(r)}</li>)}</ul></div></div>
             ))}
           </li>
         ))}
@@ -101,22 +115,26 @@ const on = onColor(m.color);
 
   <section class="band alt open" id="electives" aria-labelledby="el-h">
     <div class="wrap">
-      <div class="section-head"><h2 id="el-h">Electives <span class="muted">({pool.length})</span></h2><Src page={m.pages.table} /></div>
+      <div class="section-head"><h2 id="el-h">Electives <span class="muted">({pool.length})</span></h2><div class="srcs"><Src page={m.pages.table} /><Src tt /></div></div>
+      <p class="prose">The handbook lists {pool.length}. In the newest timetables, {campuses.map((x, k) => <>{k > 0 && ' and '}<strong>{live[k] === 0 ? 'none' : live[k]}</strong> run{live[k] === 1 && 's'} at {x}</>)}, in the semesters shown.{knownOff.length > 0 && <> At Goa, {knownOff.map((c, k) => `${k === 0 ? '' : k === knownOff.length - 1 ? ' and ' : ', '}${c} runs in Semester ${offered.get(c)!.pattern === 'odd' ? 1 : 2}`)}, says the handbook. <Src page={offered.get(knownOff[0])!.page} /></>}</p>
       <div class="row el-f" role="group" aria-label="Filter electives">
         <input type="search" id="el-q" placeholder="Filter by code or title" aria-label="Filter electives by code or title" />
         {pools.map((p) => <button class="chip" type="button" data-pool={p} aria-pressed="false">{p}</button>)}
+        {campuses.map((x, k) => live[k] > 0 && live[k] < pool.length && <button class="chip" type="button" data-at={k} aria-pressed="false">Runs at {x}</button>)}
         {shared.length > 0 && <button class="chip" type="button" data-sharedf aria-pressed="false">Shared with another minor</button>}
       </div>
       <table class="el stack-t">
-        <thead><tr><th>Course</th>{pools.length > 0 && <th>Pool</th>}<th>L-P-U</th><th>Also counts for</th></tr></thead>
+        <thead><tr><th>Course</th>{pools.length > 0 && <th>Pool</th>}<th>L-P-U</th>{campuses.map((x) => <th>{x}</th>)}<th>Also counts for</th></tr></thead>
         <tbody>
           {pool.map(({ c, pool: p }) => {
             const others = roles.get(c.code)!.filter((r) => r.minor.id !== m.id);
+            const rs = runs.get(c.code)!;
             return (
-              <tr data-q={`${c.code} ${c.title}`.toLowerCase()} data-p={p} data-sh={others.length ? '1' : undefined}>
+              <tr data-q={`${c.code} ${c.title}`.toLowerCase()} data-p={p} data-sh={others.length ? '1' : undefined} data-at={rs.flatMap((r, k) => (r.now ? [k] : [])).join(' ')}>
                 <td data-l="Course"><a class="el-a" href={`/courses/${slug(c.code)}/`}><code>{c.code}</code> {c.title}</a>{c.kind === 'project' && <span class="tag">project</span>}{c.unitsNote && <span class="tag warn" title={c.unitsNote}>units unclear</span>}</td>
                 {pools.length > 0 && <td data-l="Pool">{p}</td>}
                 <td data-l="L-P-U">{lpu(c)}</td>
+                {rs.map((r) => <td data-l={r.campus} class:list={['at', !r.now && 'muted']}>{shortOf(r)}</td>)}
                 <td data-l="Also counts for">{others.length ? <span class="nbs">{others.map((r) => <a href={`/minors/${r.minor.id}/`} title={r.minor.name} class="nb"><Badge color={r.minor.color} line={r.minor.line} /><span class="sr-only">{r.minor.name}</span></a>)}</span> : <span class="muted">—</span>}</td>
               </tr>
             );
@@ -162,7 +180,7 @@ const on = onColor(m.color);
       <p class="prose">What's fixed, how much choice you get, and what's known about prerequisites.</p>
       <div class="tiles">
         <div class="tile"><p class="t-n">{coreUnits}<small>u</small></p><p class="t-l">fixed core units</p></div>
-        <div class="tile"><p class="t-n">{(pool.length / needE).toFixed(1)}×</p><p class="t-l">choice: options per elective you need</p></div>
+        <div class="tile"><p class="t-n">{(pool.length / needE).toFixed(1)}×</p><p class="t-l">choice: options per elective you need. Counting only what runs at {campuses[0]} now, {(live[0] / needE).toFixed(1)}×</p></div>
         <div class="tile"><p class="t-n">{m.requirement.units}<small>u</small></p><p class="t-l">minimum total units, about {Math.ceil(m.requirement.units / 3)} courses' worth of a normal load</p></div>
         <div class="tile"><p class="t-n">{knownPre.length}</p><p class="t-l">courses with prerequisites we can confirm{knownPre.length === 0 && ' (none recorded yet, so check each one)'}</p></div>
       </div>
@@ -215,18 +233,22 @@ const on = onColor(m.color);
       </div>
       <div class="res">
         <div>
-          <h3>When courses run</h3>
-          {knownOff.length > 0 ? (<>
-            <ul>{knownOff.map((c) => { const o = offered.get(c)!; return <li><code>{c}</code> {byCode.get(c)!.title}: usually the <strong>{o.pattern}</strong> semester ({o.campus}). <Src page={o.page} /></li>; })}</ul>
-            <p class="small muted">Offering patterns can change. Check the timetable.</p>
-          </>) : dated.length > 0 ? (
-            <p>The handbook doesn't say. For {dated.length} of these {myCodes.length} courses, the course page lists the semesters StudyDeck has a handout for, which shows when they've run lately. Check this year's timetable, or <a href="/contribute/">send us an old one</a>.</p>
-          ) : (
-            <p>We don't know which semesters these courses run in. Check the timetable, or <a href="/contribute/">send us an old one</a> and we'll add it.</p>
-          )}
+          <h3>Core textbooks</h3>
+          {coreBooks.length > 0 ? (<>
+            <ul class="cb">{coreBooks.map(({ c, l }) => (
+              <li><a href={`/courses/${slug(c.code)}/#books-h`}><code>{c.code}</code> {c.title}</a>
+                {l!.books.map((b) => <span><cite>{b.title}</cite>{b.by && <small>{b.by}</small>}</span>)}
+                <a class="src" href={`${l!.from.url}#page=${l!.page}`} rel="noopener" title={`Opens page ${l!.page} of BITS's timetable PDF`}>{l!.from.campus}, {termOf(l!.from)}, PDF p.{l!.page}</a></li>
+            ))}</ul>
+            <p>Books change with the instructor and the campus. Each course's page has everything we found.</p>
+          </>) : <p>BITS's timetables don't name any for these core courses, so go by the course handouts.</p>}
         </div>
         <div>
-          <h3>My links for this minor</h3>
+          <h3>Past papers</h3>
+          <p>BITS's libraries keep old question papers. Look for the course code.</p>
+          <Papers />
+          <p>Got two or more for a course? <a href="/tools/pyq/">See which topics keep coming up</a>.</p>
+          <h3 class="ml-h">My links for this minor</h3>
           <p>Notes, playlists, StudyDeck pages: anything you want to find again. Saved only on this device.</p>
           <form class="mylinks" data-mylinks={`minor:${m.id}`}>
             <div class="field"><label for="ml-u">Link</label><input id="ml-u" type="url" name="u" placeholder="https://" required /></div>
@@ -326,23 +348,31 @@ const on = onColor(m.color);
   .strip :global(.cl-a) { flex: 1 0 100%; font: 800 clamp(1.6rem, 1.3rem + 1.2vw, 2.25rem)/1.02 var(--f-board); font-stretch: var(--w-board); }
   .strip :global(.cl-code) { color: inherit; font-size: 1em; font-weight: 800; font-stretch: inherit; background: var(--ink); color: var(--bg); padding: 0.02em 0.28em 0.08em; border-radius: var(--r1); margin-right: 0.22em; }
   .strip :global(.cl-a:hover) { background: var(--here); color: var(--here-ink); box-shadow: 0 0 0 4px var(--here); }
+  .short { max-width: 47em; }
   .stop-a { margin: 4px 0 0; }
+  .stop-a p { margin: 0 0 var(--s2); }
+  .stop-w { list-style: none; display: flex; flex-wrap: wrap; gap: 0 var(--s5); padding: 0; margin: 0; }
+  .stop-w li { margin: 0; }
   .ours-i { font-size: var(--t-xs); color: var(--ink-2); white-space: nowrap; }
   .stop-e { font: 800 clamp(1.6rem, 1.3rem + 1.2vw, 2.25rem)/1.05 var(--f-board); font-stretch: var(--w-board); margin-bottom: var(--s3); max-width: 24em; }
   @media (max-width: 760px) { .stop-c { grid-template-columns: 1fr; } .stop::before { width: 36px; height: 36px; border-width: 8px; top: 49px; left: calc(var(--rail) * -1 - 18px); } .stop.end::before { width: 24px; height: 24px; left: calc(var(--rail) * -1 - 12px); border-width: 6px; } }
 
+  .srcs { display: flex; flex-wrap: wrap; gap: 0 var(--s5); }
   .el-f { margin-bottom: var(--s4); }
   .el-f input { flex: 1 1 260px; max-width: 420px; }
   .el { font-size: var(--t-md); }
   .el td { padding-block: 9px 7px; vertical-align: middle; }
+  .el .at { font-weight: 600; }
+  .el .at.muted { font-weight: 400; font-size: var(--t-sm); }
   .el-a { display: inline-block; padding: 4px 0; color: var(--ink); text-decoration: none; font-weight: 500; }
   .el-a code { margin-right: 6px; }
+  .el-a:has(+ .tag) { margin-right: var(--s2); }
   .el tr:hover { background: var(--here); color: var(--here-ink); }
   .el tbody tr:hover td:first-child { box-shadow: -12px 0 var(--here); }
   .el tbody tr:hover td:last-child { box-shadow: 12px 0 var(--here); }
   .el tr:hover :is(.el-a, .muted) { color: inherit; }
   .el thead tr:hover { background: none; color: inherit; }
-  .tag { display: inline-block; margin-left: var(--s2); font-size: var(--t-xs); font-weight: 700; padding: 0 8px; border-radius: var(--r1); background: var(--bg-2); color: var(--ink); }
+  .tag { display: inline-block; margin-right: var(--s2); font-size: var(--t-xs); font-weight: 700; padding: 0 8px; border-radius: var(--r1); background: var(--bg-2); color: var(--ink); }
   .tag.warn { background: var(--warn-bg); color: var(--warn); }
   .nbs { display: inline-flex; gap: 8px; }
   .nb { display: inline-grid; text-decoration: none; font-size: 1.05rem; }
@@ -357,6 +387,7 @@ const on = onColor(m.color);
     .el tbody tr:hover td:is(:first-child, :last-child) { box-shadow: none; }
     .el td:first-child { flex: 1 0 100%; }
     .el td:first-child::before { content: none; }
+    .el td[data-l='L-P-U']::before { position: absolute; clip-path: inset(50%); }
     .el td:last-child:has(.muted) { display: none; }
     .el-a { line-height: 1.3; padding: 6px 0 5px; }
     .nbs { vertical-align: middle; }
@@ -404,6 +435,14 @@ const on = onColor(m.color);
   .sdk-l a:hover { background: var(--here); color: var(--here-ink); box-shadow: -12px 0 var(--here), 12px 0 var(--here); }
   .res { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s6) var(--s8); }
   .res h3 { margin-top: 0; }
+  .res .ml-h { margin-top: var(--s6); }
+  .cb { list-style: none; padding: 0; margin: 0 0 var(--s4); border-top: var(--frame) solid var(--ink); }
+  .cb li { display: grid; gap: 3px; justify-items: start; margin: 0; padding: 11px 0 7px; border-bottom: 1px solid var(--rule); }
+  .cb li > a:first-child { color: var(--ink); font-weight: 700; text-decoration: none; }
+  .cb li > a:first-child:hover { background: var(--here); color: var(--here-ink); box-shadow: 0 0 0 4px var(--here); }
+  .cb span { line-height: 1.3; }
+  .cb cite { font-style: normal; }
+  .cb small { display: block; font-size: var(--t-sm); color: var(--ink-2); }
   @media (max-width: 900px) { .res { grid-template-columns: minmax(0, 1fr); } }
   .mylinks { display: grid; gap: var(--s3); max-width: 640px; }
   .mylinks .btn { justify-self: start; }
@@ -428,10 +467,16 @@ const on = onColor(m.color);
     .mh-stats div:nth-child(n + 3) { border-top: 1px solid; }
     /* On a phone the longest word sets the size, so no name runs off the board. */
     .mhero h1 { margin-top: 0.22em; font-size: min(17vw, calc((100vw - 2 * var(--gutter)) / (var(--w) * 0.44))); }
-    .mh-act .btn { flex: 1 1 26%; padding-inline: var(--s3); }
+    .mh-act .btn { flex: 1 1 26%; min-width: max-content; padding-inline: var(--s3); }
     .mh-act .btn:nth-child(-n + 2) { flex-basis: 40%; }
   }
-  td:nth-last-child(2) { white-space: nowrap; }
+  /* On the narrower phones a figure's unit goes under it. */
+  @media (max-width: 385px) {
+    .mh-stats dd.sub { display: block; }
+    .mh-act .btn { padding-inline: 9px; }
+  }
+  @media (max-width: 350px) { .mh-act [data-shortlist] :global(svg) { display: none; } }
+  .el td:not(:first-child), .el th:nth-child(2) { white-space: nowrap; }
   @media print {
     .mhero { background: none; color: var(--ink); border-top: 14px solid var(--c); view-transition-name: none; }
     .mhero .band { padding-block: 10px; }
@@ -448,6 +493,7 @@ const on = onColor(m.color);
     .stop::before { width: 30px; height: 30px; border-width: 6px; left: calc(var(--rail) * -1 - 15px); top: 34px; }
     .stop.end::before { width: 22px; height: 22px; border-width: 5px; left: calc(var(--rail) * -1 - 11px); top: 12px; }
     .stop-c, .fit, .tiles { grid-template-columns: 1fr 1fr; }
+    .tiles, .fit { break-inside: avoid; }
     .career { grid-template-columns: 1fr 1fr 1fr; }
     .arrow { display: none; }
     .el td { padding-block: 3px 1px; }
@@ -459,17 +505,20 @@ const on = onColor(m.color);
   const q = document.getElementById('el-q') as HTMLInputElement | null;
   const rows = [...document.querySelectorAll<HTMLTableRowElement>('table.el tbody tr')];
   const poolChips = [...document.querySelectorAll<HTMLButtonElement>('[data-pool]')];
+  const atChips = [...document.querySelectorAll<HTMLButtonElement>('button[data-at]')];
   const sh = document.querySelector<HTMLButtonElement>('[data-sharedf]');
+  const on = (cs: HTMLButtonElement[]) => cs.find((c) => c.getAttribute('aria-pressed') === 'true')?.dataset;
   const run = () => {
     const w = q?.value.toLowerCase().trim() ?? '';
-    const p = poolChips.find((c) => c.getAttribute('aria-pressed') === 'true')?.dataset.pool;
+    const p = on(poolChips)?.pool, a = on(atChips)?.at;
     const s = sh?.getAttribute('aria-pressed') === 'true';
     let n = 0;
-    for (const r of rows) { const ok = (!w || r.dataset.q!.includes(w)) && (!p || r.dataset.p === p) && (!s || r.dataset.sh); r.hidden = !ok; if (ok) n++; }
+    for (const r of rows) { const ok = (!w || r.dataset.q!.includes(w)) && (!p || r.dataset.p === p) && (!a || r.dataset.at!.split(' ').includes(a)) && (!s || r.dataset.sh); r.hidden = !ok; if (ok) n++; }
     document.getElementById('el-none')!.hidden = n > 0;
   };
   q?.addEventListener('input', run);
-  poolChips.forEach((c) => c.addEventListener('click', () => { const was = c.getAttribute('aria-pressed') === 'true'; poolChips.forEach((x) => x.setAttribute('aria-pressed', 'false')); c.setAttribute('aria-pressed', String(!was)); run(); }));
+  // One pool and one campus at a time
+  for (const set of [poolChips, atChips]) set.forEach((c) => c.addEventListener('click', () => { const was = c.getAttribute('aria-pressed') === 'true'; set.forEach((x) => x.setAttribute('aria-pressed', 'false')); c.setAttribute('aria-pressed', String(!was)); run(); }));
   sh?.addEventListener('click', () => { sh.setAttribute('aria-pressed', String(sh.getAttribute('aria-pressed') !== 'true')); run(); });
 
   // in-page nav highlight

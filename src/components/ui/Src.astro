@@ -1,13 +1,12 @@
 ---
 // A source chip: where a fact comes from, with the source's own date so nobody mistakes it for this year's rules.
-import { SOURCE } from '../../lib/data';
+import { SOURCE, TIMETABLES } from '../../lib/data';
 import { STUDYDECK } from '../../lib/studydeck';
-interface Props { page?: number; ours?: boolean; study?: boolean; text?: string }
-const { page, ours, study, text } = Astro.props;
-const [kind, href, label, title] = ours
-  ? ['ours', '/about/#our-take', text ?? 'Our take, not from the handbook', 'Written by MinorMap, not taken from an official source']
-  : study
-    ? ['study', '/sources/#studydeck', `StudyDeck, ${STUDYDECK.checked}`, `Counted on StudyDeck on ${STUDYDECK.checked}. Files may have been added since.`]
-    : ['', `/sources/#p${page}`, `Handbook ${SOURCE.date}, p.${page}`, `${SOURCE.title} from ${SOURCE.date}, page ${page}. Rules may have changed since, so check with AUGSD.`];
+interface Props { page?: number; ours?: boolean; tt?: boolean; study?: boolean; text?: string }
+const { page, ours, tt, study, text } = Astro.props;
+const [label, href, title] = ours ? [text ?? 'Our take, not from the handbook', '/about/#our-take', 'Written by MinorMap, not taken from an official source']
+  : tt ? [text ?? TIMETABLES.title, '/sources/#timetables', `From the timetables BITS publishes each semester, last checked ${TIMETABLES.verified}`]
+  : study ? [`StudyDeck, ${STUDYDECK.checked}`, '/sources/#studydeck', `Counted on StudyDeck on ${STUDYDECK.checked}. Files may have been added since.`]
+  : [`Handbook ${SOURCE.date}, p.${page}`, `/sources/#p${page}`, `${SOURCE.title} from ${SOURCE.date}, page ${page}. Rules may have changed since, so check with AUGSD.`];
 ---
-<a class:list={['src', kind]} href={href} title={title}>{label}</a>
+<a class:list={['src', { ours, study }]} href={href} title={title}>{label}</a>

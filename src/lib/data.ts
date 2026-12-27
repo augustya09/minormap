@@ -1,8 +1,11 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import type { MinorReq, Slot } from './rules';
+import { runsAt, type Timetable } from './runs';
 
 export const slug = (code: string) => code.toLowerCase().replace(/\s+/g, '-');
 export const SOURCE = { title: 'Minors handbook', date: 'Dec 2022', file: 'minor-doc.pdf', verified: '21 Dec 2026' };
+/** The second source: the timetables BITS publishes each semester, with their lists of textbooks. */
+export const TIMETABLES = { title: 'BITS timetables', verified: '27 Dec 2026' };
 
 type Course = CollectionEntry<'courses'>['data'] & { id: string };
 export type ViewSlot = { options: Course[]; pool?: string };
@@ -13,8 +16,9 @@ let cache: ReturnType<typeof build> | undefined;
 export const loadAll = () => (cache ??= build());
 
 async function build() {
-  const [minorsRaw, coursesRaw, offerings, prerequisites, studydeck] = await Promise.all([
-    getCollection('minors'), getCollection('courses'), getCollection('offerings'), getCollection('prerequisites'), getCollection('studydeck'),
+  const [minorsRaw, coursesRaw, offerings, prerequisites, timetablesRaw, textbooks, papersRaw, studydeck] = await Promise.all([
+    getCollection('minors'), getCollection('courses'), getCollection('offerings'), getCollection('prerequisites'),
+    getCollection('timetables'), getCollection('textbooks'), getCollection('papers'), getCollection('studydeck'),
   ]);
   const courses: Course[] = coursesRaw.map((c) => ({ id: c.id, ...c.data }));
   const byCode = new Map(courses.map((c) => [c.code, c]));
@@ -54,7 +58,20 @@ async function build() {
   const prereqs = new Map(prerequisites.map((p) => [need(p.data.course, 'prerequisites.yaml').code, { ...p.data, requires: p.data.requires.map((r) => need(r, 'prerequisites.yaml').code) }]));
   const study = new Map(studydeck.map((s) => [need(s.data.code, 'studydeck.yaml').code, s.data]));
   const interchanges = courses.filter((c) => (roles.get(c.code)?.length ?? 0) > 1);
-  return { minors, courses, byCode, roles, offered, prereqs, study, interchanges };
+
+  const timetables: Timetable[] = timetablesRaw.map((t) => ({ id: t.id, ...t.data, courses: t.data.courses.map((c) => need(c, `Timetable ${t.id}`).code) }));
+  const byTable = new Map(timetables.map((t) => [t.id, t]));
+  /** Campuses we have timetables for, the one with the most first. */
+  const campuses = [...new Set(timetables.map((t) => t.campus))].sort((a, b) => timetables.filter((t) => t.campus === b).length - timetables.filter((t) => t.campus === a).length);
+  const runs = new Map(courses.map((c) => [c.code, campuses.map((x) => runsAt(c.code, x, timetables))]));
+  const books = new Map(textbooks.map(({ data }) => [need(data.course, 'textbooks.yaml').code, data.lists.map((l) => {
+    const from = byTable.get(l.in);
+    if (!from) throw new Error(`textbooks.yaml: ${data.course} refers to ${l.in}, which is not in src/content/timetables.yaml`);
+    return { ...l, from };
+  })]));
+  const rank = (x: string) => (campuses.includes(x) ? campuses.indexOf(x) : campuses.length);
+  const papers = papersRaw.map((p) => ({ id: p.id, ...p.data })).sort((a, b) => rank(a.campus) - rank(b.campus));
+  return { minors, courses, byCode, roles, offered, prereqs, interchanges, timetables, campuses, runs, books, papers, study };
 }
 
 /** Compact, serialisable form of a minor for the interactive tools. */

@@ -1,21 +1,25 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Badge from '../../components/ui/Badge.astro';
+import Src from '../../components/ui/Src.astro';
 import { loadAll, slug, lpu } from '../../lib/data';
-const { minors, courses, roles } = await loadAll();
+const { minors, courses, roles, campuses, runs } = await loadAll();
 const list = [...courses].sort((a, b) => a.code.localeCompare(b.code));
 const depts = [...new Set(list.map((c) => c.code.split(' ')[0]))].sort();
+// "0" is the first campus in either semester, "0-1" the first campus in Semester 1.
+const at = (code: string) => runs.get(code)!.flatMap((r, k) => (r.now ? [`${k}`, ...(r.now === 'both' ? [`${k}-1`, `${k}-2`] : [`${k}-${r.now}`])] : [])).join(' ');
 ---
 <Base title="All courses" description="All 227 courses that count towards a BITS Pilani minor, with units and which minors use them.">
   <section class="band board">
     <div class="wrap">
       <h1>All courses</h1>
-      <p class="lede">Every course that counts towards at least one minor: {list.length} in all. Filter by minor, by department, or show only the ones shared between minors.</p>
+      <p class="lede">Every course that counts towards at least one minor: {list.length} in all. Filter by minor, by department, or by where and when they run.</p>
       <div class="cf" role="search">
-        <div class="field"><label for="cq">Search</label><input id="cq" type="search" placeholder="Code or title, e.g. “F320” or “machine learning”" autocomplete="off" /></div>
+        <div class="field"><label for="cq">Search</label><input id="cq" type="search" placeholder="Code or title, e.g. “F320”" autocomplete="off" /></div>
         <div class="field"><label for="cm">Minor</label><select id="cm"><option value="">Any minor</option>{minors.map((m) => <option value={m.id}>{m.name}</option>)}</select></div>
         <div class="field"><label for="cd">Department code</label><select id="cd"><option value="">Any</option>{depts.map((d) => <option>{d}</option>)}</select></div>
         <div class="field"><label for="cr">Role</label><select id="cr"><option value="">Core or elective</option><option value="core">Core somewhere</option><option value="shared">Shared by 2+ minors</option><option value="project">Project or seminar</option></select></div>
+        <div class="field"><label for="cw">Runs at</label><select id="cw"><option value="">Any campus</option>{campuses.map((x, k) => <><option value={k}>{x}</option><option value={`${k}-1`}>{x}, Semester 1</option><option value={`${k}-2`}>{x}, Semester 2</option></>)}</select></div>
       </div>
     </div>
   </section>
@@ -26,7 +30,7 @@ const depts = [...new Set(list.map((c) => c.code.split(' ')[0]))].sort();
         {list.map((c) => {
           const rs = roles.get(c.code)!;
           return (
-            <li data-q={`${c.code} ${c.code.replace(' ', '')} ${c.title}`.toLowerCase()} data-m={rs.map((r) => r.minor.id).join(' ')} data-d={c.code.split(' ')[0]} data-core={rs.some((r) => r.role === 'core') ? '1' : undefined} data-sh={rs.length > 1 ? '1' : undefined} data-pj={c.kind === 'project' ? '1' : undefined}>
+            <li data-q={`${c.code} ${c.code.replace(' ', '')} ${c.title}`.toLowerCase()} data-m={rs.map((r) => r.minor.id).join(' ')} data-d={c.code.split(' ')[0]} data-core={rs.some((r) => r.role === 'core') ? '1' : undefined} data-sh={rs.length > 1 ? '1' : undefined} data-pj={c.kind === 'project' ? '1' : undefined} data-at={at(c.code)}>
               <a href={`/courses/${slug(c.code)}/`}>
                 <code>{c.code}</code>
                 <span class="ct">{c.title}</span>
@@ -38,13 +42,14 @@ const depts = [...new Set(list.map((c) => c.code.split(' ')[0]))].sort();
         })}
       </ul>
       <p id="cnone" class="note" hidden>Nothing matches. Clear a filter or check the code.</p>
-      <p class="key">A roundel with a ring means the course is core for that minor.</p>
+      <p class="key">A roundel with a ring means the course is core for that minor. “Runs at” goes by each campus's newest timetables. We haven't found Goa's. <Src tt /></p>
     </div>
   </section>
 </Base>
 <style>
-  .cf { display: grid; grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr)); gap: var(--s4); margin-top: var(--s5); align-items: end; }
-  @media (max-width: 860px) { .cf { grid-template-columns: 1fr 1fr; } .cf .field:first-child { grid-column: 1 / -1; } .cf .field:last-child { grid-column: 1 / -1; } }
+  .cf { display: grid; grid-template-columns: minmax(0, 1.8fr) repeat(4, minmax(0, 1fr)); gap: var(--s4); margin-top: var(--s5); align-items: end; }
+  @media (max-width: 1100px) { .cf { grid-template-columns: repeat(4, minmax(0, 1fr)); } .cf .field:first-child { grid-column: 1 / -1; } }
+  @media (max-width: 760px) { .cf { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   .res.band { --by: var(--s4); padding-bottom: var(--s8); }
   .cnt { margin: 0 0 var(--s3); font-weight: 700; }
   .key { margin: var(--s4) 0 0; }
@@ -68,11 +73,11 @@ const depts = [...new Set(list.map((c) => c.code.split(' ')[0]))].sort();
   const items = [...document.querySelectorAll<HTMLLIElement>('#clist li')];
   const run = () => {
     const w = $('cq').value.toLowerCase().trim().split(/\s+/).filter(Boolean);
-    const m = $('cm').value, d = $('cd').value, r = $('cr').value;
+    const m = $('cm').value, d = $('cd').value, r = $('cr').value, a = $('cw').value;
     let n = 0;
     for (const it of items) {
       const s = it.dataset;
-      const ok = w.every((x) => s.q!.includes(x)) && (!m || s.m!.split(' ').includes(m)) && (!d || s.d === d) && (!r || (r === 'core' ? s.core : r === 'shared' ? s.sh : s.pj));
+      const ok = w.every((x) => s.q!.includes(x)) && (!m || s.m!.split(' ').includes(m)) && (!d || s.d === d) && (!r || (r === 'core' ? s.core : r === 'shared' ? s.sh : s.pj)) && (!a || s.at!.split(' ').includes(a));
       it.hidden = !ok; if (ok) n++;
     }
     $('ccount').textContent = n === items.length ? `${n} courses` : `${n} of ${items.length} courses`;
@@ -80,7 +85,7 @@ const depts = [...new Set(list.map((c) => c.code.split(' ')[0]))].sort();
     const p = new URLSearchParams(); if (m) p.set('minor', m); if (d) p.set('dept', d); if (r) p.set('role', r);
     history.replaceState(null, '', p.size ? `#${[m, d, r].filter(Boolean).join('-').toLowerCase()}` : location.pathname);
   };
-  ['cq', 'cm', 'cd', 'cr'].forEach((id) => $(id).addEventListener('input', run));
+  ['cq', 'cm', 'cd', 'cr', 'cw'].forEach((id) => $(id).addEventListener('input', run));
   // Deep link: #data-science or #shared or #core
   const h = location.hash.slice(1);
   if (h) { if ([...$('cm').options].some((o) => o.value === h)) $('cm').value = h; else if (['core', 'shared', 'project'].includes(h)) $('cr').value = h; run(); }

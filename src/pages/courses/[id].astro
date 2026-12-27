@@ -6,14 +6,17 @@ import Crumbs from '../../components/ui/Crumbs.astro';
 import Report from '../../components/ui/Report.astro';
 import Term from '../../components/ui/Term.astro';
 import Icon from '../../components/ui/Icon.astro';
+import Papers from '../../components/ui/Papers.astro';
+import RunGrid from '../../components/viz/RunGrid.astro';
 import { loadAll, slug, lpu } from '../../lib/data';
+import { answer, pieces, termOf } from '../../lib/runs';
 import { KINDS, STUDYDECK, hasMaterial } from '../../lib/studydeck';
 
 export async function getStaticPaths() {
   const { courses } = await loadAll();
   return courses.map((c) => ({ params: { id: slug(c.code) }, props: { code: c.code } }));
 }
-const { byCode, roles, offered, prereqs, study } = await loadAll();
+const { byCode, roles, offered, prereqs, timetables, campuses, runs, books, study } = await loadAll();
 const c = byCode.get(Astro.props.code)!;
 const rs = roles.get(c.code)!;
 const off = offered.get(c.code);
@@ -24,6 +27,9 @@ const main = rs[0].minor;
 const alts = new Set<string>();
 for (const r of rs) for (const s of [...r.minor.coreSlots, ...r.minor.electiveSlots]) if (s.options.some((o) => o.code === c.code) && s.options.length > 1) s.options.forEach((o) => o.code !== c.code && alts.add(o.code));
 const pages = [...new Set(rs.map((r) => r.minor.pages.table))];
+const when = runs.get(c.code)!;
+const listed = when.some((r) => r.last || r.summers.length);
+const lists = books.get(c.code) ?? [];
 const st = study.get(c.code);
 const kinds = KINDS.filter((k) => st?.[k.id]);
 ---
@@ -66,9 +72,34 @@ const kinds = KINDS.filter((k) => st?.[k.id]);
     </div>
   </section>
 
-  <section class="band tight" id="study" aria-labelledby="study-h">
+  <section class="band" aria-labelledby="when-h">
     <div class="wrap">
-      <div class="section-head"><h2 id="study-h">Study material</h2><Src study /></div>
+      <div class="section-head"><h2 id="when-h">When it runs</h2><Src tt /></div>
+      <div class="when">
+        <div>
+          <dl class="says">
+            {when.map((r) => { const a = answer(r); return (
+              <div><dt>{r.campus}</dt><dd><strong>{a.head}</strong> {pieces(a.text).map((t, i) => (i % 2 ? <span class="nw">{t}</span> : t))}{r.summers.length > 0 && ` Also in ${termOf(r.summers[0]).toLowerCase()}.`}</dd></div>
+            ); })}
+            <div><dt>Goa</dt><dd>{off ? <><strong>Semester {off.pattern === 'odd' ? 1 : 2}</strong> {off.note} <Src page={off.page} /></>
+              : <>We haven't found any Goa timetables online. <a href="/contribute/">Got a link to one?</a></>}</dd></div>
+          </dl>
+          <h3>What it needs first</h3>
+          {pre ? <p>{pre.requires.map((x) => <a href={`/courses/${slug(x)}/`}><code>{x}</code> {byCode.get(x)!.title}</a>)}. {pre.note} <Src page={pre.page} /></p>
+            : <p>The handbook doesn't list anything. Check AUGSD's prerequisite list before you plan.</p>}
+          {unlocks.length > 0 && <p>It opens up {unlocks.map((u) => <a href={`/courses/${slug(u.course)}/`}><code>{u.course}</code> {byCode.get(u.course)!.title}</a>)}.</p>}
+        </div>
+        <div>
+          {listed ? <RunGrid code={c.code} campuses={campuses} timetables={timetables} />
+            : <div class="note"><div><strong>It may not be running.</strong> None of the timetables we have lists this course, so ask the department before you plan around it.</div></div>}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band alt" id="study" aria-labelledby="study-h">
+    <div class="wrap">
+      <div class="section-head"><h2 id="study-h">Study material on StudyDeck</h2><Src study /></div>
       {st ? (<>
         {hasMaterial(st)
           ? <ul class="mat">{kinds.map((k) => <li><span class="mat-n">{st[k.id]}</span><span class="mat-t"><strong>{k.name}</strong><span>{k.what}</span></span></li>)}</ul>
@@ -82,33 +113,31 @@ const kinds = KINDS.filter((k) => st?.[k.id]);
     </div>
   </section>
 
-  <section class="band tight alt" aria-labelledby="facts-h">
-    <div class="wrap">
-      {pre || off || unlocks.length > 0 ? (
-        <div class="two">
-          <div>
-            <h2 id="facts-h" class="h3">Prerequisites</h2>
-            {pre ? <p>Needs {pre.requires.map((x) => <a href={`/courses/${slug(x)}/`}><code>{x}</code> {byCode.get(x)!.title}</a>)} first. {pre.note} <Src page={pre.page} /></p>
-              : <p>The handbook doesn't list any. Check AUGSD's prerequisite list before you plan.</p>}
-            {unlocks.length > 0 && <p>Opens up: {unlocks.map((u) => <a href={`/courses/${slug(u.course)}/`}><code>{u.course}</code> {byCode.get(u.course)!.title}</a>)}</p>}
+  <section class="band" aria-labelledby="books-h">
+    <div class="wrap two">
+      <div>
+        <h2 id="books-h">Textbooks</h2>
+        {lists.map((l) => (
+          <div class="bk">
+            <h3>{l.from.campus}</h3>
+            <a class="src" href={`${l.from.url}#page=${l.page}`} rel="noopener" title={`Opens page ${l.page} of BITS's timetable PDF`}>{termOf(l.from)}, PDF p.{l.page}</a>
+            {l.books.length > 0 ? <ul>{l.books.map((b) => <li><cite>{b.title}</cite><span>{[b.by, b.note, b.free && 'free online'].filter(Boolean).join(' · ')}</span></li>)}</ul>
+              : <p>No textbook required.</p>}
           </div>
-          <div>
-            <h2 class="h3">When it runs</h2>
-            {off ? <p>Usually in the <strong>{off.pattern}</strong> semester ({off.campus}). {off.note} <Src page={off.page} /></p>
-              : st?.handouts.length ? <p>The handbook doesn't say. The handouts above show when it has run lately, but check this year's timetable.</p>
-              : <p>We don't know which semesters it runs in. Check the timetable.</p>}
-          </div>
-        </div>
-      ) : (
-        <div class="unk">
-          <h2 id="facts-h" class="h3">Check before you plan</h2>
-          <p>The handbook doesn't say what this course needs first or which semester it runs in. {st?.handouts.length ? 'The handouts above show when it has run lately. ' : ''}Look in AUGSD's prerequisite list and the timetable. <a href="/contribute/">Know the answer? Tell us.</a></p>
-        </div>
-      )}
+        ))}
+        {lists.length > 0 ? <p>Books change with the instructor, so wait for the course handout before you buy one.</p>
+          : <p>BITS's timetables don't name one for this course, so go by the course handout.</p>}
+      </div>
+      <div>
+        <h2>Past papers</h2>
+        <p>BITS's libraries keep old question papers. {listed ? <>Open yours and look for <code>{c.code}</code>.</> : "A course that hasn't run may not have any."}</p>
+        <Papers />
+        <p>Got two or more? <a href="/tools/pyq/">See which topics keep coming up</a>.</p>
+      </div>
     </div>
   </section>
 
-  <section class="band tight">
+  <section class="band tight alt">
     <div class="wrap two">
       <form class="mylinks" id="mine" data-mylinks={`course:${c.code}`}>
         <h2 class="h3">My links for {c.code}</h2>
@@ -120,7 +149,7 @@ const kinds = KINDS.filter((k) => st?.[k.id]);
       </form>
       <div>
         <h2 class="h3">Spotted a mistake?</h2>
-        <p>These facts come from the Dec 2022 handbook, and things change. Tell us and we'll fix it.</p>
+        <p>These facts come from the Dec 2022 handbook, BITS's timetables and StudyDeck, and things change. Tell us and we'll fix it.</p>
         <Report what={`${c.code} ${c.title}`} />
       </div>
     </div>
@@ -154,6 +183,22 @@ const kinds = KINDS.filter((k) => st?.[k.id]);
   .lines a:hover { background: var(--here); color: var(--here-ink); }
   .lines a:hover .muted { color: inherit; }
 
+  /* When it runs: the answer in big letters for each campus, and the timetables it was read from beside it. */
+  .when { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 460px); gap: var(--s6) var(--s8); align-items: start; }
+  .says { margin: 0 0 var(--s5); border-top: var(--frame) solid var(--ink); }
+  .says > div { display: grid; grid-template-columns: 6.4em minmax(0, 1fr); gap: 0 var(--s4); align-items: baseline; padding: 13px 0 11px; border-bottom: 1px solid var(--rule); }
+  .says dt { font-weight: 700; }
+  .says dd { margin: 0; text-wrap: pretty; }
+  .says strong { display: block; margin-bottom: 3px; font: 800 clamp(1.7rem, 1.3rem + 1.4vw, 2.4rem)/1 var(--f-board); font-stretch: var(--w-board); }
+  .when > div > :last-child { margin-bottom: 0; }
+
+  .bk { margin-bottom: var(--s5); }
+  .bk h3 { margin: 0; }
+  .bk ul { list-style: none; padding: 0; margin: 6px 0 0; border-top: var(--frame) solid var(--ink); }
+  .bk li { margin: 0; padding: 10px 0 8px; border-bottom: 1px solid var(--rule); }
+  .bk cite { display: block; font-style: normal; font-weight: 700; line-height: 1.25; }
+  .bk li span { font-size: var(--t-sm); line-height: 1.3; color: var(--ink-2); }
+
   /* What StudyDeck has: how many, then of what. */
   .mat { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); column-gap: var(--s7); border-top: var(--frame) solid var(--ink); }
   .mat li { display: grid; grid-template-columns: 4.2em minmax(0, 1fr); gap: var(--s4); align-items: center; margin: 0; padding: 13px 0 10px; border-bottom: 1px solid var(--rule); }
@@ -164,20 +209,20 @@ const kinds = KINDS.filter((k) => st?.[k.id]);
   .ho > * { margin: 0; }
   .open { display: grid; grid-template-columns: max-content minmax(0, 36em); gap: var(--s3) var(--s6); align-items: center; margin-top: var(--s5); }
   .open p { margin: 0; line-height: 1.4; }
-  .unk { max-width: 43em; }
-  .unk p { margin: 0; }
   .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s6) var(--s8); align-items: start; }
   .mylinks { display: grid; gap: var(--s3); max-width: 640px; }
   .mylinks h2, .mylinks p { margin: 0; }
   .mylinks .btn { justify-self: start; }
   .ml-list { list-style: none; padding: 0; display: grid; gap: var(--s2); }
+  @media (max-width: 1000px) { .when { grid-template-columns: minmax(0, 1fr); } }
   @media (max-width: 760px) {
     .two, .open { grid-template-columns: minmax(0, 1fr); }
     .open .btn { justify-self: start; padding-inline: var(--s3); font-size: var(--t-sm); }
     .mat li { grid-template-columns: 3.6em minmax(0, 1fr); }
     .mat-n { font-size: 2.5rem; }
+    .says > div { grid-template-columns: minmax(0, 1fr); gap: 3px; }
     .lines { --row: 84px; }
-    .lines::before { width: 42px; border-width: 9px; }
+    .lines::before { width: 42px; border-width: 9px; top: calc(var(--row) / 2 - 21px); bottom: calc(var(--row) / 2 - 21px); }
     .lines li::before { height: 12px; margin-top: -6px; }
     .lines a { margin-left: 58px; padding-inline: var(--s3); gap: var(--s3); }
     .fact { padding-right: var(--s4); margin-right: var(--s4); }
@@ -190,5 +235,7 @@ const kinds = KINDS.filter((k) => st?.[k.id]);
     .copy, .open, section:has(> .wrap > .mylinks) { display: none; }
     .code { font-size: 96px; }
     .lines { --row: 60px; }
+    .when { grid-template-columns: minmax(0, 1fr) 290px; gap: var(--s6); }
+    .two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s6); }
   }
 </style>

@@ -5,19 +5,21 @@ import Loading from '../../components/ui/Loading.astro';
 import Roadmap from '../../islands/Roadmap';
 import { loadAll } from '../../lib/data';
 import { toCard } from '../../lib/cards';
-const { minors, courses, offered, prereqs } = await loadAll();
+import { pack } from '../../lib/runs';
+const { minors, courses, offered, prereqs, timetables } = await loadAll();
 const titles = Object.fromEntries(courses.map((c) => [c.code, c.title]));
-const off = Object.fromEntries([...offered].map(([k, v]) => [k, v.pattern]));
+// Pilani and Hyderabad are read from their timetables. For Goa there are only the handbook's few notes.
+const goa = Object.fromEntries([...offered].map(([k, v]) => [k, v.pattern]));
 const pre = Object.fromEntries([...prereqs].map(([k, v]) => [k, v.requires]));
 ---
 <Base title="Semester planner" description="Lay out a BITS minor across your semesters, around PS-2, with checks for prerequisites and workload.">
   <section class="band board"><div class="wrap">
     <Crumbs items={[['Home', '/'], ['Plan', '/plan/'], ['Semester planner']]} />
     <h1>Plan your semesters</h1>
-    <p class="lede">Put each course in a semester. We'll flag PS-2 clashes and semesters that get too heavy, and tell you what to look up yourself.</p>
+    <p class="lede">Put each course in a semester. We'll flag PS-2 clashes, semesters that get too heavy, and courses that don't run when you want them.</p>
   </div></section>
   <section class="band tight"><div class="wrap">
-    <Roadmap client:only="preact" minors={minors.map(toCard)} titles={titles} offered={off} prereqs={pre} ><Loading slot="fallback" what="planner" /></Roadmap>
+    <Roadmap client:only="preact" minors={minors.map(toCard)} titles={titles} tables={pack(timetables, courses.map((c) => c.code))} goa={goa} prereqs={pre}><Loading slot="fallback" what="planner" /></Roadmap>
   </div></section>
 </Base>
 <style is:global>
@@ -93,7 +95,7 @@ const pre = Object.fromEntries([...prereqs].map(([k, v]) => [k, v.requires]));
   /* On paper the semesters stand three across instead of scrolling away. */
   @media print {
     #rm-help, .rm-act, .rm-note .row, .rm-foot > div:last-child, .rm-col.tray:not(:has(li)), .rm-sel > summary .muted { display: none; }
-    .rm-bar { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .rm-bar { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .rm-bar .check { grid-column: 1 / -1; min-height: 0; }
     .rm-sel { margin: 12px 0; }
     .rm-sel > summary { min-height: 40px; }
