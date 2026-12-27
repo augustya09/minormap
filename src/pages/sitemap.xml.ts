@@ -6,7 +6,7 @@ import { LIVE_URL } from '../lib/config';
 export const GET: APIRoute = async ({ site }) => {
   const { minors, courses } = await loadAll();
   const paths = [
-    '/', '/minors/', '/courses/', '/plan/', '/guides/', '/about/', '/sources/', '/contribute/', '/privacy/',
+    '/', '/minors/', '/courses/', '/study/', '/plan/', '/guides/', '/about/', '/sources/', '/contribute/', '/privacy/',
     ...minors.map((m) => `/minors/${m.id}/`), ...courses.map((c) => `/courses/${slug(c.code)}/`), ...GUIDES.map((g) => g.u), ...TOOLS.map((t) => t.u),
   ];
   const urls = paths.map((p) => `<url><loc>${new URL(p, site ?? LIVE_URL).href}</loc></url>`).join('\n');

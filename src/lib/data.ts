@@ -16,9 +16,9 @@ let cache: ReturnType<typeof build> | undefined;
 export const loadAll = () => (cache ??= build());
 
 async function build() {
-  const [minorsRaw, coursesRaw, offerings, prerequisites, timetablesRaw, textbooks, papersRaw] = await Promise.all([
+  const [minorsRaw, coursesRaw, offerings, prerequisites, timetablesRaw, textbooks, papersRaw, studydeck] = await Promise.all([
     getCollection('minors'), getCollection('courses'), getCollection('offerings'), getCollection('prerequisites'),
-    getCollection('timetables'), getCollection('textbooks'), getCollection('papers'),
+    getCollection('timetables'), getCollection('textbooks'), getCollection('papers'), getCollection('studydeck'),
   ]);
   const courses: Course[] = coursesRaw.map((c) => ({ id: c.id, ...c.data }));
   const byCode = new Map(courses.map((c) => [c.code, c]));
@@ -56,6 +56,7 @@ async function build() {
 
   const offered = new Map(offerings.map((o) => [need(o.data.course, 'offerings.yaml').code, o.data]));
   const prereqs = new Map(prerequisites.map((p) => [need(p.data.course, 'prerequisites.yaml').code, { ...p.data, requires: p.data.requires.map((r) => need(r, 'prerequisites.yaml').code) }]));
+  const study = new Map(studydeck.map((s) => [need(s.data.code, 'studydeck.yaml').code, s.data]));
   const interchanges = courses.filter((c) => (roles.get(c.code)?.length ?? 0) > 1);
 
   const timetables: Timetable[] = timetablesRaw.map((t) => ({ id: t.id, ...t.data, courses: t.data.courses.map((c) => need(c, `Timetable ${t.id}`).code) }));
@@ -70,7 +71,7 @@ async function build() {
   })]));
   const rank = (x: string) => (campuses.includes(x) ? campuses.indexOf(x) : campuses.length);
   const papers = papersRaw.map((p) => ({ id: p.id, ...p.data })).sort((a, b) => rank(a.campus) - rank(b.campus));
-  return { minors, courses, byCode, roles, offered, prereqs, interchanges, timetables, campuses, runs, books, papers };
+  return { minors, courses, byCode, roles, offered, prereqs, interchanges, timetables, campuses, runs, books, papers, study };
 }
 
 /** Compact, serialisable form of a minor for the interactive tools. */

@@ -5,16 +5,18 @@ import Src from '../../components/ui/Src.astro';
 import Crumbs from '../../components/ui/Crumbs.astro';
 import Report from '../../components/ui/Report.astro';
 import Term from '../../components/ui/Term.astro';
+import Icon from '../../components/ui/Icon.astro';
 import Papers from '../../components/ui/Papers.astro';
 import RunGrid from '../../components/viz/RunGrid.astro';
 import { loadAll, slug, lpu } from '../../lib/data';
 import { answer, pieces, termOf } from '../../lib/runs';
+import { KINDS, STUDYDECK, hasMaterial } from '../../lib/studydeck';
 
 export async function getStaticPaths() {
   const { courses } = await loadAll();
   return courses.map((c) => ({ params: { id: slug(c.code) }, props: { code: c.code } }));
 }
-const { byCode, roles, offered, prereqs, timetables, campuses, runs, books } = await loadAll();
+const { byCode, roles, offered, prereqs, timetables, campuses, runs, books, study } = await loadAll();
 const c = byCode.get(Astro.props.code)!;
 const rs = roles.get(c.code)!;
 const off = offered.get(c.code);
@@ -28,6 +30,8 @@ const pages = [...new Set(rs.map((r) => r.minor.pages.table))];
 const when = runs.get(c.code)!;
 const listed = when.some((r) => r.last || r.summers.length);
 const lists = books.get(c.code) ?? [];
+const st = study.get(c.code);
+const kinds = KINDS.filter((k) => st?.[k.id]);
 ---
 <Base title={`${c.code} ${c.title}`} description={`${c.code} ${c.title} (${lpu(c)}) counts towards ${rs.map((r) => r.minor.name).join(', ')} at BITS Pilani.`} accent={main.color}>
   <section class="band board">
@@ -93,7 +97,23 @@ const lists = books.get(c.code) ?? [];
     </div>
   </section>
 
-  <section class="band alt" aria-labelledby="books-h">
+  <section class="band alt" id="study" aria-labelledby="study-h">
+    <div class="wrap">
+      <div class="section-head"><h2 id="study-h">Study material on StudyDeck</h2><Src study /></div>
+      {st ? (<>
+        {hasMaterial(st)
+          ? <ul class="mat">{kinds.map((k) => <li><span class="mat-n">{st[k.id]}</span><span class="mat-t"><strong>{k.name}</strong><span>{k.what}</span></span></li>)}</ul>
+          : <p>StudyDeck has the course handout{st.other && ` and ${st.other} other file${st.other > 1 ? 's' : ''}`}, but no papers, slides or notes so far.</p>}
+        {st.handouts.length > 0 && <div class="ho"><h3 class="h-s">Course handouts</h3><ul class="pills">{st.handouts.map((h) => <li>{h}</li>)}</ul></div>}
+        <div class="open">
+          <a class="btn" href={STUDYDECK.url} target="_blank" rel="noopener" data-copy={c.code}><Icon name="copy" />Copy {c.code} and open StudyDeck</a>
+          <p>The files stay on StudyDeck, so sign in there with your BITS account. Then go to Documents, press Courses and View More Courses, and paste the code.{st.recordings && ' Recordings are under Videos.'}</p>
+        </div>
+      </>) : <p>StudyDeck had nothing for this course when we looked. <a href="/contribute/">Know good notes or a playlist? Send us the link.</a></p>}
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="books-h">
     <div class="wrap two">
       <div>
         <h2 id="books-h">Textbooks</h2>
@@ -117,7 +137,7 @@ const lists = books.get(c.code) ?? [];
     </div>
   </section>
 
-  <section class="band tight">
+  <section class="band tight alt">
     <div class="wrap two">
       <form class="mylinks" id="mine" data-mylinks={`course:${c.code}`}>
         <h2 class="h3">My links for {c.code}</h2>
@@ -129,7 +149,7 @@ const lists = books.get(c.code) ?? [];
       </form>
       <div>
         <h2 class="h3">Spotted a mistake?</h2>
-        <p>These facts come from the Dec 2022 handbook and BITS's timetables, and things change. Tell us and we'll fix it.</p>
+        <p>These facts come from the Dec 2022 handbook, BITS's timetables and StudyDeck, and things change. Tell us and we'll fix it.</p>
         <Report what={`${c.code} ${c.title}`} />
       </div>
     </div>
@@ -178,6 +198,17 @@ const lists = books.get(c.code) ?? [];
   .bk li { margin: 0; padding: 10px 0 8px; border-bottom: 1px solid var(--rule); }
   .bk cite { display: block; font-style: normal; font-weight: 700; line-height: 1.25; }
   .bk li span { font-size: var(--t-sm); line-height: 1.3; color: var(--ink-2); }
+
+  /* What StudyDeck has: how many, then of what. */
+  .mat { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); column-gap: var(--s7); border-top: var(--frame) solid var(--ink); }
+  .mat li { display: grid; grid-template-columns: 4.2em minmax(0, 1fr); gap: var(--s4); align-items: center; margin: 0; padding: 13px 0 10px; border-bottom: 1px solid var(--rule); }
+  .mat-n { font: 800 2.9rem/1 var(--f-board); font-stretch: var(--w-board); }
+  .mat-t { display: grid; line-height: 1.3; }
+  .mat-t strong { font: 800 1.5rem/1.1 var(--f-board); font-stretch: var(--w-board); }
+  .ho { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s4); margin-top: var(--s5); }
+  .ho > * { margin: 0; }
+  .open { display: grid; grid-template-columns: max-content minmax(0, 36em); gap: var(--s3) var(--s6); align-items: center; margin-top: var(--s5); }
+  .open p { margin: 0; line-height: 1.4; }
   .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s6) var(--s8); align-items: start; }
   .mylinks { display: grid; gap: var(--s3); max-width: 640px; }
   .mylinks h2, .mylinks p { margin: 0; }
@@ -185,7 +216,10 @@ const lists = books.get(c.code) ?? [];
   .ml-list { list-style: none; padding: 0; display: grid; gap: var(--s2); }
   @media (max-width: 1000px) { .when { grid-template-columns: minmax(0, 1fr); } }
   @media (max-width: 760px) {
-    .two { grid-template-columns: 1fr; }
+    .two, .open { grid-template-columns: minmax(0, 1fr); }
+    .open .btn { justify-self: start; padding-inline: var(--s3); font-size: var(--t-sm); }
+    .mat li { grid-template-columns: 3.6em minmax(0, 1fr); }
+    .mat-n { font-size: 2.5rem; }
     .says > div { grid-template-columns: minmax(0, 1fr); gap: 3px; }
     .lines { --row: 84px; }
     .lines::before { width: 42px; border-width: 9px; top: calc(var(--row) / 2 - 21px); bottom: calc(var(--row) / 2 - 21px); }
@@ -198,10 +232,14 @@ const lists = books.get(c.code) ?? [];
   }
   /* On paper: the facts. */
   @media print {
-    .copy, section:has(> .wrap > .mylinks) { display: none; }
+    .copy, .open, section:has(> .wrap > .mylinks) { display: none; }
     .code { font-size: 96px; }
     .lines { --row: 60px; }
     .when { grid-template-columns: minmax(0, 1fr) 290px; gap: var(--s6); }
+    .mat { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .mat li { padding-block: 8px 5px; }
+    .ho li { padding: 0 var(--s2) 0 0; }
+    .when, #study > .wrap { break-inside: avoid; } /* whole, so that a heading never ends a sheet on its own */
     .two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s6); }
   }
 </style>

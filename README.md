@@ -37,6 +37,7 @@ Everything is in `src/content`, as YAML that is checked on every build: a wrong 
 |---|---|
 | `timetables.yaml`, `textbooks.yaml` | The timetables BITS publishes each semester: Pilani from 2018-19, Hyderabad from 2024-25. Goa's don't seem to be public. |
 | `papers.yaml` | The libraries' own pages of past papers. The site links to them and copies nothing. |
+| `studydeck.yaml` | How many files StudyDeck has for each course: see [What StudyDeck has](#what-studydeck-has). |
 | The rest | The minors handbook (Dec 2022), with page numbers. Our own summaries are marked as ours. |
 
 To add a semester:
@@ -50,7 +51,7 @@ To add a semester:
 ## Tests
 
 ```bash
-npm test                                    # rules, planner, timetables, search, past papers, headers
+npm test                                    # rules, planner, timetables, StudyDeck, search, past papers, headers
 npm run test:db                             # the database's functions, on the engine Cloudflare runs
 npm run build:e2e && npm run test:e2e       # the built site in a real browser, with a stand-in for the database
 npm run test:together                       # the built site on the real database functions
@@ -102,6 +103,14 @@ Things to know:
 - **Working locally**: `npm run dev` in `cloudflare/` starts the Worker on port 8787, and `MM_TARGET=node MM_API_URL=http://localhost:8787 npm run dev` starts the site on top of it.
 
 A job in the Worker clears out old rows every night.
+
+## What StudyDeck has
+
+The Study page, and a section on every course and minor page, say what [StudyDeck](https://studydeck.bits-sutechteam.org/resources) has for each course. The numbers are in `src/content/studydeck.yaml`, and the date they were counted is in `src/lib/studydeck.ts`.
+
+StudyDeck is run by the Students' Union Technical Team for signed-in BITS students, and this site is open to everyone. So only counts belong here. Don't add its files, the names of files or folders (many carry a student's name), who uploaded them, or its download links, which are tied to the account that made them and stop working after a while. The build refuses any field that isn't a count or a semester.
+
+To count again, sign in to StudyDeck, go through each course's Documents and Videos, then change the numbers and the date.
 
 ## Design
 

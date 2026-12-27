@@ -57,6 +57,7 @@ const searchMeta = search ?? 'MinorMap is an unofficial, student-run guide to th
       <nav class="primary" aria-label="Main">
         <a href="/minors/" aria-current={on('/minors')}>Minors</a>
         <a href="/courses/" aria-current={on('/courses')}>Courses</a>
+        <a href="/study/" aria-current={on('/study')}>Study</a>
         <a href="/plan/" aria-current={on('/plan') || on('/tools')}>Plan</a>
         <a href="/guides/" aria-current={on('/guides')}>Guides</a>
       </nav>
@@ -72,6 +73,7 @@ const searchMeta = search ?? 'MinorMap is an unofficial, student-run guide to th
   <nav class="tabs" aria-label="Main (mobile)">
     <a href="/minors/" aria-current={on('/minors')}><Icon name="map" /><span>Minors</span></a>
     <a href="/courses/" aria-current={on('/courses')}><Icon name="list" /><span>Courses</span></a>
+    <a href="/study/" aria-current={on('/study')}><Icon name="folder" /><span>Study</span></a>
     <a href="/plan/" aria-current={on('/plan') || on('/tools')}><Icon name="plan" /><span>Plan</span></a>
     <a href="/guides/" aria-current={on('/guides')}><Icon name="book" /><span>Guides</span></a>
     <button type="button" data-open-search><Icon name="search" /><span>Search</span></button>
@@ -109,6 +111,7 @@ const searchMeta = search ?? 'MinorMap is an unofficial, student-run guide to th
       <tr><td><kbd>/</kbd> or <kbd>Ctrl</kbd> <kbd>K</kbd></td><td>Search</td></tr>
       <tr><td><kbd>g</kbd> then <kbd>m</kbd></td><td>Minors</td></tr>
       <tr><td><kbd>g</kbd> then <kbd>c</kbd></td><td>Courses</td></tr>
+      <tr><td><kbd>g</kbd> then <kbd>s</kbd></td><td>Study resources</td></tr>
       <tr><td><kbd>g</kbd> then <kbd>p</kbd></td><td>Plan</td></tr>
       <tr><td><kbd>g</kbd> then <kbd>g</kbd></td><td>Guides</td></tr>
       <tr><td><kbd>g</kbd> then <kbd>h</kbd></td><td>Home</td></tr>
@@ -145,13 +148,13 @@ const searchMeta = search ?? 'MinorMap is an unofficial, student-run guide to th
   .searchbtn span { flex: 1; text-align: left; }
   kbd { font: 700 14px/1 var(--f-sans); display: inline-block; min-width: 24px; text-align: center; border: 2px solid var(--ink); border-radius: 4px; padding: 3px 6px; background: var(--bg); color: var(--ink); }
   .searchbtn kbd { border-color: currentColor; background: transparent; color: inherit; }
-  @media (max-width: 1000px) { .top-in { gap: var(--s4); } nav.primary a { padding-inline: 10px; } }
+  @media (max-width: 1000px) { .top-in { gap: var(--s4); } nav.primary a { padding-inline: 10px; } .searchbtn { min-width: 150px; } }
   nav.tabs { display: none; }
   @media (max-width: 860px) {
     nav.primary, .searchbtn { display: none; }
     .top-in { min-height: 56px; }
     footer.site { padding-bottom: calc(var(--by) + 64px + env(safe-area-inset-bottom, 0px)); }
-    nav.tabs { display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; inset: auto 0 0 0; z-index: 45; background: var(--sign); color: var(--sign-ink); padding-bottom: env(safe-area-inset-bottom, 0px); }
+    nav.tabs { display: grid; grid-template-columns: repeat(6, 1fr); position: fixed; inset: auto 0 0 0; z-index: 45; background: var(--sign); color: var(--sign-ink); padding-bottom: env(safe-area-inset-bottom, 0px); }
     nav.tabs a, nav.tabs button { display: grid; justify-items: center; align-content: center; gap: 3px; min-height: 64px; padding: 0; font: 600 14px/1.1 var(--f-sans); font-stretch: 92%; color: var(--sign-ink); text-decoration: none; background: none; border: 0; border-radius: 0; cursor: pointer; }
     nav.tabs [aria-current] { background: var(--here); color: var(--here-ink); font-weight: 700; }
     nav.tabs :focus-visible { outline: 3px solid var(--sign); outline-offset: -6px; box-shadow: inset 0 0 0 3px var(--here); }

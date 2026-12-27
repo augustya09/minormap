@@ -13,13 +13,14 @@ import Term from '../../components/ui/Term.astro';
 import Papers from '../../components/ui/Papers.astro';
 import { loadAll, units, lpu, slug, type Minor } from '../../lib/data';
 import { longOf, shortOf, termOf } from '../../lib/runs';
+import { MATERIAL, hasMaterial } from '../../lib/studydeck';
 import { onColor } from '../../lib/color';
 
 export async function getStaticPaths() {
   const { minors } = await loadAll();
   return minors.map((m) => ({ params: { id: m.id }, props: { id: m.id } }));
 }
-const { minors, roles, offered, prereqs, byCode, campuses, runs, books } = await loadAll();
+const { minors, roles, offered, prereqs, byCode, campuses, runs, books, study } = await loadAll();
 const m = minors.find((x) => x.id === Astro.props.id) as Minor;
 const coreUnits = units(m.coreSlots);
 const pool = m.electiveSlots.flatMap((s) => s.options.map((c) => ({ c, pool: s.pool })));
@@ -47,6 +48,7 @@ const short = campuses.map((x, k) => {
   return a && `At ${x}, ${a} in the newest timetables${b ? `, and ${b}` : ''}.`;
 }).filter(Boolean);
 const coreBooks = m.coreSlots.flatMap((s) => s.options).map((c) => ({ c, l: books.get(c.code)?.find((x) => x.books.length) })).filter((x) => x.l);
+const studied = myCodes.filter((c) => hasMaterial(study.get(c)));
 const i = minors.indexOf(m);
 const prev = minors[(i - 1 + minors.length) % minors.length], next = minors[(i + 1) % minors.length];
 const on = onColor(m.color);
@@ -221,6 +223,14 @@ const on = onColor(m.color);
   <section class="band" id="resources" aria-labelledby="res-h">
     <div class="wrap">
       <h2 id="res-h">Resources</h2>
+      <div class="sdk">
+        <div class="section-head"><h3>Study material on StudyDeck</h3><Src study /></div>
+        {studied.length > 0 ? (<>
+          <p>{studied.length} of this minor's {myCodes.length} courses have past papers, slides, notes or recordings there.</p>
+          <ul class="sdk-l">{MATERIAL.map((k) => ({ k, n: studied.filter((c) => study.get(c)![k.id]).length })).filter((x) => x.n).map(({ k, n }) => <li><a href={`/study/#${m.id}+${k.id}`}><strong>{k.name}</strong> <span>{n} {n === 1 ? 'course' : 'courses'}</span></a></li>)}</ul>
+          <a class="btn" href={`/study/#${m.id}`}><Icon name="folder" />See what each course has</a>
+        </>) : <p>StudyDeck had no papers, slides or notes for this minor's courses when we looked. <a href={`/study/#${m.id}`}>See which have a handout.</a></p>}
+      </div>
       <div class="res">
         <div>
           <h3>Core textbooks</h3>
@@ -416,6 +426,13 @@ const on = onColor(m.color);
   .leads li { margin: 0; padding: 6px 0; border-bottom: 1px solid var(--rule); }
   @media (max-width: 760px) { .career { grid-template-columns: 1fr; } .arrow { display: none; } }
 
+  .sdk { margin-bottom: var(--s6); }
+  .sdk .section-head { margin-bottom: var(--s2); }
+  .sdk h3 { margin: 0; }
+  .sdk-l { list-style: none; padding: 0; margin: 0 0 var(--s5); display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); column-gap: var(--s7); border-top: var(--frame) solid var(--ink); }
+  .sdk-l li { margin: 0; border-bottom: 1px solid var(--rule); }
+  .sdk-l a { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s3); padding: 12px 0 9px; color: var(--ink); text-decoration: none; }
+  .sdk-l a:hover { background: var(--here); color: var(--here-ink); box-shadow: -12px 0 var(--here), 12px 0 var(--here); }
   .res { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s6) var(--s8); }
   .res h3 { margin-top: 0; }
   .res .ml-h { margin-top: var(--s6); }

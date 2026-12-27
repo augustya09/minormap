@@ -1,0 +1,143 @@
+---
+import Base from '../layouts/Base.astro';
+import Crumbs from '../components/ui/Crumbs.astro';
+import Src from '../components/ui/Src.astro';
+import Icon from '../components/ui/Icon.astro';
+import { loadAll, slug } from '../lib/data';
+import { MATERIAL, STUDYDECK, hasMaterial } from '../lib/studydeck';
+const { minors, courses, roles, study } = await loadAll();
+const all = [...courses].sort((a, b) => a.code.localeCompare(b.code));
+const list = all.filter((c) => study.has(c.code)), none = all.filter((c) => !study.has(c.code));
+const full = list.filter((c) => hasMaterial(study.get(c.code)));
+---
+<Base title="Study resources" description={`Which BITS Pilani minor courses have past papers, slides, notes and lecture recordings on StudyDeck: ${full.length} courses, filtered by minor.`}>
+  <section class="band board"><div class="wrap">
+    <Crumbs items={[['Home', '/'], ['Study']]} />
+    <h1>Study resources</h1>
+    <p class="lede">StudyDeck has past papers, slides, notes or recordings for {full.length} of the courses here, and the course handout for {list.length - full.length} more. Find your course and see what's there. The files stay on StudyDeck, so you need your BITS login to open them.</p>
+    <div class="cf" role="search">
+      <div class="field"><label for="sq">Search</label><input id="sq" type="search" placeholder="Code or title, e.g. “F372” or “finance”" autocomplete="off" /></div>
+      <div class="field"><label for="sm">Minor</label><select id="sm"><option value="">Any minor</option>{minors.map((m) => <option value={m.id}>{m.name}</option>)}</select></div>
+      <div class="field"><label for="sk">Has</label><select id="sk"><option value="">Anything</option>{MATERIAL.map((k) => <option value={k.id}>{k.name}</option>)}</select></div>
+    </div>
+  </div></section>
+
+  {/* A link like #finance shows only some of the rows. They wait for the filter, so that nothing jumps. */}
+  <script is:inline>
+    if (location.hash.length > 1) { const c = document.documentElement.classList; c.add('filtering'); setTimeout(() => c.remove('filtering'), 4000); }
+  </script>
+  <section class="band tight alt list"><div class="wrap">
+    <div class="over"><p class="cnt"><span id="scount" aria-live="polite">{list.length} courses</span></p><Src study /></div>
+    <p class="how"><strong>Open</strong> copies the course code and takes you to StudyDeck. Sign in, go to Documents (or Videos, for recordings), press Courses, then View More Courses, and paste the code.</p>
+    <table class="sd" id="slist">
+      <thead><tr><th scope="col">Course</th>{MATERIAL.map((k) => <th scope="col" class="num">{k.name}</th>)}<th scope="col" class="num">Handouts</th><th scope="col"><span class="sr-only">Open on StudyDeck</span></th></tr></thead>
+      <tbody>
+        {list.map((c) => {
+          const s = study.get(c.code)!;
+          return (
+            <tr data-q={`${c.code} ${c.code.replace(' ', '')} ${c.title}`.toLowerCase()} data-m={roles.get(c.code)!.map((r) => r.minor.id).join(' ')} data-k={MATERIAL.filter((k) => s[k.id]).map((k) => k.id).join(' ')}>
+              <th scope="row"><a class="sd-a" href={`/courses/${slug(c.code)}/#study`}><code>{c.code}</code> {c.title}</a></th>
+              {MATERIAL.map((k) => <td class:list={['num', { no: !s[k.id] }]} data-l={k.name}>{s[k.id] ?? '—'}</td>)}
+              <td class:list={['num', { no: !s.handouts.length }]} data-l="Handouts">{s.handouts.length || '—'}</td>
+              <td class="go"><a class="btn ghost small" href={STUDYDECK.url} target="_blank" rel="noopener" data-copy={c.code} aria-label={`Copy ${c.code} and open StudyDeck`}><Icon name="copy" size={18} />Open</a></td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
+    <p id="snone" class="note" hidden>Nothing matches. Clear a filter, or check the list of courses with nothing yet below.</p>
+    <p class="key">We sorted the files by their names, so take the numbers as a guide. Books aren't counted.</p>
+  </div></section>
+
+  <section class="band tight"><div class="wrap">
+    <h2 class="h3">Whose files are they?</h2>
+    <p class="prose who">Students share them on StudyDeck, which the Students' Union Technical Team runs. MinorMap isn't part of it: we only count what's there and point you to it. If something helps you, add your own notes there for the next batch.</p>
+  </div></section>
+
+  <section class="band tight alt"><div class="wrap">
+    <details>
+      <summary><h2 class="h3">{none.length} courses have nothing yet</h2></summary>
+      <p class="prose">StudyDeck had nothing for these when we looked. <a href="/contribute/">Know good notes or a playlist for one? Send us the link.</a></p>
+      <ul class="nil">{none.map((c) => <li><a href={`/courses/${slug(c.code)}/`}><code>{c.code}</code> {c.title}</a></li>)}</ul>
+    </details>
+  </div></section>
+</Base>
+<style>
+  .cf { display: grid; grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr)); gap: var(--s4); margin-top: var(--s5); align-items: end; }
+  @media (max-width: 760px) { .cf { grid-template-columns: 1fr 1fr; } .cf .field:first-child { grid-column: 1 / -1; } }
+  .list.band { --by: var(--s4); padding-bottom: var(--s7); }
+  .over { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 var(--s5); margin-bottom: var(--s2); }
+  .cnt { margin: 0; font-weight: 700; }
+  .key { margin: var(--s4) 0 0; }
+
+  /* A departures board: one course a row, one kind of file a column, and the headings stay in sight. */
+  .sd { font-size: var(--t-md); }
+  .sd thead th { position: sticky; top: 64px; z-index: 2; background: var(--bg); border: 0; box-shadow: inset 0 calc(-1 * var(--frame)) var(--ink); font-size: var(--t-sm); line-height: 1.15; vertical-align: bottom; }
+  .sd :is(td, th) { padding-block: 5px; vertical-align: middle; }
+  .sd tbody th { font-weight: 500; }
+  .sd .num { text-align: right; white-space: nowrap; }
+  .sd td.num { font: 800 1.3rem/1 var(--f-board); font-stretch: var(--w-board); }
+  .sd td.no { color: var(--ink-2); font-weight: 400; }
+  .sd-a { display: inline-block; padding: 8px 0 6px; color: var(--ink); text-decoration: none; line-height: 1.25; }
+  .sd-a code { margin-right: 6px; }
+  .sd-a:hover { text-decoration: underline 2px; }
+  .go { padding-right: 0; text-align: right; }
+  .go .btn { padding-inline: var(--s3); }
+  .sd tbody tr:hover { background: var(--here); color: var(--here-ink); }
+  .sd tbody tr:hover th { box-shadow: -12px 0 var(--here); }
+  .sd tbody tr:hover .go { box-shadow: 12px 0 var(--here); }
+  .sd tbody tr:hover :is(.sd-a, .no) { color: inherit; }
+  .sd tbody tr:hover .btn { color: var(--here-ink); border-color: var(--here-ink); }
+  .sd .btn:hover { background: #fff; }
+  /* On a phone or small tablet each course is its name, the button beside it, and under them only the kinds it has. */
+  @media (max-width: 900px) {
+    .sd, .sd tbody { display: block; }
+    .sd { border-top: var(--frame) solid var(--ink); }
+    .sd thead { display: none; }
+    .sd tr { display: block; position: relative; min-height: 64px; padding-block: 8px 9px; border-bottom: 1px solid var(--rule); }
+    .sd :is(td, th) { border: 0; padding: 0; }
+    .sd tbody th { display: flex; align-items: center; min-height: 46px; padding-right: 104px; }
+    .sd-a { padding: 4px 0 2px; }
+    .sd .go { position: absolute; right: 0; top: 9px; }
+    .sd td.num { display: inline-block; margin-right: 14px; font: 700 var(--t-sm)/1.45 var(--f-sans); }
+    .sd td.num::before { content: attr(data-l) ' '; font-weight: 400; color: var(--ink-2); }
+    .sd td.no { display: none; }
+    .sd tbody tr:hover { box-shadow: -12px 0 var(--here), 12px 0 var(--here); }
+    .sd tbody tr:hover th, .sd tbody tr:hover .go { box-shadow: none; }
+    .sd tbody tr:hover td.num::before { color: inherit; }
+  }
+
+  :global(.filtering) :is(.sd tbody, .cnt) { visibility: hidden; }
+  .how { margin-bottom: var(--s4); max-width: 46em; }
+  .who { margin: 0; }
+  summary h2 { margin: 0; }
+  details p { margin: var(--s3) 0; }
+  .nil { list-style: none; padding: 0; margin: 0; columns: 3 300px; column-gap: var(--s7); }
+  .nil li { margin: 0; break-inside: avoid; border-top: 1px solid var(--rule); }
+  .nil a { display: block; padding: 9px 0 7px; color: var(--ink); text-decoration: none; line-height: 1.3; }
+  .nil a:hover { background: var(--here); color: var(--here-ink); }
+  @media print { .cf, .how { display: none; } .sd thead th { position: static; } }
+</style>
+<script>
+  const $ = (id: string) => document.getElementById(id) as HTMLInputElement;
+  const rows = [...document.querySelectorAll<HTMLTableRowElement>('#slist tbody tr')];
+  const run = () => {
+    const w = $('sq').value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+    const m = $('sm').value, k = $('sk').value;
+    let n = 0;
+    for (const r of rows) {
+      const s = r.dataset;
+      const ok = w.every((x) => s.q!.includes(x)) && (!m || s.m!.split(' ').includes(m)) && (!k || s.k!.split(' ').includes(k));
+      r.hidden = !ok; if (ok) n++;
+    }
+    $('scount').textContent = n === rows.length ? `${n} courses` : `${n} of ${rows.length} courses`;
+    $('slist').hidden = !n; $('snone').hidden = n > 0;
+    history.replaceState(null, '', m || k ? `#${[m, k].filter(Boolean).join('+')}` : location.pathname);
+  };
+  ['sq', 'sm', 'sk'].forEach((id) => $(id).addEventListener('input', run));
+  // Deep link: #finance, #papers or #finance+papers
+  const want = decodeURIComponent(location.hash.slice(1)).split('+').filter(Boolean);
+  for (const h of want) for (const id of ['sm', 'sk']) { const s = $(id) as unknown as HTMLSelectElement; if ([...s.options].some((o) => o.value === h)) s.value = h; }
+  if (want.length) run();
+  document.documentElement.classList.remove('filtering');
+</script>

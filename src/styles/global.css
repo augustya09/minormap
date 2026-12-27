@@ -177,11 +177,12 @@ details[open] > summary::after { transform: rotate(-135deg); margin-top: 5px; }
 .note.ok { --sg-c: var(--ok); --sg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M12 0a12 12 0 1 0 0 24 12 12 0 0 0 0-24zM6 12.6l4.4 4.4L18.2 9.2l-2.1-2.1-5.7 5.7-2.3-2.3z'/%3E%3C/svg%3E"); }
 .note > :last-child { margin-bottom: 0; }
 :has(+ .note:not([hidden])):is(#mgrid, #clist) { border: 0; } /* a list with nothing left in it doesn't keep its top line */
-/* where a fact comes from: a solid green dot for the handbook, a hollow amber one for our own words */
+/* where a fact comes from: a solid green dot for the handbook, a hollow amber one for our own words, a grey one for StudyDeck */
 .src { display: inline-flex; align-items: center; gap: 7px; min-height: 28px; font-size: var(--t-xs); font-weight: 500; line-height: 1.2; color: var(--ink-2); text-decoration: none; white-space: nowrap; }
 a.src:hover { color: var(--here-ink); background: var(--here); box-shadow: 0 0 0 4px var(--here); }
 .src::before { content: ''; flex: none; width: 11px; height: 11px; border-radius: 50%; background: var(--ok); }
 .src.ours::before { background: none; border: 3px solid var(--warn); }
+.src.study::before { background: var(--ink-2); }
 
 /* tables */
 table { border-collapse: collapse; width: 100%; font-size: var(--t-sm); font-feature-settings: 'tnum'; }
@@ -237,7 +238,7 @@ tr > :first-child { padding-left: 0; }
   .board.band { padding-block: 0 12px; box-shadow: none; border-bottom: var(--frame) solid; }
   .card, .band.alt .card, .band.alt .card.flat { border: 1px solid var(--rule); background: none; }
   a { color: inherit; text-decoration: none; }
-  h1, h2, h3, h4, thead, summary, .section-head, .section-head + p { break-after: avoid; }
+  h1, h2, h3, h4, thead, summary, .section-head, .section-head + p:not(:last-child) { break-after: avoid; }
   li, tr, blockquote, figure, .note, .card { break-inside: avoid; }
 }
 

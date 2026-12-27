@@ -131,7 +131,7 @@ export function toast(msg: string) {
     if (e.key === '?') { keys?.showModal(); return; }
     if (e.key === 'g' && Date.now() - g >= 1200) { g = Date.now(); return; }
     if (Date.now() - g < 1200) {
-      const to: Record<string, string> = { m: '/minors/', c: '/courses/', p: '/plan/', h: '/', g: '/guides/' };
+      const to: Record<string, string> = { m: '/minors/', c: '/courses/', s: '/study/', p: '/plan/', h: '/', g: '/guides/' };
       if (to[e.key]) location.href = link(to[e.key]);
       g = 0;
     }
