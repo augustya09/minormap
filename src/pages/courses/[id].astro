@@ -100,7 +100,7 @@ const lists = books.get(c.code) ?? [];
         {lists.map((l) => (
           <div class="bk">
             <h3>{l.from.campus}</h3>
-            <a class="src" href={`${l.from.url}#page=${l.page}`} rel="noopener" title={`Opens page ${l.page} of BITS's timetable PDF`}>{termOf(l.from)}, PDF p.{l.page}</a>
+            <span class="src">{termOf(l.from)} timetable</span>
             {l.books.length > 0 ? <ul>{l.books.map((b) => <li><cite>{b.title}</cite><span>{[b.by, b.note, b.free && 'free online'].filter(Boolean).join(' · ')}</span></li>)}</ul>
               : <p>No textbook required.</p>}
           </div>

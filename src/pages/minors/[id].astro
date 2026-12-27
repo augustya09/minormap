@@ -228,7 +228,7 @@ const on = onColor(m.color);
             <ul class="cb">{coreBooks.map(({ c, l }) => (
               <li><a href={`/courses/${slug(c.code)}/#books-h`}><code>{c.code}</code> {c.title}</a>
                 {l!.books.map((b) => <span><cite>{b.title}</cite>{b.by && <small>{b.by}</small>}</span>)}
-                <a class="src" href={`${l!.from.url}#page=${l!.page}`} rel="noopener" title={`Opens page ${l!.page} of BITS's timetable PDF`}>{l!.from.campus}, {termOf(l!.from)}, PDF p.{l!.page}</a></li>
+                <span class="src">{l!.from.campus}, {termOf(l!.from)} timetable</span></li>
             ))}</ul>
             <p>Books change with the instructor and the campus. Each course's page has everything we found.</p>
           </>) : <p>BITS's timetables don't name any for these core courses, so go by the course handouts.</p>}

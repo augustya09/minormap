@@ -274,7 +274,7 @@ export default function Roadmap({ minors, titles, tables, goa, prereqs }: Props)
             <h3 class="h-s">What to check yourself</h3>
             {unknown.length > 0 && <p>The handbook doesn't list prerequisites for {unknown.length === sel.length ? 'any of these courses' : `${unknown.length} of these ${sel.length} courses`}. Look {unknown.length === 1 ? 'it' : 'them'} up in AUGSD's prerequisite list before you rely on this order: {unknown.map((c, i) => <>{i > 0 && ', '}<code>{c}</code></>)}.</p>}
             {opts.campus === 'Goa' ? <p>We haven't found any Goa timetables, so we {goaKnown.length ? `know only when ${goaKnown.join(', ').replace(/, ([^,]+)$/, ' and $1')} run${goaKnown.length === 1 ? 's' : ''}` : "don't know which semester any of them runs in"}. Look in your timetable each semester.</p>
-              : <p>Which semester each course runs in comes from <a href={link('/sources/#timetables')}>{opts.campus}'s own timetables</a>. That can change, so look in the new one each semester.</p>}
+              : <p>Which semester each course runs in comes from {opts.campus}'s own timetables. That can change, so look in the new one each semester.</p>}
           </div>
         </div>
         <div>
