@@ -236,6 +236,10 @@ const kinds = KINDS.filter((k) => st?.[k.id]);
     .code { font-size: 96px; }
     .lines { --row: 60px; }
     .when { grid-template-columns: minmax(0, 1fr) 290px; gap: var(--s6); }
+    .mat { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .mat li { padding-block: 8px 5px; }
+    .ho li { padding: 0 var(--s2) 0 0; }
+    .when, #study > .wrap { break-inside: avoid; } /* whole, so that a heading never ends a sheet on its own */
     .two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s6); }
   }
 </style>

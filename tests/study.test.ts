@@ -25,6 +25,11 @@ describe('what StudyDeck has', () => {
   it('lists handouts once each, oldest first', () => {
     for (const r of rows) expect(r.handouts, r.code).toEqual([...new Set(r.handouts)].sort());
   });
+  // A course page shows both, so they mustn't contradict each other.
+  it('has handouts only for semesters in which a BITS timetable lists the course', () => {
+    const ran = new Set(parse(read('timetables')).flatMap((t: any) => t.courses.map((c: string) => `${c} ${t.year}-${String((t.year + 1) % 100).padStart(2, '0')} Sem ${t.sem}`)));
+    expect(rows.flatMap((r) => r.handouts.map((h) => `${r.code} ${h}`)).filter((x) => !ran.has(x))).toEqual([]);
+  });
   it('has a handout wherever it has nothing else to study from, as the pages say', () => {
     expect(rows.filter((r) => !hasMaterial(r) && !r.handouts.length).map((r) => r.code)).toEqual([]);
   });
