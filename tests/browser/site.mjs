@@ -13,6 +13,7 @@ export async function startSite() {
   if (!existsSync(path.join(dist, 'headers.json'))) { console.error('Build first: npm run build:e2e'); process.exit(1); }
   const headers = JSON.parse(readFileSync(path.join(dist, 'headers.json'), 'utf8'));
   const server = spawn(process.execPath, [path.join(dist, 'server/entry.mjs')], { env: { ...process.env, HOST: '127.0.0.1', PORT: '4401', ANTHROPIC_API_KEY: 'test', ANTHROPIC_BASE_URL: 'http://127.0.0.1:9911' }, stdio: ['ignore', 'ignore', 'inherit'] });
+  process.on('exit', () => server.kill()); // also when the checks crash, or the next run would talk to this one's old build
   const proxy = http.createServer((q, s) => {
     const api = /^\/api\/(rpc|auth)\//.test(q.url);
     const r = http.request({ host: '127.0.0.1', port: api ? 9911 : 4401, path: api ? q.url.slice(4) : q.url, method: q.method, headers: { ...q.headers, host: '127.0.0.1:4400' } }, (a) => { s.writeHead(a.statusCode, { ...a.headers, ...headers }); a.pipe(s); });

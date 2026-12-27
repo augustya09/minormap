@@ -239,6 +239,24 @@ for (const [name, opts] of [['desktop', DESK], ['phone', PHONE], ['dark', { ...D
   }
   ok(`${mine.length} pages are clean (${name})`, !bad.length, bad);
 };
+// Nothing the reader can see moves while a page loads on a slow line. 0.1 is the usual limit for this score; ours is 0.05.
+for (const [name, opts] of [['phone', PHONE], ['desktop', DESK]]) checks[`steady-${name}`] = async () => {
+  const bad = [], some = ['/', '/minors/data-science/', '/plan/match/', '/plan/fit/', '/assistant/', '/community/', '/community/ratings/', '/community/new/'];
+  await Promise.all([0, 1].map(async (half) => {
+    for (const u of some.filter((_, i) => i % 2 === half)) {
+      const p = await open(u, { ...opts, setup: async (c, p) => {
+        const line = await c.newCDPSession(p); await line.send('Network.enable');
+        await line.send('Network.emulateNetworkConditions', { offline: false, latency: 150, downloadThroughput: 2e5, uploadThroughput: 1e5 });
+        await p.addInitScript(() => { window.moved = 0; new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.moved += e.value; }).observe({ type: 'layout-shift', buffered: true }); });
+      } });
+      await p.waitForLoadState('networkidle'); await p.waitForTimeout(200);
+      const score = await p.evaluate(() => +window.moved.toFixed(3));
+      if (score > 0.05) bad.push({ u, score });
+      await p.context().close();
+    }
+  }));
+  ok(`${some.length} pages stay still while they load (${name})`, !bad.length, bad);
+};
 
 const only = process.argv.slice(2);
 const unknown = only.filter((k) => !checks[k]);

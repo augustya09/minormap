@@ -129,7 +129,7 @@ const minorsLite = minors.map((m) => ({ id: m.id, name: m.name, line: m.line, co
 <style>
   /* The board: the code as large as it goes, the name under it, and the small line every station board ends with. */
   .code { font: 800 clamp(5rem, 2.4rem + 11.5vw, 11.5rem)/0.82 var(--f-board); font-stretch: 75%; letter-spacing: -0.012em; white-space: nowrap; margin: 0.08em 0 0.1em -0.02em; }
-  h1 { font-size: clamp(2.1rem, 1.5rem + 2.6vw, 3.9rem); max-width: 26ch; }
+  h1 { font-size: clamp(2.1rem, 1.5rem + 2.6vw, 3.9rem); max-width: 12.7em; }
   .under { display: flex; flex-wrap: wrap; align-items: center; margin-top: var(--s5); border-top: var(--frame) solid var(--board-ink); border-bottom: 1px solid var(--board-ink); }
   .fact { padding: 10px var(--s5) 7px 0; margin-right: var(--s5); border-right: 1px solid var(--board-ink); font-weight: 600; }
   .fact strong { font: 800 1.35em/1 var(--f-board); font-stretch: var(--w-board); }
@@ -154,7 +154,7 @@ const minorsLite = minors.map((m) => ({ id: m.id, name: m.name, line: m.line, co
   .lines a:hover { background: var(--here); color: var(--here-ink); }
   .lines a:hover .muted { color: inherit; }
 
-  .unk { max-width: 76ch; }
+  .unk { max-width: 43em; }
   .unk p { margin: 0; }
   .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s6) var(--s8); align-items: start; }
   .mylinks { display: grid; gap: var(--s3); max-width: 640px; }
@@ -170,7 +170,7 @@ const minorsLite = minors.map((m) => ({ id: m.id, name: m.name, line: m.line, co
     .fact { padding-right: var(--s4); margin-right: var(--s4); }
     .proj { flex-basis: 100%; border-top: 1px solid var(--board-ink); }
     .proj, .fact:has(+ .from), .fact:has(+ .proj) { border-right: 0; margin-right: 0; }
-    .from { margin-left: 0; flex-basis: 100%; border-top: 1px solid var(--board-ink); }
+    .from { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); justify-items: start; gap: 0 10px; margin-left: 0; flex-basis: 100%; border-top: 1px solid var(--board-ink); }
   }
   /* On paper: the facts. Ratings, questions and links keep changing, so they stay on the site. */
   @media print {

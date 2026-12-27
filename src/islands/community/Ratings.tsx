@@ -61,7 +61,7 @@ export default function Ratings({ minors, courses }: { minors: MinorLite[]; cour
         {rows && <span class="small muted">{rated} of {tab === 'minor' ? minors.length : rows.length} {tab === 'minor' ? 'minors' : 'rated courses'} have {MIN_RATINGS}+ ratings</span>}
       </div>
       {err && <Err msg={err} retry={() => load(tab)} />}
-      {!rows && !err && <Skel n={4} h={48} />}
+      {!rows && !err && <Skel n={minors.length} h={44} />}
       {rows && rows.length === 0 && <p class="muted">No course has been rated yet. Open any course page and rate one you've taken.</p>}
       {rows && rows.length > 0 && (
         <div class="scroll">

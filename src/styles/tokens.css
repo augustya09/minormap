@@ -16,11 +16,28 @@
 /* The rupee sign, and "at least": a kilobyte each, so they travel inside the stylesheet. */
 @font-face { font-family: 'Anek Latin'; src: url('../fonts/anek-latin-rupee.woff2') format('woff2'); font-weight: 400 800; font-stretch: 75% 125%; font-display: swap; unicode-range: U+20B9; }
 @font-face { font-family: 'Anek Latin'; src: url('../fonts/anek-latin-math.woff2') format('woff2'); font-weight: 400 800; font-stretch: 75% 125%; font-display: swap; unicode-range: U+2264-2265; }
-/* System fonts sized to match, so nothing jumps when the real one arrives. */
-@font-face { font-family: 'Text stand-in'; src: local('Arial'), local('Liberation Sans'); size-adjust: 93.2%; ascent-override: 96.6%; descent-override: 21.5%; line-gap-override: 0%; }
-@font-face { font-family: 'Text stand-in 2'; src: local('Roboto'); size-adjust: 103%; ascent-override: 87.4%; descent-override: 19.4%; line-gap-override: 0%; }
-@font-face { font-family: 'Board stand-in'; src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'); size-adjust: 72.5%; ascent-override: 124%; descent-override: 27.6%; line-gap-override: 0%; }
-@font-face { font-family: 'Board stand-in 2'; src: local('Roboto Bold'), local('Roboto'); size-adjust: 80%; ascent-override: 112%; descent-override: 25%; line-gap-override: 0%; }
+/* What people see until the real one arrives: Arial (iPhones, laptops) or Roboto (Android), each sized to be as wide
+   as ours at that weight and width. The sizes come from testing every title and paragraph, so lines break in the same places. */
+@font-face { font-family: 'Text stand-in'; src: local('Arial'), local('ArialMT'), local('Liberation Sans'); font-weight: 400 550; font-stretch: 95% 125%; size-adjust: 94%; ascent-override: 95.7%; descent-override: 21.3%; line-gap-override: 0%; }
+@font-face { font-family: 'Text stand-in'; src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'); font-weight: 551 650; font-stretch: 95% 125%; size-adjust: 89.3%; ascent-override: 100.8%; descent-override: 22.4%; line-gap-override: 0%; }
+@font-face { font-family: 'Text stand-in'; src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'); font-weight: 651 800; font-stretch: 95% 125%; size-adjust: 92%; ascent-override: 97.8%; descent-override: 21.7%; line-gap-override: 0%; }
+@font-face { font-family: 'Text stand-in'; src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'); font-weight: 400 800; font-stretch: 91% 94%; size-adjust: 78.5%; ascent-override: 114.6%; descent-override: 25.5%; line-gap-override: 0%; }
+@font-face { font-family: 'Text stand-in'; src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'); font-weight: 400 800; font-stretch: 75% 90%; size-adjust: 74.2%; ascent-override: 121.3%; descent-override: 27.0%; line-gap-override: 0%; }
+@font-face { font-family: 'Board stand-in'; src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'); font-weight: 400 800; font-stretch: 94% 125%; size-adjust: 87%; ascent-override: 103.4%; descent-override: 23.0%; line-gap-override: 0%; }
+@font-face { font-family: 'Board stand-in'; src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'); font-weight: 400 800; font-stretch: 91% 93%; size-adjust: 83.7%; ascent-override: 107.5%; descent-override: 23.9%; line-gap-override: 0%; }
+@font-face { font-family: 'Board stand-in'; src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'); font-weight: 400 800; font-stretch: 84% 90%; size-adjust: 77%; ascent-override: 116.9%; descent-override: 26.0%; line-gap-override: 0%; }
+@font-face { font-family: 'Board stand-in'; src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'); font-weight: 400 800; font-stretch: 79% 83%; size-adjust: 74%; ascent-override: 121.6%; descent-override: 27.0%; line-gap-override: 0%; }
+@font-face { font-family: 'Board stand-in'; src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'); font-weight: 400 800; font-stretch: 75% 78%; size-adjust: 69.7%; ascent-override: 129.1%; descent-override: 28.7%; line-gap-override: 0%; }
+@font-face { font-family: 'Text stand-in 2'; src: local('Roboto'), local('Roboto Regular'), local('Roboto-Regular'); font-weight: 400 550; font-stretch: 95% 125%; size-adjust: 94%; ascent-override: 95.7%; descent-override: 21.3%; line-gap-override: 0%; }
+@font-face { font-family: 'Text stand-in 2'; src: local('Roboto Bold'), local('Roboto-Bold'), local('Roboto'); font-weight: 551 650; font-stretch: 95% 125%; size-adjust: 95.4%; ascent-override: 94.3%; descent-override: 21.0%; line-gap-override: 0%; }
+@font-face { font-family: 'Text stand-in 2'; src: local('Roboto Bold'), local('Roboto-Bold'), local('Roboto'); font-weight: 651 800; font-stretch: 95% 125%; size-adjust: 97%; ascent-override: 92.8%; descent-override: 20.6%; line-gap-override: 0%; }
+@font-face { font-family: 'Text stand-in 2'; src: local('Roboto Bold'), local('Roboto-Bold'), local('Roboto'); font-weight: 400 800; font-stretch: 91% 94%; size-adjust: 83.9%; ascent-override: 107.3%; descent-override: 23.8%; line-gap-override: 0%; }
+@font-face { font-family: 'Text stand-in 2'; src: local('Roboto Bold'), local('Roboto-Bold'), local('Roboto'); font-weight: 400 800; font-stretch: 75% 90%; size-adjust: 76.8%; ascent-override: 117.2%; descent-override: 26.0%; line-gap-override: 0%; }
+@font-face { font-family: 'Board stand-in 2'; src: local('Roboto Bold'), local('Roboto-Bold'), local('Roboto'); font-weight: 400 800; font-stretch: 94% 125%; size-adjust: 93%; ascent-override: 96.8%; descent-override: 21.5%; line-gap-override: 0%; }
+@font-face { font-family: 'Board stand-in 2'; src: local('Roboto Bold'), local('Roboto-Bold'), local('Roboto'); font-weight: 400 800; font-stretch: 91% 93%; size-adjust: 88.6%; ascent-override: 101.6%; descent-override: 22.6%; line-gap-override: 0%; }
+@font-face { font-family: 'Board stand-in 2'; src: local('Roboto Bold'), local('Roboto-Bold'), local('Roboto'); font-weight: 400 800; font-stretch: 84% 90%; size-adjust: 81.5%; ascent-override: 110.4%; descent-override: 24.5%; line-gap-override: 0%; }
+@font-face { font-family: 'Board stand-in 2'; src: local('Roboto Bold'), local('Roboto-Bold'), local('Roboto'); font-weight: 400 800; font-stretch: 79% 83%; size-adjust: 78.6%; ascent-override: 114.5%; descent-override: 25.4%; line-gap-override: 0%; }
+@font-face { font-family: 'Board stand-in 2'; src: local('Roboto Bold'), local('Roboto-Bold'), local('Roboto'); font-weight: 400 800; font-stretch: 75% 78%; size-adjust: 73.5%; ascent-override: 122.4%; descent-override: 27.2%; line-gap-override: 0%; }
 
 :root {
   color-scheme: light dark;
@@ -73,7 +90,7 @@
   /* spacing (4px base) */
   --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 72px; --s9: 112px;
   --gutter: max(5vw, 20px);
-  --measure: 64ch;
+  --measure: 36.2em;
   --wide: 1240px;
 
   /* plates have small corners; only lines, trains and interchanges are round */

@@ -27,6 +27,10 @@ export default function Hub({ minors }: { minors: MinorLite[] }) {
   const [leaders, setLeaders] = useState<Leader[] | null | 'error'>(null);
   const open = useSignInOpen();
   const turn = useRef(0); // counts requests, so a slow old answer can't replace a newer one
+  // The first posts wait for the sign-in answer, so its notice arrives with them instead of pushing them down.
+  const first = useRef(false);
+  if (open !== undefined && (items || err)) first.current = true;
+  const list = first.current ? items : null;
 
   // Keep the address bar in step so a filtered view can be shared.
   useEffect(() => {
@@ -80,7 +84,6 @@ export default function Hub({ minors }: { minors: MinorLite[] }) {
         <a class="btn ask" href={newHref} onClick={compose}><I n="plus" />{KINDS[kind || 'question'].verb}</a>
       </div>
       <div class="hub-main">
-        {open === false && <div class="note hub-note"><div><strong>Posting isn't open yet.</strong> We still have to switch on sign-in with BITS Pilani Google accounts. You can read everything until then.</div></div>}
         <div class="hub-bar">
           <label class="hub-q">
             <span class="sr-only">Search posts</span>
@@ -99,44 +102,45 @@ export default function Hub({ minors }: { minors: MinorLite[] }) {
           {SORTS.filter(([k]) => k !== 'unanswered' || kind === 'question' || kind === '').map(([k, l]) => (
             <button type="button" class="chip" aria-pressed={sort === k} onClick={() => setSort(k)}>{k === 'active' && q ? 'Best match' : l}</button>
           ))}
-          <span class="muted small hub-n" aria-live="polite">{items ? `${total.toLocaleString('en-IN')} ${total === 1 ? 'post' : 'posts'}` : ''}</span>
+          <span class="muted small hub-n" aria-live="polite">{list ? `${total.toLocaleString('en-IN')} ${total === 1 ? 'post' : 'posts'}` : ''}</span>
         </div>
 
+        {open === false && first.current && <div class="note hub-note"><div><strong>Posting isn't open yet.</strong> We still have to switch on sign-in with BITS Pilani Google accounts. You can read everything until then.</div></div>}
         {err && <Err msg={err} retry={items ? loadMore : load} />}
-        {!items && !err && <Skel n={4} h={120} />}
-        {items && items.length === 0 && (
+        {!list && !err && <Skel n={4} h={120} />}
+        {list && list.length === 0 && (
           <div class="hub-empty">
             <h2>{q ? `Nothing matches “${q}”` : minor ? `No ${kind ? KINDS[kind].plural.toLowerCase() : 'posts'} about ${byId.get(minor)?.name} yet` : 'Nothing here yet'}</h2>
             <p class="muted">{q ? 'Try fewer words, or ask it as a new question: someone who took the minor may know.' : 'Be the first. A good question now saves the next batch a week of asking around.'}</p>
             <a class="btn" href={newHref} onClick={compose}><I n="plus" />{KINDS[kind || 'question'].verb}</a>
           </div>
         )}
-        {items && items.length > 0 && <h2 class="sr-only">Posts</h2>}
-        {items && items.length > 0 && (
+        {list && list.length > 0 && <h2 class="sr-only">Posts</h2>}
+        {list && list.length > 0 && (
           <ol class="feed">
-            {items.map((p) => <PostCard p={p} m={p.minor_id ? byId.get(p.minor_id) : undefined} s={s} />)}
+            {list.map((p) => <PostCard p={p} m={p.minor_id ? byId.get(p.minor_id) : undefined} s={s} />)}
           </ol>
         )}
-        {items && items.length < total && (
-          <div class="more"><button class="btn ghost" type="button" onClick={loadMore} disabled={more}>{more ? 'Loading…' : `Show more (${total - items.length} left)`}</button></div>
+        {list && list.length < total && (
+          <div class="more"><button class="btn ghost" type="button" onClick={loadMore} disabled={more}>{more ? 'Loading…' : `Show more (${total - list.length} left)`}</button></div>
         )}
       </div>
 
       <aside class="hub-side" aria-label="About the community">
-        {info !== 'error' && !(info && !info.members && !info.posts) && <section class="side-card">
+        {/* The cards arrive together: one that came late, or turned out empty, would move the ones below it. */}
+        {!info || !leaders ? <Skel n={1} h={420} /> : <>
+        {info !== 'error' && (info.members > 0 || info.posts > 0) && <section class="side-card">
           <h2 class="h5">In numbers</h2>
-          {info ? (
-            <dl class="nums">
-              <div><dt>Members</dt><dd>{info.members}</dd></div>
-              <div><dt>Questions</dt><dd>{info.questions}</dd></div>
-              <div><dt>Answered</dt><dd>{info.questions ? `${Math.round((info.answered / info.questions) * 100)}%` : '—'}</dd></div>
-              <div><dt>Reviews</dt><dd>{info.reviews}</dd></div>
-            </dl>
-          ) : <Skel n={1} h={96} />}
+          <dl class="nums">
+            <div><dt>Members</dt><dd>{info.members}</dd></div>
+            <div><dt>Questions</dt><dd>{info.questions}</dd></div>
+            <div><dt>Answered</dt><dd>{info.questions ? `${Math.round((info.answered / info.questions) * 100)}%` : '—'}</dd></div>
+            <div><dt>Reviews</dt><dd>{info.reviews}</dd></div>
+          </dl>
         </section>}
         <section class="side-card">
           <div class="side-h"><h2 class="h5">Most helpful this month</h2><a class="small" href={link('/community/leaderboard/')}>All</a></div>
-          {leaders === 'error' ? <p class="small muted">Couldn't load this just now.</p> : !leaders ? <Skel n={1} h={140} /> : leaders.length === 0 ? (
+          {leaders === 'error' ? <p class="small muted">Couldn't load this just now.</p> : leaders.length === 0 ? (
             <p class="small muted">Nobody yet. Answer a question and you'll be the first name here.</p>
           ) : (
             <ol class="mini-lb">
@@ -160,6 +164,7 @@ export default function Hub({ minors }: { minors: MinorLite[] }) {
           <p class="small">Ask the handbook assistant. It answers from the minors handbook and shows the page it used.</p>
           <a class="btn small ghost" href={link('/assistant/')}>Ask the assistant</a>
         </section>}
+        </>}
       </aside>
     </div>
   );

@@ -202,9 +202,9 @@ export function Offline({ what }: { what: string }) {
 }
 export { LIVE, AI_ON };
 
-/** Whether people can sign in right now: null until known, or when the server can't be reached. */
+/** Whether people can sign in right now: undefined until we've asked, null when the server can't be reached. */
 export function useSignInOpen() {
-  const [on, setOn] = useState<boolean | null>(null);
+  const [on, setOn] = useState<boolean | null | undefined>(undefined);
   useEffect(() => { googleEnabled().then(setOn); }, []);
   return on;
 }

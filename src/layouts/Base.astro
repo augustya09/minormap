@@ -155,7 +155,7 @@ const searchMeta = search ?? 'MinorMap is an unofficial, student-run guide to th
   .acct-chip:hover, .acct-chip.in:hover { background: var(--here); color: var(--here-ink); border-color: var(--here); }
   .acct-chip.in { background: var(--sign-ink); color: #16140f; }
   .acct-chip[data-n]::after { content: attr(data-n); position: absolute; top: -6px; right: -6px; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 99px; background: #c21a10; color: #fff; font: 800 14px/22px var(--f-sans); text-align: center; }
-  .acct-chip span { max-width: 12ch; overflow: hidden; text-overflow: ellipsis; }
+  .acct-chip span { max-width: 7.3em; overflow: hidden; text-overflow: ellipsis; }
   @media (max-width: 1000px) { .top-in { gap: var(--s4); } nav.primary a { padding-inline: 10px; } }
   @media (max-width: 1100px) { .searchbtn { min-width: 0; } .searchbtn span, .searchbtn kbd { display: none; } .searchbtn { padding: 0 11px; } }
   @media (max-width: 520px) { .acct-chip span { display: none; } .acct-chip { padding: 0; width: 44px; justify-content: center; border-color: transparent; } }
@@ -174,7 +174,7 @@ const searchMeta = search ?? 'MinorMap is an unofficial, student-run guide to th
   footer.site { background: var(--sign); color: var(--sign-ink); --ink: var(--sign-ink); --ink-2: #cfc9b8; --act: var(--sign-ink); }
   .foot { display: grid; gap: var(--s6) var(--s8); grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
   .foot-brand { font: 800 clamp(3rem, 1.6rem + 6vw, 6.4rem)/0.85 var(--f-board); font-stretch: 75%; color: var(--here); margin: 0 0 var(--s4) -0.03em; }
-  .foot .small { max-width: 58ch; }
+  .foot .small { max-width: 32.8em; }
   .foot-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--s5); align-content: start; }
   .foot-links a, .foot-links .linkish { display: flex; align-items: center; min-height: 44px; color: var(--sign-ink); text-decoration: none; font-weight: 600; background: none; border: 0; padding: 0; text-align: left; cursor: pointer; font-size: var(--t-md); line-height: 1.2; }
   .foot-links a:hover, .foot-links .linkish:hover { background: none; box-shadow: none; color: var(--here); text-decoration: underline 2px; }
