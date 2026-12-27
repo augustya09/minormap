@@ -7,9 +7,8 @@ requirement: { courses: 5, units: 15 }
 pages: { about: 18, table: 18 }
 pitch: Accounting, markets and money, from the ground up.
 about: >-
-  Two core courses and twelve electives, at least 15 units. It gives a foundation in accounting
-  and finance alongside your own discipline, so you can make better-informed decisions, and adds
-  investing and quantitative finance.
+  It gives a foundation in accounting and finance alongside your own discipline, so you can make
+  better-informed decisions, and adds investing and quantitative finance.
 core:
   - [ECON F212]
   - [FIN F315]

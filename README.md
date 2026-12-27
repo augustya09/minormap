@@ -1,6 +1,6 @@
 # MinorMap
 
-An unofficial, student-made guide to the minor programmes at BITS Pilani: every minor and course from the minors handbook (Dec 2022), when each course runs and its textbooks from BITS's own timetables, recommended lectures on YouTube, and planning tools. It has no accounts: plans, shortlists and saved links stay in the visitor's browser.
+An unofficial, student-made guide to the minor programmes at BITS Pilani: every minor and course from the minors handbook (Dec 2022), when each course runs and its textbooks from BITS's own timetables, recommended lectures on YouTube, and planning tools. It has no accounts: plans, grades and saved links stay in the visitor's browser.
 
 Not affiliated with or endorsed by BITS Pilani.
 
@@ -35,15 +35,14 @@ Everything is in `src/content`, as YAML that is checked on every build: a wrong 
 
 | Files | Source |
 |---|---|
-| `timetables.yaml`, `textbooks.yaml` | The timetables BITS publishes each semester: Pilani from 2018-19, Hyderabad from 2024-25. Goa's don't seem to be public. |
-| `papers.yaml` | The libraries' own pages of past papers. The site links to them and copies nothing. |
+| `timetables.yaml`, `textbooks.yaml` | The timetables BITS publishes each semester: Pilani from 2018-19, Hyderabad from 2024-25. The pages show Pilani's semesters only; Hyderabad's fill in textbooks that Pilani's don't name. Goa's don't seem to be public. |
 | `videos.yaml` | YouTube. Which videos suit which course is our own choice, and the site says so. |
-| The rest | The minors handbook (Dec 2022), with page numbers. Our own summaries are marked as ours. |
+| The rest | The minors handbook (Dec 2022), with page numbers. Each page ends with a line that says which of its facts come from where, and which parts are our own view. |
 
 To add a semester:
 
 1. Download the timetable from [Pilani](https://academic.bits-pilani.ac.in/Institute_Important_Documents.aspx) or [Hyderabad](https://www.bits-pilani.ac.in/hyderabad/time-table/), then `pip install pdfplumber` and run `python3 scripts/read-timetable.py timetable.pdf Pilani 2026 2 <its address>`.
-2. Add the row it prints above that campus's other rows in `timetables.yaml`. The course pages, minor pages, filters and planner all work from it.
+2. Add the row it prints above that campus's other rows in `timetables.yaml`. The course pages, minor pages, course list and planner all work from it.
 3. The script also prints the PDF's textbooks for our courses. `textbooks.yaml` keeps one list per course and campus: the newest that names a book.
 4. Pilani's newest row links to the page above, because the PDF's own address changes. Once there's a newer one, point the old row at the archive: `https://academic.bits-pilani.ac.in/Downloads/Time-Table/Old_Timetable/2025-26/I-Sem-2025-26.pdf`, and so on.
 5. Change the date in `TIMETABLES` in `src/lib/data.ts`, and run `npm test`.
@@ -110,7 +109,7 @@ A job in the Worker clears out old rows every night.
 
 ## Design
 
-The site is drawn as the station it describes: yellow says where you are, black is what you can press, and a line's colour says which minor. Every colour, size and corner is a named value in `src/styles/tokens.css`, and `/styleguide/` shows them all, with contrast worked out on every build.
+The site is a quiet station: yellow says where you are, black is what you can press, and a line's colour says which minor. Every page is a title and then rows, with a row's name on the left, what it says on the right and a thin line between two rows (`.sec`, or `.notice` for a page of plain text). Nothing is said twice on a page, what few people need is folded away, and the map is the only drawing. Every colour, size and corner is a named value in `src/styles/tokens.css`, and `/styleguide/` shows them all, with contrast worked out on every build.
 
 The lettering is [Anek Latin](https://github.com/EkType/Anek) by Ek Type (SIL Open Font Licence 1.1, in `src/fonts/OFL.txt`), cut down to the characters the site uses.
 

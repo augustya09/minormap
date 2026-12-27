@@ -7,9 +7,7 @@ requirement: { courses: 5, units: 15 }
 pages: { about: 16, table: 16 }
 pitch: Build a venture, with a team and a plan.
 about: >-
-  Three core courses and six electives. You need at least two electives, plus enough units to
-  reach 15. The programme stresses practical learning: working in teams, designing new products
-  and starting businesses.
+  It stresses practical learning: working in teams, designing new products and starting businesses.
 core:
   - [BITS F468]
   - [BITS F482, ECON F414]
@@ -21,8 +19,6 @@ electives:
   - [BITS F325]
   - [BITS F326]
   - [BITS F427]
-discrepancies:
-  - { text: "The second core course can be either BITS F482 or ECON F414; both are listed under the same title.", page: 16 }
 forWho:
   - Future founders and product people who want structure behind their ideas.
 skip:

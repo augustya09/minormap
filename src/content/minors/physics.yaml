@@ -7,8 +7,8 @@ requirement: { courses: 5, units: 15 }
 pages: { about: 24, table: 24 }
 pitch: The maths of how the universe actually behaves.
 about: >-
-  Three core courses (electromagnetic theory, quantum mechanics and statistical mechanics) and
-  twenty electives. The handbook is frank: not a lucrative choice for placements, but useful for
+  Electromagnetic theory, quantum mechanics and statistical mechanics, then your pick of twenty
+  electives. The handbook is frank: it's not a lucrative choice for placements, but useful for
   research and higher studies.
 core:
   - [PHY F212, ECE F212, EEE F212, INSTR F212]
@@ -36,11 +36,8 @@ electives:
   - [PHY F427]
   - [PHY F428]
 notes:
-  - { text: "Not a lucrative choice from the placement point of view, but useful for research and higher studies.", page: 24 }
   - { text: "Grading and coursework are described as lighter than in minors such as Data Science.", page: 24 }
-  - { text: "Single-degree ECE, EEE and ENI students often take EMT in 2-1, so they have one less course to do for this minor.", page: 25 }
   - { text: "For a single-degree student, the minor limits your open-elective (OPEL) choices.", page: 25 }
-  - { text: "Students pursuing a minor get priority registration for the courses it requires.", page: 25 }
   - { text: "Many electives have prerequisites. AUGSD's website has a document listing the prerequisites for every course.", page: 26 }
 quotes:
   - { text: "Minors are a great way to explore other fields outside the major. Statistical Mechanics and Quantum Mechanics take real effort, so take the Physics minor only if there is genuine interest.", who: "4th-year student, BITS Goa", page: 25 }

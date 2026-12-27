@@ -1,53 +1,24 @@
 ---
 import Base from '../../layouts/Base.astro';
-import Crumbs from '../../components/ui/Crumbs.astro';
-import Src from '../../components/ui/Src.astro';
+import { HANDBOOK } from '../../lib/data';
 import { getCollection } from 'astro:content';
 const myths = (await getCollection('myths')).map((m) => m.data);
 ---
 <Base title="Myths, busted" description="Eight things students get wrong about BITS minors, each checked against the handbook.">
   <section class="band board"><div class="wrap">
-    <Crumbs items={[['Home', '/'], ['Guides', '/guides/'], ['Myths']]} />
+    <a class="back" href="/guides/">Guides</a>
     <h1>Myths, busted</h1>
-    <p class="lede">Tap a card to see what the handbook actually says.</p>
+    <p class="lede">What students say about minors, and what the {HANDBOOK.date} handbook says.</p>
   </div></section>
-  <section class="band tight alt"><div class="wrap">
-    <ul class="myths">
-      {myths.map((m, i) => (
-        <li>
-          <p class="myth"><span class="tag">Myth</span><span class="mt" id={`myth-${i + 1}`}>{m.myth}</span></p>
-          <div class="flip">
-            <button type="button" id={`flap-${i + 1}`} aria-expanded="false" aria-controls={`fact-${i + 1}`} aria-labelledby={`flap-${i + 1} myth-${i + 1}`}><span class="flap">Tap for the fact</span></button>
-            <p class="fact" id={`fact-${i + 1}`}><span class="tag ok">Fact</span><span>{m.fact}</span></p>
-          </div>
-          <Src page={m.page} />
-        </li>
-      ))}
-    </ul>
-  </div></section>
+  <div class="band"><div class="wrap myths">
+    {myths.map((m, i) => (
+      <section class="sec" aria-labelledby={`m-${i}`}>
+        <h2 id={`m-${i}`}>“{m.myth}”</h2>
+        <div class="prose"><p>{m.fact} <span class="muted nw">p. {m.page}</span></p></div>
+      </section>
+    ))}
+  </div></div>
 </Base>
 <style>
-  .myths { list-style: none; padding: 0; margin: 0; border-top: var(--frame) solid var(--ink); }
-  .myths li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: var(--s1) var(--s7); margin: 0; padding: 20px 0 10px; border-bottom: 1px solid var(--rule); }
-  .myths li > :global(.src) { grid-column: 2; justify-self: start; }
-  .myth { display: grid; align-content: start; margin: 0; }
-  .mt { font: 800 clamp(1.6rem, 1.1rem + 1.7vw, 2.4rem)/1.02 var(--f-board); font-stretch: var(--w-board); text-decoration: line-through 0 transparent; transition: text-decoration-color var(--d-moderate); }
-  .myths li:has([aria-expanded='true']) .mt { text-decoration: line-through 4px var(--err); color: var(--ink-2); }
-  .tag { font-weight: 700; color: var(--err); }
-  .tag.ok { color: var(--ok); }
-  /* The answer sits behind a flap, like the ones on an old departures board. */
-  .flip { display: grid; perspective: 1000px; }
-  .flip > * { grid-area: 1 / 1; margin: 0; }
-  .fact { display: grid; align-content: start; min-height: 96px; font-weight: 500; }
-  .flip button { z-index: 1; display: grid; padding: 0; border: 0; background: none; cursor: pointer; border-radius: var(--r1); }
-  .flap { display: grid; place-items: center; background: linear-gradient(var(--sign-2) 0 0) 0 50% / calc(50% - 100px) 3px no-repeat, linear-gradient(var(--sign-2) 0 0) 100% 50% / calc(50% - 100px) 3px no-repeat, var(--sign); color: #ffd21f; border-radius: var(--r1); font: 800 1.5rem/1 var(--f-board); font-stretch: var(--w-board); transform-origin: 50% 0; transition: transform var(--d-slow) var(--e-standard), opacity var(--d-fast) var(--d-moderate); }
-  .flip button:hover .flap { background: var(--here); color: var(--here-ink); }
-  [aria-expanded='true'] .flap { transform: rotateX(-92deg); opacity: 0; }
-  [aria-expanded='false'] + .fact { visibility: hidden; }
-  @media (max-width: 760px) { .myths li { grid-template-columns: minmax(0, 1fr); gap: var(--s3); padding-top: 16px; } .myths li > :global(.src) { grid-column: 1; } }
-  @media (scripting: none) { .flip button { display: none; } [aria-expanded='false'] + .fact { visibility: visible; } }
-  @media print { .flip button { display: none; } [aria-expanded='false'] + .fact { visibility: visible; } }
+  .myths { --side: 400px; }
 </style>
-<script>
-  document.querySelectorAll<HTMLButtonElement>('.flip button').forEach((b) => b.addEventListener('click', () => b.setAttribute('aria-expanded', String(b.getAttribute('aria-expanded') !== 'true'))));
-</script>

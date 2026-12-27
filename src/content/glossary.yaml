@@ -18,6 +18,6 @@
 - { id: dual, term: Dual degree, def: "Studying for two first degrees (for example M.Sc. Economics with B.E. Computer Science), usually over five years." }
 - { id: summer, term: Summer term, def: "A short term in the summer break. Dual-degree students often finish minor courses here, but not every course is offered." }
 - { id: f-g-codes, term: F and G course codes, def: "F codes (like CS F320) are first-degree courses. G codes (like SAN G511) are usually higher-degree courses." }
-- { id: sop, term: SOP, LOP and DOP, def: "Study-, Lab- and Design-Oriented Projects: project courses done with a faculty member. A minor counts at most one project course." }
+- { id: sop, term: "SOP, LOP and DOP", def: "Study-, Lab- and Design-Oriented Projects: project courses done with a faculty member. A minor counts at most one project course." }
 - { id: certificate, term: Minor certificate, def: "A separate certificate you receive with your degree after your minor's requirements are verified." }
 - { id: interchange, term: Interchange, def: "On our map, a course that appears in more than one minor. It can still count for only one of them." }

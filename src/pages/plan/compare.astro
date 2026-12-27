@@ -1,70 +1,52 @@
 ---
 import Base from '../../layouts/Base.astro';
-import Crumbs from '../../components/ui/Crumbs.astro';
 import Loading from '../../components/ui/Loading.astro';
 import Compare from '../../islands/Compare';
 import { loadAll } from '../../lib/data';
 import { toCard } from '../../lib/cards';
-const { minors, courses } = await loadAll();
+const { minors, courses, idle } = await loadAll();
 const titles = Object.fromEntries(courses.map((c) => [c.code, c.title]));
 ---
 <Base title="Compare minors" description="Compare up to three BITS Pilani minors side by side: requirements, core courses, electives and the courses they share.">
   <section class="band board"><div class="wrap">
-    <Crumbs items={[['Home', '/'], ['Plan', '/plan/'], ['Compare']]} />
+    <a class="back" href="/plan/">Plan</a>
     <h1>Compare minors</h1>
-    <p class="lede">Side by side, with the courses they share highlighted.</p>
   </div></section>
-  <section class="band tight"><div class="wrap">
-    <Compare client:only="preact" minors={minors.map(toCard)} titles={titles} ><Loading slot="fallback" what="comparison" /></Compare>
-  </div></section>
+  <div class="band"><div class="wrap">
+    <Compare client:only="preact" minors={minors.map(toCard)} titles={titles} idle={idle}><Loading slot="fallback" what="comparison" /></Compare>
+  </div></div>
 </Base>
 <style is:global>
-  .cmp-pick { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s2); margin: 0 0 var(--s3); }
-  .cmp-pick .chip { padding: 0 var(--s2) 0 6px; line-height: 1.1; text-wrap: balance; }
-  .cmp-pick .chip .badge { font-size: 0.95rem; order: -1; }
-  .cmp-pick .chip[aria-pressed='true']::before { order: 1; margin: -4px 6px 0 auto; }
-  .cmp-pick .chip[aria-pressed='true'] .badge { box-shadow: 0 0 0 2px var(--bg); }
-  .cmp-pick .chip[disabled] { border-color: var(--rule); color: var(--ink-2); cursor: not-allowed; }
-  .cmp-pick .chip[disabled]:hover { background: var(--bg); }
-  .cmp { margin-top: var(--s4); border: var(--frame) solid var(--ink); border-radius: var(--r2); background: var(--bg); }
-  .cmp-t { table-layout: fixed; min-width: calc(160px + var(--n) * 260px); }
-  .cmp-t th[scope='row'] { width: 168px; font-weight: 700; position: sticky; left: 0; background: var(--bg); z-index: 1; }
-  .cmp-t td, .cmp-t th, .cmp-t tr > :first-child { padding: 14px var(--s4) 11px; }
-  .cmp-t thead th { border-top: 16px solid var(--line, var(--bg)); border-bottom: var(--frame) solid var(--ink); vertical-align: bottom; }
-  .cmp-t td + td, .cmp-t th + th, .cmp-t th + td { border-left: 1px solid var(--rule); }
+  /* The three boxes you choose from stand over the columns they fill. */
+  .cmp { --first: calc(var(--side) + var(--s7) - var(--s5)); }
+  .cmp-pick { display: grid; grid-template-columns: var(--first) repeat(3, minmax(0, 1fr)); }
+  .cmp-pick .field:first-child { grid-column: 2; }
+  .cmp-pick .field { padding-left: var(--s5); }
+  .cmp-pick select { font-weight: 700; }
+  .cmp-pick [style] select { border-top: 6px solid var(--line); }
+  .cmp-t { table-layout: fixed; width: calc(var(--first) + (100% - var(--first)) / 3 * var(--n)); margin: var(--s4) 0 var(--s6); font-size: var(--t-md); }
+  .cmp-t thead th > span, .cmp-t thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .cmp-t th[scope='row'] { padding-left: 0; }
+  .cmp-t :is(th, td) { padding: var(--s4) 0 var(--s4) var(--s5); line-height: 1.4; }
   .cmp-t tbody tr:last-child > * { border-bottom: 0; }
-  .cmp-h { display: grid; gap: 10px; justify-items: start; color: var(--ink); text-decoration: none; font: 800 1.9rem/0.98 var(--f-board); font-stretch: var(--w-board); }
-  .cmp-h .badge { font-size: 1.1rem; }
-  .cmp-h:hover { text-decoration: underline 3px; text-underline-offset: 0.12em; }
-  .cmp-pitch { font-weight: 600; font-size: var(--t-md); }
-  .cmp-c { list-style: none; padding: 0; margin: 0; }
-  .cmp-c li { padding: 4px 0; margin: 0; line-height: 1.35; border-bottom: 1px solid var(--rule); }
-  .cmp-c li:last-child { border-bottom: 0; }
-  .cmp-c li.sh { background: var(--here); color: var(--here-ink); box-shadow: -8px 0 var(--here), 8px 0 var(--here); }
-  .cmp-c a { color: inherit; text-decoration: none; }
-  .cmp-c a:hover { text-decoration: underline 2px; }
-  .cmp-c li.sh .muted { color: inherit; }
-  .big-n { font: 800 2.3rem/1 var(--f-board); font-stretch: var(--w-board); }
-  .cmp-t p, .cmp-t ul { margin: 0; }
-  .bad { color: var(--err); font-weight: 700; }
-  .cmp-shared { margin-top: var(--s7); }
-  .cmp-shared ul { list-style: none; padding: 0; margin: 0; border-top: var(--frame) solid var(--ink); }
-  .cmp-shared li { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); align-items: center; justify-content: space-between; margin: 0; padding: 9px 0 7px; border-bottom: 1px solid var(--rule); }
-  @media (max-width: 1000px) { .cmp-pick { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-  /* Phones: each row's name sits above its cells, so two minors fit side by side without scrolling. */
-  @media (max-width: 700px) {
-    .cmp-pick { grid-template-columns: 1fr 1fr; gap: 6px; }
-    .cmp-pick .chip { padding-right: 4px; font-stretch: 84%; }
-    .cmp-t { display: block; min-width: calc(var(--n) * 150px); }
-    .cmp-t thead, .cmp-t tbody { display: block; }
-    .cmp-t tr { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
+  .cmp-t ul { list-style: none; padding: 0; margin: 0; }
+  .cmp-t li:last-child { margin: 0; }
+  .cmp-t li > a, .cmp-s a { color: var(--ink); text-decoration: none; }
+  :is(.cmp-t li, .cmp-s li) > a:hover { text-decoration: underline; }
+  .cmp-s { list-style: none; padding: 0; }
+  .cmp-s li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s4); }
+  .cmp-s span { display: inline-flex; gap: var(--s2); }
+  @media (max-width: 860px) {
+    .cmp-pick { grid-template-columns: minmax(0, 1fr); gap: var(--s3); }
+    .cmp-pick .field, .cmp-pick .field:first-child { grid-column: 1; padding: 0; }
+    /* Each row's name sits above its cells, so two or three minors fit side by side. */
+    .cmp-t, .cmp-t tbody, .cmp-t thead { display: block; position: static; width: auto; height: auto; clip-path: none; overflow: visible; }
+    .cmp-t tr { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 0 var(--s4); padding: var(--s3) 0; border-bottom: 1px solid var(--rule); }
+    .cmp-t :is(th, td), .cmp-t tr > :first-child { padding: 0; border: 0; overflow-wrap: anywhere; }
+    .cmp-t thead th { color: var(--ink); font-weight: 700; }
     .cmp-t thead th:first-child { display: none; }
-    .cmp-t th, .cmp-t td, .cmp-t tr > :first-child { padding: 10px var(--s3) 9px; border-bottom: 0; overflow-wrap: anywhere; }
-    .cmp-t thead tr { border-bottom: var(--frame) solid var(--ink); }
-    .cmp-t thead th { border-bottom: 0; }
-    .cmp-t thead th:nth-child(2) { border-left: 0; }
-    .cmp-t th[scope='row'] { grid-column: 1 / -1; width: auto; position: static; padding-block: 7px 4px; background: var(--bg-2); }
-    .cmp-t th + td { border-left: 0; }
-    .cmp-h { font-size: 1.35rem; }
+    .cmp-t th[scope='row'] { grid-column: 1 / -1; width: auto; margin-bottom: 2px; font-size: var(--t-sm); font-weight: 600; color: var(--ink-2); }
+    .cmp-t td { font-size: var(--t-sm); }
+    .cmp-t code { white-space: normal; }
   }
 </style>

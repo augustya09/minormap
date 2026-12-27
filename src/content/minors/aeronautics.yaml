@@ -7,10 +7,9 @@ requirement: { courses: 6, units: 18 }
 pages: { about: 10, table: 10 }
 pitch: How things fly, from wings and engines to rockets.
 about: >-
-  Three core courses plus a pool of ten electives, with at least 18 units in total.
-  It covers aerodynamics (how air interacts with moving bodies), propulsion (the power systems
-  that produce thrust), aircraft structures and flight mechanics, and carries the same ideas
-  out to rockets and spacecraft.
+  Aerodynamics (how air interacts with moving bodies), propulsion (the power systems that produce
+  thrust), aircraft structures and flight mechanics. It carries the same ideas out to rockets and
+  spacecraft.
 core:
   - [AN F311]
   - [AN F312]

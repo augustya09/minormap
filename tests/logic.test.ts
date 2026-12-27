@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { fit } from '../src/lib/fit';
+import { fit, fitNow } from '../src/lib/fit';
 import { autoPlan, check, semesters } from '../src/lib/planner';
 import { search, dist } from '../src/lib/search';
 import type { MinorReq } from '../src/lib/rules';
@@ -52,6 +52,18 @@ describe('fit (handbook rules, p.4-5)', () => {
   it('refuses a course already used for another minor', () => {
     const r = fit({ minor: finance, overlap: new Set(), usedElsewhere: new Set(['ECON F212']) });
     expect(r.feasible).toBe(false);
+  });
+  it('suggests what is running, even when something else is cheaper', () => {
+    const m: MinorReq = { id: 'm', name: 'M', requirement: { courses: 5, units: 13 }, core: [{ options: [c('CHE F243'), c('ME F213', 2)] }, one('MST F331'), one('MST F332')], electives: [one('A F1'), one('B F1'), one('C F1'), one('D F1')] };
+    const now = (idle: string[], overlap: string[] = [], used: string[] = []) => { const r = fitNow({ minor: m, overlap: new Set(overlap), usedElsewhere: new Set(used) }, (x) => idle.includes(x)); return [r.feasible, r.chosen.map((x) => x.code).join()]; };
+    expect(now([])).toEqual([true, 'ME F213,MST F331,MST F332,A F1,B F1']);
+    expect(now(['ME F213', 'A F1'])).toEqual([true, 'CHE F243,MST F331,MST F332,B F1,C F1']);
+    // Not enough of them run: keep the ones that do, and say no sooner than fit() would.
+    expect(now(['MST F332', 'A F1', 'B F1', 'D F1'])).toEqual([true, 'ME F213,MST F331,MST F332,C F1,A F1']);
+    expect(now(['ME F213'], [], ['CHE F243'])).toEqual([true, 'ME F213,MST F331,MST F332,A F1,B F1']);
+    expect(now([], [], ['MST F331'])[0]).toBe(false);
+    // What your degree makes you take counts, whether or not it's in the newest timetable.
+    expect(now(['ME F213', 'D F1'], ['ME F213', 'D F1'])).toEqual([true, 'ME F213,MST F331,MST F332,A F1,D F1']);
   });
   it('reaches the unit minimum even with a 2-unit option', () => {
     const r = fit({ minor: physics, overlap: new Set() });

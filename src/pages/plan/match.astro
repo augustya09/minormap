@@ -1,6 +1,5 @@
 ---
 import Base from '../../layouts/Base.astro';
-import Crumbs from '../../components/ui/Crumbs.astro';
 import Loading from '../../components/ui/Loading.astro';
 import Match from '../../islands/Match';
 import { loadAll } from '../../lib/data';
@@ -9,62 +8,57 @@ const { minors } = await loadAll();
 ---
 <Base title="Find my minor" description="Eight quick questions about what you enjoy and where you want to go, and the BITS minors that match, with reasons.">
   <section class="band board"><div class="wrap">
-    <Crumbs items={[['Home', '/'], ['Plan', '/plan/'], ['Find my minor']]} />
+    <a class="back" href="/plan/">Plan</a>
     <h1>Find my minor</h1>
-    <p class="lede">Eight questions, about a minute. Your answers stay on this device.</p>
   </div></section>
-  <section class="band tight"><div class="wrap">
+  <div class="band"><div class="wrap">
     <Match client:only="preact" minors={minors.map(toCard)}><Loading slot="fallback" what="matchmaker" /></Match>
-  </div></section>
+  </div></div>
 </Base>
 <style is:global>
-  .mm { max-width: 900px; padding-top: var(--s2); }
-  /* Eight questions, eight stops. */
-  .mm-prog { position: relative; container-type: inline-size; height: 30px; margin: 0 0 var(--s5);
+  .mm { max-width: 860px; }
+  /* Eight questions, eight stops, and the train is where you are. */
+  .mm-prog { --at: calc(var(--k) / (var(--n) - 1)); position: relative; container-type: inline-size; height: 26px; margin: 0 0 var(--s6);
     background:
-      radial-gradient(circle, var(--ground) 0 6px, var(--bg-3) 6.6px 11.4px, transparent 12px) 0 0 / calc(100% / var(--n)) 100% repeat-x,
-      linear-gradient(var(--bg-3) 0 0) 50% 50% / calc(100% - 100% / var(--n)) 8px no-repeat; }
-  .mm-prog i { position: relative; display: block; height: 100%; transition: width var(--d-moderate) var(--e-standard);
+      radial-gradient(circle at 9px 50%, var(--ground) 0 4px, var(--bg-3) 4.6px 8.4px, transparent 9px) 0 0 / calc((100% - 18px) / (var(--n) - 1)) 100% repeat-x,
+      linear-gradient(var(--bg-3) 0 0) 50% 50% / calc(100% - 18px) 5px no-repeat; }
+  .mm-prog i { position: absolute; inset: 0 auto 0 0; width: calc((100% - 18px) * var(--at) + 18px); transition: width var(--d-moderate) var(--e-standard);
     background:
-      radial-gradient(circle, var(--ground) 0 6px, var(--ink) 6.6px 11.4px, transparent 12px) 0 0 / calc(100cqw / var(--n)) 100% repeat-x,
-      linear-gradient(var(--ink) 0 0) calc(50cqw / var(--n)) 50% / calc(100% - 100cqw / var(--n)) 8px no-repeat; }
-  .mm-prog i::after { content: ''; position: absolute; right: calc(50cqw / var(--n) - 19px); top: 3px; width: 38px; height: 24px; border-radius: 7px; background: #ffd21f; border: 4px solid #16140f; }
-  .mm-h { font-size: var(--t-xl); margin-bottom: var(--s3); }
+      radial-gradient(circle at 9px 50%, var(--ground) 0 4px, var(--ink) 4.6px 8.4px, transparent 9px) 0 0 / calc((100cqw - 18px) / (var(--n) - 1)) 100% repeat-x,
+      linear-gradient(var(--ink) 0 0) 50% 50% / calc(100% - 18px) 5px no-repeat; }
+  .mm-prog::after { content: ''; position: absolute; top: 2px; left: calc((100% - 34px) * var(--at)); width: 34px; height: 22px; border-radius: 7px; background: #ffd21f; border: 4px solid #16140f; transition: left var(--d-moderate) var(--e-standard); }
+  .mm-h { margin-bottom: var(--s2); }
   .mm-h:focus { outline: 0; box-shadow: none; }
-  .mm-opts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: var(--s2); margin: var(--s5) 0; }
-  .mm-o { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); min-height: 60px; padding: 4px var(--s4); text-align: left; font-weight: 700; line-height: 1.2; border-radius: var(--r1); border: 2px solid var(--ink); background: var(--bg); color: var(--ink); cursor: pointer; transition: background var(--d-fast), color var(--d-fast); }
+  .mm-opts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: var(--s2); margin: var(--s5) 0; }
+  .mm-o { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); min-height: 54px; padding: 4px var(--s4); text-align: left; font-weight: 600; line-height: 1.2; border-radius: var(--r1); border: 1px solid var(--edge); background: transparent; color: var(--ink); cursor: pointer; transition: background var(--d-fast), color var(--d-fast); }
   .mm-o:hover { background: var(--here); color: var(--here-ink); }
-  .mm-o:active { transform: translateY(2px); }
-  .mm-o[aria-pressed='true'] { background: var(--ink); color: var(--bg); }
-  .mm-o[aria-pressed='true']::after { content: ''; flex: none; width: 16px; height: 9px; margin: -6px 2px 0 0; border: solid currentColor; border-width: 0 0 4px 4px; transform: rotate(-45deg); }
-  .mm-nav { gap: var(--s3); }
-  .mm-nav .linkish { margin-left: auto; min-height: 44px; }
+  .mm-o:active { transform: translateY(1px); }
+  .mm-o[aria-pressed='true'] { background: var(--ink); color: var(--ground); border-color: var(--ink); }
+  .mm-nav .linkish { min-height: 44px; }
 
-  .mm-list { list-style: none; padding: 0; margin: 0; border-top: var(--frame) solid var(--ink); }
-  .mm-list > li { margin: 0; padding: var(--s4) 0 var(--s5); border-bottom: 1px solid var(--rule); }
-  .mm-list > li.first { background: var(--bg); border-top: 14px solid var(--line); padding: var(--s4) var(--s5) var(--s5); margin-bottom: var(--s3); }
-  .mm-top { display: flex; align-items: center; gap: var(--s3); }
-  .mm-top .badge { font-size: 1.25rem; }
-  .mm-top a { color: var(--ink); text-decoration: none; font: 800 clamp(1.5rem, 1.2rem + 1.4vw, 2.1rem)/1 var(--f-board); font-stretch: var(--w-board); }
-  .mm-top a:hover { text-decoration: underline 3px; text-underline-offset: 0.14em; }
-  .mm-pct { margin-left: auto; font: 800 clamp(1.6rem, 1.2rem + 1.8vw, 2.5rem)/1 var(--f-board); font-stretch: var(--w-board); text-align: right; }
-  .mm-list p { margin: var(--s2) 0 0; }
-  .mm-why { margin: var(--s2) 0 var(--s4); }
-  .mm-why li { margin-bottom: 2px; }
-  .mm-rest { margin: var(--s4) 0; border-bottom: 1px solid var(--rule); }
-  .mm-rest summary { font-weight: 700; }
-  .mm-rest li { margin: 0; padding: 5px 0; }
+  .mm-list { list-style: none; padding: 0; margin: var(--s4) 0 0; }
+  .mm-list > li { margin: 0; padding: var(--s4) 0; border-top: 1px solid var(--rule); }
+  .mm-top { display: flex; align-items: center; gap: var(--s4); }
+  .mm-top a { color: var(--ink); text-decoration: none; font: 800 1.6rem/1 var(--f-board); font-stretch: var(--w-board); }
+  .mm-top a:hover { text-decoration: underline 2px; text-underline-offset: 0.16em; }
+  .mm-pct { margin-left: auto; font: 800 1.6rem/1 var(--f-board); font-stretch: var(--w-board); text-align: right; }
+  .mm-list ul { margin: var(--s2) 0 0; padding-left: calc(2.1 * 0.85em + var(--s4) + 1em); }
+  .mm-list ul li { margin: 0; }
+  .mm-rest { margin: 0 0 var(--s4); border-block: 1px solid var(--rule); }
+  .mm-rest li { margin: 0; padding: 4px 0; }
 
   /* Flip through: a plate you can throw left or right */
-  .sw { display: grid; justify-items: center; gap: var(--s4); max-width: 520px; margin-inline: auto; text-align: center; }
-  .sw-card { position: relative; width: 100%; min-height: 320px; padding: var(--s5); text-align: left; border: var(--frame) solid var(--ink); border-top: 18px solid var(--line); border-radius: var(--r2); background: var(--bg); touch-action: pan-y; cursor: grab; user-select: none; display: grid; align-content: start; gap: var(--s3); }
-  .sw-card .badge { font-size: 1.4rem; }
-  .sw-card h2 { margin: var(--s2) 0 0; font-size: clamp(2.2rem, 1.6rem + 2.4vw, 3.2rem); }
+  .sw { display: grid; justify-items: center; gap: var(--s4); max-width: 480px; margin-inline: auto; text-align: center; }
+  .sw > p { margin: 0; }
+  .sw-card { position: relative; width: 100%; min-height: 280px; padding: var(--s5); text-align: left; border: 1px solid var(--edge); border-top: 10px solid var(--line); border-radius: var(--r2); background: var(--bg); touch-action: pan-y; cursor: grab; user-select: none; display: grid; align-content: start; gap: var(--s3); }
+  .sw-card h2 { margin: var(--s2) 0 0; font-size: 2.3rem; }
   .sw-card p { margin: 0; }
-  .sw-p { font-size: var(--t-lg); font-weight: 600; line-height: 1.25; }
-  .sw-stamp { position: absolute; top: var(--s4); right: var(--s4); padding: 4px 14px; border-radius: var(--r1); font: 800 1.7rem/1 var(--f-board); color: var(--bg); background: var(--ok); }
+  .sw-p { font-size: var(--t-lg); line-height: 1.3; }
+  .sw-stamp { position: absolute; top: var(--s4); right: var(--s4); padding: 4px 14px; border-radius: var(--r1); font: 800 1.5rem/1 var(--f-board); color: var(--bg); background: var(--ok); }
   .sw-stamp.n { background: var(--err); right: auto; left: var(--s4); }
-  .sw-b .btn { min-width: 140px; }
+  .sw-b .btn { min-width: 130px; }
   .sw .linkish { min-height: 44px; }
-  .sw-end { max-width: 640px; }
+  .mm-kept { list-style: none; padding: 0; }
+  .mm-kept li { display: flex; align-items: center; gap: var(--s3); }
+  @media (max-width: 600px) { .mm-list ul { padding-left: 1.2em; } }
 </style>

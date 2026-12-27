@@ -1,45 +1,28 @@
 ---
 import Base from '../../layouts/Base.astro';
-import Crumbs from '../../components/ui/Crumbs.astro';
-import Src from '../../components/ui/Src.astro';
+import { HANDBOOK } from '../../lib/data';
 import { getCollection } from 'astro:content';
-const rules = (await getCollection('rules')).map((r) => ({ id: r.id, ...r.data }));
+const rules = (await getCollection('rules')).sort((a, b) => a.data.at - b.data.at);
 ---
-<Base title="The rules" description="Every institute-wide rule for BITS minors, in plain words, each linked to its page in the handbook.">
+<Base title="The rules" description="Every institute-wide rule for BITS minors, in plain words, with its page in the handbook.">
   <section class="band board"><div class="wrap">
-    <Crumbs items={[['Home', '/'], ['Guides', '/guides/'], ['Rules']]} />
+    <a class="back" href="/guides/">Guides</a>
     <h1>The rules</h1>
-    <p class="lede">These apply to every minor. Individual minors add their own conditions; those are on each minor's page.</p>
+    <p class="lede">These apply to every minor. The page numbers are the minors handbook's, from {HANDBOOK.date}.</p>
   </div></section>
-  <section class="band tight"><div class="wrap">
-    <ol class="rules">
-      {rules.map((r) => (
-        <li id={r.id}>
-          <h2 set:html={r.title.replace(/\d{4}[-–]\d{2}/g, '<span class="nw">$&</span>')} />
-          <div class="r-say"><p>{r.text}</p>
-          {r.caveat && <div class="note"><div>{r.caveat}</div></div>}
-          <div class="row"><Src page={r.page} /><button class="linkish small" type="button" data-copy={`#${r.id} p`}>Copy this rule</button></div></div>
-        </li>
-      ))}
-    </ol>
-  </div></section>
+  <div class="band"><div class="wrap rules">
+    {rules.map(({ id, data: r }) => (
+      <section class="sec" id={id} aria-labelledby={`${id}-h`}>
+        <h2 id={`${id}-h`} set:html={r.title.replace(/\d{4}[-–]\d{2}/g, '<span class="nw">$&</span>')} />
+        <div class="prose">
+          <p>{r.text} <span class="muted nw">p. {r.page}</span></p>
+          {r.caveat && <p class="note">{r.caveat}</p>}
+        </div>
+      </section>
+    ))}
+  </div></div>
 </Base>
 <style>
-  .rules { padding: 0; margin: 0; list-style: none; counter-reset: r; border-top: var(--frame) solid var(--ink); }
-  .rules li { counter-increment: r; display: grid; grid-template-columns: 116px minmax(0, 1fr) minmax(0, 1.25fr); gap: 0 var(--s5); margin: 0; padding: 22px 0 16px; border-bottom: 1px solid var(--rule); scroll-margin-top: 80px; }
-  .rules li::before { content: counter(r); font: 800 5.4rem/0.8 var(--f-board); font-stretch: 75%; padding-top: 0.08em; }
-  .rules li:target { background: var(--here); color: var(--here-ink); box-shadow: -16px 0 var(--here), 16px 0 var(--here); --ink: var(--here-ink); --ink-2: var(--here-ink); --act: var(--here-ink); }
-  .rules h2 { margin: 0; font-size: clamp(1.7rem, 1.2rem + 1.6vw, 2.5rem); padding: 6px var(--s5) 0 0; }
-  .rules h2 :global(.nw) { white-space: nowrap; }
-  .r-say > p { margin: 4px 0 var(--s3); }
-  .r-say .note { margin-bottom: var(--s3); }
-  .r-say .row { gap: 0 var(--s5); }
-  .r-say .linkish { min-height: 44px; }
-  @media (max-width: 860px) {
-    .rules li { grid-template-columns: 56px minmax(0, 1fr); gap: var(--s2) var(--s3); }
-    .rules li::before { font-size: 3.4rem; grid-row: 1 / 3; }
-    .rules h2 { padding-right: 0; }
-    .r-say { grid-column: 2; }
-    .r-say .row { display: grid; grid-template-columns: minmax(0, max-content) auto; justify-content: start; column-gap: var(--s4); }
-  }
+  .rules { --side: 330px; }
+  .sec:target > h2 { color: var(--here-ink); background: var(--here); box-shadow: 0 0 0 6px var(--here); }
 </style>

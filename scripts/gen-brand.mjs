@@ -30,29 +30,28 @@ for (const [file, size, svg] of [['icon-192.png', 192, plate], ['icon-512.png', 
 const p = await b.newPage({ viewport: { width: 1200, height: 630 }, colorScheme: 'light', reducedMotion: 'reduce' });
 await p.goto(`${base}/`, { waitUntil: 'networkidle' });
 await p.evaluate(({ mark }) => {
-  const map = document.querySelector('.metro-scroll').cloneNode(true);
-  map.querySelectorAll('.train, title').forEach((e) => e.remove());
-  const kicker = document.querySelector('.hero .kicker, .kicker')?.textContent.trim() ?? '';
+  const map = document.querySelector('.metro-svg').cloneNode(true);
+  map.querySelectorAll('.train, .code, title').forEach((e) => e.remove());
+  const what = document.querySelector('.opening .lede').textContent.trim().match(/^[^.]*\./)[0]; // the first sentence on the site
   const el = document.createElement('div');
   el.id = 'share';
-  el.innerHTML = `<div class="sh-board"><p class="sh-logo"><svg viewBox="2 7 36 28" width="62" height="48">${mark}</svg>MinorMap</p><p class="sh-h">Every BITS<br>minor, on<br>one map.</p><p class="sh-k">${kicker}</p></div><div class="sh-map"></div>`;
+  el.innerHTML = `<div class="sh-board"><p class="sh-logo"><svg viewBox="2 7 36 28" width="62" height="48">${mark}</svg>MinorMap</p><p class="sh-h">Every BITS<br>minor, on<br>one map.</p><p class="sh-k">${what}</p></div><div class="sh-map"></div>`;
   el.querySelector('.sh-map').append(map);
   document.body.replaceChildren(el);
-  // A close-up of the busiest corner: five lines and four shared courses.
-  map.querySelector('.metro-svg').setAttribute('viewBox', '745 63 356 441');
+  // A close-up of the busiest corner, where the most lines meet.
+  map.setAttribute('viewBox', '766 12 366 461');
 }, { mark });
 await p.addStyleTag({ content: `
   body { display: block !important; min-height: 0 !important; overflow: hidden; }
   #share { position: fixed; inset: 0; display: grid; grid-template-columns: 692px 508px; background: ${YELLOW}; color: ${INK}; }
-  .sh-board { display: flex; flex-direction: column; justify-content: space-between; padding: 36px 0 32px 52px; }
+  .sh-board { display: flex; flex-direction: column; justify-content: space-between; padding: 38px 0 40px 52px; }
   .sh-board p { margin: 0; }
   .sh-logo { display: flex; align-items: center; gap: 16px; font: 800 46px/1 var(--f-board); font-stretch: 84%; }
   .sh-logo svg { margin-top: -8px; }
-  .sh-h { font: 800 176px/0.87 var(--f-board); font-stretch: 75%; letter-spacing: -0.01em; }
-  .sh-k { font: 700 23px/1.2 var(--f-sans); }
-  .sh-map { background: #fff; border-left: 8px solid ${INK}; overflow: hidden; }
-  .sh-map .metro-scroll { overflow: visible; padding: 0; margin: 0; height: 100%; }
-  .sh-map .metro-svg { width: 500px !important; height: 630px !important; max-width: none; min-width: 0; display: block; }` });
+  .sh-h { font: 800 164px/0.87 var(--f-board); font-stretch: 75%; letter-spacing: -0.01em; }
+  .sh-k { font: 600 25px/1.2 var(--f-sans); }
+  .sh-map { background: var(--ground); overflow: hidden; }
+  .sh-map .metro-svg { width: 508px !important; height: 630px !important; max-width: none; aspect-ratio: auto; display: block; }` });
 await p.evaluate(() => document.fonts.ready);
 await p.evaluate(() => {
   // Lines may run off the edge; words and plates are either whole or not there.

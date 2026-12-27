@@ -7,9 +7,8 @@ requirement: { courses: 5, units: 15 }
 pages: { about: 28, table: 28 }
 pitch: How governments decide, and whether it works.
 about: >-
-  Two core courses and a set of electives, at least 15 units. It explains the ideas and evidence
-  behind public policy, how policy interventions work in India and what they achieve, how policy
-  gets made, and how to evaluate it.
+  It explains the ideas and evidence behind public policy, how policy interventions work in India
+  and what they achieve, how policy gets made, and how to evaluate it.
 core:
   - [GS F233]
   - [GS F333]
@@ -20,8 +19,6 @@ electives:
   - [HSS F361]
   - [HSS F362]
   - [HSS F363]
-notes:
-  - { text: "Mentioned, with PEP, as help when preparing for the civil services.", page: 8 }
 discrepancies:
   - { text: "The description says 5 electives, but the table lists 6. HSS F363 sits in a separate row with no category. We show it as an elective.", page: 28 }
 forWho:

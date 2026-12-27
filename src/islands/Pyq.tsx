@@ -45,10 +45,7 @@ export default function Pyq() {
   return (
     <div class="pq">
       <div class={`pq-drop${over ? ' over' : ''}`} onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={(e) => { e.preventDefault(); setOver(false); add(e.dataTransfer?.files); }}>
-        <div>
-          <p class="pq-dt">Add your past papers</p>
-          <p class="small muted">PDFs, scans, photos or text files, several at once. They're read on this device and never uploaded. Scans take a few seconds a page, and the first one downloads the text reader (about 6 MB).</p>
-        </div>
+        <p><strong>Add two or more papers for the same course.</strong> PDFs, scans, photos or text files. They're read on this device and never uploaded.</p>
         <label class={`btn${reading ? ' off' : ''}`}>
           {reading ? 'Reading…' : 'Choose files'}
           <input class="sr-only" type="file" multiple disabled={reading} accept=".pdf,.txt,.md,application/pdf,text/plain,image/png,image/jpeg,image/webp" onChange={(e) => { const el = e.target as HTMLInputElement; add([...(el.files ?? [])]); el.value = ''; }} />
@@ -57,13 +54,13 @@ export default function Pyq() {
       <div class="pq-in">
         {papers.map((p, i) => (
           <div class="field">
-            <div class="pq-h"><label for={`pq-${p.id}`}>Paper {i + 1}{p.name && <span class="muted small">: {p.name}</span>}</label>
-              {(papers.length > 1 || p.text) && !p.busy && <button class="linkish small" type="button" aria-label={`Remove paper ${i + 1}`} onClick={() => { setRan(false); setPapers((all) => { const n = all.filter((x) => x.id !== p.id); return n.length ? n : [blank()]; }); }}>Remove</button>}</div>
+            <div class="pq-h"><label for={`pq-${p.id}`}>Paper {i + 1}{p.name && <span class="muted">: {p.name}</span>}</label>
+              {(papers.length > 1 || p.text) && !p.busy && <button class="linkish" type="button" aria-label={`Remove paper ${i + 1}`} onClick={() => { setRan(false); setPapers((all) => { const n = all.filter((x) => x.id !== p.id); return n.length ? n : [blank()]; }); }}>Remove</button>}</div>
             {p.busy ? <p class="pq-busy" role="status"><span class="pq-spin" aria-hidden="true" />{p.busy}…</p> : (
-              <textarea id={`pq-${p.id}`} rows={p.name ? 5 : 7} placeholder="Or paste the text of one question paper" value={p.text} onInput={(e) => { patch(p.id, { text: (e.target as HTMLTextAreaElement).value, err: undefined }); setRan(false); }} />
+              <textarea id={`pq-${p.id}`} rows={p.name ? 5 : 7} placeholder="Or paste the text of one paper" value={p.text} onInput={(e) => { patch(p.id, { text: (e.target as HTMLTextAreaElement).value, err: undefined }); setRan(false); }} />
             )}
-            {p.err && <p class="small bad" role="alert">{p.err}</p>}
-            {p.note && !p.err && <p class="small muted">{p.note}</p>}
+            {p.err && <p class="bad" role="alert">{p.err}</p>}
+            {p.note && !p.err && <p class="muted">{p.note}</p>}
           </div>
         ))}
       </div>
@@ -72,20 +69,15 @@ export default function Pyq() {
         {reading ? <button class="btn ghost small" type="button" onClick={() => ctl.current?.abort()}>Stop reading</button> : <button class="btn ghost small" type="button" onClick={() => setPapers([...papers, blank()])}>Paste another paper</button>}
         {!reading && filled.length > 0 && <button class="btn ghost small" type="button" onClick={() => { setPapers([blank()]); setRan(false); }}>Clear all</button>}
       </div>
-      <p class="small muted">Three or more papers from the same course give the most useful results.</p>
       {res && (
         <div class="pq-out" ref={out} tabindex={-1}>
-          <h2 class="h3">Topics that keep coming up</h2>
-          <p class="muted small">From {filled.length} paper{filled.length > 1 ? 's' : ''} ({res.words} words). Ranked by how many papers mention a topic, then how often.</p>
-          {res.terms.length === 0 && <p>Nothing repeats yet. Add another paper from the same course.</p>}
-          <ol class="pq-bars">{res.terms.map((t) => (
-            <li><span class="pq-t">{t.t}</span><span class="pq-bar" aria-hidden="true"><i style={{ width: `${(t.s / max) * 100}%` }} /></span><span class="small muted">{t.d}/{filled.length} papers · {t.n}×</span></li>
-          ))}</ol>
-          {res.verbs.length > 0 && (<>
-            <h2 class="h3">What the papers ask you to do</h2>
-            <ul class="pills">{res.verbs.map((v) => <li>{v.v} <strong>{v.n}</strong></li>)}</ul>
-            <p class="small muted">Lots of “derive” and “prove” means practising working; lots of “explain” and “compare” means practising writing.</p>
-          </>)}
+          <h2>Topics that keep coming up</h2>
+          {res.terms.length === 0 ? <p>Nothing repeats yet. Add another paper from the same course.</p> : (
+            <ol class="pq-bars">{res.terms.map((t) => (
+              <li><span>{t.t}</span><span class="pq-bar" aria-hidden="true"><i style={{ width: `${(t.s / max) * 100}%` }} /></span><span class="muted">{t.d} of {filled.length} papers</span></li>
+            ))}</ol>
+          )}
+          {res.verbs.length > 0 && <p>What they ask you to do: {res.verbs.map((v) => `${v.v} (${v.n})`).join(', ')}.</p>}
         </div>
       )}
     </div>

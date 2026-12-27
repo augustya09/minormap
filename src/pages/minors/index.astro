@@ -1,98 +1,56 @@
 ---
 import Base from '../../layouts/Base.astro';
-import MinorCard from '../../components/ui/MinorCard.astro';
 import Badge from '../../components/ui/Badge.astro';
 import { loadAll } from '../../lib/data';
 const { minors } = await loadAll();
 const areas = [['computing', 'Computing'], ['maths', 'Maths and data'], ['business', 'Business and economics'], ['engineering', 'Engineering'], ['science', 'Science'], ['humanities', 'Humanities and media']];
-const az = [...minors].sort((a, b) => a.name.localeCompare(b.name));
 ---
-<Base title="All minors" description="All 16 minors at BITS Pilani, with what each needs. Filter by area or search by name.">
-  <section class="band board">
-    <div class="wrap">
-      <h1>All minors</h1>
-      <p class="lede" style="--m:16.4em">Sixteen minors in the December 2022 handbook. Each needs at least 5 courses and 15 units; four ask for 6 and 18.</p>
-      <div class="filters" role="search">
-        <div class="field grow"><label for="mq">Search minors</label><input id="mq" type="search" placeholder="Name, or a word like “robots” or “money”" autocomplete="off" /></div>
-        <div role="group" aria-label="Filter by area" class="row">
-          {areas.map(([k, t]) => <button class="chip" type="button" data-area={k} aria-pressed="false">{t}</button>)}
-          <button class="chip" type="button" data-heavy aria-pressed="false">Needs 6 courses</button>
-        </div>
-      </div>
+<Base title="All minors" description="All 16 minors at BITS Pilani, with what each needs. Show them all, or one area at a time.">
+  <section class="band board"><div class="wrap">
+    <h1>All minors</h1>
+    <div class="areas" role="group" aria-label="Show one area">
+      <button class="chip" type="button" data-area="" aria-pressed="true">All</button>
+      {areas.map(([k, t]) => <button class="chip" type="button" data-area={k} aria-pressed="false">{t}</button>)}
     </div>
-  </section>
-  <section class="band tight alt res">
-    <div class="wrap">
-      <h2 class="sr-only">Results</h2>
-      <p id="mcount" aria-live="polite">Showing all {minors.length}.</p>
-      <div class="index" id="mgrid">
-        {minors.map((m) => <div data-wrap data-heavy={m.requirement.courses > 5 ? '1' : undefined} data-text={`${m.name} ${m.pitch} ${m.about} ${m.careers.skills.join(' ')} ${m.careers.industries.join(' ')}`.toLowerCase()}><MinorCard m={m} level="h2" /></div>)}
-      </div>
-      <p id="mnone" hidden class="note">No minor matches. Try fewer filters, or <a href="/plan/match/">let the matchmaker suggest one</a>.</p>
-    </div>
-  </section>
-  <section class="band" id="list" aria-labelledby="az-h">
-    <div class="wrap">
-      <h2 id="az-h">A–Z</h2>
-      <table class="stack-t">
-        <thead><tr><th>Minor</th><th>Needs</th><th>Core</th><th>Elective pool</th><th>Handbook</th></tr></thead>
-        <tbody>
-          {az.map((m) => (
-            <tr>
-              <td data-l="Minor"><a class="az" href={`/minors/${m.id}/`}><Badge color={m.color} line={m.line} />{m.name}</a></td>
-              <td data-l="Needs">{m.requirement.courses} courses, {m.requirement.units} units</td>
-              <td data-l="Core">{m.coreSlots.length}</td>
-              <td data-l="Elective pool">{m.electiveSlots.reduce((a, s) => a + s.options.length, 0)}</td>
-              <td data-l="Handbook"><a href={`/sources/#p${m.pages.about}`}>p.{m.pages.about}</a></td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  </section>
+    <p id="mcount" class="sr-only" role="status"></p>
+  </div></section>
+  <div class="band"><div class="wrap">
+    <ul class="go">
+      {minors.map((m) => (
+        <li data-areas={m.areas.join(' ')}>
+          <a class="mrow" href={`/minors/${m.id}/`}>
+            <Badge color={m.color} line={m.line} />
+            <h2>{m.name}</h2>
+            <p>{m.pitch}</p>
+            <span>{m.requirement.courses} courses, {m.requirement.units} units</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div></div>
 </Base>
 <style>
-  .filters { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); gap: var(--s4) var(--s7); align-items: end; margin-top: var(--s5); }
-  .filters .row { gap: var(--s2); }
-  @media (max-width: 1000px) { .filters { grid-template-columns: 1fr; } .grow { max-width: 520px; } }
-  /* On a phone the filters stand in two columns, so ticking one never pushes the others around. */
-  @media (max-width: 600px) {
-    .filters .row { display: grid; grid-template-columns: 1fr 1fr; }
-    .filters .chip { padding-inline: 14px 10px; font-stretch: 84%; line-height: 1.1; }
-    .filters .chip[aria-pressed='true']::before { order: 1; margin: -4px 4px 0 auto; }
-    .filters .chip[data-heavy] { grid-column: 1 / -1; }
+  .areas { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s5); }
+  .go .mrow { grid-template-columns: auto minmax(0, 17em) minmax(0, 1fr) auto; }
+  .mrow > span:last-child { font-size: var(--t-sm); white-space: nowrap; color: var(--ink-2); }
+  @media (max-width: 860px) {
+    .go .mrow { grid-template-columns: auto minmax(0, 1fr); gap: 2px var(--s4); }
+    .mrow > :not(.badge) { grid-column: 2; }
+    .mrow :global(.badge) { grid-row: 1 / 4; align-self: start; }
   }
-  .res.band { --by: var(--s4); padding-bottom: var(--s8); }
-  #mcount { margin: 0 0 var(--s3); font-weight: 700; }
-  .index { border-top: var(--frame) solid var(--ink); }
-  table { font-size: var(--t-md); }
-  td { vertical-align: middle; }
-  .az { display: inline-flex; gap: var(--s3); align-items: center; min-height: 34px; font: 800 1.35rem/1 var(--f-board); font-stretch: var(--w-board); color: var(--ink); text-decoration: none; }
-  .az :global(.badge) { font-size: 1rem; }
-  .az:hover { text-decoration: underline 2px; text-underline-offset: 0.2em; }
-  td a:not(.az) { display: inline-block; padding: 6px 4px 4px 0; }
-  /* On a phone the name heads its own block, so it needs no label. */
-  @media (max-width: 600px) { .stack-t td:first-child { padding-left: 0; } .stack-t td:first-child::before { content: none; } }
+  /* On a phone the areas slide sideways, so the minors start on the first screen. */
+  @media (max-width: 600px) {
+    .areas { flex-wrap: nowrap; overflow-x: auto; margin-inline: calc(-1 * var(--gutter)); padding: 4px var(--gutter); scrollbar-width: none; }
+    .areas .chip { flex: none; }
+  }
 </style>
 <script>
-  const q = document.getElementById('mq') as HTMLInputElement;
   const chips = [...document.querySelectorAll<HTMLButtonElement>('[data-area]')];
-  const heavy = document.querySelector<HTMLButtonElement>('[data-heavy]')!;
-  const items = [...document.querySelectorAll<HTMLElement>('[data-wrap]')];
-  const run = () => {
-    const on = chips.filter((c) => c.getAttribute('aria-pressed') === 'true').map((c) => c.dataset.area!);
-    const words = q.value.toLowerCase().split(/\s+/).filter(Boolean);
-    const h = heavy.getAttribute('aria-pressed') === 'true';
-    let n = 0;
-    for (const it of items) {
-      const card = it.querySelector<HTMLElement>('.mcard')!;
-      const a = card.dataset.areas!.split(' ');
-      const ok = (!on.length || on.some((x) => a.includes(x))) && words.every((w) => it.dataset.text!.includes(w)) && (!h || it.dataset.heavy);
-      it.hidden = !ok; if (ok) n++;
-    }
-    document.getElementById('mcount')!.textContent = n === items.length ? `Showing all ${n}.` : `Showing ${n} of ${items.length}.`;
-    document.getElementById('mnone')!.hidden = n > 0;
-  };
-  [...chips, heavy].forEach((c) => c.addEventListener('click', () => { c.setAttribute('aria-pressed', String(c.getAttribute('aria-pressed') !== 'true')); run(); }));
-  q.addEventListener('input', run);
+  const rows = [...document.querySelectorAll<HTMLElement>('[data-areas]')];
+  chips.forEach((c) => c.addEventListener('click', () => {
+    chips.forEach((x) => x.setAttribute('aria-pressed', String(x === c)));
+    rows.forEach((r) => { r.hidden = !!c.dataset.area && !r.dataset.areas!.split(' ').includes(c.dataset.area); });
+    document.getElementById('mcount')!.textContent = `${rows.filter((r) => !r.hidden).length} minors`;
+    c.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }));
 </script>

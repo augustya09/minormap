@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Card } from '../lib/cards';
 import { Q, score, type Answers } from '../lib/match';
-import { store, useLocal, Badge, link, toast } from './util';
+import { useLocal, Badge, link } from './util';
 
 const steps: { k: keyof Answers; q: string; multi?: boolean; hint?: string }[] = [
   { k: 'branch', q: 'What is your degree?', hint: 'If you are on a dual degree, pick the one you feel closer to.' },
@@ -36,14 +36,11 @@ export default function Match({ minors }: { minors: Card[] }) {
   };
   const done = i >= steps.length;
   const ranked = done ? minors.map((m) => ({ m, ...score(m, a) })).sort((x, y) => y.pct - x.pct) : [];
-  const shortlist = (id: string) => { const l = store.get<string[]>('mm:shortlist', []); if (!l.includes(id)) store.set('mm:shortlist', [...l, id]); toast('Added to your shortlist'); };
-
   return (
     <div class="mm-box" ref={box}>{mode === 'swipe' ? <Swipe minors={minors} onDone={() => setMode('quiz')} /> : <div class="mm">
       {!done ? (
         <div class="mm-q" key={i}>
-          <div class="mm-prog" style={{ '--n': steps.length } as any} role="progressbar" aria-valuemin={0} aria-valuemax={steps.length} aria-valuenow={i + 1} aria-label={`Question ${i + 1} of ${steps.length}`}><i style={{ width: `${((i + 1) / steps.length) * 100}%` }} /></div>
-          <p class="kicker">Question {i + 1} of {steps.length}</p>
+          <div class="mm-prog" style={{ '--n': steps.length, '--k': i } as any} role="progressbar" aria-valuemin={0} aria-valuemax={steps.length} aria-valuenow={i + 1} aria-label={`Question ${i + 1} of ${steps.length}`}><i /></div>
           <h2 class="mm-h" tabindex={-1} data-lead>{step.q}</h2>
           {step.hint && <p class="muted">{step.hint}</p>}
           <div class="mm-opts" role="group" aria-label={step.q}>
@@ -53,28 +50,26 @@ export default function Match({ minors }: { minors: Card[] }) {
             })}
           </div>
           <div class="row mm-nav">
-            <button class="btn ghost small" type="button" disabled={i === 0} onClick={() => setI(i - 1)}>Back</button>
+            {i > 0 && <button class="btn ghost small" type="button" onClick={() => setI(i - 1)}>Back</button>}
             {step.multi && <button class="btn small" type="button" disabled={!(a[step.k] as string[]).length} onClick={() => setI(i + 1)}>Next</button>}
-            <button class="linkish small" type="button" onClick={() => setMode('swipe')}>Not sure? Flip through the minors instead</button>
+            {i === 0 && <button class="linkish" type="button" onClick={() => setMode('swipe')}>Or flip through the minors one by one</button>}
           </div>
         </div>
       ) : (
         <div class="mm-res">
-          <div class="section-head"><h2 class="mm-h" tabindex={-1} data-lead>Your best matches</h2><span class="src ours">Our model, not an official recommendation</span></div>
+          <h2 class="mm-h" tabindex={-1} data-lead>Your best matches</h2>
           <ol class="mm-list">
-            {ranked.slice(0, 5).map(({ m, pct, why, blocked }, k) => (
-              <li style={{ '--c': m.color } as any} class={k === 0 ? 'first' : ''}>
-                <div class="mm-top"><Badge c={m.color} line={m.line} /><a href={link(`/minors/${m.id}/`)}><strong>{m.name}</strong></a><span class="mm-pct">{blocked ? 'Not open to you' : `${pct}%`}</span></div>
-                <p class="muted small">{m.pitch}</p>
-                <ul class="mm-why">{why.map((w) => <li>{w}</li>)}</ul>
-                <div class="row"><a class="btn small" href={link(`/plan/fit/#${m.id}`)}>Check my fit</a><button class="btn small ghost" type="button" onClick={() => shortlist(m.id)}>Shortlist</button></div>
+            {ranked.slice(0, 3).map(({ m, pct, why, blocked }) => (
+              <li>
+                <div class="mm-top"><Badge c={m.color} line={m.line} /><a href={link(`/minors/${m.id}/`)}>{m.name}</a><span class="mm-pct">{blocked ? 'Not open to you' : `${pct}%`}</span></div>
+                <ul>{why.slice(0, 3).map((w) => <li>{w}</li>)}</ul>
               </li>
             ))}
           </ol>
-          <details class="mm-rest"><summary>See all 16, ranked</summary><ol>{ranked.slice(5).map(({ m, pct, blocked }) => <li><a href={link(`/minors/${m.id}/`)}>{m.name}</a> <span class="muted">{blocked ? 'not open to you' : `${pct}%`}</span></li>)}</ol></details>
-          {a.year === '3' && <p class="note"><span>The handbook says minors are declared at the end of 2nd year. If you're past that, ask AUGSD whether you can still join.</span></p>}
-          <p class="small muted">The percentages compare your answers with how we see each minor; they say nothing about grades or placements. Treat this as a starting point, then read the minor pages.</p>
-          <div class="row"><button class="btn ghost small" type="button" onClick={() => { setA(blank); setI(0); }}>Start again</button><button class="btn ghost small" type="button" onClick={() => setI(steps.length - 1)}>Change my answers</button><a class="btn small" href={link(`/plan/compare/#${ranked.slice(0, 3).map((r) => r.m.id).join('--')}`)}>Compare the top three</a></div>
+          <details class="mm-rest"><summary>The other {ranked.length - 3}, ranked</summary><ol start={4}>{ranked.slice(3).map(({ m, pct, blocked }) => <li><a href={link(`/minors/${m.id}/`)}>{m.name}</a> <span class="muted">{blocked ? 'not open to you' : `${pct}%`}</span></li>)}</ol></details>
+          {a.year === '3' && <p class="note">The handbook says minors are declared at the end of 2nd year. If you're past that, ask AUGSD whether you can still join.</p>}
+          <p class="muted">This is our own view of how well your answers fit each minor. It says nothing about grades or placements.</p>
+          <div class="row"><a class="btn" href={link(`/plan/compare/#${ranked.slice(0, 3).map((r) => r.m.id).join('--')}`)}>Compare the top three</a><button class="btn ghost" type="button" onClick={() => setI(steps.length - 1)}>Change my answers</button><button class="btn ghost" type="button" onClick={() => { setA(blank); setI(0); }}>Start again</button></div>
         </div>
       )}
     </div>}</div>
@@ -90,7 +85,7 @@ function Swipe({ minors, onDone }: { minors: Card[]; onDone: () => void }) {
   useEffect(() => { if (!m) end.current?.focus({ preventScroll: true }); }, [m]);
   const decide = (keep: boolean) => {
     if (!m) return;
-    if (keep) { setYes([...yes, m.id]); const l = store.get<string[]>('mm:shortlist', []); if (!l.includes(m.id)) store.set('mm:shortlist', [...l, m.id]); }
+    if (keep) setYes([...yes, m.id]);
     setDx(0); setK(k + 1);
   };
   const down = (e: PointerEvent) => {
@@ -102,22 +97,22 @@ function Swipe({ minors, onDone }: { minors: Card[]; onDone: () => void }) {
   if (!m) return (
     <div class="sw-end">
       <h2 class="mm-h" tabindex={-1} ref={end}>{yes.length ? `You kept ${yes.length}` : 'Nothing caught your eye'}</h2>
-      <p class="muted">{yes.length ? 'They are on your shortlist. Compare them, or check what each would cost you.' : 'That is useful too. Try the questions instead.'}</p>
+      {yes.length > 0 ? <ul class="mm-kept">{yes.map((id) => minors.find((x) => x.id === id)!).map((x) => <li><Badge c={x.color} line={x.line} /><a href={link(`/minors/${x.id}/`)}>{x.name}</a></li>)}</ul> : <p>That's useful too. Try the questions instead.</p>}
       <div class="row">{yes.length > 0 && <a class="btn" href={link(`/plan/compare/#${yes.slice(0, 3).join('--')}`)}>Compare {Math.min(3, yes.length) === yes.length ? 'them' : 'the first three'}</a>}<button class="btn ghost" type="button" onClick={onDone}>Back to the questions</button></div>
     </div>
   );
   return (
     <div class="sw" onKeyDown={(e) => { if (e.key === 'ArrowRight') decide(true); if (e.key === 'ArrowLeft') decide(false); }}>
-      <p class="kicker">{k + 1} of {minors.length} · swipe right to keep, left to skip, or use the arrow keys</p>
+      <p class="muted">{k + 1} of {minors.length}. Swipe right to keep it, left to skip.</p>
       <div class="sw-card" tabindex={0} data-lead style={{ '--c': m.color, transform: `translateX(${dx}px) rotate(${dx / 20}deg)` } as any} onPointerDown={down as any} aria-label={`${m.name}: ${m.pitch}`}>
         <Badge c={m.color} line={m.line} />
         <h2>{m.name}</h2>
         <p class="sw-p">{m.pitch}</p>
-        <p class="muted small">{m.requirement.courses} courses · {m.requirement.units} units · {m.careers.skills.slice(0, 3).join(', ')}</p>
+        <p class="muted">{m.requirement.courses} courses, {m.requirement.units} units</p>
         {dx !== 0 && <span class={`sw-stamp ${dx > 0 ? 'y' : 'n'}`}>{dx > 0 ? 'Keep' : 'Skip'}</span>}
       </div>
       <div class="row sw-b"><button class="btn ghost" type="button" onClick={() => decide(false)}>Skip</button><button class="btn" type="button" onClick={() => decide(true)}>Keep</button></div>
-      <button class="linkish small" type="button" onClick={onDone}>Back to the questions</button>
+      <button class="linkish" type="button" onClick={onDone}>Back to the questions</button>
     </div>
   );
 }

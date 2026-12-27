@@ -8,9 +8,9 @@ requirement: { courses: 5, units: 15 }
 pages: { about: 19, table: 19 }
 pitch: How organisations work, and how to run one.
 about: >-
-  Three core courses and thirteen electives, for students who want a broad introduction to
-  business operations and business sense. The handbook says it also prepares you to manage
-  projects during Practice School, by understanding managerial and organisational issues.
+  A broad introduction to business operations and business sense. The handbook says it also prepares
+  you to manage projects during Practice School, by understanding managerial and organisational
+  issues.
 core:
   - [BITS F428]
   - [MGTS F211]
@@ -29,10 +29,6 @@ electives:
   - [MGTS F315]
   - [MGTS F316]
   - [MGTS F351]
-notes:
-  - { text: "One of four recently introduced minors.", page: 6 }
-discrepancies:
-  - { text: "ECON F415 is titled New Venture Creation, the same title as Entrepreneurship's core course BITS F468. They are listed under different codes.", page: 19 }
 forWho:
   - Future managers, consultants and product people who want the vocabulary of business.
 skip:

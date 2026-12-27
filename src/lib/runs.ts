@@ -46,18 +46,15 @@ export const shortOf = (r: Runs) => (r.now === 'both' ? 'Both' : r.now ? `Sem ${
 /** The same where there's no column heading to lean on. */
 export const longOf = (r: Runs) => (r.now === 'both' ? 'Both semesters' : r.now ? `Semester ${r.now}` : shortOf(r));
 
-/** The answer in big letters, and the evidence for it. */
+/** The answer, and the evidence for it. */
 export function answer(r: Runs): { head: string; text: string } {
   const { first: a, second: b, last } = r;
   const share = (h: Half, n: 1 | 2) => `${h.in.length} of ${h.of} Semester ${n}`;
-  if (!last) return { head: 'Not listed', text: `It isn't in any of the ${a.of + b.of} timetables since ${r.since}.` };
-  if (!r.now) return { head: 'Not lately', text: `Last listed in ${termOf(last)}. In ${a.in.length + b.in.length} of ${a.of + b.of} timetables since ${r.since}.` };
-  if (r.now === 'both') return { head: 'Both semesters', text: `In ${share(a, 1)} and ${share(b, 2)} timetables since ${r.since}.` };
+  if (!last) return { head: 'Not listed', text: `It isn't in any timetable since ${r.since}, so it may not be running.` };
+  if (!r.now) return { head: 'Not lately', text: `It was last listed in ${termOf(last)}.` };
+  if (r.now === 'both') return { head: 'Both semesters', text: `It's in ${share(a, 1)} and ${share(b, 2)} timetables since ${r.since}.` };
   const [mine, other, n, m] = r.now === 1 ? [a, b, 1 as const, 2 as const] : [b, a, 2 as const, 1 as const];
-  return {
-    head: `Semester ${n}`,
-    text: `In ${share(mine, n)} timetables since ${r.since}${other.in.length ? `. Semester ${m} last had it in ${yearOf(other.in[0].year)}.` : `, and no Semester ${m} one.`}`,
-  };
+  return { head: `Semester ${n}`, text: `It's in ${share(mine, n)} timetables since ${r.since}.${other.in.length ? ` Semester ${m} last had it in ${yearOf(other.in[0].year)}.` : ''}` };
 }
 
 /** What the planner needs: the semester a course keeps to at this campus, and whether it's running at all. */

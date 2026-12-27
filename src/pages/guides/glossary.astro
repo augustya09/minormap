@@ -1,60 +1,36 @@
 ---
 import Base from '../../layouts/Base.astro';
-import Crumbs from '../../components/ui/Crumbs.astro';
 import { getCollection } from 'astro:content';
 const terms = (await getCollection('glossary')).map((g) => ({ id: g.id, ...g.data })).sort((a, b) => a.term.localeCompare(b.term));
-const letters = [...new Set(terms.map((t) => t.term[0].toUpperCase()))];
 ---
 <Base title="Glossary" description="BITS words explained: CDC, OPEL, HUEL, PS-2, AUGSD, units, L-P-U and more.">
   <section class="band board"><div class="wrap">
-    <Crumbs items={[['Home', '/'], ['Guides', '/guides/'], ['Glossary']]} />
+    <a class="back" href="/guides/">Guides</a>
     <h1>Glossary</h1>
-    <p class="lede" style="--m-s:14.7em">BITS has its own vocabulary. Wherever you see a dotted underline on this site, tap it for the meaning.</p>
-    <nav class="az" aria-label="Jump to letter">{letters.map((l) => <a href={`#l-${l}`}>{l}</a>)}</nav>
-    <div class="field gq"><label for="gq">Filter</label><input id="gq" type="search" placeholder="Type a term" /></div>
+    <div class="gq"><label for="gq" class="sr-only">Find a word</label><input id="gq" type="search" placeholder="Find a word" /></div>
   </div></section>
-  <section class="band tight alt"><div class="wrap">
-    <div class="gl">
-      {letters.map((l) => (
-        <section class="gl-s" aria-labelledby={`l-${l}`}>
-          <h2 id={`l-${l}`} class="gl-l">{l}</h2>
-          <dl>{terms.filter((t) => t.term[0].toUpperCase() === l).map((t) => (
-            <div id={t.id} class="gl-i" data-t={`${t.term} ${t.def}`.toLowerCase()}><dt>{t.term} <a class="gl-a" href={`#${t.id}`} aria-label={`Link to ${t.term}`}>#</a></dt><dd>{t.def}</dd></div>
-          ))}</dl>
-        </section>
-      ))}
-    </div>
-  </div></section>
+  <div class="band"><div class="wrap">
+    <dl class="gl">
+      {terms.map((t) => <div id={t.id} data-t={`${t.term} ${t.def}`.toLowerCase()}><dt>{t.term}</dt><dd>{t.def}</dd></div>)}
+    </dl>
+    <p id="gnone" hidden>Nothing matches.</p>
+  </div></div>
 </Base>
 <style>
-  .az { display: flex; flex-wrap: wrap; gap: 6px; margin-top: var(--s5); }
-  .az a { min-width: 44px; min-height: 44px; display: grid; place-items: center; border-radius: var(--r1); background: var(--board-ink); color: var(--board); text-decoration: none; font: 800 1.35rem/1 var(--f-board); font-stretch: var(--w-board); }
-  .az a:hover { background: #fff; color: #16140f; }
-  .gq { max-width: 420px; margin-top: var(--s4); }
-  /* A directory: the letter, the word, what it means. */
-  .gl-s { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 0 var(--s5); border-top: var(--frame) solid var(--ink); padding: 14px 0 var(--s5); }
-  .gl-s + .gl-s { margin-top: var(--s2); }
-  .gl-l { margin: 0; font-size: 5.4rem; line-height: 0.8; font-stretch: 75%; padding-top: 0.1em; scroll-margin-top: 80px; }
-  dl { margin: 0; }
-  .gl-i { display: grid; grid-template-columns: minmax(0, 0.62fr) minmax(0, 1fr); gap: 0 var(--s6); align-items: baseline; padding: 10px 0 8px; border-bottom: 1px solid var(--rule); scroll-margin-top: 80px; }
-  .gl-i:last-child { border-bottom: 0; }
-  .gl-i:target { background: var(--here); color: var(--here-ink); box-shadow: -12px 0 var(--here), 12px 0 var(--here); }
-  dt { font: 800 1.5rem/1.05 var(--f-board); font-stretch: var(--w-board); }
-  dd { margin: 0; }
-  .gl-a { display: inline-block; padding: 2px 6px 0; color: inherit; text-decoration: none; opacity: 0; }
-  .gl-i:hover .gl-a, .gl-a:focus { opacity: 1; }
-  @media (hover: none), (pointer: coarse) { .gl-a:not(:focus) { opacity: 0.7; } } /* a finger can't hover, so there it always shows */
-  @media (max-width: 860px) {
-    .gl-s { grid-template-columns: 52px minmax(0, 1fr); gap: 0 var(--s3); }
-    .gl-l { font-size: 3.2rem; }
-    .gl-i { grid-template-columns: minmax(0, 1fr); gap: 2px; }
-  }
+  .gq { max-width: 400px; margin-top: var(--s5); }
+  .gl { margin: 0; }
+  .gl div { display: grid; grid-template-columns: var(--side) minmax(0, 1fr); gap: 2px var(--s7); align-items: baseline; padding: 12px 0; border-bottom: 1px solid var(--rule); }
+  .gl div:target dt { color: var(--here-ink); background: var(--here); box-shadow: 0 0 0 6px var(--here); }
+  dt { justify-self: start; font: 800 1.35rem/1.1 var(--f-board); font-stretch: var(--w-board); }
+  dd { margin: 0; max-width: var(--measure); }
+  @media (max-width: 860px) { .gl div { grid-template-columns: minmax(0, 1fr); } }
 </style>
 <script>
   const q = document.getElementById('gq') as HTMLInputElement;
+  const rows = [...document.querySelectorAll<HTMLElement>('.gl > div')];
   q.addEventListener('input', () => {
     const w = q.value.toLowerCase().trim();
-    document.querySelectorAll<HTMLElement>('.gl-i').forEach((i) => (i.hidden = !!w && !i.dataset.t!.includes(w)));
-    document.querySelectorAll<HTMLElement>('.gl-s').forEach((s) => (s.hidden = ![...s.querySelectorAll<HTMLElement>('.gl-i')].some((i) => !i.hidden)));
+    rows.forEach((r) => (r.hidden = !!w && !r.dataset.t!.includes(w)));
+    document.getElementById('gnone')!.hidden = rows.some((r) => !r.hidden);
   });
 </script>

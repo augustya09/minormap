@@ -1,6 +1,5 @@
 ---
 import Base from '../../layouts/Base.astro';
-import Crumbs from '../../components/ui/Crumbs.astro';
 import Loading from '../../components/ui/Loading.astro';
 import Gpa from '../../islands/Gpa';
 import { loadAll } from '../../lib/data';
@@ -10,38 +9,31 @@ const titles = Object.fromEntries(courses.map((c) => [c.code, c.title]));
 ---
 <Base title="CGPA and minor GPA" description="Check your minor GPA against the 4.5 minimum, see what you need in the courses left, and work out your CGPA.">
   <section class="band board"><div class="wrap">
-    <Crumbs items={[['Home', '/'], ['Plan', '/plan/'], ['GPA']]} />
+    <a class="back" href="/plan/">Plan</a>
     <h1>Am I above 4.5?</h1>
-    <p class="lede">Your minor GPA, what you need in the courses that are left, and a quick CGPA calculator.</p>
+    <p class="lede">That's the GPA you need across your minor's courses.</p>
   </div></section>
-  <section class="band tight"><div class="wrap">
+  <div class="band"><div class="wrap">
     <Gpa client:only="preact" minors={minors.map(toCard)} titles={titles}><Loading slot="fallback" what="calculator" /></Gpa>
-  </div></section>
+  </div></div>
 </Base>
 <style is:global>
-  .gp { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s5); align-items: start; }
-  @media (max-width: 960px) { .gp { grid-template-columns: minmax(0, 1fr); } }
-  .gp-c { display: grid; gap: var(--s4); }
-  .gp-c h2, .gp-c p { margin: 0; }
-  @media (max-width: 480px) { .gp-c > p.small { max-width: 20.6em; } }
-  .gp-list { list-style: none; padding: 0; margin: 0; max-height: 420px; overflow-y: auto; border-top: var(--frame) solid var(--ink); border-bottom: 1px solid var(--ink); }
-  .gp-list li { display: flex; justify-content: space-between; gap: var(--s3); align-items: center; padding: 5px 0; border-bottom: 1px solid var(--rule); margin: 0; line-height: 1.3; }
-  .gp-list li:last-child { border-bottom: 0; }
+  .gp-top { display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr); gap: var(--s4) var(--s6); align-items: end; margin-bottom: var(--s4); }
+  .gp-out { margin: 0; min-height: 48px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--s3); }
+  .gp-top .gp-out { align-items: center; }
+  .gp-out strong { font: 800 2.2rem/1.2 var(--f-board); font-stretch: var(--w-board); }
+  .gp-target input { width: 92px; margin-inline: var(--s1); }
+  .gp-list { list-style: none; padding: 0; margin: 0; max-width: var(--measure); }
+  .gp-list li { display: flex; justify-content: space-between; gap: var(--s3); align-items: center; min-height: 52px; margin: 0; line-height: 1.35; }
+  .gp-list .gp-any { display: block; }
+  .gp-any > p { margin: var(--s3) 0 0; }
   .gp-list select { flex: none; width: auto; min-height: 44px; }
-  .gp-big { font: 800 clamp(4rem, 3rem + 3vw, 6rem)/0.86 var(--f-board); font-stretch: 75%; padding-top: 0.12em; }
-  .gp-big.none { font: 400 2.4rem/1 var(--f-sans); padding: 0; color: var(--ink-2); }
-  .gp-target { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s3); align-items: center; margin-top: var(--s4); padding: var(--s3) var(--s4); background: var(--ground); border-radius: var(--r1); }
-  .gp-target input { width: 96px; }
-  .gp-t { font-size: var(--t-md); }
-  .gp-t th { padding: 0 var(--s1) 4px; }
-  .gp-t td { padding: 6px var(--s1) 0; border: 0; }
-  .gp-t tr > :last-child { padding-right: 0; }
+  .gp-el { max-width: var(--measure); }
+  .gp-t { max-width: 640px; margin-bottom: var(--s3); font-size: var(--t-md); }
+  .gp-t :is(th, td) { padding: 6px var(--s2) 0 0; border: 0; }
   .gp-t input[type='number'] { width: 76px; }
   .gp-t select { min-width: 82px; }
-  @media (max-width: 480px) { .gp-t input[type='number'] { width: 56px; } .gp-t select { min-width: 70px; padding-left: var(--s2); } .gp-t th { line-height: 1.2; } .gp-t :is(th, td):first-child { padding-left: 0; } }
-  .gp-c > .btn { justify-self: start; }
-  .gp-prev, .gp-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s4); }
-  .gp-row { border-top: var(--frame) solid var(--ink); padding-top: var(--s4); }
-  .gp-row .kicker { margin-bottom: var(--s1); }
-  .gp-note { grid-column: 1 / -1; max-width: 51em; }
+  .gp-prev { display: grid; grid-template-columns: repeat(2, minmax(0, 160px)); gap: var(--s4); margin: var(--s5) 0 var(--s4); }
+  @media (max-width: 700px) { .gp-top { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 480px) { .gp-t input[type='number'] { width: 56px; } .gp-t select { min-width: 70px; padding-left: var(--s2); } .gp-t th { line-height: 1.2; } }
 </style>

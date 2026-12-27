@@ -1,15 +1,15 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Card } from '../lib/cards';
-import { GRADES, gpa, POINTS } from '../lib/grades';
+import { GRADES, gpa } from '../lib/grades';
 import { RULES } from '../lib/rules';
-import { store, useLocal, useHash, Badge, link, slug, copy, toast, onColor } from './util';
+import { store, useLocal, useHash, link, copy, onColor } from './util';
 
 type Done = Record<string, string>; // code -> grade ('' = done, no grade entered)
 
 export default function Track({ minors, titles }: { minors: Card[]; titles: Record<string, string> }) {
   const byId = Object.fromEntries(minors.map((m) => [m.id, m]));
   const [hash, setHash] = useHash();
-  const [id, setId] = useState(() => (byId[hash] ? hash : store.get('mm:plan-minor', '') || store.get<string[]>('mm:shortlist', [])[0] || minors[0].id));
+  const [id, setId] = useState(() => (byId[hash] ? hash : store.get('mm:plan-minor', '') || minors[0].id));
   const m = byId[id] ?? minors[0];
   const [all, setAll] = useLocal<Record<string, Done>>('mm:track', {});
   const done = all[m.id] ?? {};
@@ -18,7 +18,6 @@ export default function Track({ minors, titles }: { minors: Card[]; titles: Reco
   const [grad, setGrad] = useLocal<string>('mm:grad', '');
   useEffect(() => { setHash(m.id); store.set('mm:plan-minor', m.id); }, [m.id]);
 
-  const u = (code: string) => [...m.core, ...m.electives].flatMap((s) => s.options).find((c) => c.code === code)!;
   const isDone = (c: string) => c in done;
   const coreDone = m.core.map((s) => s.options.find((c) => isDone(c.code)));
   const elecCodes = m.electives.flatMap((s) => s.options).filter((c) => isDone(c.code));
@@ -29,11 +28,11 @@ export default function Track({ minors, titles }: { minors: Card[]; titles: Reco
   const units = counted.reduce((a, c) => a + c.u, 0);
   const g = gpa(counted.map((c) => ({ u: c.u, g: done[c.code] })));
   const checks = [
-    { ok: coreDone.every(Boolean), t: `Every core course (${coreDone.filter(Boolean).length} of ${m.core.length})` },
-    { ok: elecCounted.length >= 2, t: `At least 2 electives (${elecCounted.length})` },
-    { ok: counted.length >= m.requirement.courses, t: `${m.requirement.courses} courses in all (${counted.length})` },
-    { ok: units >= m.requirement.units, t: `${m.requirement.units} units in all (${units})` },
-    { ok: g.gpa !== null && g.gpa >= RULES.minGpa, t: `GPA of 4.5 or more in these courses (${g.gpa === null ? 'add grades' : g.gpa.toFixed(2)})` },
+    { ok: coreDone.every(Boolean), t: 'Every core course', n: `${coreDone.filter(Boolean).length} of ${m.core.length}` },
+    { ok: elecCounted.length >= 2, t: 'At least 2 electives', n: String(elecCounted.length) },
+    { ok: counted.length >= m.requirement.courses, t: `${m.requirement.courses} courses in all`, n: String(counted.length) },
+    { ok: units >= m.requirement.units, t: `${m.requirement.units} units in all`, n: String(units) },
+    { ok: g.gpa !== null && g.gpa >= RULES.minGpa, t: 'A GPA of 4.5 or more', n: g.gpa === null ? 'No grades yet' : g.gpa.toFixed(2) },
   ];
   const pct = Math.min(100, Math.round((units / m.requirement.units) * 100));
   const toggle = (code: string) => { const n = { ...done }; code in n ? delete n[code] : (n[code] = ''); setDone(n); };
@@ -41,44 +40,49 @@ export default function Track({ minors, titles }: { minors: Card[]; titles: Reco
   const top = counted.slice(0, 4).map((c) => titles[c.code]);
   const resume = `Minor in ${m.name}, BITS Pilani${grad ? ` (expected ${grad})` : ''}${top.length ? `. Coursework: ${top.join(', ')}` : ''}.`;
 
-  const row = (c: { code: string; u: number; kind?: string }, tag: string) => (
-    <li class={isDone(c.code) ? 'on' : ''}>
-      <label class="check"><input type="checkbox" checked={isDone(c.code)} onChange={() => toggle(c.code)} /><span><code>{c.code}</code> {titles[c.code]} <span class="muted small">{c.u}u · {tag}{c.kind === 'project' && ' · project'}</span></span></label>
-      {isDone(c.code) && <select aria-label={`Grade in ${c.code}`} value={done[c.code]} onChange={(e) => grade(c.code, (e.target as HTMLSelectElement).value)}><option value="">Grade?</option>{GRADES.map(([l]) => <option>{l}</option>)}</select>}
+  const row = (c: { code: string; u: number; kind?: string }) => (
+    <li>
+      <label class="check"><input type="checkbox" checked={isDone(c.code)} onChange={() => toggle(c.code)} /><span><code>{c.code}</code> {titles[c.code]}</span></label>
+      {isDone(c.code) && <select aria-label={`Grade in ${c.code}`} value={done[c.code]} onChange={(e) => grade(c.code, (e.target as HTMLSelectElement).value)}><option value="">Grade</option>{GRADES.map(([l]) => <option>{l}</option>)}</select>}
     </li>
   );
 
   return (
     <div class="tr" style={{ '--c': m.color } as any}>
-      <div class="field tr-pick"><label for="tr-m">Minor</label><select id="tr-m" value={m.id} onChange={(e) => setId((e.target as HTMLSelectElement).value)}>{minors.map((x) => <option value={x.id}>{x.name}</option>)}</select></div>
-      <div class="tr-grid">
-        <div>
-          <h2 class="h3">Tick what you've finished</h2>
-          <ul class="tr-list">{m.core.flatMap((s, k) => s.options.map((c) => row(c, `core ${k + 1}`)))}</ul>
-          <details><summary><strong>Electives</strong> <span class="muted small">({m.electives.reduce((a, s) => a + s.options.length, 0)})</span></summary>
-            <ul class="tr-list">{m.electives.flatMap((s) => s.options.map((c) => row(c, s.pool ? `${s.pool} elective` : 'elective')))}</ul>
-          </details>
-          <p class="small muted">Courses that also count for your degree (at most 2) are fine to tick; the fit checker works out the overlap limit. Grades use the BITS scale; check the current Academic Regulations.</p>
-        </div>
-        <div class="tr-side">
-          <div class="tr-ring" style={{ '--p': pct } as any} role="img" aria-label={`${units} of ${m.requirement.units} units, ${pct}%`}>
-            <span><strong>{units}</strong>/{m.requirement.units} units</span>
-          </div>
-          <ul class="tr-checks">{checks.map((c) => <li class={c.ok ? 'ok' : ''}><span aria-hidden="true">{c.ok ? '✓' : '○'}</span>{c.t}</li>)}</ul>
-          {checks.every((c) => c.ok) && <p class="note ok"><span>On paper, you've met every requirement. Confirm with AUGSD before graduation.</span></p>}
-        </div>
+      <div class="tr-top">
+        <div class="field"><label for="tr-m">Minor</label><select id="tr-m" value={m.id} onChange={(e) => setId((e.target as HTMLSelectElement).value)}>{minors.map((x) => <option value={x.id}>{x.name}</option>)}</select></div>
+        <div class="tr-ring" style={{ '--p': pct } as any} role="img" aria-label={`${units} of ${m.requirement.units} units, ${pct}%`}><span><strong>{units}</strong> of {m.requirement.units} units</span></div>
       </div>
-      <section class="tr-share" aria-labelledby="wr-h">
-        <h2 id="wr-h" class="h3">Your minor, as a card</h2>
-        <div class="tr-wr">
-          <Wrapped m={m} name={name} units={units} courses={counted.length} gpaV={g.gpa} pct={pct} titles={counted.map((c) => titles[c.code])} />
-          <div class="stack">
-            <div class="field"><label for="tr-n">Name on the card (optional)</label><input id="tr-n" type="text" value={name} onInput={(e) => setName((e.target as HTMLInputElement).value)} maxLength={40} /></div>
-            <div class="field"><label for="tr-g">Expected graduation (for the CV line)</label><input id="tr-g" type="text" placeholder="e.g. 2028" value={grad} onInput={(e) => setGrad((e.target as HTMLInputElement).value)} maxLength={12} /></div>
-            <div><p class="kicker">CV line</p><p class="tr-cv">{resume}</p><button class="btn small ghost" type="button" onClick={() => copy(resume, 'CV line copied')}>Copy CV line</button></div>
-            <p class="small muted">Right-click or long-press the card to save it. <a href={link('/guides/show-it/')}>How to show a minor on a CV or LinkedIn</a></p>
-          </div>
+      <section class="sec" aria-labelledby="tr-c">
+        <h2 id="tr-c">Core courses</h2>
+        <ul class="tr-list">{m.core.map((s) => s.options.length > 1 ? <li class="tr-any"><p class="muted">Any one of these</p><ul class="tr-list">{s.options.map(row)}</ul></li> : row(s.options[0]))}</ul>
+      </section>
+      <section class="sec" aria-labelledby="tr-e">
+        <h2 id="tr-e">Electives</h2>
+        <details open={elecCodes.length > 0 || undefined}><summary>Choose from {m.electives.reduce((a, s) => a + s.options.length, 0)}</summary><ul class="tr-list">{m.electives.flatMap((s) => s.options.map(row))}</ul></details>
+      </section>
+      <section class="sec" aria-labelledby="tr-l">
+        <h2 id="tr-l">What's left</h2>
+        <div>
+          <ul class="ticks tr-checks">{checks.map((c) => <li class={c.ok ? 'ok' : ''}>{c.t}<b>{c.n}</b>{c.ok && <span class="sr-only">Done</span>}</li>)}</ul>
+          {checks.every((c) => c.ok) && <p class="note ok">On paper, you've met every requirement. Confirm it with AUGSD.</p>}
         </div>
+      </section>
+      <section class="sec" aria-labelledby="wr-h">
+        <h2 id="wr-h">Show it</h2>
+        <details><summary>Make a card and a CV line</summary>
+          <div class="tr-wr">
+            <Wrapped m={m} name={name} units={units} courses={counted.length} gpaV={g.gpa} pct={pct} titles={counted.map((c) => titles[c.code])} />
+            <div class="stack">
+              <div class="field"><label for="tr-n">Name on the card, if you like</label><input id="tr-n" type="text" value={name} onInput={(e) => setName((e.target as HTMLInputElement).value)} maxLength={40} /></div>
+              <p class="muted">Right-click or long-press the card to save it.</p>
+              <div class="field"><label for="tr-g">Expected graduation, for the CV line</label><input id="tr-g" type="text" placeholder="e.g. 2028" value={grad} onInput={(e) => setGrad((e.target as HTMLInputElement).value)} maxLength={12} /></div>
+              <p class="tr-cv">{resume}</p>
+              <button class="btn small ghost" type="button" onClick={() => copy(resume, 'CV line copied')}>Copy the CV line</button>
+              <p><a href={link('/guides/show-it/')}>More on showing a minor</a></p>
+            </div>
+          </div>
+        </details>
       </section>
     </div>
   );

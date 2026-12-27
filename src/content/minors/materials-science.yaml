@@ -8,9 +8,8 @@ requirement: { courses: 5, units: 15 }
 pages: { about: 20, table: 20 }
 pitch: What things are made of, and how to make better ones.
 about: >-
-  Three core courses and sixteen electives, at least 15 units. An interdisciplinary field drawing
-  on physics, chemistry, engineering, mathematics and biology: nanomaterials, high-temperature
-  and lightweight materials, and sustainable biomaterials.
+  An interdisciplinary field drawing on physics, chemistry, engineering, mathematics and biology:
+  nanomaterials, high-temperature and lightweight materials, and sustainable biomaterials.
 core:
   - [CHE F243, ME F213]
   - [MST F331]

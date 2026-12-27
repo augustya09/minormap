@@ -1,98 +1,47 @@
 ---
 import Base from '../layouts/Base.astro';
-import Crumbs from '../components/ui/Crumbs.astro';
-import Badge from '../components/ui/Badge.astro';
 import { getCollection } from 'astro:content';
-import { loadAll, SOURCE, TIMETABLES } from '../lib/data';
-const { minors } = await loadAll();
-const [rules, quotes, myths, offerings, prereqs, changelog] = await Promise.all(['rules', 'quotes', 'myths', 'offerings', 'prerequisites', 'changelog'].map((c) => getCollection(c as any)));
-type Cite = { what: string; href: string; m?: (typeof minors)[number] };
-const by = new Map<number, Cite[]>();
-const add = (p: number, c: Cite) => by.set(p, [...(by.get(p) ?? []), c]);
-for (const m of minors) {
-  add(m.pages.about, { what: `About ${m.name}`, href: `/minors/${m.id}/#handbook`, m });
-  if (m.pages.table !== m.pages.about) add(m.pages.table, { what: `${m.name} course table`, href: `/minors/${m.id}/#route`, m });
-  else add(m.pages.table, { what: `${m.name} course table`, href: `/minors/${m.id}/#route`, m });
-  [...m.restrictions, ...m.notes, ...m.discrepancies, ...m.quotes].forEach((f) => add(f.page, { what: f.text, href: `/minors/${m.id}/#handbook`, m }));
-}
-rules.forEach((r: any) => add(r.data.page, { what: `Rule: ${r.data.title}`, href: `/guides/rules/#${r.id}` }));
-quotes.forEach((q: any) => add(q.data.page, { what: `“${q.data.text}” (${q.data.who})`, href: '/' }));
-myths.forEach((q: any) => add(q.data.page, { what: `Myth: ${q.data.myth}`, href: '/guides/myths/' }));
-offerings.forEach((o: any) => add(o.data.page, { what: `${o.data.course} runs in ${o.data.pattern} semesters (${o.data.campus})`, href: `/courses/${o.data.course.toLowerCase().replace(' ', '-')}/` }));
-prereqs.forEach((o: any) => add(o.data.page, { what: `${o.data.course} needs ${o.data.requires.join(', ')}`, href: `/courses/${o.data.course.toLowerCase().replace(' ', '-')}/` }));
-const pages = [...by.keys()].sort((a, b) => a - b);
-const log = changelog.map((c: any) => c.data).sort((a: any, b: any) => +b.date - +a.date);
-const gaps = [
-  'Which courses are compulsory for each branch, so overlaps have to be ticked by you in the fit checker.',
-  'Declaration dates. The handbook only says “end of 2nd year”.',
-  'CGPA cut-off values, if any.',
-  'Most prerequisites. The handbook gives only one, for PHY\u00a0F312. BITS\'s timetables carry a longer list that isn\'t here yet.',
-  'What runs at Goa. We haven\'t found its timetables online, only three notes about Physics courses in the handbook.',
-  'How closely each recommended video follows the BITS syllabus. We picked them by topic, without the handouts to compare them with.',
-  'How many students take each minor, and how they rate it.',
-  'The current fee. The handbook gives 2022-23 figures in two different forms.',
-];
+import { CAMPUS, HANDBOOK, TIMETABLES } from '../lib/data';
+const log = (await getCollection('changelog')).map((c) => c.data).sort((a, b) => +b.date - +a.date || a.at - b.at);
 ---
-<Base title="Sources and changelog" description="Where every fact on MinorMap comes from, page by page, what we still don't know, and what changed.">
+<Base title="Sources and changelog" description="Where the facts on MinorMap come from, what we still don't know, and what changed.">
   <section class="band board"><div class="wrap">
-    <Crumbs items={[['Home', '/'], ['Sources']]} />
     <h1 class="one" style="--one:8.5">Sources and changelog</h1>
   </div></section>
-  <section class="band tight"><div class="wrap">
-    <div class="two">
+  <div class="band"><div class="wrap">
+    <section class="sec" aria-labelledby="hb-h">
+      <h2 id="hb-h">The handbook</h2>
+      <div class="prose"><p>The minors, their course lists and the rules come from BITS Pilani's minors handbook of {HANDBOOK.date}. Page numbers here are the printed ones. We last compared our entries with it on {HANDBOOK.verified}. AUGSD may have changed rules, courses or fees since the handbook was printed.</p></div>
+    </section>
+    <section class="sec" id="timetables" aria-labelledby="tt-h">
+      <h2 id="tt-h">The timetables</h2>
+      <div class="prose"><p>When a course runs comes from the timetables {CAMPUS} publishes each semester. So do the textbooks, apart from a few that only another BITS campus names. A course counts as running if it has a section that wasn't cancelled. We last checked them on {TIMETABLES.verified}.</p></div>
+    </section>
+    <section class="sec" id="our-take" aria-labelledby="us-h">
+      <h2 id="us-h">Our own view</h2>
+      <div class="prose"><p>We wrote the one-line summaries, “Is it for me?”, “Where it can lead” and the matchmaker's scoring, and we picked the videos by topic.</p></div>
+    </section>
+    <section class="sec" aria-labelledby="gap-h">
+      <h2 id="gap-h">What we don't know</h2>
       <div class="prose">
-        <h2 class="h3">Two sources</h2>
-        <p>Everything marked with a green dot comes from one of two places, and the label says which.</p>
-        <p>The <strong>{SOURCE.title}</strong> ({SOURCE.date}) is a guide to the minors offered at BITS Pilani. The minor descriptions and course tables are on its printed pages 10 to 31, and page numbers here are the printed ones. We last compared our entries with it on {SOURCE.verified}. That means they match the {SOURCE.date} handbook, not that nothing has changed since then: AUGSD may have newer rules, courses or fees.</p>
-        <p id="timetables">The <strong>timetables BITS publishes each semester</strong> say when a course ran and which textbooks it used. A course counts as running if it has a section that wasn't cancelled. We last checked them on {TIMETABLES.verified}.</p>
-        <p>An amber dot means it's ours: the summaries, “is it for me?” notes and career ideas we wrote, and the videos we picked. We label it everywhere so you can tell the difference.</p>
+        <ul>
+          <li>Which courses are compulsory for each branch.</li>
+          <li>This year's declaration dates, fee and CGPA cut-offs.</li>
+          <li>Most prerequisites. The handbook gives only one, for <code>PHY F312</code>.</li>
+          <li>How many students take each minor.</li>
+        </ul>
+        <p><a href="/contribute/">Help fill a gap</a></p>
       </div>
-      <div class="gaps">
-        <h2 class="h3">What we still don't know</h2>
-        <ul class="crosses">{gaps.map((g) => <li>{g}</li>)}</ul>
-        <a href="/contribute/">Help fill a gap</a>
-      </div>
-    </div>
-  </div></section>
-  <section class="band alt" aria-labelledby="cites-h"><div class="wrap">
-    <h2 id="cites-h">Every handbook citation, by page</h2>
-    <nav class="pg-nav" aria-label="Jump to page">{pages.map((p) => <a href={`#p${p}`}>p.{p}</a>)}</nav>
-    <div class="pgs">
-      {pages.map((p) => (
-        <section id={`p${p}`} class="pg">
-          <h3>Page {p} <span class="muted small">{by.get(p)!.length} citation{by.get(p)!.length > 1 ? 's' : ''}</span></h3>
-          <ul>{by.get(p)!.map((c) => <li>{c.m && <Badge color={c.m.color} line={c.m.line} />}<a href={c.href}>{c.what}</a></li>)}</ul>
-        </section>
-      ))}
-    </div>
-  </div></section>
-  <section class="band" aria-labelledby="log-h"><div class="wrap">
-    <h2 id="log-h">Changelog</h2>
-    <ol class="log">{log.map((c: any) => <li><time datetime={c.date.toISOString().slice(0, 10)}>{c.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}</time><div><strong>{c.title}</strong><p>{c.text}</p></div></li>)}</ol>
-  </div></section>
+    </section>
+    <section class="sec" aria-labelledby="log-h">
+      <h2 id="log-h">Changelog</h2>
+      <ol class="log">{log.map((c) => <li><time datetime={c.date.toISOString().slice(0, 10)}>{c.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}</time><strong>{c.title}</strong><p>{c.text}</p></li>)}</ol>
+    </section>
+  </div></div>
 </Base>
 <style>
-  .two { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: var(--s6) var(--s8); align-items: start; }
-  .two h2 { font-size: var(--t-xl); font-stretch: var(--w-board); line-height: 0.95; }
-  .gaps { padding: var(--s5); background: var(--bg); border: var(--frame) solid var(--ink); border-radius: var(--r2); }
-  @media (max-width: 860px) { .two { grid-template-columns: minmax(0, 1fr); } .gaps { padding: var(--s4); } }
-  .pg-nav { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: var(--s6); }
-  .pg-nav a { display: grid; place-items: center; min-width: 56px; min-height: 44px; padding: 0 var(--s2); background: var(--ink); color: var(--bg); border-radius: var(--r1); font: 800 1.2rem/1 var(--f-board); font-stretch: var(--w-board); text-decoration: none; }
-  .pg-nav a:hover { background: var(--here); color: var(--here-ink); }
-  .pgs { columns: 2 380px; column-gap: var(--s7); }
-  .pg { break-inside: avoid; padding: 12px 0 var(--s5); border-top: var(--frame) solid var(--ink); scroll-margin-top: 80px; }
-  .pg:target { background: var(--here); color: var(--here-ink); box-shadow: -12px 0 var(--here), 12px 0 var(--here); --act: var(--here-ink); --ink: var(--here-ink); --ink-2: var(--here-ink); }
-  .pg h3 { display: flex; align-items: baseline; justify-content: space-between; font-size: 1.9rem; font-stretch: var(--w-board); margin-bottom: var(--s2); }
-  .pg h3 .small { font: 500 var(--t-sm)/1 var(--f-sans); }
-  .pg ul { list-style: none; padding: 0; margin: 0; font-size: var(--t-sm); line-height: 1.35; }
-  .pg li { display: flex; gap: var(--s3); align-items: baseline; margin: 0; padding: 6px 0; border-top: 1px solid var(--rule); }
-  .pg li .badge { flex: none; font-size: 0.875rem; }
-  .pg li a { text-decoration: none; padding-block: 5px; margin-block: -5px; }
-  .pg li a:hover { text-decoration: underline 2px; background: none; box-shadow: none; }
-  .log { list-style: none; padding: 0; margin: 0; border-top: var(--frame) solid var(--ink); }
-  .log li { display: grid; grid-template-columns: 11em minmax(0, 38.5em); gap: 0 var(--s7); align-items: baseline; margin: 0; padding: 14px 0 12px; border-bottom: 1px solid var(--rule); }
-  .log time { font-weight: 700; }
-  .log strong { font: 800 1.5rem/1.1 var(--f-board); font-stretch: var(--w-board); }
-  .log p { margin: 2px 0 0; }
-  @media (max-width: 700px) { .log li { grid-template-columns: minmax(0, 1fr); } }
+  .log { list-style: none; padding: 0; margin: 0; max-width: var(--measure); }
+  .log li { margin: 0 0 var(--s5); }
+  .log time { display: block; font-size: var(--t-sm); color: var(--ink-2); }
+  .log p { margin: 0; }
 </style>

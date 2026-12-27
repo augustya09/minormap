@@ -7,9 +7,9 @@ requirement: { courses: 6, units: 18 }
 pages: { about: 22, table: 22 }
 pitch: Think clearly about how society works.
 about: >-
-  Three core courses and twenty-one electives, at least 18 units. It introduces different ways of
-  understanding the social and human world, balancing the social sciences (economics, sociology,
-  politics) with philosophy, and builds critical thinking for national and international careers.
+  It introduces different ways of understanding the social and human world, balancing the social
+  sciences (economics, sociology, politics) with philosophy, and builds critical thinking for
+  national and international careers.
 core:
   - [ECON F211]
   - [GS F211]
@@ -36,8 +36,6 @@ electives:
   - [HSS F354]
   - [HSS F355]
   - [HSS F356]
-notes:
-  - { text: "Mentioned, with Public Policy, as help when preparing for the civil services.", page: 7 }
 forWho:
   - Civil-services aspirants, and anyone heading towards policy, law or the social sciences.
 skip:

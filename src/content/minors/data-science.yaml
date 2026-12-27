@@ -7,9 +7,9 @@ requirement: { courses: 5, units: 15 }
 pages: { about: 13, table: 13 }
 pitch: Turn messy data into decisions, in any field.
 about: >-
-  Three core courses and a large elective pool, at least 15 units. It teaches the core skills of
-  a data scientist: applying mathematics, statistics and computer science to data from many
-  sources, so that you can produce insights that are meaningful and actionable in your own field.
+  It teaches the core skills of a data scientist: applying mathematics, statistics and computer
+  science to data from many sources, so that you can produce insights that are meaningful and
+  actionable in your own field.
 core:
   - [BITS F464]
   - [CS F320]

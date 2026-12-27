@@ -53,12 +53,8 @@ const courses = defineCollection({
 });
 
 const rules = defineCollection({
-  loader: yamlList('src/content/rules.yaml'),
-  schema: z.object({ title: z.string(), page, text: z.string(), caveat: z.string().optional() }),
-});
-const offerings = defineCollection({
-  loader: yamlList('src/content/offerings.yaml'),
-  schema: z.object({ course: code, pattern: z.enum(['odd', 'even']), campus: z.string(), page, note: z.string() }),
+  loader: yamlList('src/content/rules.yaml', (r) => r.id),
+  schema: z.object({ title: z.string(), page, text: z.string(), caveat: z.string().optional(), at: z.number() }),
 });
 const prerequisites = defineCollection({
   loader: yamlList('src/content/prerequisites.yaml'),
@@ -82,10 +78,6 @@ const textbooks = defineCollection({
     })).min(1),
   }),
 });
-const papers = defineCollection({
-  loader: yamlList('src/content/papers.yaml'),
-  schema: z.object({ campus, url: bits, note: z.string() }),
-});
 // Lectures on YouTube, chosen by us. A row is a playlist or one video, and "for" lists the courses it suits.
 const videos = defineCollection({
   loader: yamlList('src/content/videos.yaml', (v) => v.list ?? v.video),
@@ -98,10 +90,6 @@ const videos = defineCollection({
     at: z.number(),
   }).refine((v) => !v.list !== !v.video, 'Give either a list or a video'),
 });
-const quotes = defineCollection({
-  loader: yamlList('src/content/quotes.yaml'),
-  schema: z.object({ text: z.string(), who: z.string(), page }),
-});
 const myths = defineCollection({
   loader: yamlList('src/content/myths.yaml'),
   schema: z.object({ myth: z.string(), fact: z.string(), page }),
@@ -111,8 +99,8 @@ const glossary = defineCollection({
   schema: z.object({ term: z.string(), def: z.string() }),
 });
 const changelog = defineCollection({
-  loader: yamlList('src/content/changelog.yaml'),
-  schema: z.object({ date: z.coerce.date(), title: z.string(), text: z.string() }),
+  loader: yamlList('src/content/changelog.yaml', (c) => c.id),
+  schema: z.object({ date: z.coerce.date(), title: z.string(), text: z.string(), at: z.number() }),
 });
 
-export const collections = { minors, courses, rules, offerings, prerequisites, timetables, textbooks, papers, videos, quotes, myths, glossary, changelog };
+export const collections = { minors, courses, rules, prerequisites, timetables, textbooks, videos, myths, glossary, changelog };

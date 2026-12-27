@@ -1,32 +1,22 @@
 ---
 import Base from '../layouts/Base.astro';
-import Crumbs from '../components/ui/Crumbs.astro';
 ---
 <Base title="Privacy" description="What MinorMap stores, who processes it and how long it's kept.">
   <section class="band board"><div class="wrap">
-    <Crumbs items={[['Home', '/'], ['Privacy']]} />
     <h1>What we store</h1>
     <p class="lede">As little as we can. There are no accounts, and reading MinorMap stores nothing about you on our servers.</p>
   </div></section>
-  <section class="band tight"><div class="wrap notice">
+  <div class="band"><div class="wrap notice">
     <h2>On your device</h2>
-    <p>Your shortlist, plans, grades, saved links and theme are kept in your browser's local storage. They never leave your device unless you copy or share them yourself. Past papers you add to the analyser are read on your device and never uploaded. Clearing your browser data removes all of it.</p>
-
-    <h2>What reaches us</h2>
-    <ul>
-      <li><strong>Page counts.</strong> Vercel counts page views for us, with the page, the site you came from, your rough location (country or city), and your browser and device type. It uses no cookies and doesn't follow you between days or sites.</li>
-      <li><strong>Errors.</strong> When something breaks in your browser, the error message and the page's address are counted so we can fix it. Nothing about you is included. They're deleted after 30 days without a repeat.</li>
-      <li><strong>Problem reports.</strong> If you send one, we keep your message and the page it's about, but not who sent it. It's deleted 180 days after we've dealt with it.</li>
-    </ul>
-
+    <p>Your plans, ticks, grades, saved links and theme are kept in your browser. They never leave your device unless you copy or share them yourself. Past papers you add are read on your device and never uploaded. Clearing your browser data removes all of it.</p>
+    <h2>Page counts</h2>
+    <p>Vercel hosts the site and keeps standard server logs. It also counts page views for us: the page, the site you came from, your rough location (country or city), and your browser and device type. It uses no cookies and doesn't follow you between days or sites.</p>
+    <h2>Errors</h2>
+    <p>When something breaks in your browser, the error message and the page's address are counted so we can fix it. Nothing about you is included. They're deleted after 30 days without a repeat.</p>
+    <h2>Problem reports</h2>
+    <p>If you send one, we keep your message and the page it's about, but not who sent it. It's deleted 180 days after we've dealt with it.</p>
+    <p>Cloudflare keeps the errors and reports for us, in its Asia-Pacific region. It also keeps their recent history for up to 30 days, so that mistakes can be undone.</p>
     <h2>Videos</h2>
-    <p>The videos on course pages are on YouTube. Nothing loads from there until you press one. Then it plays in YouTube's own player, in what YouTube calls privacy-enhanced mode, and YouTube sees your IP address and what you play. It may show an ad first. <a href="https://policies.google.com/privacy" rel="noopener">Google's privacy policy</a> covers all of that.</p>
-
-    <h2>Who processes it</h2>
-    <ul>
-      <li><strong>Vercel</strong> hosts the site, counts page views and keeps standard server logs.</li>
-      <li><strong>Cloudflare</strong> keeps the errors and problem reports, in its Asia-Pacific region. It also keeps their recent history for up to 30 days, so that mistakes can be undone. After that, deleted things are gone from there too.</li>
-    </ul>
-    <p>We show no ads ourselves, and nothing of ours follows you around the web.</p>
-  </div></section>
+    <p>Nothing loads from YouTube until you press a video. Then it plays in YouTube's own player, in what YouTube calls privacy-enhanced mode, and YouTube sees your IP address and what you play. It may show an ad first. <a href="https://policies.google.com/privacy" rel="noopener">Google's privacy policy</a> covers all of that.</p>
+  </div></div>
 </Base>

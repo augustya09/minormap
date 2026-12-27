@@ -1,28 +1,25 @@
 ---
-import Icon from './Icon.astro';
 ---
-<div class="dl" data-deadline>
-  <div class="field"><label for="dl-date">Declaration deadline from the AUGSD notice</label><input type="date" id="dl-date" /></div>
-  <p class="dl-out" aria-live="polite">No date set yet.</p>
-  <div class="row"><button class="btn small ghost" type="button" data-dl-cal disabled><Icon name="calendar" />Copy calendar entry</button><button class="btn small ghost" type="button" data-dl-clear hidden>Clear</button></div>
-  <p class="small muted">The calendar entry is copied as text. Paste it into a file ending in .ics and open it to add the reminder.</p>
+<div data-deadline>
+  <div class="dl-in">
+    <div class="field"><label for="dl-date">The deadline in the AUGSD notice</label><input type="date" id="dl-date" /></div>
+    <p class="dl-out" aria-live="polite"></p>
+  </div>
+  <div class="row noprint" data-dl-more hidden><button class="btn small ghost" type="button" data-dl-cal>Copy a calendar entry</button><button class="btn small ghost" type="button" data-dl-clear>Clear</button><span class="muted">Paste the entry into a file ending in .ics, then open it.</span></div>
 </div>
 <style>
-  /* A departure indicator: the answer lit up on top, its controls underneath. */
-  .dl { display: grid; gap: var(--s4); padding: 0 var(--s5) var(--s5); border: var(--frame) solid var(--ink); border-radius: var(--r2); background: var(--bg); overflow: hidden; }
-  .dl-out { order: -1; margin: 0 calc(-1 * var(--s5)); padding: 26px var(--s5) 14px; background: var(--here-ink); color: #ffd21f; font: 800 clamp(2.3rem, 1.5rem + 3vw, 3.9rem)/1 var(--f-board); font-stretch: 75%; }
-  .dl > .small { margin: 0; }
-  .dl > .row:has(+ .small) { margin: 0; }
-  @media print { .dl { break-inside: avoid; } }
+  .dl-in { display: flex; flex-wrap: wrap; align-items: end; gap: var(--s4) var(--s6); margin-bottom: var(--s4); }
+  .dl-in .field { width: 280px; }
+  .dl-out { margin: 0; min-height: 48px; font: 800 1.9rem/48px var(--f-board); font-stretch: var(--w-board); }
 </style>
 <script>
   document.querySelectorAll<HTMLElement>('[data-deadline]').forEach((box) => {
     const inp = box.querySelector('input')!, out = box.querySelector('.dl-out')!;
-    const cal = box.querySelector<HTMLButtonElement>('[data-dl-cal]')!, clear = box.querySelector<HTMLButtonElement>('[data-dl-clear]')!;
+    const more = box.querySelector<HTMLElement>('[data-dl-more]')!, cal = box.querySelector<HTMLButtonElement>('[data-dl-cal]')!, clear = box.querySelector<HTMLButtonElement>('[data-dl-clear]')!;
     const render = () => {
       const v = inp.value;
-      cal.disabled = !v; clear.hidden = !v;
-      if (!v) { out.textContent = 'No date set yet.'; return; }
+      more.hidden = !v;
+      if (!v) { out.textContent = ''; return; }
       const days = Math.ceil((new Date(v + 'T23:59:59').getTime() - Date.now()) / 864e5);
       out.textContent = days > 1 ? `${days} days to go.` : days === 1 ? 'Tomorrow.' : days === 0 ? 'Today is the day.' : `That date passed ${-days} days ago.`;
     };

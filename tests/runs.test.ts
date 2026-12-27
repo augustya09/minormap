@@ -35,11 +35,11 @@ describe('when a course runs', () => {
     expect(['A F1', 'B F1', 'C F1', 'D F1', 'Z F1'].map((c) => longOf(at(c)))).toEqual(['Semester 1', 'Both semesters', 'Semester 2', 'Not since 2024-25', 'Not listed']);
   });
   it('says what it counted', () => {
-    expect(answer(at('A F1'))).toEqual({ head: 'Semester 1', text: 'In 3 of 4 Semester 1 timetables since 2023-24, and no Semester 2 one.' });
-    expect(answer(at('B F1'))).toEqual({ head: 'Both semesters', text: 'In 3 of 4 Semester 1 and 1 of 3 Semester 2 timetables since 2023-24.' });
-    expect(answer(at('D F1'))).toEqual({ head: 'Not lately', text: 'Last listed in Semester 1, 2024-25. In 2 of 7 timetables since 2023-24.' });
-    expect(answer(at('F F1'))).toEqual({ head: 'Semester 1', text: 'In 2 of 4 Semester 1 timetables since 2023-24. Semester 2 last had it in 2023-24.' });
-    expect(answer(at('Z F1'))).toEqual({ head: 'Not listed', text: "It isn't in any of the 7 timetables since 2023-24." });
+    expect(answer(at('A F1'))).toEqual({ head: 'Semester 1', text: "It's in 3 of 4 Semester 1 timetables since 2023-24." });
+    expect(answer(at('B F1'))).toEqual({ head: 'Both semesters', text: "It's in 3 of 4 Semester 1 and 1 of 3 Semester 2 timetables since 2023-24." });
+    expect(answer(at('D F1'))).toEqual({ head: 'Not lately', text: 'It was last listed in Semester 1, 2024-25.' });
+    expect(answer(at('F F1'))).toEqual({ head: 'Semester 1', text: "It's in 2 of 4 Semester 1 timetables since 2023-24. Semester 2 last had it in 2023-24." });
+    expect(answer(at('Z F1'))).toEqual({ head: 'Not listed', text: "It isn't in any timetable since 2023-24, so it may not be running." });
   });
   it('keeps campuses and summers apart', () => {
     expect(at('C F1', 'Hyderabad').now).toBe(1);

@@ -1,4 +1,0 @@
-# Where BITS's libraries keep old question papers. We link to them; we don't copy the papers.
-- { id: pilani, campus: Pilani, url: "https://library.bits-pilani.ac.in/me/pyq/Pilani", note: "Sign in with your BITS email" }
-- { id: goa, campus: Goa, url: "https://library.bits-pilani.ac.in/me/pyq/Goa", note: "Sign in with your BITS email" }
-- { id: hyderabad, campus: Hyderabad, url: "https://www.bits-pilani.ac.in/hyderabad/library/qbank", note: "Papers open only on the campus network" }

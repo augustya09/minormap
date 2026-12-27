@@ -111,7 +111,6 @@ export function toast(msg: string) {
 
   /* Keyboard shortcuts */
   const keys = document.getElementById('keys') as HTMLDialogElement | null;
-  document.querySelectorAll('[data-open-keys]').forEach((b) => b.addEventListener('click', () => keys?.showModal()));
   let g = 0;
   const konami = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
   let ki = 0;
@@ -186,30 +185,10 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
   addEventListener('load', () => navigator.serviceWorker.register(link('/sw.js')).catch(() => {}));
 }
 
-/* Shortlist: minors you're considering, kept on this device. */
-{
-  const key = 'mm:shortlist';
-  const get = (): string[] => { try { return JSON.parse(store.get(key) || '[]'); } catch { return []; } };
-  const sync = () => document.querySelectorAll<HTMLButtonElement>('[data-shortlist]').forEach((b) => {
-    const on = get().includes(b.dataset.shortlist!);
-    b.setAttribute('aria-pressed', String(on));
-    const s = b.querySelector('span'); if (s) s.textContent = on ? 'Shortlisted' : 'Shortlist';
-  });
-  sync();
-  document.addEventListener('click', (e) => {
-    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-shortlist]');
-    if (!b) return;
-    const id = b.dataset.shortlist!, list = get();
-    const next = list.includes(id) ? list.filter((x) => x !== id) : [...list, id];
-    store.set(key, JSON.stringify(next)); sync();
-    toast(next.includes(id) ? 'Added to your shortlist. Compare it in Plan.' : 'Removed from your shortlist');
-  });
-}
-
 /* My links: personal bookmarks per minor or course, never uploaded anywhere. */
 document.querySelectorAll<HTMLFormElement>('form[data-mylinks]').forEach((f) => {
   const key = 'mm:links:' + f.dataset.mylinks;
-  const ul = f.querySelector('.ml-list')!;
+  const ul = f.parentElement!.querySelector('.ml-list')!;
   const get = (): { u: string; t: string }[] => { try { return JSON.parse(store.get(key) || '[]'); } catch { return []; } };
   const render = () => {
     ul.textContent = '';
@@ -222,6 +201,7 @@ document.querySelectorAll<HTMLFormElement>('form[data-mylinks]').forEach((f) => 
     });
   };
   render();
+  if (get().length) f.closest('details')!.open = true;
   f.addEventListener('submit', (e) => {
     e.preventDefault();
     const d = new FormData(f), u = String(d.get('u') || '').trim(), t = String(d.get('t') || '').trim();
@@ -230,18 +210,9 @@ document.querySelectorAll<HTMLFormElement>('form[data-mylinks]').forEach((f) => 
   });
 });
 
-/* The menu that slides sideways on a phone: when the keyboard reaches a tab that's half out of sight, slide it in. Browsers leave it there. */
-document.addEventListener('focusin', (e) => {
-  const tab = e.target as HTMLElement, bar = tab.closest<HTMLElement>('.jump-in');
-  if (!bar || !tab.matches(':focus-visible')) return; // a finger or mouse is already on it, and moving it would lose the press
-  const t = tab.getBoundingClientRect(), b = bar.getBoundingClientRect(), air = 28;
-  if (t.left < b.left) bar.scrollLeft += t.left - b.left - air;
-  else if (t.right > b.right) bar.scrollLeft += t.right - b.right + air;
-});
-
-/* The ride: the strip, row or link you press opens into its minor's coloured board, where the browser can animate between pages. */
+/* The ride: the row or link you press opens into its minor's coloured board, where the browser can animate between pages. */
 {
-  const rides = '.metro-pick, .mcard, .nb-list a, .pn a, .lines a, .rideable';
+  const rides = '.metro-pick, .mrow, .lines a, .rideable';
   const named = new Set<HTMLElement>();
   const name = (el: HTMLElement, n: string) => { (el.style as any).viewTransitionName = n; named.add(el); };
   addEventListener('pageswap', (e) => {

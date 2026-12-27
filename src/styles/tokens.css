@@ -1,4 +1,4 @@
-/* MinorMap is drawn as a station. Three colours, one job each:
+/* MinorMap is drawn as a station, and a quiet one. Three colours, one job each:
    yellow says where you are, black is what you can press, and a line's colour says which minor. */
 
 /* Anek Latin, by Ek Type (Mumbai). Its width axis lets a long name be squeezed to fit its board, the way sign painters do. */
@@ -43,31 +43,29 @@
   color-scheme: light dark;
 
   /* ground and surfaces */
-  --ground: light-dark(#ecebe5, #100f0b);     /* platform concrete, tunnel */
-  --bg: light-dark(#ffffff, #1d1b16);         /* enamel plate */
-  --bg-2: light-dark(#dfddd5, #2b2821);       /* wells */
-  --bg-3: light-dark(#cfccc2, #3d3a30);       /* the empty part of a meter */
+  --ground: light-dark(#f6f5f0, #12110d);     /* the page, and nearly everything on it */
+  --bg: light-dark(#ffffff, #1f1d18);         /* what floats above it, and boxes you type in */
+  --bg-2: light-dark(#e9e7df, #2a2821);       /* wells */
+  --bg-3: light-dark(#cfccc2, #3f3c32);       /* the empty part of a meter */
   --ink: light-dark(#16140f, #f7f3e8);        /* board black */
   --ink-2: light-dark(#55514a, #bdb6a5);
-  --rule: light-dark(#c6c2b7, #413d32);
+  --rule: light-dark(#d9d6cc, #35322a);       /* the only line between things */
 
   /* yellow: where you are */
   --here: #ffd21f;                            /* station name-board yellow */
   --here-ink: #16140f;
-  --board: light-dark(#ffd21f, #1d1b16);      /* page title boards; lit from behind at night */
+  --board: light-dark(#ffd21f, #12110d);      /* page title boards; at night only the letters light up */
   --board-ink: light-dark(#16140f, #ffd21f);
   --board-2: light-dark(#3c3719, #d9d2bf);    /* smaller words on a board */
 
   /* black: the overhead sign, and anything you press */
   --sign: light-dark(#16140f, #080705);
-  --sign-2: light-dark(#38352c, #38352c);
   --sign-ink: #fffdf4;
   --act: var(--ink);
-  --act-ink: var(--bg);
+  --edge: light-dark(#87857f, #7c7970);        /* round something you can press or type in */
 
   /* status, always with a word beside it */
   --warn: light-dark(#8f4700, #ffb35c);
-  --warn-bg: light-dark(#ffe7cd, #38260f);
   --err: light-dark(#b3160f, #ff9185);
   --err-bg: light-dark(#fde2de, #3a1613);
   --ok: light-dark(#00693e, #6fdfa5);
@@ -81,21 +79,19 @@
   --t-xs: 0.875rem;    /* 14px floor */
   --t-sm: 1rem;
   --t-md: 1.125rem;    /* body 18px */
-  --t-lg: clamp(1.3rem, 1.2rem + 0.4vw, 1.55rem);
-  --t-xl: clamp(2rem, 1.6rem + 1.7vw, 3.1rem);
-  --t-2xl: clamp(2.7rem, 1.9rem + 3.4vw, 5rem);
-  --t-hero: clamp(3.6rem, 1.6rem + 8.2vw, 8.6rem);
+  --t-lg: clamp(1.2rem, 1.15rem + 0.25vw, 1.35rem);
+  --t-xl: clamp(1.5rem, 1.4rem + 0.4vw, 1.75rem);
+  --t-2xl: clamp(2.4rem, 1.7rem + 2.6vw, 3.9rem);
 
   /* spacing (4px base) */
-  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 72px; --s9: 112px;
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 72px;
   --gutter: max(5vw, 20px);
   --measure: 36.2em;
-  --wide: 1240px;
+  --wide: 1120px;
+  --side: 236px;           /* a row's name on the left; what it says goes beside it */
 
   /* plates have small corners; only lines, trains and interchanges are round */
-  --r1: 4px; --r2: 6px; --r3: 8px;
-  --frame: 3px;            /* the painted edge of a board */
-  --line-w: 10px;          /* metro line weight */
+  --r1: 4px; --r2: 6px;
   --float: 0 12px 32px light-dark(#16140f40, #000000a0);   /* only for things that float over the page */
 
   /* motion */

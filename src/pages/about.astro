@@ -1,25 +1,21 @@
 ---
 import Base from '../layouts/Base.astro';
-import Crumbs from '../components/ui/Crumbs.astro';
 ---
 <Base title="About" description="What MinorMap is, who it's for, where the information comes from and what it does with your data.">
   <section class="band board"><div class="wrap">
-    <Crumbs items={[['Home', '/'], ['About']]} />
     <h1>About MinorMap</h1>
-    <p class="lede">An unofficial, student-run guide to the minor programmes at BITS Pilani. Not affiliated with or endorsed by BITS.</p>
+    <p class="lede">An unofficial, student-run guide to the minors at BITS Pilani. BITS doesn't run it or endorse it.</p>
   </div></section>
-  <section class="band tight"><div class="wrap notice">
+  <div class="band"><div class="wrap notice">
     <h2>Why it exists</h2>
-    <p>The information about minors is spread across a PDF handbook, timetables, notices and word of mouth. MinorMap puts it in one place and does the arithmetic for you: what a minor needs, what your degree already covers, how it fits into your semesters.</p>
-    <h2 id="our-take">Facts and our take</h2>
-    <p>Every fact from the handbook carries a green-dot chip with its page number. When a course runs and which textbooks it uses come from the timetables BITS publishes each semester, and carry a green-dot chip too. <a href="/sources/">Both sources, in full</a>.</p>
-    <p>Anything we wrote or picked ourselves, such as one-line course summaries, “good fit if” notes, career ideas, recommended videos and the matchmaker's scoring, carries an amber-dot chip. When the handbook contradicts itself or leaves something out, we say so on the page instead of guessing.</p>
+    <p>What students need to know about minors is spread across a PDF handbook, timetables, notices and word of mouth. MinorMap puts it in one place and does the arithmetic for you.</p>
+    <h2>Where it comes from</h2>
+    <p>The facts come from BITS's own handbook and timetables, and the opinions are ours. Every page says which is which, and says so when the handbook contradicts itself or leaves something out. <a href="/sources/">More on the sources</a></p>
     <h2>Your data</h2>
-    <p>There are no accounts. Your ticks, plans, grades and shortlist are saved in your browser on this device and never leave it. Clearing your browser data removes them.</p>
-    <p>We count page views without cookies and without knowing who you are, and we show no ads. Videos play in YouTube's player, which loads only when you press one. <a href="/privacy/">Exactly what we store, and for how long</a>.</p>
+    <p>There are no accounts and no ads of ours. What you tick, plan and grade stays in your browser on this device. <a href="/privacy/">What we store, and for how long</a></p>
     <h2>How it's built</h2>
-    <p>The guide is plain HTML pages with a little JavaScript for the tools. Its facts sit in data files that are checked every time the site is built, so a typo in a course code stops the build instead of reaching you. You can read it without JavaScript, and offline once you've visited. Problem reports go to a small database, separate from the guide, so the guide keeps working if that is down.</p>
+    <p>As plain web pages, so you can read them without JavaScript, and offline once you've visited. The data is checked every time the site is built, so a typo in a course code stops the build instead of reaching you.</p>
     <h2>Always check</h2>
-    <p>This site is a guide. Rules, fees, courses and dates change. Confirm anything important with AUGSD before you register.</p>
-  </div></section>
+    <p>Rules, fees, courses and dates change. Confirm anything important with AUGSD before you register.</p>
+  </div></div>
 </Base>

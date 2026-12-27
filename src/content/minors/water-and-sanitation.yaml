@@ -7,9 +7,9 @@ requirement: { courses: 5, units: 15 }
 pages: { about: 31, table: 31 }
 pitch: Clean water and safe sanitation, as an engineering problem.
 about: >-
-  Two core courses and six electives, 15 units. Built around Sustainable Development Goal 6
-  (clean water and sanitation): water treatment, transport and distribution, treatment
-  technologies, project finance, policy and the software used in the field.
+  Built around Sustainable Development Goal 6 (clean water and sanitation): water treatment,
+  transport and distribution, treatment technologies, project finance, policy and the software used
+  in the field.
 core:
   - [BIO F216]
   - [BIO F217]
@@ -21,7 +21,6 @@ electives:
   - [SAN G514]
   - [SAN G515]
 notes:
-  - { text: "Described as one of the least popular minors.", page: 7 }
   - { text: "Introduced about two years before the handbook was written, and offered every year since.", page: 32 }
   - { text: "Institutes such as the Ahmedabad Global Sanitation Graduate School want more graduates in this area and offer substantial financial aid.", page: 7 }
 discrepancies:

@@ -8,7 +8,6 @@ requirement: { courses: 5, units: 15 }
 pages: { about: 14, table: 14 }
 pitch: Language, literature and writing that works.
 about: >-
-  Two core courses, then electives from two pools: Pool I (Language) and Pool II (Literature).
   It introduces the language and the literary canon, and gives exposure to both the cultural side
   and the practical uses of English, building skills in literary criticism and linguistic analysis.
 core:

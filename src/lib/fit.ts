@@ -95,6 +95,21 @@ export function fit({ minor, overlap, usedElsewhere = new Set(), isCS = false }:
   return { eligible, reasons, feasible: true, chosen, counted, uncounted, extra, extraCourses: extra.length, extraUnits: sum(extra), totalCourses: chosen.length, totalUnits: sum(chosen) };
 }
 
+/** The cheapest way that can be done now: from courses that are running, then with others only where those aren't enough.
+    A course the degree makes you take counts as running, since you'll have it either way. */
+export function fitNow(input: FitInput, idle: (code: string) => boolean): FitResult {
+  const { minor, overlap } = input;
+  const on = (c: C) => overlap.has(c.code) || !idle(c.code);
+  const runs = (s: Slot) => s.options.some(on), live = (s: Slot) => (runs(s) ? { ...s, options: s.options.filter(on) } : s);
+  const core = minor.core.map(live), electives = minor.electives.filter(runs).map(live);
+  // Where two sets cost the same, fit() keeps the first it meets, so in the second try the running ones still go first.
+  for (const m of [{ ...minor, core, electives }, { ...minor, core, electives: [...electives, ...minor.electives.filter((s) => !runs(s))] }]) {
+    const r = fit({ ...input, minor: m });
+    if (r.feasible) return r;
+  }
+  return fit(input);
+}
+
 /** Which of the student's compulsory courses could overlap with this minor at all. */
 export function overlapCandidates(minor: MinorReq, overlap: Set<string>) {
   return [...minor.core, ...minor.electives].flatMap((s) => s.options).filter((c) => overlap.has(c.code));

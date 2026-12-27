@@ -15,46 +15,37 @@ const { videos } = Astro.props;
           <span class="kind">{v.list ? 'Playlist' : 'One video'}</span>
           <strong>{v.title}</strong>
           <span class="by">{v.by}</span>
-          <Icon name="play" size={52} />
+          <Icon name="play" size={34} />
         </a>
       </div>
-      <p>{v.note && <span>{v.note}</span>}<a href={pageOf(v)} rel="noopener">Open on YouTube<span class="sr-only">: {v.title}</span></a></p>
+      {v.note && <p>{v.note}</p>}
     </li>
   ))}
-  <li><slot /></li>
 </ul>
 <style>
-  .screens { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s5) var(--s6); }
+  .screens { list-style: none; padding: 0; margin: 0 0 var(--s4); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s5); }
   .screens li { margin: 0; }
   /* The player fills the screen that was pressed, so nothing around it moves. */
-  .screen { position: relative; display: grid; width: 100%; aspect-ratio: 16 / 9; border: var(--frame) solid var(--ink); border-radius: var(--r2); background: var(--sign); overflow: clip; }
+  .screen { position: relative; display: grid; width: 100%; aspect-ratio: 16 / 9; border: 1px solid var(--edge); border-radius: var(--r2); background: var(--bg); overflow: clip; }
   .screen > a, .screen::before { grid-area: 1 / 1; }
   .screen::before { content: ''; height: 200px; } /* the smallest YouTube allows its player to be */
-  .screen > a { display: grid; grid-template: auto 1fr auto / minmax(0, 1fr) auto; gap: var(--s2) var(--s4); padding: var(--s4) var(--s5); color: var(--sign-ink); text-decoration: none; line-height: 1.25; }
+  .screen > a { display: grid; grid-template: auto 1fr auto / minmax(0, 1fr) auto; gap: var(--s1) var(--s4); padding: var(--s4); color: var(--ink); text-decoration: none; line-height: 1.25; }
   .kind, .screen strong { grid-column: 1 / -1; }
-  .kind { font-size: var(--t-sm); font-weight: 600; opacity: 0.8; }
-  .screen strong { font: 800 clamp(1.75rem, 1.2rem + 1.8vw, 2.9rem)/0.98 var(--f-board); font-stretch: var(--w-board); text-wrap: balance; }
-  .by { font-weight: 600; text-wrap: balance; }
+  .kind, .by { font-size: var(--t-sm); color: var(--ink-2); text-wrap: balance; }
+  .screen strong { font: 800 clamp(1.4rem, 1.2rem + 0.8vw, 1.75rem)/1.05 var(--f-board); font-stretch: var(--w-board); text-wrap: balance; }
   .by, .screen :global(svg) { align-self: end; }
   .screen > a:hover { background: var(--here); color: var(--here-ink); }
-  .screen > a:focus-visible { outline-color: var(--here); outline-offset: -8px; box-shadow: none; }
-  .screen > a:hover:focus-visible { outline-color: var(--here-ink); }
-  .screen:has(iframe) { border-color: var(--here); }
+  .screen > a:hover :is(.kind, .by) { color: inherit; }
+  .screen > a:focus-visible { outline-offset: -4px; box-shadow: none; }
   .screen:has(iframe) > a { visibility: hidden; }
   .screen :global(iframe) { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-  .screens p { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 var(--s4); margin: var(--s2) 0 0; font-size: var(--t-sm); line-height: 1.35; }
-  .screens p > a { margin-left: auto; }
-  @media (max-width: 700px) {
-    .screens { grid-template-columns: minmax(0, 1fr); }
-    .screen > a { padding: var(--s3) var(--s4); }
-  }
+  .screens p { margin: var(--s2) 0 0; font-size: var(--t-sm); line-height: 1.35; color: var(--ink-2); }
+  @media (max-width: 600px) { .screens { grid-template-columns: minmax(0, 1fr); } }
   @media print {
-    .screens { gap: var(--s4) var(--s6); }
     .screen { display: block; aspect-ratio: auto; border: 0; border-radius: 0; background: none; }
     .screen > a { display: block; padding: 0; color: inherit; visibility: visible !important; }
-    .screen strong { display: block; font-size: 1.5rem; }
-    .kind { opacity: 1; }
-    .screen::before, .screen :global(svg), .screen :global(iframe), .screens p > a { display: none; }
+    .screen strong { display: block; font-size: 1.3rem; }
+    .screen::before, .screen :global(svg), .screen :global(iframe) { display: none; }
   }
 </style>
 <script>

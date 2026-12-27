@@ -27,7 +27,7 @@ export const Q = {
   year: [['1', '1st year'], ['2', '2nd year'], ['3', '3rd year or later']],
   interests: [['computing', 'Computing'], ['maths', 'Maths and data'], ['business', 'Business and money'], ['engineering', 'Building things'], ['science', 'How nature works'], ['humanities', 'People, society and stories']],
   strengths: [['code', 'Writing code'], ['maths', 'Maths'], ['analysis', 'Making sense of data'], ['writing', 'Reading and writing'], ['making', 'Hands-on making'], ['people', 'Leading and persuading']],
-  goal: [['tech', 'Software or AI'], ['data', 'Data and analytics'], ['finance', 'Finance or consulting'], ['core', 'Core engineering'], ['research', 'Research or a master\u2019s'], ['startup', 'Starting something'], ['policy', 'Policy, government or NGOs'], ['creative', 'Media, writing or design']],
+  goal: [['tech', 'Software or AI'], ['data', 'Data and analytics'], ['finance', 'Finance or consulting'], ['core', 'Core engineering'], ['research', "Research or a master's"], ['startup', 'Starting something'], ['policy', 'Policy, government or NGOs'], ['creative', 'Media, writing or design']],
   load: [['light', 'Keep it light'], ['medium', 'Some extra work is fine'], ['heavy', 'Bring it on']],
   why: [['placements', 'Placements and jobs'], ['curiosity', 'Pure curiosity'], ['higher', 'Higher studies'], ['switch', 'Switching fields later']],
   shape: [['flexible', 'Lots of choice'], ['guided', 'A clear set path'], ['either', 'Either is fine']],
@@ -38,30 +38,31 @@ type M = { id: string; name: string; areas: string[]; requirement: { courses: nu
 export function score(m: M, a: Answers) {
   const p = PROFILES[m.id];
   const why: string[] = [];
+  const low = (t: string) => t[0].toLowerCase() + t.slice(1); // mid-sentence, but AI stays AI
   let s = 0, max = 0;
   const wInt = a.why === 'curiosity' ? 1.5 : 1, wGoal = a.why === 'placements' || a.why === 'switch' ? 1.5 : a.why === 'higher' ? 1.2 : 1;
   // interests vs the minor's areas
   const hits = a.interests.filter((i) => m.areas.includes(i));
   s += hits.length * 2 * wInt; max += Math.min(2, Math.max(1, a.interests.length)) * 2 * wInt;
-  if (hits.length) why.push(`Matches your interest in ${hits.map((h) => label('interests', h).toLowerCase()).join(' and ')}`);
+  if (hits.length) why.push(`Matches your interest in ${hits.map((h) => low(label('interests', h))).join(' and ')}`);
   // strengths
   const st = a.strengths.map((x) => [x, p.s[x] ?? 0] as const).filter(([, v]) => v);
   s += st.reduce((t, [, v]) => t + v, 0); max += Math.max(1, a.strengths.length) * 3;
-  const top = st.filter(([, v]) => v >= 2).map(([x]) => label('strengths', x).toLowerCase());
+  const top = st.filter(([, v]) => v >= 2).map(([x]) => low(label('strengths', x)));
   if (top.length) why.push(`Uses your strength in ${top.join(' and ')}`);
   // goal
   const g = p.g[a.goal] ?? 0;
   s += g * 2 * wGoal; max += 6 * wGoal;
-  if (g >= 2) why.push(`Supports a path into ${label('goal', a.goal).toLowerCase()}`);
+  if (g >= 2) why.push(`Supports a path into ${low(label('goal', a.goal))}`);
   if (a.why === 'higher' && (p.g.research ?? 0) >= 2) { s += 2; why.push('Good grounding for higher studies'); }
   max += a.why === 'higher' ? 2 : 0;
   // branch affinity
   const b = p.b?.[a.branch] ?? 0;
   s += b * 2; max += 2;
-  if (b) why.push('Often sits well alongside your degree, which may share some courses (check in the fit checker)');
+  if (b) why.push('Often sits well beside your degree');
   // workload and shape
   const heavy = m.requirement.courses > 5;
-  if (a.load === 'light') { if (heavy) { s -= 2; why.push('Heads-up: needs 6 courses, not 5'); } else s += 1; }
+  if (a.load === 'light') { if (heavy) { s -= 2; why.splice(2, 0, 'Heads-up: it needs 6 courses, not 5'); } else s += 1; }
   max += a.load === 'light' ? 1 : 0;
   const choice = m.electives.reduce((t, e) => t + e.options.length, 0) / Math.max(2, m.requirement.courses - m.core.length);
   if (a.shape === 'flexible') { max += 1; if (choice >= 4) { s += 1; why.push('Plenty of electives to choose from'); } }

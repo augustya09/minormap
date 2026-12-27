@@ -7,9 +7,8 @@ requirement: { courses: 5, units: 15 }
 pages: { about: 30, table: 30 }
 pitch: Get the right thing to the right place, with data.
 about: >-
-  Three core courses and seven electives. It helps organisations make better, faster and
-  better-informed decisions, covering supply-chain management, supply-chain modelling and
-  empirical analysis.
+  It helps organisations make better, faster and better-informed decisions, covering supply-chain
+  management, supply-chain modelling and empirical analysis.
 core:
   - [BITS F455]
   - [MF F319]
@@ -22,8 +21,6 @@ electives:
   - [MATH F212, ME F320, MF F320]
   - [MATH F242]
   - [MATH F353]
-notes:
-  - { text: "One of four recently introduced minors.", page: 6 }
 forWho:
   - Students who like optimisation and operations, and want an analytics role in business.
 skip:

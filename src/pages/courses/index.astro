@@ -1,71 +1,49 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Badge from '../../components/ui/Badge.astro';
-import Src from '../../components/ui/Src.astro';
-import { loadAll, slug, lpu } from '../../lib/data';
-const { minors, courses, roles, campuses, runs } = await loadAll();
+import { loadAll, slug } from '../../lib/data';
+const { minors, courses, roles, runs } = await loadAll();
 const list = [...courses].sort((a, b) => a.code.localeCompare(b.code));
-const depts = [...new Set(list.map((c) => c.code.split(' ')[0]))].sort();
-// "0" is the first campus in either semester, "0-1" the first campus in Semester 1.
-const at = (code: string) => runs.get(code)!.flatMap((r, k) => (r.now ? [`${k}`, ...(r.now === 'both' ? [`${k}-1`, `${k}-2`] : [`${k}-${r.now}`])] : [])).join(' ');
+const sems = (code: string) => { const { now } = runs.get(code)!; return now === 'both' ? '1 2' : String(now ?? ''); };
 ---
-<Base title="All courses" description="All 227 courses that count towards a BITS Pilani minor, with units and which minors use them.">
-  <section class="band board">
-    <div class="wrap">
-      <h1>All courses</h1>
-      <p class="lede">Every course that counts towards at least one minor: {list.length} in all. Filter by minor, by department, or by where and when they run.</p>
-      <div class="cf" role="search">
-        <div class="field"><label for="cq">Search</label><input id="cq" type="search" placeholder="Code or title, e.g. “F320”" autocomplete="off" /></div>
-        <div class="field"><label for="cm">Minor</label><select id="cm"><option value="">Any minor</option>{minors.map((m) => <option value={m.id}>{m.name}</option>)}</select></div>
-        <div class="field"><label for="cd">Department code</label><select id="cd"><option value="">Any</option>{depts.map((d) => <option>{d}</option>)}</select></div>
-        <div class="field"><label for="cr">Role</label><select id="cr"><option value="">Core or elective</option><option value="core">Core somewhere</option><option value="shared">Shared by 2+ minors</option><option value="project">Project or seminar</option></select></div>
-        <div class="field"><label for="cw">Runs at</label><select id="cw"><option value="">Any campus</option>{campuses.map((x, k) => <><option value={k}>{x}</option><option value={`${k}-1`}>{x}, Semester 1</option><option value={`${k}-2`}>{x}, Semester 2</option></>)}</select></div>
-      </div>
+<Base title="All courses" description={`All ${list.length} courses that count towards a BITS Pilani minor, and which minors use them.`}>
+  <section class="band board"><div class="wrap">
+    <h1>All courses</h1>
+    <p class="lede">The {list.length} courses that count towards a minor.</p>
+    <div class="cf" role="search">
+      <div class="field"><label for="cq">Search</label><input id="cq" type="search" placeholder="Code or title" autocomplete="off" /></div>
+      <div class="field"><label for="cm">Minor</label><select id="cm"><option value="">Any</option>{minors.map((m) => <option value={m.id}>{m.name}</option>)}</select></div>
+      <div class="field"><label for="cw">Runs in</label><select id="cw"><option value="">Any semester</option><option value="1">Semester 1</option><option value="2">Semester 2</option></select></div>
     </div>
-  </section>
-  <section class="band tight alt res">
-    <div class="wrap">
-      <p class="cnt"><span id="ccount" aria-live="polite">{list.length} courses</span></p>
-      <ul class="clist" id="clist">
-        {list.map((c) => {
-          const rs = roles.get(c.code)!;
-          return (
-            <li data-q={`${c.code} ${c.code.replace(' ', '')} ${c.title}`.toLowerCase()} data-m={rs.map((r) => r.minor.id).join(' ')} data-d={c.code.split(' ')[0]} data-core={rs.some((r) => r.role === 'core') ? '1' : undefined} data-sh={rs.length > 1 ? '1' : undefined} data-pj={c.kind === 'project' ? '1' : undefined} data-at={at(c.code)}>
-              <a href={`/courses/${slug(c.code)}/`}>
-                <code>{c.code}</code>
-                <span class="ct">{c.title}</span>
-                <span class="cu">{lpu(c)}</span>
-                <span class="cb">{rs.map((r) => <span title={`${r.minor.name} (${r.role})`} class:list={['cbw', r.role]}><Badge color={r.minor.color} line={r.minor.line} /></span>)}</span>
-              </a>
-            </li>
-          );
-        })}
-      </ul>
-      <p id="cnone" class="note" hidden>Nothing matches. Clear a filter or check the code.</p>
-      <p class="key">A roundel with a ring means the course is core for that minor. “Runs at” goes by each campus's newest timetables. We haven't found Goa's. <Src tt /></p>
-    </div>
-  </section>
+  </div></section>
+  <div class="band"><div class="wrap">
+    <p id="ccount" class="sr-only" role="status"></p>
+    <ul class="clist" id="clist">
+      {list.map((c) => (
+        <li data-q={`${c.code} ${c.code.replace(' ', '')} ${c.title}`.toLowerCase()} data-m={roles.get(c.code)!.map((r) => r.minor.id).join(' ')} data-at={sems(c.code)}>
+          <a href={`/courses/${slug(c.code)}/`}>
+            <code>{c.code}</code>
+            <span>{c.title}</span>
+            <span class="cb">{roles.get(c.code)!.map((r) => <span title={r.minor.name}><Badge color={r.minor.color} line={r.minor.line} /><span class="sr-only">{r.minor.name}</span></span>)}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <p id="cnone" hidden>Nothing matches. Clear a filter, or check the code.</p>
+  </div></div>
 </Base>
 <style>
-  .cf { display: grid; grid-template-columns: minmax(0, 1.8fr) repeat(4, minmax(0, 1fr)); gap: var(--s4); margin-top: var(--s5); align-items: end; }
-  @media (max-width: 1100px) { .cf { grid-template-columns: repeat(4, minmax(0, 1fr)); } .cf .field:first-child { grid-column: 1 / -1; } }
-  @media (max-width: 760px) { .cf { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  .res.band { --by: var(--s4); padding-bottom: var(--s8); }
-  .cnt { margin: 0 0 var(--s3); font-weight: 700; }
-  .key { margin: var(--s4) 0 0; }
-  .clist { list-style: none; padding: 0; margin: 0; border-top: var(--frame) solid var(--ink); }
+  .cf { display: grid; grid-template-columns: minmax(0, 1.6fr) repeat(2, minmax(0, 1fr)); gap: var(--s4); margin-top: var(--s5); align-items: end; }
+  @media (max-width: 700px) { .cf { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s3); } .cf .field:first-child { grid-column: 1 / -1; } }
+  .clist { list-style: none; padding: 0; margin: 0; }
   .clist li { margin: 0; border-bottom: 1px solid var(--rule); }
-  .clist a { display: grid; grid-template-columns: 7.2em minmax(0, 1fr) 5em 190px; gap: var(--s4); align-items: center; min-height: 48px; padding: 4px 0; color: var(--ink); text-decoration: none; }
-  .clist a:hover { background: var(--here); color: var(--here-ink); box-shadow: -12px 0 var(--here), 12px 0 var(--here); --bg: var(--here); }
-  .clist code { font-size: 1.12em; }
-  .cu { font-feature-settings: 'tnum'; }
-  .cb { display: flex; gap: 10px; flex-wrap: wrap; padding: 4px 0; font-size: 1rem; }
-  .cbw { display: grid; }
-  .cbw.core :global(.badge) { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--c); }
-  @media (max-width: 640px) {
-    .clist a { grid-template-columns: minmax(0, 1fr) auto; gap: 1px var(--s3); margin-inline: -12px; padding: 11px 12px 9px; }
-    .clist code { grid-column: 1; } .cu { grid-column: 2; grid-row: 1; justify-self: end; font-size: var(--t-sm); }
-    .ct { grid-column: 1 / -1; line-height: 1.3; } .cb { grid-column: 1 / -1; font-size: 0.875rem; padding: 6px 3px 3px; }
+  .clist a { display: grid; grid-template-columns: 7em minmax(0, 1fr) 190px; gap: 0 var(--s4); align-items: center; min-height: 48px; padding: 6px 0; color: var(--ink); text-decoration: none; }
+  .clist a:hover > span:not(.cb) { text-decoration: underline; }
+  .cb { display: flex; gap: var(--s2); }
+  .cb > span { display: grid; }
+  @media (max-width: 700px) {
+    .clist a { grid-template-columns: minmax(0, 1fr) auto; padding: 10px 0; }
+    .clist a > span:not(.cb) { grid-column: 1 / -1; grid-row: 2; line-height: 1.35; }
   }
 </style>
 <script>
@@ -73,20 +51,19 @@ const at = (code: string) => runs.get(code)!.flatMap((r, k) => (r.now ? [`${k}`,
   const items = [...document.querySelectorAll<HTMLLIElement>('#clist li')];
   const run = () => {
     const w = $('cq').value.toLowerCase().trim().split(/\s+/).filter(Boolean);
-    const m = $('cm').value, d = $('cd').value, r = $('cr').value, a = $('cw').value;
+    const m = $('cm').value, a = $('cw').value;
     let n = 0;
     for (const it of items) {
       const s = it.dataset;
-      const ok = w.every((x) => s.q!.includes(x)) && (!m || s.m!.split(' ').includes(m)) && (!d || s.d === d) && (!r || (r === 'core' ? s.core : r === 'shared' ? s.sh : s.pj)) && (!a || s.at!.split(' ').includes(a));
+      const ok = w.every((x) => s.q!.includes(x)) && (!m || s.m!.split(' ').includes(m)) && (!a || s.at!.split(' ').includes(a));
       it.hidden = !ok; if (ok) n++;
     }
-    $('ccount').textContent = n === items.length ? `${n} courses` : `${n} of ${items.length} courses`;
+    $('ccount').textContent = `${n} of ${items.length} courses`;
     $('cnone').hidden = n > 0;
-    const p = new URLSearchParams(); if (m) p.set('minor', m); if (d) p.set('dept', d); if (r) p.set('role', r);
-    history.replaceState(null, '', p.size ? `#${[m, d, r].filter(Boolean).join('-').toLowerCase()}` : location.pathname);
+    history.replaceState(null, '', m ? `#${m}` : location.pathname);
   };
-  ['cq', 'cm', 'cd', 'cr', 'cw'].forEach((id) => $(id).addEventListener('input', run));
-  // Deep link: #data-science or #shared or #core
+  ['cq', 'cm', 'cw'].forEach((id) => $(id).addEventListener('input', run));
+  // A link can open the page on one minor's courses: /courses/#data-science
   const h = location.hash.slice(1);
-  if (h) { if ([...$('cm').options].some((o) => o.value === h)) $('cm').value = h; else if (['core', 'shared', 'project'].includes(h)) $('cr').value = h; run(); }
+  if ([...($('cm') as unknown as HTMLSelectElement).options].some((o) => h && o.value === h)) { $('cm').value = h; run(); }
 </script>

@@ -11,14 +11,13 @@ interface Props {
 }
 const { title, description, accent, og = "/og.png", search, noindex } = Astro.props;
 const full = title === 'MinorMap' ? 'MinorMap: BITS minors, mapped' : `${title} · MinorMap`;
-const codes = (await getCollection('courses')).map((c) => c.data.code);
 const onVercel = import.meta.env.PUBLIC_MM_TARGET === 'vercel';
 const glossary = Object.fromEntries((await getCollection('glossary')).map((g) => [g.id, [g.data.term, g.data.def]]));
 const path = Astro.url.pathname;
 const on = (p: string) => (path.startsWith(p) ? 'page' : undefined);
 const ogUrl = og && Astro.site ? new URL(og, Astro.site).href : og;
 const self = Astro.site ? new URL(path.replace(/\/?$/, '/'), Astro.site).href : undefined;
-const searchMeta = search ?? 'MinorMap is an unofficial, student-run guide to the minor programmes at BITS Pilani, drawn as a metro map. Students explore minors and courses, check eligibility and overlap, compare minors, and plan semesters. Yellow station name boards, heavy black lettering and coloured metro lines.';
+const searchMeta = search ?? 'MinorMap is an unofficial, student-run guide to the minor programmes at BITS Pilani, drawn as a metro map. Students explore minors and courses, check eligibility and overlap, compare minors, and plan semesters. One map of coloured metro lines, and plain pages behind it.';
 ---
 <!doctype html>
 <html lang="en" data-root="/" style={accent ? `--accent:${accent}` : undefined}>
@@ -62,7 +61,7 @@ const searchMeta = search ?? 'MinorMap is an unofficial, student-run guide to th
       </nav>
       <div class="tools">
         <button class="searchbtn" type="button" data-open-search aria-label="Search minors, courses and terms">
-          <Icon name="search" /><span>Search</span><kbd>/</kbd>
+          <Icon name="search" /><span>Search</span>
         </button>
         <button class="iconbtn" type="button" id="theme" aria-label="Switch light or dark theme"><Icon name="theme" /></button>
       </div>
@@ -81,15 +80,8 @@ const searchMeta = search ?? 'MinorMap is an unofficial, student-run guide to th
 
   <footer class="site band">
     <div class="wrap foot">
-      <div>
-        <p class="foot-brand">MinorMap</p>
-        <p class="muted small">Unofficial and student-run. Not affiliated with or endorsed by BITS Pilani. Everything here comes from the minors handbook (Dec 2022) and BITS's timetables unless marked otherwise. Always confirm with AUGSD before you register.</p>
-      </div>
-      <nav aria-label="Footer" class="foot-links">
-        <a href="/about/">About</a><a href="/sources/">Sources and changelog</a><a href="/contribute/">Contribute</a>
-        <a href="/guides/glossary/">Glossary</a><a href="/privacy/">Privacy</a>
-        <button type="button" class="linkish" data-open-keys>Keyboard shortcuts</button>
-      </nav>
+      <p>Unofficial and student-run, not endorsed by BITS Pilani. Check with AUGSD before you register.</p>
+      <nav aria-label="Footer"><a href="/about/">About</a><a href="/sources/">Sources</a><a href="/contribute/">Contribute</a><a href="/privacy/">Privacy</a></nav>
     </div>
   </footer>
 
@@ -118,7 +110,6 @@ const searchMeta = search ?? 'MinorMap is an unofficial, student-run guide to th
   </dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script type="application/json" id="glossary-data" set:html={JSON.stringify(glossary)} />
-  <script type="application/json" id="mm-codes" set:html={JSON.stringify(codes)} />
   <script src="../scripts/site.ts"></script>
   {onVercel && <script is:inline defer src="/_vercel/insights/script.js"></script>}
 </body>
@@ -132,19 +123,17 @@ const searchMeta = search ?? 'MinorMap is an unofficial, student-run guide to th
   .logo { padding-inline: 8px; margin-inline: -8px; } /* room for the focus frame to stand clear of the letters */
   .logo svg { flex: none; }
   nav.primary { display: flex; align-self: stretch; }
-  nav.primary a { display: grid; place-items: center; padding: 0 var(--s4); color: var(--sign-ink); text-decoration: none; font-weight: 700; }
-  nav.primary a:hover { text-decoration: underline 3px; text-underline-offset: 0.35em; }
-  nav.primary a[aria-current] { background: var(--here); color: var(--here-ink); }
+  nav.primary a { display: grid; place-items: center; padding: 0 var(--s4); color: var(--sign-ink); text-decoration: none; font-weight: 600; }
+  nav.primary a:hover { color: var(--here); }
+  nav.primary a[aria-current] { color: var(--here); box-shadow: inset 0 -3px var(--here); }
   .top :focus-visible { outline-color: var(--sign); outline-offset: -5px; box-shadow: inset 0 0 0 2px var(--here), 0 0 0 3px var(--here); }
   .top .logo:focus-visible { outline: 3px solid var(--here); outline-offset: 0; box-shadow: none; }
   .tools { flex: none; margin-left: auto; display: flex; gap: var(--s2); align-items: center; }
   .tools .iconbtn { border-color: transparent; }
   .tools .iconbtn:hover { background: var(--here); }
-  .searchbtn { display: inline-flex; align-items: center; gap: var(--s2); min-height: 44px; padding: 0 var(--s2) 0 var(--s3); border-radius: var(--r1); border: 0; background: var(--sign-2); color: var(--sign-ink); cursor: pointer; min-width: 220px; }
+  .searchbtn { display: inline-flex; align-items: center; gap: var(--s2); min-height: 44px; padding: 0 var(--s3); border-radius: var(--r1); border: 0; background: transparent; color: var(--sign-ink); font-weight: 600; cursor: pointer; }
   .searchbtn:hover { background: var(--here); color: var(--here-ink); }
-  .searchbtn span { flex: 1; text-align: left; }
-  kbd { font: 700 14px/1 var(--f-sans); display: inline-block; min-width: 24px; text-align: center; border: 2px solid var(--ink); border-radius: 4px; padding: 3px 6px; background: var(--bg); color: var(--ink); }
-  .searchbtn kbd { border-color: currentColor; background: transparent; color: inherit; }
+  kbd { font: 700 14px/1 var(--f-sans); display: inline-block; min-width: 24px; text-align: center; border: 1px solid var(--edge); border-radius: 4px; padding: 4px 6px; background: var(--bg); color: var(--ink); }
   @media (max-width: 1000px) { .top-in { gap: var(--s4); } nav.primary a { padding-inline: 10px; } }
   nav.tabs { display: none; }
   @media (max-width: 860px) {
@@ -153,29 +142,21 @@ const searchMeta = search ?? 'MinorMap is an unofficial, student-run guide to th
     footer.site { padding-bottom: calc(var(--by) + 64px + env(safe-area-inset-bottom, 0px)); }
     nav.tabs { display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; inset: auto 0 0 0; z-index: 45; background: var(--sign); color: var(--sign-ink); padding-bottom: env(safe-area-inset-bottom, 0px); }
     nav.tabs a, nav.tabs button { display: grid; justify-items: center; align-content: center; gap: 3px; min-height: 64px; padding: 0; font: 600 14px/1.1 var(--f-sans); font-stretch: 92%; color: var(--sign-ink); text-decoration: none; background: none; border: 0; border-radius: 0; cursor: pointer; }
-    nav.tabs [aria-current] { background: var(--here); color: var(--here-ink); font-weight: 700; }
+    nav.tabs [aria-current] { color: var(--here); box-shadow: inset 0 3px var(--here); font-weight: 700; }
     nav.tabs :focus-visible { outline: 3px solid var(--sign); outline-offset: -6px; box-shadow: inset 0 0 0 3px var(--here); }
   }
-  footer.site { background: var(--sign); color: var(--sign-ink); --ink: var(--sign-ink); --ink-2: #cfc9b8; --act: var(--sign-ink); }
-  .foot { display: grid; gap: var(--s6) var(--s8); grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
-  .foot-brand { font: 800 clamp(3rem, 1.6rem + 6vw, 6.4rem)/0.85 var(--f-board); font-stretch: 75%; color: var(--here); margin: 0 0 var(--s4) -0.03em; }
-  .foot .small { max-width: 32.8em; }
-  .foot-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--s5); align-content: start; }
-  .foot-links a, .foot-links .linkish { display: flex; align-items: center; min-height: 44px; color: var(--sign-ink); text-decoration: none; font-weight: 600; background: none; border: 0; padding: 0; text-align: left; cursor: pointer; font-size: var(--t-md); line-height: 1.2; }
-  .foot-links a:hover, .foot-links .linkish:hover { background: none; box-shadow: none; color: var(--here); text-decoration: underline 2px; }
-  .site :focus-visible { outline-color: var(--here); }
-  @media (max-width: 700px) { .foot { grid-template-columns: 1fr; } }
-  /* On paper, the one part of the footer that matters: this isn't official. */
-  @media print {
-    footer.site { background: none; color: var(--ink-2); --ink: #16140f; --ink-2: #55514a; margin-top: 10px; padding: 10px 0 0; border-top: 1px solid var(--rule); break-inside: avoid; }
-    .foot { display: block; }
-    .foot .small { max-width: none; margin: 0; }
-  }
+  footer.site { --by: var(--s5); border-top: 1px solid var(--rule); font-size: var(--t-sm); color: var(--ink-2); }
+  .foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--s2) var(--s6); }
+  .foot p { margin: 0; }
+  .foot nav { display: flex; flex-wrap: wrap; gap: 0 var(--s5); }
+  .foot nav a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); text-decoration: none; font-weight: 600; }
+  .foot nav a:hover { text-decoration: underline; }
+  @media print { footer.site { margin-top: 10px; padding: 10px 0 0; break-inside: avoid; } } /* on paper, the one part that matters: this isn't official */
 
-  dialog { border: var(--frame) solid var(--ink); border-radius: var(--r2); background: var(--bg); color: var(--ink); box-shadow: var(--float); padding: var(--s5); max-width: min(640px, calc(100vw - 24px)); }
+  dialog { border: 1px solid var(--edge); border-radius: var(--r2); background: var(--bg); color: var(--ink); box-shadow: var(--float); padding: var(--s5); max-width: min(640px, calc(100vw - 24px)); }
   dialog::backdrop { background: rgb(22 20 15 / 0.6); }
   .palette { width: 640px; padding: 0; margin-top: 10vh; overflow: hidden; }
-  .pal-form { display: flex; align-items: center; gap: var(--s3); padding: var(--s2) var(--s2) var(--s2) var(--s4); border-bottom: var(--frame) solid var(--ink); }
+  .pal-form { display: flex; align-items: center; gap: var(--s3); padding: var(--s2) var(--s2) var(--s2) var(--s4); border-bottom: 1px solid var(--rule); }
   .pal-form svg { flex: none; }
   .pal-form input[type='search'] { border: 0; padding: 0; min-height: 48px; font-size: 20px; background: transparent; }
   .pal-form input:focus-visible { outline: 0; box-shadow: none; }
@@ -191,7 +172,7 @@ const searchMeta = search ?? 'MinorMap is an unofficial, student-run guide to th
   .pal-foot { padding: var(--s3) var(--s4); margin: 0; }
   .keys td { border: 0; padding: 6px 12px 6px 0; }
   .keys .btn { margin-top: var(--s4); }
-  .toast { position: fixed; left: 50%; bottom: 96px; transform: translate(-50%, 20px); opacity: 0; pointer-events: none; background: var(--sign); color: var(--sign-ink); border: 2px solid var(--here); padding: var(--s3) var(--s5) 10px; border-radius: var(--r1); font-weight: 700; z-index: 70; transition: opacity var(--d-normal), transform var(--d-normal) var(--e-out); max-width: 90vw; }
+  .toast { position: fixed; left: 50%; bottom: 96px; transform: translate(-50%, 20px); opacity: 0; pointer-events: none; background: var(--sign); color: var(--sign-ink); padding: var(--s3) var(--s5); border-radius: var(--r1); font-weight: 700; z-index: 70; transition: opacity var(--d-normal), transform var(--d-normal) var(--e-out); max-width: 90vw; }
   .toast.on { opacity: 1; transform: translate(-50%, 0); }
   ::view-transition-group(*) { animation-duration: var(--d-slow); animation-timing-function: var(--e-standard); }
 </style>

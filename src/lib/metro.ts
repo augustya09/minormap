@@ -23,24 +23,24 @@ export const STATIONS: Record<string, { zone: Zone; at: P; label: Dir }> = {
   'EEE F242': { zone: 'ring', at: [14.7, 10.4], label: 'sw' }, 'ME F452': { zone: 'ring', at: [14.7, 13.3], label: 'nw' },
 };
 
-/** First step is the labelled terminus. A line that ends at a station stops there; an open end gets its code again. */
+/** First step is the labelled terminus. Every line stops at the last course it shares. */
 export const LINES: Record<string, { zone: Zone; lane: number; name: string[]; at: NameAt; route: Step[] }> = {
-  'english-studies': { zone: 'arts', lane: -0.5, name: ['English Studies'], at: 'r', route: [[0.9, 0.8], 'GS F244', 'GS F322', 'GS F242', 'HSS F332', [10.2, 2.5]] },
-  'film-and-media': { zone: 'arts', lane: 0.5, name: ['Film and Media'], at: 'r', route: [[0.9, 4.2], 'GS F244', 'GS F322', 'GS F242', 'HSS F332', [9.6, 3.5], [9.6, 4.4]] },
-  'public-policy': { zone: 'arts', lane: -0.5, name: ['Public Policy'], at: 'r', route: [[0.9, 5.9], 'GS F333', 'HSS F322', [5.9, 7.6], [7.4, 6.1]] },
-  pep: { zone: 'arts', lane: 0.5, name: ['Philosophy, Economics', 'and Politics'], at: 'r', route: [[0.9, 9.3], 'GS F333', 'HSS F322', [8.6, 7.6]] },
+  'english-studies': { zone: 'arts', lane: -0.5, name: ['English Studies'], at: 'r', route: [[0.9, 0.8], 'GS F244', 'GS F322', 'GS F242', 'HSS F332'] },
+  'film-and-media': { zone: 'arts', lane: 0.5, name: ['Film and Media'], at: 'r', route: [[0.9, 4.2], 'GS F244', 'GS F322', 'GS F242', 'HSS F332'] },
+  'public-policy': { zone: 'arts', lane: -0.5, name: ['Public Policy'], at: 'r', route: [[0.9, 5.9], 'GS F333', 'HSS F322'] },
+  pep: { zone: 'arts', lane: 0.5, name: ['Philosophy, Economics', 'and Politics'], at: 'r', route: [[0.9, 9.3], 'GS F333', 'HSS F322'] },
   'water-and-sanitation': { zone: 'own', lane: 0, name: ['Water and Sanitation'], at: 'up-l', route: [[0.9, 1.4], { code: 'BIO F216', at: [3.3, 1.4] }, { code: 'BIO F217', at: [5.6, 1.4] }] },
   physics: { zone: 'own', lane: 0, name: ['Physics'], at: 'up-l', route: [[0.9, 3.7], { code: 'PHY F212', at: [2.8, 3.7] }, { code: 'PHY F242', at: [4.6, 3.7] }, { code: 'PHY F312', at: [6.4, 3.7] }] },
   entrepreneurship: { zone: 'ring', lane: 0, name: ['Entrepreneurship'], at: 'up', route: [[3, 3.3], 'ECON F212', 'BITS F326'] },
-  finance: { zone: 'ring', lane: 0, name: ['Finance'], at: 'up-l', route: [[0.9, 6.5], 'ECON F212', 'ECON F241', [7.8, 5.5]] },
-  'computational-economics': { zone: 'ring', lane: -1, name: ['Computational', 'Economics'], at: 'r', route: [[5.6, 7.4], 'ECON F241', 'CS F320', 'BITS F464', 'MATH F424', [13.5, 2.5]] },
-  management: { zone: 'ring', lane: 0, name: ['Management'], at: 'down-l', route: [[0.9, 9], 'BITS F326', 'MF F319', 'ME F443', [7, 13.2]] },
+  finance: { zone: 'ring', lane: 0, name: ['Finance'], at: 'up-l', route: [[0.9, 6.5], 'ECON F212', 'ECON F241'] },
+  'computational-economics': { zone: 'ring', lane: -1, name: ['Computational', 'Economics'], at: 'r', route: [[5.6, 7.4], 'ECON F241', 'CS F320', 'BITS F464', 'MATH F424'] },
+  management: { zone: 'ring', lane: 0, name: ['Management'], at: 'down-l', route: [[0.9, 9], 'BITS F326', 'MF F319', 'ME F443'] },
   'supply-chain-analytics': { zone: 'ring', lane: 1, name: ['Supply Chain', 'Analytics'], at: 'l', route: [[5, 13.6], 'MF F319', 'ME F443', 'MATH F353', 'MATH F212'] },
-  'data-science': { zone: 'ring', lane: 0, name: ['Data Science'], at: 'l', route: [[7.1, 1], 'CS F320', 'BITS F464', 'MATH F424', [12.6, 4], 'CS F407', 'CS F415', 'MATH F212', 'MATH F353', [9, 9.2]] },
+  'data-science': { zone: 'ring', lane: 0, name: ['Data Science'], at: 'l', route: [[7.1, 1], 'CS F320', 'BITS F464', 'MATH F424', [12.6, 4], 'CS F407', 'CS F415', 'MATH F212', 'MATH F353'] },
   'computing-and-intelligence': { zone: 'ring', lane: 1, name: ['Computing and', 'Intelligence'], at: 'r', route: [[9.6, 1], 'BITS F464', 'CS F407', 'CS F415'] },
   'robotics-and-automation': { zone: 'ring', lane: 0, name: ['Robotics and', 'Automation'], at: 'down-r', route: [[17.1, 10.4], 'EEE F242', [9.6, 5.3], 'BITS F464'] },
   aeronautics: { zone: 'ring', lane: 0, name: ['Aeronautics'], at: 'up-r', route: [[17.1, 8], 'EEE F242', 'ME F452'] },
-  'materials-science': { zone: 'ring', lane: 0, name: ['Materials Science', 'and Engineering'], at: 'down-r', route: [[17.1, 13.3], 'ME F452', [12.5, 13.3]] },
+  'materials-science': { zone: 'ring', lane: 0, name: ['Materials Science', 'and Engineering'], at: 'down-r', route: [[17.1, 13.3], 'ME F452'] },
 };
 
 export const UNIT = 40;

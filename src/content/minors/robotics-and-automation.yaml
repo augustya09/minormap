@@ -7,8 +7,8 @@ requirement: { courses: 5, units: 15 }
 pages: { about: 29, table: 29 }
 pitch: Make machines sense, think and move.
 about: >-
-  Three core courses (robotics, control systems and AI for robotics) and fourteen electives,
-  15 units. A broad set of electives applying robotics and automation to many industries.
+  Robotics, control systems and AI for robotics, then a broad set of electives that apply robotics
+  and automation to many industries.
 core:
   - [BITS F441]
   - [EEE F242, INSTR F242, ECE F242]

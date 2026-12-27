@@ -1,515 +1,175 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Badge from '../../components/ui/Badge.astro';
-import Src from '../../components/ui/Src.astro';
-import Crumbs from '../../components/ui/Crumbs.astro';
-import Pattern from '../../components/ui/Pattern.astro';
-import Empty from '../../components/ui/Empty.astro';
-import Report from '../../components/ui/Report.astro';
-import CourseLink from '../../components/ui/CourseLink.astro';
-import MetroMap from '../../components/viz/MetroMap.astro';
-import Icon from '../../components/ui/Icon.astro';
-import Term from '../../components/ui/Term.astro';
-import Papers from '../../components/ui/Papers.astro';
-import { loadAll, units, lpu, slug, type Minor } from '../../lib/data';
-import { longOf, shortOf, termOf } from '../../lib/runs';
+import Electives from '../../components/ui/Electives.astro';
+import PageEnd from '../../components/ui/PageEnd.astro';
+import { loadAll, units, slug, plural, HANDBOOK, CAMPUS, type Minor } from '../../lib/data';
+import { longOf } from '../../lib/runs';
 import { onColor } from '../../lib/color';
 
 export async function getStaticPaths() {
   const { minors } = await loadAll();
   return minors.map((m) => ({ params: { id: m.id }, props: { id: m.id } }));
 }
-const { minors, roles, offered, prereqs, byCode, campuses, runs, books } = await loadAll();
+const { minors, roles, runs } = await loadAll();
 const m = minors.find((x) => x.id === Astro.props.id) as Minor;
-const coreUnits = units(m.coreSlots);
 const pool = m.electiveSlots.flatMap((s) => s.options.map((c) => ({ c, pool: s.pool })));
-const needE = Math.max(2, m.requirement.courses - m.coreSlots.length);
-const needEU = Math.max(6, m.requirement.units - coreUnits);
-const pools = [...new Set(pool.map((p) => p.pool).filter(Boolean))] as string[];
-const myCodes = [...m.coreSlots, ...m.electiveSlots].flatMap((s) => s.options.map((c) => c.code));
-const shared = myCodes.filter((c) => (roles.get(c)?.length ?? 0) > 1);
-const neighbours = minors
-  .filter((o) => o.id !== m.id)
-  .map((o) => ({ o, n: myCodes.filter((c) => roles.get(c)!.some((r) => r.minor.id === o.id)) }))
-  .filter((x) => x.n.length)
-  .sort((a, b) => b.n.length - a.n.length);
-const projects = pool.filter((p) => p.c.kind === 'project').length;
-const knownPre = myCodes.filter((c) => prereqs.has(c));
-const knownOff = myCodes.filter((c) => offered.has(c));
-// How many electives are in each campus's newest timetables, out of everything the handbook lists.
-const live = campuses.map((_, k) => pool.filter((p) => runs.get(p.c.code)![k].now).length);
-// What a campus isn't running at the moment: core stops with nothing on, or fewer electives than the minor asks for.
-const short = campuses.map((x, k) => {
-  const all = m.coreSlots.length, off = m.coreSlots.filter((s) => !s.options.some((c) => runs.get(c.code)![k].now)).length;
-  const core = off === 0 ? '' : off < all ? `${off} of the ${all} core courses ${off === 1 ? "isn't" : "aren't"}` : all === 2 ? 'neither core course is' : `none of the ${all} core courses are`;
-  const elec = live[k] >= needE ? '' : live[k] === 0 ? 'none of the electives are' : `only ${live[k]} of the ${needE} electives you need ${live[k] === 1 ? 'is' : 'are'}`;
-  const [a, b] = [core, elec].filter(Boolean);
-  return a && `At ${x}, ${a} in the newest timetables${b ? `, and ${b}` : ''}.`;
-}).filter(Boolean);
-const coreBooks = m.coreSlots.flatMap((s) => s.options).map((c) => ({ c, l: books.get(c.code)?.find((x) => x.books.length) })).filter((x) => x.l);
-const i = minors.indexOf(m);
-const prev = minors[(i - 1 + minors.length) % minors.length], next = minors[(i + 1) % minors.length];
-const on = onColor(m.color);
+const need = Math.max(2, m.requirement.courses - m.coreSlots.length);
+const needUnits = Math.max(6, m.requirement.units - units(m.coreSlots));
+const pools = [...new Set(pool.map((p) => p.pool).filter(Boolean))];
+const on = (code: string) => !!runs.get(code)!.now;
+const [now, rest] = [pool.filter((p) => on(p.c.code)), pool.filter((p) => !on(p.c.code))];
+const off = m.coreSlots.filter((s) => !s.options.some((c) => on(c.code))).length;
+const also = (code: string) => roles.get(code)!.filter((r) => r.minor.id !== m.id);
+const sharedCore = m.coreSlots.some((s) => s.options.some((c) => also(c.code).length > 0));
+const shared = sharedCore || pool.some((p) => also(p.c.code).length > 0); // whether the page needs an "Also in" column at all
+const pages = [...new Set([m.pages.about, m.pages.table])];
 ---
 <Base title={m.name} description={`${m.name} minor at BITS Pilani: ${m.pitch} Core courses, ${pool.length} electives, rules and what it takes.`} accent={m.color}>
   <style is:inline set:html={`:root{--ride:${m.color}}`}></style>
-  <section class="mhero" style={`--c:${m.color};--on:${on};--n:${m.name.length};--w:${Math.max(...m.name.split(' ').map((w) => w.length))}`}>
-    <Pattern seed={m.id} color={on} class="mhero-pat" />
-    <div class="band">
-      <div class="wrap">
-        <Crumbs items={[['Home', '/'], ['Minors', '/minors/'], [m.name]]} />
-        <div class="mh-top"><span class="mh-code" aria-hidden="true">{m.line}</span><span class="mh-k">Minor · Pilani · line {m.line}</span></div>
-        <h1>{m.name}</h1>
-        <p class="mh-pitch">{m.pitch}</p>
-        <dl class="mh-stats">
-          <div><dt>To finish</dt><dd>{m.requirement.courses} courses</dd><dd class="sub">{m.requirement.units} units</dd></div>
-          <div><dt>Core</dt><dd>{m.coreSlots.length}</dd><dd class="sub">{coreUnits} units</dd></div>
-          <div><dt>Electives</dt><dd>{needE}+</dd><dd class="sub">from {pool.length}</dd></div>
-          <div><dt>Shared courses</dt><dd>{shared.length}</dd><dd class="sub">with {neighbours.length} {neighbours.length === 1 ? 'minor' : 'minors'}</dd></div>
-        </dl>
-        <div class="row mh-act">
-          <a class="btn inv" href={`/plan/fit/#${m.id}`}><Icon name="check" />Check my fit</a>
-          <a class="btn ghost inv-g" href={`/plan/roadmap/#${m.id}`}><Icon name="plan" />Plan it</a>
-          <a class="btn ghost inv-g" href={`/plan/compare/#${m.id}`}>Compare</a>
-          <button class="btn ghost inv-g" type="button" data-shortlist={m.id} aria-pressed="false"><Icon name="flag" /><span>Shortlist</span></button>
-          <button class="iconbtn inv-i" type="button" data-copy="url" aria-label="Copy link to this minor"><Icon name="link" /></button>
+  <section class="band mhero" style={`--c:${m.color};--on:${onColor(m.color)}`}>
+    <div class="wrap opening">
+      <div>
+        <a class="back" href="/minors/">All minors</a>
+        <h1><span class="mh-code" aria-hidden="true">{m.line}</span><span>{m.name}</span></h1>
+        <p class="lede">{m.pitch}</p>
+      </div>
+      <div class="row">
+        <a class="btn" href={`/plan/roadmap/#${m.id}`}>Plan it</a>
+        <a class="btn ghost" href={`/plan/fit/#${m.id}`}>Check my fit</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="band"><div class="wrap">
+    <section class="sec" aria-labelledby="what-h">
+      <h2 id="what-h">What it is</h2>
+      <div class="prose"><p>{m.about}</p></div>
+    </section>
+
+    <section class="sec" id="route" aria-labelledby="route-h">
+      <h2 id="route-h">What you take</h2>
+      <div>
+        <div class:list={['stop top', { shared }]}><p>{plural(m.requirement.courses, 'course')}, {m.requirement.units} units: every core course, then electives.</p><span aria-hidden="true">Runs in</span>{sharedCore && <span aria-hidden="true">Also in</span>}</div>
+        <ol class:list={['strip', { shared }]} style={`--c:${m.color}`}>
+          {m.coreSlots.map((s) => (
+            <li>
+              {s.options.length > 1 && <p class="any">Any one of these {s.options.length}</p>}
+              {s.options.map((c) => (
+                <div class="stop">
+                  <a href={`/courses/${slug(c.code)}/`}><code>{c.code}</code> {c.title}</a>
+                  <span class="when">{longOf(runs.get(c.code)!)}</span>
+                  <span class="also">{also(c.code).map((r) => <a href={`/minors/${r.minor.id}/`} title={`Also in ${r.minor.name}`}><Badge color={r.minor.color} line={r.minor.line} /><span class="sr-only">Also in {r.minor.name}</span></a>)}</span>
+                </div>
+              ))}
+            </li>
+          ))}
+          <li class="yours"><p>At least {need} electives, worth {needUnits} units or more</p></li>
+        </ol>
+        {off > 0 && <p class="note">{off === m.coreSlots.length ? 'None of the core courses is' : `${off} of the ${m.coreSlots.length} core courses ${off === 1 ? "isn't" : "aren't"}`} in {CAMPUS}'s newest timetables. Ask the department before you declare this minor.</p>}
+      </div>
+    </section>
+
+    <section class="sec" id="electives" aria-labelledby="el-h">
+      <h2 id="el-h">Electives</h2>
+      <div>
+        {now.length < need && <p class="note">{now.length === 0 ? 'None of these is' : `Only ${now.length} of these ${now.length === 1 ? 'is' : 'are'}`} in {CAMPUS}'s newest timetables, and you need {need}. Ask the department before you declare this minor.</p>}
+        {now.length > 0 && <Electives of={now} except={m.id} pools={pools.length > 0} shared={shared} />}
+        {rest.length > 0 && (
+          <details open={now.length === 0}>
+            <summary>{rest.length} more that {rest.length === 1 ? "isn't" : "aren't"} running now</summary>
+            <Electives of={rest} except={m.id} pools={pools.length > 0} shared={shared} />
+          </details>
+        )}
+        {pool.filter((p) => p.c.kind === 'project').length > 1 && <p>Only one project or seminar course can count towards a minor.</p>}
+      </div>
+    </section>
+
+    <section class="sec" id="who" aria-labelledby="who-h">
+      <h2 id="who-h">Is it for me?</h2>
+      <div class="two">
+        <div><h3>Good fit</h3><ul class="ticks">{m.forWho.map((x) => <li>{x}</li>)}</ul></div>
+        <div><h3>Think twice</h3><ul class="crosses">{m.skip.map((x) => <li>{x}</li>)}{m.restrictions.map((r) => <li>{r.text}</li>)}</ul></div>
+      </div>
+    </section>
+
+    {(m.notes.length > 0 || m.discrepancies.length > 0) && (
+      <section class="sec" aria-labelledby="note-h">
+        <h2 id="note-h">Worth knowing</h2>
+        <div class="prose">
+          <ul>{m.notes.map((n) => <li>{n.text}</li>)}{m.discrepancies.map((d) => <li>{d.text}</li>)}</ul>
+          {m.quotes.length > 0 && <details><summary>What students told the handbook</summary>{m.quotes.map((q) => <blockquote><p>“{q.text}”</p><footer>{q.who}</footer></blockquote>)}</details>}
         </div>
-      </div>
-    </div>
-  </section>
+      </section>
+    )}
 
-  <nav class="jump" aria-label="On this page">
-    <div class="jump-in">
-      <a href="#route">Route</a><a href="#electives">Electives</a><a href="#handbook">What the handbook says</a><a href="#load">Load</a><a href="#who">Is it for me?</a><a href="#careers">Careers</a><a href="#resources">Resources</a>
-    </div>
-  </nav>
+    <section class="sec" aria-labelledby="lead-h">
+      <h2 id="lead-h">Where it can lead</h2>
+      <dl class="leads">
+        <div><dt>Skills</dt><dd>{m.careers.skills.join(', ')}</dd></div>
+        <div><dt>Roles</dt><dd>{m.careers.roles.join(', ')}</dd></div>
+        <div><dt>Industries</dt><dd>{m.careers.industries.join(', ')}</dd></div>
+      </dl>
+    </section>
 
-  <div class="lp" style={`--c:${m.color};--on:${on}`}>
-  <div class="ride band noprint" aria-hidden="true"><div class="wrap"><svg class="train" viewBox="0 0 26 46"><rect x="2" y="2" width="22" height="42" rx="7" fill="#ffd21f" stroke="#16140f" stroke-width="3.5"/><path d="M7.5 9.5h11M7.5 36.5h11" stroke="#16140f" stroke-width="4" stroke-linecap="round"/><path d="M13 17v12" stroke="#16140f" stroke-width="3" stroke-linecap="round"/></svg></div></div>
-
-  <section class="band" id="route" aria-labelledby="route-h">
-    <div class="wrap">
-      <div class="section-head"><h2 id="route-h">The route</h2><div class="srcs"><Src page={m.pages.table} /><Src tt /></div></div>
-      <p class="prose">Take every core course. Where a stop lists alternatives, any one of them does. Coloured roundels mark other minors that count the same course.</p>
-      {short.length > 0 && <div class="note short"><div><strong>Not all of it is running everywhere.</strong> {short.join(' ')} Ask the department before you declare this minor there.</div></div>}
-      <ol class="strip">
-        {m.coreSlots.map((s, k) => (
-          <li class="stop">
-            <p class="stop-k">Core {k + 1}{s.options.length > 1 && ` · any one of ${s.options.length}`}</p>
-            {s.options.map((c, j) => (
-              <div class="stop-c">{j > 0 && <span class="or">or</span>}<CourseLink code={c.code} except={m.id} /><div class="stop-a">{j === 0 && c.about && <p>{c.about} <span class="ours-i">(our summary)</span></p>}
-                <ul class="stop-w" aria-label="When it runs">{runs.get(c.code)!.map((r) => <li><strong>{r.campus}</strong> {longOf(r)}</li>)}</ul></div></div>
-            ))}
-          </li>
-        ))}
-        <li class="stop end">
-          <p class="stop-k">Then</p>
-          <p class="stop-e">Choose at least {needE} electives ({needEU}+ units) from {pool.length} options{pools.length > 0 && `, across the ${pools.join(' and ')} pools`}.</p>
-          <a href="#electives">See the electives</a>
-        </li>
-      </ol>
-    </div>
-  </section>
-
-  <section class="band alt open" id="electives" aria-labelledby="el-h">
-    <div class="wrap">
-      <div class="section-head"><h2 id="el-h">Electives <span class="muted">({pool.length})</span></h2><div class="srcs"><Src page={m.pages.table} /><Src tt /></div></div>
-      <p class="prose">The handbook lists {pool.length}. In the newest timetables, {campuses.map((x, k) => <>{k > 0 && ' and '}<strong>{live[k] === 0 ? 'none' : live[k]}</strong> run{live[k] === 1 && 's'} at {x}</>)}, in the semesters shown.{knownOff.length > 0 && <> At Goa, {knownOff.map((c, k) => `${k === 0 ? '' : k === knownOff.length - 1 ? ' and ' : ', '}${c} runs in Semester ${offered.get(c)!.pattern === 'odd' ? 1 : 2}`)}, says the handbook. <Src page={offered.get(knownOff[0])!.page} /></>}</p>
-      <div class="row el-f" role="group" aria-label="Filter electives">
-        <input type="search" id="el-q" placeholder="Filter by code or title" aria-label="Filter electives by code or title" />
-        {pools.map((p) => <button class="chip" type="button" data-pool={p} aria-pressed="false">{p}</button>)}
-        {campuses.map((x, k) => live[k] > 0 && live[k] < pool.length && <button class="chip" type="button" data-at={k} aria-pressed="false">Runs at {x}</button>)}
-        {shared.length > 0 && <button class="chip" type="button" data-sharedf aria-pressed="false">Shared with another minor</button>}
-      </div>
-      <table class="el stack-t">
-        <thead><tr><th>Course</th>{pools.length > 0 && <th>Pool</th>}<th>L-P-U</th>{campuses.map((x) => <th>{x}</th>)}<th>Also counts for</th></tr></thead>
-        <tbody>
-          {pool.map(({ c, pool: p }) => {
-            const others = roles.get(c.code)!.filter((r) => r.minor.id !== m.id);
-            const rs = runs.get(c.code)!;
-            return (
-              <tr data-q={`${c.code} ${c.title}`.toLowerCase()} data-p={p} data-sh={others.length ? '1' : undefined} data-at={rs.flatMap((r, k) => (r.now ? [k] : [])).join(' ')}>
-                <td data-l="Course"><a class="el-a" href={`/courses/${slug(c.code)}/`}><code>{c.code}</code> {c.title}</a>{c.kind === 'project' && <span class="tag">project</span>}{c.unitsNote && <span class="tag warn" title={c.unitsNote}>units unclear</span>}</td>
-                {pools.length > 0 && <td data-l="Pool">{p}</td>}
-                <td data-l="L-P-U">{lpu(c)}</td>
-                {rs.map((r) => <td data-l={r.campus} class:list={['at', !r.now && 'muted']}>{shortOf(r)}</td>)}
-                <td data-l="Also counts for">{others.length ? <span class="nbs">{others.map((r) => <a href={`/minors/${r.minor.id}/`} title={r.minor.name} class="nb"><Badge color={r.minor.color} line={r.minor.line} /><span class="sr-only">{r.minor.name}</span></a>)}</span> : <span class="muted">—</span>}</td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-      <p id="el-none" class="muted" hidden>No electives match.</p>
-      {projects > 0 && <p class="el-p">Only one project or seminar course can count towards a minor. <Src page={4} /></p>}
-    </div>
-  </section>
-
-  <section class="band" id="handbook" aria-labelledby="hb-h">
-    <div class="wrap">
-      <div class="prose">
-        <h2 id="hb-h">What the handbook says</h2>
-        <p>{m.about}</p>
-        <Src page={m.pages.about} />
-        {m.restrictions.length > 0 && (<>
-          <h3 class="h-s">Who can't take it</h3>
-          <ul class="crosses">{m.restrictions.map((r) => <li>{r.text} <Src page={r.page} /></li>)}</ul>
-        </>)}
-        {m.notes.length > 0 && (<>
-          <h3 class="h-s">Worth knowing</h3>
-          <ul>{m.notes.map((r) => <li>{r.text} <Src page={r.page} /></li>)}</ul>
-        </>)}
-        {m.discrepancies.length > 0 && (<>
-          <h3 class="h-s">Where the handbook is unclear</h3>
-          <div class="stack">{m.discrepancies.map((d) => <div class="note"><div>{d.text} <Src page={d.page} /></div></div>)}</div>
-          <p class="small muted after">Check these with AUGSD before you rely on them.</p>
-        </>)}
-      </div>
-      <aside aria-label="Quotes">
-        {m.quotes.length > 0 ? m.quotes.map((q) => (
-          <blockquote class="mq"><p>“{q.text}”</p><footer>{q.who} · <a href={`/sources/#p${q.page}`}>p.{q.page}</a></footer></blockquote>
-        )) : <Empty title="No senior stories yet" cta="Tell your story">The handbook has no first-hand accounts for this minor. If you've taken it, your two paragraphs would help the next batch.</Empty>}
-      </aside>
-    </div>
-  </section>
-
-  <section class="band alt" id="load" aria-labelledby="load-h">
-    <div class="wrap">
-      <div class="section-head"><h2 id="load-h">How heavy is it?</h2><span class="src ours">Worked out from the course table</span></div>
-      <p class="prose">What's fixed, how much choice you get, and what's known about prerequisites.</p>
-      <div class="tiles">
-        <div class="tile"><p class="t-n">{coreUnits}<small>u</small></p><p class="t-l">fixed core units</p></div>
-        <div class="tile"><p class="t-n">{(pool.length / needE).toFixed(1)}×</p><p class="t-l">choice: options per elective you need. Counting only what runs at {campuses[0]} now, {(live[0] / needE).toFixed(1)}×</p></div>
-        <div class="tile"><p class="t-n">{m.requirement.units}<small>u</small></p><p class="t-l">minimum total units, about {Math.ceil(m.requirement.units / 3)} courses' worth of a normal load</p></div>
-        <div class="tile"><p class="t-n">{knownPre.length}</p><p class="t-l">courses with prerequisites we can confirm{knownPre.length === 0 && ' (none recorded yet, so check each one)'}</p></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="band" id="who" aria-labelledby="who-h">
-    <div class="wrap">
-      <div class="section-head"><h2 id="who-h">Is it for me?</h2><Src ours /></div>
-      <div class="fit">
-        <div><h3>Good fit if</h3><ul class="ticks">{m.forWho.map((x) => <li>{x}</li>)}</ul></div>
-        <div><h3>Think twice if</h3><ul class="crosses">{m.skip.map((x) => <li>{x}</li>)}</ul></div>
-      </div>
-      {neighbours.length > 0 && (
-        <div class="nbrs">
-          <h3>Change here for</h3>
-          <p>Minors that share courses with {m.name}. If you change your mind, these courses carry over (but a course only ever counts for one minor).</p>
-          <ul class="nb-list">{neighbours.map(({ o, n }) => (
-            <li><a href={`/minors/${o.id}/`}><Badge color={o.color} line={o.line} /><strong>{o.name}</strong><span class="nb-n">{n.length} shared: {n.join(', ')}</span></a></li>
-          ))}</ul>
-        </div>
-      )}
-    </div>
-  </section>
-
-  <section class="band alt" id="careers" aria-labelledby="car-h">
-    <div class="wrap">
-      <div class="section-head"><h2 id="car-h">Where it can lead</h2><Src ours text="Our view, not a placement record" /></div>
-      <div class="career">
-        <div><p class="kicker">Skills you build</p><ul class="leads">{m.careers.skills.map((s) => <li>{s}</li>)}</ul></div>
-        <div aria-hidden="true" class="arrow"><Icon name="arrow" size={34} /></div>
-        <div><p class="kicker">Roles it supports</p><ul class="leads">{m.careers.roles.map((s) => <li>{s}</li>)}</ul></div>
-        <div aria-hidden="true" class="arrow"><Icon name="arrow" size={34} /></div>
-        <div><p class="kicker">Industries</p><ul class="leads">{m.careers.industries.map((s) => <li>{s}</li>)}</ul></div>
-      </div>
-      <p>A minor supports these paths; it doesn't qualify you for them on its own. We have no placement data by minor.</p>
-    </div>
-  </section>
-
-  <section class="band" id="resources" aria-labelledby="res-h">
-    <div class="wrap">
-      <h2 id="res-h">Resources</h2>
-      <div class="res">
-        <div>
-          <h3>Core textbooks</h3>
-          {coreBooks.length > 0 ? (<>
-            <ul class="cb">{coreBooks.map(({ c, l }) => (
-              <li><a href={`/courses/${slug(c.code)}/#books-h`}><code>{c.code}</code> {c.title}</a>
-                {l!.books.map((b) => <span><cite>{b.title}</cite>{b.by && <small>{b.by}</small>}</span>)}
-                <span class="src">{l!.from.campus}, {termOf(l!.from)} timetable</span></li>
-            ))}</ul>
-            <p>Books change with the instructor and the campus. Each course's page has everything we found.</p>
-          </>) : <p>BITS's timetables don't name any for these core courses, so go by the course handouts.</p>}
-        </div>
-        <div>
-          <h3>Past papers</h3>
-          <p>BITS's libraries keep old question papers. Look for the course code.</p>
-          <Papers />
-          <p>Got two or more for a course? <a href="/tools/pyq/">See which topics keep coming up</a>.</p>
-          <h3 class="ml-h">My links for this minor</h3>
-          <p>Notes, playlists, StudyDeck pages: anything you want to find again. Saved only on this device.</p>
-          <form class="mylinks" data-mylinks={`minor:${m.id}`}>
-            <div class="field"><label for="ml-u">Link</label><input id="ml-u" type="url" name="u" placeholder="https://" required /></div>
-            <div class="field"><label for="ml-t">Label</label><input id="ml-t" type="text" name="t" placeholder="e.g. Midsem notes" /></div>
-            <button class="btn small">Add link</button>
-            <ul class="ml-list"></ul>
-          </form>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="band last">
-    <div class="wrap">
-      <h2 class="sr-only">On the map</h2>
-      <span class="terminus" aria-hidden="true"></span>
-      <div class="mapbox"><MetroMap focus={m.id} id="metro-focus" /></div>
-      <div class="pn">
-        <a href={`/minors/${prev.id}/`} class="pn-a"><span class="small">Previous line</span><span class="pn-n"><Badge color={prev.color} line={prev.line} />{prev.name}</span></a>
-        <a href={`/minors/${next.id}/`} class="pn-a r"><span class="small">Next line</span><span class="pn-n">{next.name}<Badge color={next.color} line={next.line} /></span></a>
-        <div class="pn-r"><Report what={m.name} /></div>
-      </div>
-    </div>
-  </section>
-  </div>
+    <PageEnd what={m.name} links={`minor:${m.id}`}>
+      The course list and rules come from the <a href="/sources/">minors handbook</a> of {HANDBOOK.date}, {`page${pages.length > 1 ? 's' : ''} ${pages.join(' and ')}`}, and the semesters from {CAMPUS}'s timetables. “Is it for me?” and “Where it can lead” are our own view.
+    </PageEnd>
+  </div></div>
 </Base>
 
 <style>
-  .mhero { position: relative; background: var(--c); color: var(--on); overflow: hidden; isolation: isolate; view-transition-name: line; }
-  .mhero .band { padding-block: clamp(16px, 1.6vw, 24px) clamp(28px, 3vw, 44px); }
-  .mhero :global(.mhero-pat) { z-index: -1; opacity: 0.16; left: 40%; mask-image: linear-gradient(90deg, transparent, #000 45%); }
-  .mhero.mhero :global(.crumbs ol), .mhero.mhero :global(.crumbs a) { color: var(--on); }
-  .mh-top { display: flex; align-items: center; gap: var(--s3); }
-  .mh-code { display: grid; place-items: center; min-width: 64px; height: 48px; padding: 0 10px; border-radius: var(--r2); background: var(--on); color: var(--c); font: 800 2.1rem/1 var(--f-sans); }
-  .mh-k { font-weight: 700; }
-  /* A long name is squeezed until it fits its board. */
-  .mhero h1 { font-size: clamp(3.3rem, calc((min(100vw, 1380px) - 140px) / (var(--n) * 0.418)), 9rem); font-stretch: 75%; line-height: 0.88; letter-spacing: -0.012em; margin: 0.16em 0 0.14em -0.02em; }
-  .mh-pitch { font-size: clamp(1.4rem, 1.2rem + 0.8vw, 1.9rem); font-weight: 600; line-height: 1.2; margin: 0; max-width: 34em; text-wrap: balance; }
-  .mh-act .iconbtn { width: 48px; height: 48px; }
-  .mh-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: var(--s5) 0; border-top: var(--frame) solid; border-bottom: 1px solid; }
-  .mh-stats div { padding: 10px var(--s4) 8px 0; }
-  .mh-stats div + div { padding-left: var(--s4); border-left: 1px solid; }
-  .mh-stats dt { font-weight: 600; }
-  .mh-stats dd { display: inline; margin: 0 8px 0 0; font: 800 clamp(1.8rem, 1.4rem + 1.3vw, 2.6rem)/1.05 var(--f-board); font-stretch: var(--w-board); white-space: nowrap; }
-  .mh-stats dd.sub { font: 600 var(--t-md)/1.2 var(--f-sans); }
-  .mhero .btn, .mhero .iconbtn { border-color: var(--on); }
-  .btn.inv, .btn.inv-g[aria-pressed='true'] { background: var(--on); color: var(--c); }
-  .btn.inv-g, .iconbtn.inv-i { background: transparent; color: var(--on); }
-  .mhero :is(.btn, .iconbtn):hover { background: var(--here); color: var(--here-ink); border-color: var(--here-ink); }
+  .mhero { background: var(--c); color: var(--on); view-transition-name: line; padding-block: clamp(18px, 2vw, 28px) clamp(24px, 2.8vw, 38px); }
+  .mhero h1 { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s4); margin: 0; }
+  .mh-code { display: grid; place-items: center; min-width: 1.5em; height: 1.12em; padding: 0 0.2em; border-radius: var(--r2); background: var(--on); color: var(--c); font: 800 0.72em/1 var(--f-sans); }
+  .mhero .lede { margin: var(--s2) 0 0; }
+  .mhero .btn { border-color: var(--on); background: var(--on); color: var(--c); }
+  .mhero .btn.ghost { background: transparent; color: var(--on); }
+  .mhero .btn:hover { background: var(--here); color: var(--here-ink); border-color: var(--here-ink); }
   .mhero :global(:focus-visible) { outline-color: var(--on); box-shadow: none; }
 
-  .jump { position: sticky; top: 64px; z-index: 30; background: var(--sign); color: var(--sign-ink); border-top: 1px solid var(--sign-2); }
-  .jump-in { max-width: calc(var(--wide) + 2 * var(--gutter)); margin-inline: auto; padding: 0 var(--gutter); display: flex; overflow-x: auto; scrollbar-width: none; }
-  .jump-in::-webkit-scrollbar { display: none; }
-  .jump a { flex: none; display: grid; place-items: center; white-space: nowrap; min-height: 48px; padding: 0 14px; color: var(--sign-ink); text-decoration: none; font-weight: 600; }
-  .jump a:first-child { margin-left: -14px; }
-  .jump a:hover { text-decoration: underline 3px; text-underline-offset: 0.35em; }
-  .jump a.on { background: var(--here); color: var(--here-ink); }
-  .jump a:focus-visible { outline-color: var(--sign); outline-offset: -5px; box-shadow: inset 0 0 0 2px var(--here); }
-  @media (max-width: 860px) { .jump { top: 56px; } }
-
-  /* The line itself. It leaves the coloured board at the top and runs down the edge of every section to the map at the end:
-     solid past what's compulsory, broken where the choice is yours. */
-  .lp { --rail: 48px; --rail-w: 12px; position: relative; display: grid; grid-template-columns: minmax(0, 1fr); }
-  .lp > section > .wrap { position: relative; display: flow-root; }
-  .lp > section > .wrap::before { content: ''; position: absolute; left: calc(var(--rail) * -1 - var(--rail-w) / 2); width: var(--rail-w); top: calc(-1 * var(--by)); bottom: calc(-1 * var(--by)); background: var(--line); }
-  .lp > .open > .wrap::before { background: repeating-linear-gradient(var(--line) 0 22px, transparent 22px 36px); }
-  .lp > .last > .wrap::before { bottom: auto; height: calc(var(--by) + 20px); }
-  .lp h2:not(.sr-only) { position: relative; }
-  .lp h2:not(.sr-only)::before { content: ''; position: absolute; top: calc(0.46em - 14px); left: calc(var(--rail) * -1 - 14px); width: 28px; height: 28px; border-radius: 50%; background: var(--bg); border: 7px solid var(--line); }
-  /* It has the seven sections above the map to run through, and stops against the buffer at the end. */
-  .ride { position: absolute; inset: 0 0 calc(-1 * var(--by) - 8px); grid-row: 1 / 8; z-index: 3; padding-block: 0; pointer-events: none; }
-  .ride .wrap { height: 100%; }
-  .train { position: sticky; top: 46vh; display: block; width: 28px; margin-left: calc(var(--rail) * -1 - 14px); }
-  .terminus { position: absolute; left: calc(var(--rail) * -1 - 20px); top: 8px; width: 40px; height: var(--rail-w); background: var(--line); }
-  @media (max-width: 1180px) {
-    .lp { --rail: 34px; }
-    .lp .band { padding-left: max(68px, var(--gutter)); }
-  }
-  @media (max-width: 600px) {
-    .lp { --rail: 27px; --rail-w: 10px; }
-    .lp .band { padding-left: 50px; padding-right: 16px; }
-    .train { width: 24px; margin-left: calc(var(--rail) * -1 - 12px); }
-    .lp h2:not(.sr-only)::before { width: 24px; height: 24px; left: calc(var(--rail) * -1 - 12px); top: calc(0.46em - 12px); border-width: 6px; }
-  }
-
-  /* Core courses: the stations on that line */
+  /* The minor's own line: a black-ringed stop for each course you must take, and an open end where the choice is yours. */
   .strip { list-style: none; padding: 0; margin: var(--s5) 0 0; }
-  .stop { position: relative; margin: 0; padding: 20px 0 16px; border-top: 1px solid var(--rule); }
-  .stop::before { content: ''; position: absolute; left: calc(var(--rail) * -1 - 21px); top: 50px; width: 42px; height: 42px; border-radius: 50%; background: var(--bg); border: 9px solid var(--ink); }
-  .stop.end::before { width: 28px; height: 28px; left: calc(var(--rail) * -1 - 14px); top: 20px; border: 7px solid var(--line); }
-  .stop-k { font-weight: 700; margin: 0 0 10px; line-height: 22px; }
-  .stop-c { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 0 var(--s7); align-items: start; }
-  .stop-c + .stop-c { margin-top: var(--s3); }
-  .stop-c .or { grid-column: 1 / -1; font-weight: 700; margin: 4px 0 8px; }
-  .strip :global(.cl) { row-gap: 6px; }
-  .strip :global(.cl-a) { flex: 1 0 100%; font: 800 clamp(1.6rem, 1.3rem + 1.2vw, 2.25rem)/1.02 var(--f-board); font-stretch: var(--w-board); }
-  .strip :global(.cl-code) { color: inherit; font-size: 1em; font-weight: 800; font-stretch: inherit; background: var(--ink); color: var(--bg); padding: 0.02em 0.28em 0.08em; border-radius: var(--r1); margin-right: 0.22em; }
-  .strip :global(.cl-a:hover) { background: var(--here); color: var(--here-ink); box-shadow: 0 0 0 4px var(--here); }
-  .short { max-width: 47em; }
-  .stop-a { margin: 4px 0 0; }
-  .stop-a p { margin: 0 0 var(--s2); }
-  .stop-w { list-style: none; display: flex; flex-wrap: wrap; gap: 0 var(--s5); padding: 0; margin: 0; }
-  .stop-w li { margin: 0; }
-  .ours-i { font-size: var(--t-xs); color: var(--ink-2); white-space: nowrap; }
-  .stop-e { font: 800 clamp(1.6rem, 1.3rem + 1.2vw, 2.25rem)/1.05 var(--f-board); font-stretch: var(--w-board); margin-bottom: var(--s3); max-width: 24em; }
-  @media (max-width: 760px) { .stop-c { grid-template-columns: 1fr; } .stop::before { width: 36px; height: 36px; border-width: 8px; top: 49px; left: calc(var(--rail) * -1 - 18px); } .stop.end::before { width: 24px; height: 24px; left: calc(var(--rail) * -1 - 12px); border-width: 6px; } }
+  .strip li { position: relative; margin: 0; padding: 0 0 var(--s5) 42px; }
+  .strip li::before { content: ''; position: absolute; left: 7px; top: 13px; bottom: -13px; width: 10px; background: var(--line); }
+  .strip li::after { content: ''; position: absolute; left: 0; top: 2px; width: 24px; height: 24px; border-radius: 50%; border: 5px solid var(--ink); background: var(--ground); }
+  .strip .yours { padding-bottom: 0; }
+  .strip .yours::before { content: none; }
+  .strip .yours::after { border-color: var(--line); }
+  .strip p { margin: 0; }
+  .strip .any { margin-bottom: var(--s1); color: var(--ink-2); }
+  .stop { display: grid; grid-template-columns: minmax(0, 1fr) 7.6em; gap: 0 var(--s5); align-items: baseline; }
+  .shared .stop, .shared.stop { grid-template-columns: minmax(0, 1fr) 7.6em 112px; }
+  .stop + .stop { margin-top: var(--s2); }
+  .top p { margin: 0; }
+  .top span { font-size: var(--t-sm); font-weight: 600; color: var(--ink-2); }
+  .stop > a { color: var(--ink); text-decoration: none; font-weight: 600; }
+  .stop > a:hover { text-decoration: underline; }
+  .when { color: var(--ink-2); }
+  .also { display: flex; gap: var(--s2); align-self: center; }
+  .also a { display: grid; text-decoration: none; }
+  .also a:hover :global(.badge) { outline: 2px solid var(--ink); }
+  .strip + .note { margin-top: var(--s5); }
 
-  .srcs { display: flex; flex-wrap: wrap; gap: 0 var(--s5); }
-  .el-f { margin-bottom: var(--s4); }
-  .el-f input { flex: 1 1 260px; max-width: 420px; }
-  .el { font-size: var(--t-md); }
-  .el td { padding-block: 9px 7px; vertical-align: middle; }
-  .el .at { font-weight: 600; }
-  .el .at.muted { font-weight: 400; font-size: var(--t-sm); }
-  .el-a { display: inline-block; padding: 4px 0; color: var(--ink); text-decoration: none; font-weight: 500; }
-  .el-a code { margin-right: 6px; }
-  .el-a:has(+ .tag) { margin-right: var(--s2); }
-  .el tr:hover { background: var(--here); color: var(--here-ink); }
-  .el tbody tr:hover td:first-child { box-shadow: -12px 0 var(--here); }
-  .el tbody tr:hover td:last-child { box-shadow: 12px 0 var(--here); }
-  .el tr:hover :is(.el-a, .muted) { color: inherit; }
-  .el thead tr:hover { background: none; color: inherit; }
-  .tag { display: inline-block; margin-right: var(--s2); font-size: var(--t-xs); font-weight: 700; padding: 0 8px; border-radius: var(--r1); background: var(--bg-2); color: var(--ink); }
-  .tag.warn { background: var(--warn-bg); color: var(--warn); }
-  .nbs { display: inline-flex; gap: 8px; }
-  .nb { display: inline-grid; text-decoration: none; font-size: 1.05rem; }
-  .nb:hover :global(.badge) { outline: 3px solid var(--here-ink); }
-  .el-p { margin: var(--s4) 0 0; }
-  /* On a phone each elective is two lines: its name, then what it's worth and who else counts it. */
-  @media (max-width: 600px) {
-    .el tr { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s4); padding-block: 7px 9px; }
-    .el td, .el td::before { display: inline; float: none; width: auto; margin: 0; padding: 0; }
-    .el td::before { font-size: var(--t-sm); font-weight: 500; margin-right: 6px; }
-    .el tbody tr:hover { box-shadow: -12px 0 var(--here), 12px 0 var(--here); }
-    .el tbody tr:hover td:is(:first-child, :last-child) { box-shadow: none; }
-    .el td:first-child { flex: 1 0 100%; }
-    .el td:first-child::before { content: none; }
-    .el td[data-l='L-P-U']::before { position: absolute; clip-path: inset(50%); }
-    .el td:last-child:has(.muted) { display: none; }
-    .el-a { line-height: 1.3; padding: 6px 0 5px; }
-    .nbs { vertical-align: middle; }
-  }
-
-  #handbook aside { margin-top: var(--s6); }
-  .h-s { margin-top: var(--s5); }
-  .after { margin-top: var(--s3); }
-  .mq { margin: 0 0 var(--s5); }
-  .mq p { font: 700 clamp(1.4rem, 1.2rem + 0.8vw, 1.8rem)/1.16 var(--f-board); font-stretch: 88%; margin-bottom: var(--s2); }
-  .mq footer { font-size: var(--t-sm); color: var(--ink-2); }
-
-  .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s7); margin: var(--s5) 0 0; border-top: var(--frame) solid var(--ink); }
-  .tile { display: grid; grid-template-columns: 4.6em minmax(0, 1fr); align-items: baseline; gap: var(--s4); padding: 14px 0 9px; border-bottom: 1px solid var(--rule); }
-  .t-n { font: 800 2.9rem/1 var(--f-board); font-stretch: var(--w-board); margin: 0; }
-  .t-n small { font-size: 0.55em; margin-left: 2px; }
-  .t-l { margin: 0; line-height: 1.3; }
-  @media (max-width: 760px) { .tiles { grid-template-columns: 1fr; } .tile { grid-template-columns: 3.8em minmax(0, 1fr); } }
-
-  .fit { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s5) var(--s7); }
-  @media (max-width: 760px) { .fit { grid-template-columns: 1fr; } }
-  .nbrs { margin-top: var(--s6); }
-  .nb-list { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); column-gap: var(--s7); border-top: var(--frame) solid var(--ink); }
-  .nb-list li { margin: 0; border-bottom: 1px solid var(--rule); }
-  .nb-list a { display: grid; grid-template-columns: auto 1fr; gap: 0 var(--s4); align-items: center; padding: 14px 0 10px; color: var(--ink); text-decoration: none; }
-  .nb-list :global(.badge) { grid-row: 1 / 3; font-size: 1.2rem; align-self: start; }
-  .nb-list strong { font: 800 1.5rem/1 var(--f-board); font-stretch: var(--w-board); }
-  .nb-n { color: var(--ink-2); font-size: var(--t-sm); line-height: 1.3; }
-  .nb-list a:hover { background: var(--here); color: var(--here-ink); box-shadow: -12px 0 var(--here), 12px 0 var(--here); }
-  .nb-list a:hover .nb-n { color: inherit; }
-
-  .career { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; gap: var(--s5); align-items: start; margin: var(--s4) 0 var(--s5); }
-  .career .kicker { font: 800 var(--t-lg)/1.1 var(--f-board); font-stretch: 92%; border-bottom: var(--frame) solid var(--ink); padding-bottom: var(--s2); }
-  .arrow { color: var(--ink); padding-top: 2px; }
-  .leads { list-style: none; padding: 0; margin: 0; }
-  .leads li { margin: 0; padding: 6px 0; border-bottom: 1px solid var(--rule); }
-  @media (max-width: 760px) { .career { grid-template-columns: 1fr; } .arrow { display: none; } }
-
-  .res { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s6) var(--s8); }
-  .res h3 { margin-top: 0; }
-  .res .ml-h { margin-top: var(--s6); }
-  .cb { list-style: none; padding: 0; margin: 0 0 var(--s4); border-top: var(--frame) solid var(--ink); }
-  .cb li { display: grid; gap: 3px; justify-items: start; margin: 0; padding: 11px 0 7px; border-bottom: 1px solid var(--rule); }
-  .cb li > a:first-child { color: var(--ink); font-weight: 700; text-decoration: none; }
-  .cb li > a:first-child:hover { background: var(--here); color: var(--here-ink); box-shadow: 0 0 0 4px var(--here); }
-  .cb span { line-height: 1.3; }
-  .cb cite { font-style: normal; }
-  .cb small { display: block; font-size: var(--t-sm); color: var(--ink-2); }
-  @media (max-width: 900px) { .res { grid-template-columns: minmax(0, 1fr); } }
-  .mylinks { display: grid; gap: var(--s3); max-width: 640px; }
-  .mylinks .btn { justify-self: start; }
-  .ml-list { list-style: none; padding: 0; margin: var(--s3) 0 0; display: grid; gap: var(--s2); }
-
-  .mapbox { border: var(--frame) solid var(--ink); background: var(--bg); }
-  /* The line has ended, so on a phone the map can use the room it took. */
-  @media (max-width: 600px) { .mapbox, .pn { margin-left: -34px; } .mapbox { margin-top: 44px; } }
-  .pn { display: grid; grid-template-columns: 1fr 1fr; margin-top: var(--s5); border-top: var(--frame) solid var(--ink); }
-  .pn-a { display: grid; gap: 2px; align-content: center; padding: 14px 0 10px; color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--rule); }
-  .pn-a.r { justify-items: end; text-align: right; }
-  .pn-n { display: inline-flex; align-items: center; gap: var(--s3); font: 800 clamp(1.3rem, 1rem + 1.4vw, 2rem)/1 var(--f-board); font-stretch: var(--w-board); }
-  .pn-n :global(.badge) { font-size: 1rem; }
-  .pn-a:hover { background: var(--here); color: var(--here-ink); box-shadow: -12px 0 var(--here); }
-  .pn-a.r:hover { box-shadow: 12px 0 var(--here); }
-  .pn-r { grid-column: 1 / -1; padding-top: var(--s4); }
-  @media (max-width: 600px) { .pn { grid-template-columns: 1fr; } }
-
+  .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s5) var(--s7); }
+  .two h3 { margin-bottom: var(--s3); }
+  .two ul { margin: 0; }
+  blockquote { margin: var(--s2) 0 var(--s5); }
+  blockquote p { margin: 0 0 var(--s1); }
+  blockquote footer { font-size: var(--t-sm); color: var(--ink-2); }
+  .leads { margin: 0; display: grid; gap: var(--s3); }
+  .leads div { display: grid; grid-template-columns: 7em minmax(0, 1fr); gap: 0 var(--s4); }
+  .leads dt { font-weight: 600; }
+  .leads dd { margin: 0; }
   @media (max-width: 700px) {
-    .mh-stats { grid-template-columns: 1fr 1fr; }
-    .mh-stats div + div:nth-child(3) { padding-left: 0; border-left: 0; }
-    .mh-stats div:nth-child(n + 3) { border-top: 1px solid; }
-    /* On a phone the longest word sets the size, so no name runs off the board. */
-    .mhero h1 { margin-top: 0.22em; font-size: min(17vw, calc((100vw - 2 * var(--gutter)) / (var(--w) * 0.44))); }
-    .mh-act .btn { flex: 1 1 26%; min-width: max-content; padding-inline: var(--s3); }
-    .mh-act .btn:nth-child(-n + 2) { flex-basis: 40%; }
+    .stop, .shared .stop, .shared.stop { grid-template-columns: auto minmax(0, 1fr); gap: 0 var(--s4); }
+    .stop > a, .top p { grid-column: 1 / -1; }
+    .top span { display: none; }
+    .when, .also { font-size: var(--t-sm); }
+    .also { align-items: center; }
+    .also:not(:empty)::before { content: 'Also in'; color: var(--ink-2); }
+    .two { grid-template-columns: minmax(0, 1fr); }
+    .leads div { grid-template-columns: minmax(0, 1fr); }
   }
-  /* On the narrower phones a figure's unit goes under it. */
-  @media (max-width: 385px) {
-    .mh-stats dd.sub { display: block; }
-    .mh-act .btn { padding-inline: 9px; }
-  }
-  @media (max-width: 350px) { .mh-act [data-shortlist] :global(svg) { display: none; } }
-  .el td:not(:first-child), .el th:nth-child(2) { white-space: nowrap; }
-  @media print {
-    .mhero { background: none; color: var(--ink); border-top: 14px solid var(--c); view-transition-name: none; }
-    .mhero .band { padding-block: 10px; }
-    .mhero :global(.mhero-pat), .mh-act, .jump, .el-f, .last, .res > div:has(.mylinks), #handbook aside:not(:has(blockquote)), .stop.end > a { display: none; }
-    .mh-code { background: var(--c); color: var(--on); }
-    .mhero h1 { font-size: 72px; }
-    .mh-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 0; }
-    .mh-stats div, .mh-stats div + div:nth-child(3) { padding-left: 10px; border-top: 0; border-left: 1px solid; }
-    .mh-stats div:first-child { padding-left: 0; border-left: 0; }
-    .lp { --rail: 22px; --rail-w: 8px; }
-    .lp .band { padding-left: 42px; padding-right: 0; }
-    .lp h2:not(.sr-only)::before { width: 22px; height: 22px; left: calc(var(--rail) * -1 - 11px); top: calc(0.46em - 11px); border-width: 5px; }
-    .stop, .stop:last-child { padding: 10px 0 8px; }
-    .stop::before { width: 30px; height: 30px; border-width: 6px; left: calc(var(--rail) * -1 - 15px); top: 34px; }
-    .stop.end::before { width: 22px; height: 22px; border-width: 5px; left: calc(var(--rail) * -1 - 11px); top: 12px; }
-    .stop-c, .fit, .tiles { grid-template-columns: 1fr 1fr; }
-    .tiles, .fit { break-inside: avoid; }
-    .career { grid-template-columns: 1fr 1fr 1fr; }
-    .arrow { display: none; }
-    .el td { padding-block: 3px 1px; }
-  }
+  @media print { .mhero { background: none; color: var(--ink); --on: var(--ink); --c: #fff; padding-block: 0 12px; } .mhero .mh-code { color: #fff; } }
 </style>
-
-<script>
-  // electives filter
-  const q = document.getElementById('el-q') as HTMLInputElement | null;
-  const rows = [...document.querySelectorAll<HTMLTableRowElement>('table.el tbody tr')];
-  const poolChips = [...document.querySelectorAll<HTMLButtonElement>('[data-pool]')];
-  const atChips = [...document.querySelectorAll<HTMLButtonElement>('button[data-at]')];
-  const sh = document.querySelector<HTMLButtonElement>('[data-sharedf]');
-  const on = (cs: HTMLButtonElement[]) => cs.find((c) => c.getAttribute('aria-pressed') === 'true')?.dataset;
-  const run = () => {
-    const w = q?.value.toLowerCase().trim() ?? '';
-    const p = on(poolChips)?.pool, a = on(atChips)?.at;
-    const s = sh?.getAttribute('aria-pressed') === 'true';
-    let n = 0;
-    for (const r of rows) { const ok = (!w || r.dataset.q!.includes(w)) && (!p || r.dataset.p === p) && (!a || r.dataset.at!.split(' ').includes(a)) && (!s || r.dataset.sh); r.hidden = !ok; if (ok) n++; }
-    document.getElementById('el-none')!.hidden = n > 0;
-  };
-  q?.addEventListener('input', run);
-  // One pool and one campus at a time
-  for (const set of [poolChips, atChips]) set.forEach((c) => c.addEventListener('click', () => { const was = c.getAttribute('aria-pressed') === 'true'; set.forEach((x) => x.setAttribute('aria-pressed', 'false')); c.setAttribute('aria-pressed', String(!was)); run(); }));
-  sh?.addEventListener('click', () => { sh.setAttribute('aria-pressed', String(sh.getAttribute('aria-pressed') !== 'true')); run(); });
-
-  // in-page nav highlight
-  const links = [...document.querySelectorAll<HTMLAnchorElement>('.jump a')];
-  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) links.forEach((l) => {
-    const on = l.hash === '#' + e.target.id;
-    l.classList.toggle('on', on);
-    if (on) l.parentElement!.scrollTo({ left: l.offsetLeft - (l.parentElement!.clientWidth - l.offsetWidth) / 2 });
-  }); }), { rootMargin: '-40% 0px -55% 0px' });
-  links.forEach((l) => { const t = document.querySelector(l.hash); if (t) io.observe(t); });
-</script>

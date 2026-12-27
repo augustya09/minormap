@@ -1,250 +1,49 @@
 ---
 import Base from '../layouts/Base.astro';
 import MetroMap from '../components/viz/MetroMap.astro';
-import MinorCard from '../components/ui/MinorCard.astro';
-import Src from '../components/ui/Src.astro';
-import Term from '../components/ui/Term.astro';
-import Icon from '../components/ui/Icon.astro';
-import Deadline from '../components/ui/Deadline.astro';
-import { loadAll } from '../lib/data';
-import { getCollection } from 'astro:content';
-const { minors, courses, interchanges } = await loadAll();
-const quotes = (await getCollection('quotes')).map((q) => q.data);
-const rules = Object.fromEntries((await getCollection('rules')).map((r) => [r.id, r.data]));
-const tools = [
-  { h: '/plan/match/', t: 'Find my minor', d: 'Eight quick questions about what you like and where you want to go.', i: 'spark' },
-  { h: '/plan/fit/', t: 'Check my fit', d: 'Tick what your degree already makes you take. See what each minor would still cost you.', i: 'check' },
-  { h: '/plan/compare/', t: 'Compare minors', d: 'Up to three side by side, with shared courses highlighted.', i: 'list' },
-  { h: '/plan/roadmap/', t: 'Plan my semesters', d: 'Lay a minor out across your semesters, around PS-2 and prerequisites.', i: 'plan' },
-  { h: '/tools/gpa/', t: 'Minor GPA', d: 'Is your average in the minor\u2019s courses above 4.5?', i: 'flag' },
-  { h: '/guides/minors-101/', t: 'Minors 101', d: 'How minors work, in five minutes, with the handbook page for every rule.', i: 'book' },
-];
-const order = ['explore', 'decide', 'plan'];
 ---
 <Base title="MinorMap" description="Every minor at BITS Pilani on one metro map: courses, rules, overlaps and a planner. Unofficial and student-run.">
-  <div class="front board">
-    <section class="band hero">
-      <div class="wrap">
-        <p class="kicker">Unofficial guide · BITS Pilani · from the Dec 2022 handbook</p>
-        <h1 class="hero-h">Every BITS minor,<br /> <span>on one map.</span></h1>
-        <div class="hero-say">
-          <p class="lede">Sixteen minors drawn as metro lines. Where lines meet, a course counts towards more than one minor, so that's where you can change plans cheaply. Tap any line to ride it.</p>
-          <div class="row hero-cta">
-            <a class="btn" href="/plan/match/"><Icon name="spark" />Find my minor</a>
-            <a class="btn ghost" href="/plan/fit/">Check what fits my degree</a>
-          </div>
-        </div>
-        <dl class="stats">
-          <div><dt>Minors</dt><dd>{minors.length}</dd></div>
-          <div><dt>Courses across them</dt><dd>{courses.length}</dd></div>
-          <div><dt>Shared courses (interchanges)</dt><dd>{interchanges.length}</dd></div>
-          <div><dt>Minimum to finish one</dt><dd>15<small> units</small></dd></div>
-        </dl>
+  <section class="band board">
+    <div class="wrap opening">
+      <div>
+        <h1>Every BITS minor, on one map.</h1>
+        <p class="lede">An unofficial guide to BITS Pilani's sixteen minors. Where two lines meet, a course fits either.</p>
       </div>
-    </section>
-
-    <section class="band map-band" aria-labelledby="map-h">
-      <div class="wrap map-frame">
-        <h2 id="map-h" class="sr-only">The map</h2>
-        <div class="legend" aria-hidden="true">
-          <span><svg width="44" height="24" viewBox="0 0 44 24"><line x1="13" y1="12" x2="31" y2="12" stroke="var(--ink)" stroke-width="24" stroke-linecap="round"/><line x1="13" y1="12" x2="31" y2="12" stroke="var(--bg)" stroke-width="13" stroke-linecap="round"/></svg>Shared course (interchange)</span>
-          <span><svg width="44" height="24" viewBox="0 0 44 24"><path d="M2 12H42" stroke="var(--ink-2)" stroke-width="8" stroke-linecap="round"/><circle cx="22" cy="12" r="7" fill="var(--bg)" stroke="var(--ink-2)" stroke-width="5"/></svg>Notable stop</span>
-          <span><svg width="44" height="26" viewBox="0 0 44 26"><rect x="5" width="34" height="26" rx="4" fill="var(--ink)"/></svg>Line start: the minor</span>
-        </div>
-        <a class="map-list" href="/minors/#list">Prefer a list? All minors A–Z</a>
-        <MetroMap />
-      </div>
-    </section>
-  </div>
-
-  <section class="where" aria-label="Where are you right now?">
-    <div class="wrap persona">
-      <p class="persona-q">Where are you right now?</p>
-      <div class="row" role="group" aria-label="Choose your stage">
-        <button class="chip" type="button" data-persona="explore" aria-pressed="false">1st year, just curious</button>
-        <button class="chip" type="button" data-persona="decide" aria-pressed="false">2nd year, deciding soon</button>
-        <button class="chip" type="button" data-persona="plan" aria-pressed="false">Declared, planning courses</button>
-      </div>
+      <a class="btn" href="/plan/match/">Find my minor</a>
     </div>
   </section>
 
-  <div class="flow" id="flow">
-    <section class="band" data-sec="explore" aria-labelledby="all-h">
-      <div class="wrap">
-        <div class="section-head"><h2 id="all-h">All {minors.length} minors</h2><a href="/minors/">Search and filter</a></div>
-        <div class="index">{minors.map((m) => <MinorCard m={m} />)}</div>
-      </div>
-    </section>
-
-    <section class="band alt" data-sec="decide" aria-labelledby="sixty-h">
-      <div class="wrap">
-        <div class="section-head"><h2 id="sixty-h">Minors in 60 seconds</h2><a href="/guides/rules/">All the rules</a></div>
-        <ol class="sixty">
-          <li><strong>5 courses, 15 units</strong><span>At least, in total. A few minors ask for 6 courses and 18 units.</span><Src page={rules.structure.page} /></li>
-          <li><strong>Up to 4 core, at least 2 electives</strong><span>Core is at most 12 units. Electives are at least 6 units.</span><Src page={rules.structure.page} /></li>
-          <li><strong>2 courses can overlap</strong><span>At most 2 courses (6 units) may come from what your degree already makes you take <span class="nw">(<Term t="cdc">CDCs</Term></span> and <span class="nw"><Term t="gir">GIRs</Term>).</span></span><Src page={rules.overlap.page} /></li>
-          <li><strong>One course, one minor</strong><span>A course can't count towards two minors at once.</span><Src page={rules['no-double'].page} /></li>
-          <li><strong>4.5 or above</strong><span>Your GPA across the minor's courses must be at least 4.5.</span><Src page={rules.gpa.page} /></li>
-          <li><strong>Declare at the end of 2nd year</strong><span>The certificate comes with your degree.</span><Src page={rules.declare.page} /></li>
-        </ol>
-      </div>
-    </section>
-
-    <section class="band" data-sec="decide" aria-labelledby="deadline-h">
-      <div class="wrap deadline">
-        <div>
-          <h2 id="deadline-h">When do I have to decide?</h2>
-          <p>The handbook only says “the end of the second year”, with no date. When AUGSD sends the notice, put the date here and we'll count down for you. It stays on this device.</p>
-        </div>
-        <Deadline />
-      </div>
-    </section>
-
-    <section class="band alt" data-sec="plan" aria-labelledby="tools-h">
-      <div class="wrap">
-        <div class="section-head"><h2 id="tools-h">Tools that do the maths</h2><a href="/plan/">Everything in Plan</a></div>
-        <div class="dirs">
-          {tools.map((t) => (
-            <a class="dir" href={t.h}><span class="dir-i"><Icon name={t.i} size={30} /></span><strong>{t.t}</strong><span class="dir-d">{t.d}</span></a>
-          ))}
-        </div>
-      </div>
-    </section>
-  </div>
-
-  <section class="band" aria-labelledby="q-h">
+  <section class="band map" aria-labelledby="map-h">
     <div class="wrap">
-      <h2 id="q-h">In the handbook's own words</h2>
-      <ul class="words">
-        {quotes.map((q) => (
-          <li><blockquote><p>“{q.text}”</p><footer>{q.who} · <a href={`/sources/#p${q.page}`}>p.{q.page}</a></footer></blockquote></li>
-        ))}
-      </ul>
+      <h2 id="map-h" class="sr-only">The map</h2>
+      <MetroMap />
     </div>
   </section>
+
+  <div class="band"><div class="wrap">
+    <section class="sec" aria-labelledby="rules-h">
+      <h2 id="rules-h">The rules, in short</h2>
+      <div>
+        <dl class="facts">
+          <div><dt>5 courses, 15 units</dt><dd>The least any minor takes. Four of them ask for 6 courses and 18 units.</dd></div>
+          <div><dt>2 can overlap</dt><dd>At most two may be courses your degree already makes you take.</dd></div>
+          <div><dt>A GPA of 4.5</dt><dd>The least you need across the minor's courses.</dd></div>
+          <div><dt>End of 2nd year</dt><dd>When you declare it. AUGSD announces the date.</dd></div>
+        </dl>
+        <p><a href="/guides/rules/">All the rules</a></p>
+      </div>
+    </section>
+  </div></div>
 </Base>
 
 <style>
-  /* The front of the station: one yellow board from the header down to the foot of the map. */
-  .hero.band { padding-block: clamp(14px, 1.5vw, 24px) clamp(18px, 1.9vw, 28px); }
-  .hero .wrap { display: grid; grid-template-columns: minmax(0, 1fr) 372px; gap: 0 var(--s8); }
-  .kicker, .hero-h { grid-column: 1 / -1; }
-  .kicker { margin: 0; }
-  .hero-h { font-size: clamp(3.4rem, 10.15vw, 8.05rem); font-stretch: 75%; line-height: 0.86; letter-spacing: -0.012em; margin: 0.12em 0 0.16em -0.03em; white-space: nowrap; }
-  /* On one line it's 9.6 times as wide as it is tall, so 9.35vw always fits between the margins. */
-  @media (min-width: 901px) { .hero-h { font-size: min(9.35vw, 8.05rem); } .hero-h br { display: none; } }
-  .hero-say { display: grid; gap: var(--s4); align-content: start; }
-  .front .lede { color: var(--ink); font-weight: 500; margin: 0; max-width: 35.7em; }
-  .stats { margin: 6px 0 0; border-top: var(--frame) solid; }
-  .stats div { display: flex; flex-direction: row-reverse; justify-content: flex-end; align-items: baseline; gap: var(--s3); border-bottom: 1px solid color-mix(in srgb, currentColor 45%, transparent); padding: 4px 0; line-height: 1.25; }
-  .stats dt { font-weight: 500; }
-  .stats dd { flex: none; margin: 0; min-width: 4.4rem; font-weight: 800; white-space: nowrap; }
-  .stats small { font-size: 1em; }
-
-  .map-band.band { padding-block: 0 clamp(28px, 3vw, 44px); }
-  .map-frame { position: relative; border: var(--frame) solid var(--board-ink); background: var(--bg); color: var(--ink); --act: var(--ink); }
-  .legend { position: absolute; left: 25.6%; top: 63.5%; z-index: 1; display: grid; gap: 10px; font-size: var(--t-xs); font-weight: 600; pointer-events: none; }
-  .legend span { display: flex; align-items: center; gap: var(--s3); line-height: 1.1; }
-  .map-list { position: absolute; right: var(--s4); bottom: 14px; z-index: 6; display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
-  .map-frame:has(.metro-pick:not([hidden])) .map-list { visibility: hidden; }
-
-  .where { background: var(--sign); color: var(--sign-ink); padding: var(--s4) var(--gutter); }
-  .persona { display: flex; flex-wrap: wrap; gap: var(--s3) var(--s6); align-items: center; justify-content: space-between; }
-  .persona-q { margin: 0; font: 800 clamp(1.7rem, 1.4rem + 1.2vw, 2.4rem)/1 var(--f-board); font-stretch: var(--w-board); }
-  .persona .chip { background: transparent; color: inherit; border-color: currentColor; }
-  .persona .chip[aria-pressed='true'], .persona .chip:hover { background: var(--here); color: var(--here-ink); border-color: var(--here); }
-  .where :focus-visible { outline-color: var(--sign-ink); }
-
-  .flow { display: flex; flex-direction: column; }
-  .index { background: var(--bg); border-top: var(--frame) solid var(--ink); }
-
-  /* Six rules, set as a notice: the rule large, what it means beside it, where it says so last. */
-  .sixty { list-style: none; padding: 0; margin: 0; border-top: var(--frame) solid var(--ink); }
-  .sixty li { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr) 168px; gap: var(--s2) var(--s6); align-items: baseline; margin: 0; padding: 18px 0 14px; border-bottom: 1px solid var(--rule); }
-  .sixty strong { font: 800 clamp(1.7rem, 1.1rem + 1.9vw, 2.7rem)/0.98 var(--f-board); font-stretch: var(--w-board); }
-
-  .deadline { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 600px); gap: var(--s6) var(--s8); align-items: start; }
-
-  /* Tools as the direction board in the hall: a pictogram, then the way to go. */
-  .dirs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; background: var(--sign-2); border: 0 solid var(--sign); border-radius: var(--r2); overflow: hidden; }
-  .dir { display: grid; grid-template: auto 1fr / 48px minmax(0, 1fr); gap: 4px var(--s4); padding: var(--s5) var(--s5) 20px; background: var(--sign); color: var(--sign-ink); text-decoration: none; }
-  .dir-i { grid-row: 1 / 3; color: #ffd21f; margin-top: -3px; }
-  .dir-i :global(svg) { width: 44px; height: 44px; }
-  .dir strong { font: 800 1.9rem/1 var(--f-board); font-stretch: var(--w-board); padding-top: 4px; }
-  .dir-d { line-height: 1.35; color: #d9d3c3; text-wrap: balance; }
-  .dir:hover { background: var(--here); color: var(--here-ink); }
-  .dir:hover :is(.dir-d, .dir-i) { color: inherit; }
-  .dir:focus-visible { outline-color: var(--here); outline-offset: -6px; box-shadow: none; }
-  .nw { white-space: nowrap; }
-
-  .words { list-style: none; margin: var(--s5) 0 0; padding: 0; columns: 3 300px; column-gap: var(--s7); }
-  .words li { break-inside: avoid; margin: 0; padding: 14px 0 18px; border-top: 1px solid var(--ink); }
-  blockquote { margin: 0; }
-  blockquote p { margin: 0 0 var(--s2); font-weight: 500; }
-  blockquote footer { font-size: var(--t-xs); color: var(--ink-2); }
-  blockquote footer a { display: inline-block; padding: 4px 8px; margin: -4px -8px; }
-
-  @media (max-width: 1100px) {
-    .hero .wrap { grid-template-columns: minmax(0, 1fr) 320px; column-gap: var(--s6); }
-    .legend { gap: 6px; left: 25%; top: 62%; }
-    .sixty li { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-    .sixty li > :last-child { grid-column: 2; justify-self: start; }
+  .opening .lede { max-width: none; }
+  .map.band { padding-bottom: 0; }
+  .facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s5) var(--s7); margin: 0 0 var(--s5); }
+  .facts dt { font: 800 1.35rem/1.1 var(--f-board); font-stretch: 88%; }
+  .facts dd { margin: 6px 0 0; }
+  @media screen and (max-width: 900px) {
+    .map.band { padding-inline: 0; }
   }
-  @media (max-width: 900px) {
-    .hero .wrap { display: block; }
-    .front .lede { font-size: 1.125rem; }
-    .stats { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--s5); margin-top: var(--s4); border-top-width: 2px; }
-    .stats div { gap: var(--s2); align-items: baseline; font-size: var(--t-sm); line-height: 1.15; padding: 8px 0 5px; }
-    .stats dd { min-width: 0; font-size: 1.125rem; }
-    .stats div:nth-last-child(-n + 2) { border-bottom: 0; padding-bottom: 0; }
-    .map-band.band { padding-inline: 0; }
-    .map-frame { border-inline: 0; display: flex; flex-direction: column; }
-    /* the key goes in the empty corner of the tall drawing */
-    .legend { --m: min(100vw, 660px); left: calc((100vw - var(--m)) / 2 + var(--m) * 0.6); top: calc(var(--m) * 1.13); gap: 8px; width: calc(var(--m) * 0.37); }
-    .legend span { gap: var(--s2); }
-    .legend svg { flex: none; width: 32px; }
-    /* zoomed in, the map scrolls under your finger, so its key moves out of the way, below */
-    .map-frame:has(:global(.zoomed)) .legend { position: static; order: 2; display: flex; flex-wrap: wrap; gap: 10px 20px; width: auto; padding: var(--s3) var(--s4); border-top: 1px solid var(--rule); }
-    .map-list { position: static; order: 3; padding: 0 var(--s4) var(--s2); }
-    .deadline { grid-template-columns: 1fr; }
-  }
-  @media (max-width: 1000px) { .dirs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 680px) { .dirs { grid-template-columns: 1fr; } .dir { padding: 18px var(--s4) 16px; } }
-  @media (max-width: 600px) {
-    .hero-h { font-size: clamp(3rem, 16vw, 5rem); }
-    .kicker { font-size: 0.875rem; font-stretch: 82%; }
-    .hero-cta { gap: var(--s2); }
-    .hero-cta .btn { flex: 1 1 auto; padding-inline: 10px; font-size: var(--t-sm); }
-    .hero-cta :global(svg) { display: none; }
-    .sixty li { grid-template-columns: 1fr; padding: 16px 0 10px; }
-    .sixty li > :last-child { grid-column: 1; }
-    .index { background: none; }
-    .persona .row { gap: var(--s2); }
-  }
-  @media print {
-    .hero-cta, .where, .dirs, .deadline, .map-list { display: none; }
-    .hero .wrap { display: block; }
-    .map-frame { display: block; border: 0; }
-    .legend { position: static; display: flex; justify-content: center; gap: 24px; width: auto; margin-top: 10px; }
-  }
+  @media (max-width: 600px) { .facts { grid-template-columns: minmax(0, 1fr); gap: var(--s4); } }
 </style>
-
-<script>
-  // Persona: reorder the sections below the map so the most useful one comes first.
-  const flow = document.getElementById('flow')!;
-  const chips = document.querySelectorAll<HTMLButtonElement>('[data-persona]');
-  const apply = (p: string | null) => {
-    chips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.persona === p)));
-    flow.querySelectorAll<HTMLElement>('[data-sec]').forEach((s, i) => (s.style.order = p && s.dataset.sec === p ? '-1' : String(i)));
-  };
-  let persona: string | null = null;
-  try { persona = localStorage.getItem('mm:persona'); } catch {}
-  apply(persona);
-  chips.forEach((c) => c.addEventListener('click', () => {
-    persona = persona === c.dataset.persona ? null : c.dataset.persona!;
-    try { persona ? localStorage.setItem('mm:persona', persona) : localStorage.removeItem('mm:persona'); } catch {}
-    apply(persona);
-    if (persona) flow.querySelector<HTMLElement>(`[data-sec="${persona}"]`)?.scrollIntoView({ block: 'start' });
-  }));
-
-</script>
