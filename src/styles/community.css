@@ -22,7 +22,7 @@
 .si-page .card { border: var(--frame) solid var(--ink); }
 
 /* the way in */
-.cm-hero .wrap { display: grid; grid-template-columns: minmax(0, auto) minmax(0, 27em); justify-content: space-between; align-items: end; column-gap: var(--s8); }
+.cm-hero .wrap { display: grid; grid-template-columns: max-content minmax(0, 27em); justify-content: space-between; align-items: end; column-gap: var(--s8); }
 .cm-hero .kicker { grid-column: 1 / -1; }
 .cm-hero h1 { font-size: clamp(3.6rem, 1.7rem + 7.4vw, 7.6rem); font-stretch: 75%; line-height: 0.84; margin: 0; padding-top: 0.06em; }
 .cm-hero .lede { padding-bottom: 4px; }
@@ -233,7 +233,10 @@
 .si { display: grid; gap: var(--s4); max-width: 480px; }
 .si-h { font-size: clamp(2rem, 1.6rem + 1.6vw, 3rem); font-stretch: var(--w-board); margin: 0; }
 .si p { margin: 0; }
+.si strong { white-space: nowrap; }
+@media (max-width: 480px) { .si p.small { max-width: 20em; } }
 .si-inline { max-width: 600px; padding: clamp(20px, 3vw, 36px); }
+@media (max-width: 370px) { .si-inline, .si-page .card { padding-inline: 14px; } }
 .band.alt .card.si-inline { background: var(--bg); border: var(--frame) solid var(--ink); }
 .gbtn { background: #fff; color: #16140f; border-color: var(--ink); justify-self: start; padding-inline: 10px 20px; }
 .gbtn[disabled], .gbtn[disabled]:hover { background: #fff; color: #55514a; }

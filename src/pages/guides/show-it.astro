@@ -32,3 +32,7 @@ import Src from '../../components/ui/Src.astro';
     <p>Expect “why this minor?”. A senior quoted in the handbook says a minor helps you stand out because it shows you managed the extra workload, but it doesn't make up for weak performance in your main discipline. <Src page={25} /></p>
   </div></section>
 </Base>
+<style>
+  /* On a phone the source stands under its sentence. */
+  @media (max-width: 480px) { .notice :global(.src) { display: flex; } }
+</style>

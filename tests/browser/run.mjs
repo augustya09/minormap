@@ -217,6 +217,12 @@ const checks = {
     ok('the whole map fits on a phone', spill.left >= 0 && spill.right >= 0, spill);
     await p.getByRole('button', { name: /Zoom in/ }).click();
     ok('and can be zoomed', (await fits(p, '.metro-scroll')) > 400);
+    p = await open('/minors/', { ...PHONE, isMobile: true, hasTouch: true });
+    const chips = () => p.locator('.filters .chip').evaluateAll((all) => all.map((e) => { const r = e.getBoundingClientRect(); return { on: e.getAttribute('aria-pressed') === 'true', look: getComputedStyle(e).backgroundColor, at: [r.left, r.top, r.width, r.height].map(Math.round).join() }; }));
+    const before = await chips();
+    await p.locator('[data-area]').first().tap(); await p.locator('.chip[data-heavy]').tap(); await p.waitForTimeout(400);
+    const after = await chips(), looks = (on) => new Set(after.filter((c) => c.on === on).map((c) => c.look)).size;
+    ok('filters ticked with a finger all look the same, and ticking moves nothing', after.filter((c) => c.on).length === 2 && looks(true) === 1 && looks(false) === 1 && after.every((c, i) => c.at === before[i].at), after);
     p = await open('/community/me/', { ...PHONE, signedIn: true });
     ok('the current tab is in view', await p.evaluate(() => { const a = document.querySelector('.cm-sub [aria-current]').getBoundingClientRect(); return a.left >= 0 && a.right <= innerWidth; }));
   },

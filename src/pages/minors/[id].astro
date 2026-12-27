@@ -417,7 +417,8 @@ const minorsLite = minors.map((x) => ({ id: x.id, name: x.name, line: x.line, co
     .mh-stats div:nth-child(n + 3) { border-top: 1px solid; }
     /* On a phone the longest word sets the size, so no name runs off the board. */
     .mhero h1 { margin-top: 0.22em; font-size: min(17vw, calc((100vw - 2 * var(--gutter)) / (var(--w) * 0.44))); }
-    .mh-act .btn { flex: 1 1 auto; padding-inline: var(--s3); }
+    .mh-act .btn { flex: 1 1 26%; padding-inline: var(--s3); }
+    .mh-act .btn:nth-child(-n + 2) { flex-basis: 40%; }
   }
   td:nth-last-child(2) { white-space: nowrap; }
   @media print {

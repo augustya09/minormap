@@ -9,7 +9,7 @@ const letters = [...new Set(terms.map((t) => t.term[0].toUpperCase()))];
   <section class="band board"><div class="wrap">
     <Crumbs items={[['Home', '/'], ['Guides', '/guides/'], ['Glossary']]} />
     <h1>Glossary</h1>
-    <p class="lede">BITS has its own vocabulary. Wherever you see a dotted underline on this site, tap it for the meaning.</p>
+    <p class="lede" style="--m-s:14.7em">BITS has its own vocabulary. Wherever you see a dotted underline on this site, tap it for the meaning.</p>
     <nav class="az" aria-label="Jump to letter">{letters.map((l) => <a href={`#l-${l}`}>{l}</a>)}</nav>
     <div class="field gq"><label for="gq">Filter</label><input id="gq" type="search" placeholder="Type a term" /></div>
   </div></section>
@@ -43,6 +43,7 @@ const letters = [...new Set(terms.map((t) => t.term[0].toUpperCase()))];
   dd { margin: 0; }
   .gl-a { display: inline-block; padding: 2px 6px 0; color: inherit; text-decoration: none; opacity: 0; }
   .gl-i:hover .gl-a, .gl-a:focus { opacity: 1; }
+  @media (hover: none), (pointer: coarse) { .gl-a:not(:focus) { opacity: 0.7; } } /* a finger can't hover, so there it always shows */
   @media (max-width: 860px) {
     .gl-s { grid-template-columns: 52px minmax(0, 1fr); gap: 0 var(--s3); }
     .gl-l { font-size: 3.2rem; }

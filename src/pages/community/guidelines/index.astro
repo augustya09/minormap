@@ -16,7 +16,7 @@ const rules: [string, string][] = [
   <section class="band board"><div class="wrap">
     <Crumbs items={[['Home', '/'], ['Community', '/community/'], ['Guidelines']]} />
     <h1>Guidelines</h1>
-    <p class="lede">The community is here so juniors can hear from seniors who took a minor. These rules keep it useful and safe.</p>
+    <p class="lede" style="--m-s:14.7em">The community is here so juniors can hear from seniors who took a minor. These rules keep it useful and safe.</p>
   </div></section>
   <section class="band tight alt"><div class="wrap notice">
 
@@ -43,6 +43,8 @@ const rules: [string, string][] = [
   </div></section>
 </Community>
 <style>
+  .notice > p strong { white-space: nowrap; }
+  @media (max-width: 480px) { .notice > p { max-width: 20em; } }
   .g-rules { list-style: none; padding-inline: 0; counter-reset: r; }
   .g-rules li { counter-increment: r; display: grid; grid-template-columns: 52px minmax(0, 1fr); margin: 0; padding: 14px 0 10px; border-bottom: 1px solid var(--rule); }
   .g-rules li:first-child { padding-top: 0; }

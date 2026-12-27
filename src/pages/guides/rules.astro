@@ -40,5 +40,6 @@ const rules = (await getCollection('rules')).map((r) => ({ id: r.id, ...r.data }
     .rules li::before { font-size: 3.4rem; grid-row: 1 / 3; }
     .rules h2 { padding-right: 0; }
     .r-say { grid-column: 2; }
+    .r-say .row { display: grid; grid-template-columns: minmax(0, max-content) auto; justify-content: start; column-gap: var(--s4); }
   }
 </style>

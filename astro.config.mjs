@@ -1,6 +1,7 @@
 import { defineConfig } from 'astro/config';
 import preact from '@astrojs/preact';
 import minormap from './integrations/minormap.mjs';
+import hoverOnlyWithAMouse from './integrations/hover.mjs';
 
 // MM_TARGET picks how the site is built:
 //   vercel (default on Vercel): static pages plus the server routes in src/server
@@ -25,6 +26,7 @@ export default defineConfig({
   devToolbar: { enabled: false },
   vite: {
     define: { 'import.meta.env.PUBLIC_MM_TARGET': JSON.stringify(target), 'import.meta.env.PUBLIC_MM_AI': JSON.stringify(ai), 'import.meta.env.MM_API_URL': JSON.stringify(api) },
+    css: { postcss: { plugins: [hoverOnlyWithAMouse] } },
     server: { proxy: { '^/api/(rpc|auth)/': { target: api, changeOrigin: true, rewrite: (p) => p.replace(/^\/api/, '') } } },
   },
 });

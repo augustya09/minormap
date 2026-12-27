@@ -17,6 +17,8 @@ img, svg { max-width: 100%; }
 h1, h2, h3, h4 { font-family: var(--f-board); font-weight: 800; margin: 0 0 var(--s4); text-wrap: balance; }
 h1, h2 { font-stretch: var(--w-board); line-height: 0.95; letter-spacing: -0.008em; }
 h1 { font-size: var(--t-2xl); }
+/* A title about as long as a phone is wide is sized to take one line on every phone. --one is its length on one line, in em. */
+h1.one { font-size: min(var(--t-2xl), calc((100vw - 2 * var(--gutter)) / var(--one))); }
 h2 { font-size: var(--t-xl); }
 h3, .h3 { font-size: var(--t-lg); font-stretch: 92%; line-height: 1.1; }
 .h-s { font-size: 1.2rem; font-stretch: 94%; line-height: 1.15; margin-bottom: var(--s2); }
@@ -69,6 +71,10 @@ small, .small { font-size: var(--t-sm); }
 .stack > * + * { margin-top: var(--s4); }
 .scroll { overflow-x: auto; overscroll-behavior-x: contain; }
 .lede { font-size: var(--t-lg); line-height: 1.38; max-width: 32.8em; }
+/* On a phone, an opening paragraph that would sit right at a line break has its own length, so it takes as many lines in the stand-in
+   letters as in the real ones, and nothing below it moves when those arrive. --m is for every phone, --m-s for the smallest. */
+@media (max-width: 480px) { .lede { max-width: var(--m, none); } }
+@media (max-width: 370px) { .lede { max-width: var(--m-s, var(--m, none)); } }
 .kicker { font-weight: 700; font-size: var(--t-sm); margin-bottom: var(--s2); }
 .section-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--s2) var(--s5); margin-bottom: var(--s5); }
 .section-head h2 { margin: 0; }

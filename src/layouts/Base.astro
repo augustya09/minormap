@@ -199,7 +199,7 @@ const searchMeta = search ?? 'MinorMap is an unofficial, student-run guide to th
   #pal-list li { margin: 0; border-bottom: 1px solid var(--rule); }
   #pal-list a { display: flex; gap: var(--s3); align-items: baseline; padding: var(--s3) var(--s4); color: var(--ink); text-decoration: none; font-weight: 700; line-height: 1.25; }
   #pal-list a[aria-selected='true'], #pal-list a:hover { background: var(--here); color: var(--here-ink); }
-  #pal-list a:is([aria-selected='true'], :hover) :is(.s, .k) { color: inherit; }
+  #pal-list a[aria-selected='true'] :is(.s, .k), #pal-list a:hover :is(.s, .k) { color: inherit; }
   #pal-list a > :first-child { flex: 1; min-width: 0; }
   #pal-list .k { flex: none; font-size: var(--t-xs); font-weight: 500; color: var(--ink-2); }
   #pal-list .s { display: block; font-size: var(--t-xs); font-weight: 400; color: var(--ink-2); }

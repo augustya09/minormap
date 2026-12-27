@@ -22,6 +22,7 @@ const pre = Object.fromEntries([...prereqs].map(([k, v]) => [k, v.requires]));
 </Base>
 <style is:global>
   .rm-bar { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); gap: var(--s4); align-items: end; }
+  @media (min-width: 601px) { .rm-bar label { white-space: nowrap; } }
   @media (max-width: 600px) { .rm-bar { grid-template-columns: 1fr 1fr; gap: var(--s3); } .rm-bar > :first-child { grid-column: 1 / -1; } }
   .rm-bar input[type='range'] { width: 100%; accent-color: var(--ink); min-height: 48px; margin: 0; }
   .rm-bar .check { min-height: 48px; align-items: center; padding: 0; }
@@ -43,7 +44,7 @@ const pre = Object.fromEntries([...prereqs].map(([k, v]) => [k, v.requires]));
   .rm-eg { color: var(--warn); }
   .ok-t { color: var(--ok); font-weight: 700; }
   .bad-t { color: var(--err); font-weight: 700; }
-  .rm-act { margin: var(--s4) 0 var(--s3); gap: var(--s2); }
+  .rm-act { margin: var(--s4) 0 var(--s3); gap: 6px; }
 
   /* The board: a platform for every semester, a ticket for every course. */
   .rm-board { display: flex; gap: var(--s3); padding: 3px 0 var(--s4); align-items: stretch; }

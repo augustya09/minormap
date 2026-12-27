@@ -140,7 +140,7 @@ const minorsLite = minors.map((m) => ({ id: m.id, name: m.name, line: m.line, co
   .un { margin-top: var(--s4); }
   .about { margin-top: var(--s5); font-weight: 500; }
   .about .src { margin-left: var(--s2); vertical-align: middle; }
-  @media (max-width: 600px) { .about .src { margin-left: 0; } }
+  @media (max-width: 600px) { .about .src { display: flex; margin-left: 0; } }
   .copy { margin-top: var(--s5); }
 
   /* The interchange: every line that calls here, run through one station. */

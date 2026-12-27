@@ -174,7 +174,7 @@ const order = ['explore', 'decide', 'plan'];
   .persona { display: flex; flex-wrap: wrap; gap: var(--s3) var(--s6); align-items: center; justify-content: space-between; }
   .persona-q { margin: 0; font: 800 clamp(1.7rem, 1.4rem + 1.2vw, 2.4rem)/1 var(--f-board); font-stretch: var(--w-board); }
   .persona .chip { background: transparent; color: inherit; border-color: currentColor; }
-  .persona .chip:is([aria-pressed='true'], :hover) { background: var(--here); color: var(--here-ink); border-color: var(--here); }
+  .persona .chip[aria-pressed='true'], .persona .chip:hover { background: var(--here); color: var(--here-ink); border-color: var(--here); }
   .where :focus-visible { outline-color: var(--sign-ink); }
 
   .flow { display: flex; flex-direction: column; }

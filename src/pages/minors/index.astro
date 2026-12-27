@@ -11,7 +11,7 @@ const az = [...minors].sort((a, b) => a.name.localeCompare(b.name));
   <section class="band board">
     <div class="wrap">
       <h1>All minors</h1>
-      <p class="lede">Sixteen minors in the December 2022 handbook. Each needs at least 5 courses and 15 units; four ask for 6 and 18.</p>
+      <p class="lede" style="--m:16.4em">Sixteen minors in the December 2022 handbook. Each needs at least 5 courses and 15 units; four ask for 6 and 18.</p>
       <div class="filters" role="search">
         <div class="field grow"><label for="mq">Search minors</label><input id="mq" type="search" placeholder="Name, or a word like “robots” or “money”" autocomplete="off" /></div>
         <div role="group" aria-label="Filter by area" class="row">
@@ -55,6 +55,13 @@ const az = [...minors].sort((a, b) => a.name.localeCompare(b.name));
   .filters { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); gap: var(--s4) var(--s7); align-items: end; margin-top: var(--s5); }
   .filters .row { gap: var(--s2); }
   @media (max-width: 1000px) { .filters { grid-template-columns: 1fr; } .grow { max-width: 520px; } }
+  /* On a phone the filters stand in two columns, so ticking one never pushes the others around. */
+  @media (max-width: 600px) {
+    .filters .row { display: grid; grid-template-columns: 1fr 1fr; }
+    .filters .chip { padding-inline: 14px 10px; font-stretch: 84%; line-height: 1.1; }
+    .filters .chip[aria-pressed='true']::before { order: 1; margin: -4px 4px 0 auto; }
+    .filters .chip[data-heavy] { grid-column: 1 / -1; }
+  }
   .res.band { --by: var(--s4); padding-bottom: var(--s8); }
   #mcount { margin: 0 0 var(--s3); font-weight: 700; }
   .index { border-top: var(--frame) solid var(--ink); }

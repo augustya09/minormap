@@ -9,8 +9,8 @@ const { minors, courses } = await lite();
 <Community noindex title="New post" description="Ask a question, start a discussion, share a project or tell your story." here="feed">
   <section class="band board"><div class="wrap">
     <Crumbs items={[['Home', '/'], ['Community', '/community/'], ['New post']]} />
-    <h1>Post to the community</h1>
-    <p class="lede">Specific beats general. “Is the midsem in Foundations of Data Science open book?” gets better answers than “Is Data Science hard?”</p>
+    <h1 class="one" style="--one:8.15">Post to the community</h1>
+    <p class="lede" style="--m-s:14.7em">Specific beats general. “Is the midsem in Foundations of Data Science open book?” gets better answers than “Is Data Science hard?”</p>
   </div></section>
   <section class="band tight alt"><div class="wrap">
     <New client:only="preact" minors={minors} courses={courses}><Loading slot="fallback" what="form" /></New>

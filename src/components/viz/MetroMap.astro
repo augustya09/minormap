@@ -122,7 +122,7 @@ const at = (z: Zone) => { const { wide, tall } = ZONES[z]; return `--wx:${wide[0
   /* whatever you're on fills with yellow; everything it doesn't touch steps back */
   .ln, .ix { transition: opacity var(--d-normal) var(--e-standard); cursor: pointer; }
   .ln:focus-visible, .ix:focus-visible { outline: none; box-shadow: none; }
-  :is(.ix:hover, .ix:focus-visible, .ix.on) .ix-i, .ix.mine .ix-i { stroke: var(--here); }
+  .ix:hover .ix-i, :is(.ix:focus-visible, .ix.on) .ix-i, .ix.mine .ix-i { stroke: var(--here); }
   .ln:focus-visible .case { stroke: var(--ink); stroke-width: 18; }
   .ix:focus-visible .ix-o { stroke-width: 34; }
   .picked :is(.ln, .ix):not(.on) { opacity: 0.14; }
