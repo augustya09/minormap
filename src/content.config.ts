@@ -24,13 +24,14 @@ const minors = defineCollection({
     about: z.string(),
     core: z.array(slot).min(1).max(4),
     electives: z.array(slot).min(2),
+    /** Who can take it, where that isn't everyone. */
     restrictions: z.array(fact.extend({ excludesCS: z.boolean().optional() })).default([]),
+    /** What would change a student's plans. */
     notes: z.array(fact).default([]),
+    /** Where the handbook contradicts itself. */
     discrepancies: z.array(fact).default([]),
-    quotes: z.array(z.object({ text: z.string(), who: z.string(), page })).default([]),
-    forWho: z.array(z.string()),
-    skip: z.array(z.string()),
-    careers: z.object({ industries: z.array(z.string()), roles: z.array(z.string()), skills: z.array(z.string()) }),
+    /** Our own view. The skills are only for the search. */
+    careers: z.object({ roles: z.array(z.string()), skills: z.array(z.string()) }),
   }),
 });
 
@@ -54,7 +55,7 @@ const courses = defineCollection({
 
 const rules = defineCollection({
   loader: yamlList('src/content/rules.yaml', (r) => r.id),
-  schema: z.object({ title: z.string(), page, text: z.string(), caveat: z.string().optional(), at: z.number() }),
+  schema: z.object({ part: z.enum(['takes', 'steps', 'also']), title: z.string(), page, text: z.string(), caveat: z.string().optional(), at: z.number() }),
 });
 const prerequisites = defineCollection({
   loader: yamlList('src/content/prerequisites.yaml'),
@@ -90,17 +91,9 @@ const videos = defineCollection({
     at: z.number(),
   }).refine((v) => !v.list !== !v.video, 'Give either a list or a video'),
 });
-const myths = defineCollection({
-  loader: yamlList('src/content/myths.yaml'),
-  schema: z.object({ myth: z.string(), fact: z.string(), page }),
-});
 const glossary = defineCollection({
   loader: yamlList('src/content/glossary.yaml'),
   schema: z.object({ term: z.string(), def: z.string() }),
 });
-const changelog = defineCollection({
-  loader: yamlList('src/content/changelog.yaml', (c) => c.id),
-  schema: z.object({ date: z.coerce.date(), title: z.string(), text: z.string(), at: z.number() }),
-});
 
-export const collections = { minors, courses, rules, prerequisites, timetables, textbooks, videos, myths, glossary, changelog };
+export const collections = { minors, courses, rules, prerequisites, timetables, textbooks, videos, glossary };

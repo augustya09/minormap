@@ -1,11 +1,7 @@
 ---
 interface Props { what: string }
 ---
-<div class="tool-loading" role="status"><span class="tl-bar" aria-hidden="true"></span><span>Loading the {Astro.props.what}…</span><noscript> This tool needs JavaScript.</noscript></div>
+<p class="tool-loading" role="status">Loading the {Astro.props.what}…<noscript> This tool needs JavaScript.</noscript></p>
 <style>
-  .tool-loading { display: grid; gap: var(--s4); place-content: center; justify-items: center; min-height: 420px; font-weight: 700; }
-  .tl-bar { position: relative; width: 200px; height: 10px; background: var(--bg-3); }
-  .tl-bar::after { content: ''; position: absolute; top: -7px; left: 0; width: 44px; height: 24px; border-radius: 7px; background: #ffd21f; border: 4px solid #16140f; animation: tl 1.1s var(--e-standard) infinite alternate; }
-  @keyframes tl { to { transform: translateX(156px); } } /* the bar less the train */
-  @media (prefers-reduced-motion: reduce) { .tl-bar::after { animation: none; left: calc(50% - 22px); } }
+  .tool-loading { min-height: 420px; margin: 0; color: var(--ink-2); }
 </style>

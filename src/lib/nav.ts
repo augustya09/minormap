@@ -1,18 +1,29 @@
-// Guides and tools, listed once so the hubs and the search index agree.
-export const GUIDES = [
-  { u: '/guides/minors-101/', t: 'Minors 101', s: 'How a minor works, from the first course to the certificate.', x: 'basics overview how what is a minor' },
-  { u: '/guides/rules/', t: 'The rules', s: 'Every rule in full, in plain words.', x: 'overlap cdc gir units gpa 4.5 project seminar fee certificate' },
-  { u: '/guides/deadlines/', t: 'Deadlines and process', s: 'When you declare, and what happens after.', x: 'declare register date when end of second year process fee' },
-  { u: '/guides/myths/', t: 'Myths, busted', s: 'Eight things students get wrong.', x: 'faq misconceptions' },
-  { u: '/guides/glossary/', t: 'Glossary', s: 'BITS words, A to Z.', x: 'terms cdc opel huel del ps augsd' },
-  { u: '/guides/show-it/', t: 'Showing your minor', s: 'Putting it on a CV, LinkedIn or an SOP.', x: 'resume cv linkedin sop statement of purpose interview' },
-];
+// The tools, listed once so their own page and the search agree.
 export const TOOLS = [
-  { u: '/plan/match/', t: 'Matchmaker', s: 'Eight questions, then the minors that suit you, with reasons.', x: 'quiz recommend which minor should i take interests career' },
-  { u: '/plan/fit/', t: 'Fit checker', s: 'What each minor would add to your degree.', x: 'fit and eligibility checker eligible overlap cdc extra courses cost' },
-  { u: '/plan/compare/', t: 'Compare minors', s: 'Up to three minors side by side.', x: 'versus vs difference side by side' },
-  { u: '/plan/roadmap/', t: 'Semester planner', s: 'Lay a minor out over your semesters, around PS-2.', x: 'roadmap timeline schedule semester plan ps2 drag' },
-  { u: '/plan/track/', t: 'Progress tracker', s: 'Tick off what is done and see what is left.', x: 'progress done remaining wrapped card resume line' },
-  { u: '/tools/gpa/', t: 'Minor GPA and CGPA', s: 'Whether you clear the 4.5 minimum, and what you need in the courses left.', x: 'grade calculator cgpa gpa target' },
+  { u: '/plan/match/', t: 'Matchmaker', s: 'Which minors suit your interests, strengths and plans, with reasons.', x: 'quiz recommend find which minor should i take interests career suggest' },
+  { u: '/plan/fit/', t: 'Eligibility checker', s: 'Which minors are open to you, and what each adds to the courses your degree already has.', x: 'fit eligible overlap cdc extra courses cost' },
+  { u: '/plan/compare/', t: 'Compare minors', s: 'Up to three side by side: size, core courses, what is running and what they share.', x: 'versus vs difference side by side comparison' },
+  { u: '/plan/roadmap/', t: 'Semester planner', s: "A minor laid out over your semesters, around PS-2 and each course's own semester.", x: 'roadmap timeline schedule semester plan ps2 drag' },
+  { u: '/plan/track/', t: 'Progress tracker', s: "What you've done, what is left, and a line for your CV.", x: 'progress done remaining resume linkedin sop' },
+  { u: '/tools/gpa/', t: 'GPA calculator', s: "Your minor's GPA against the 4.5 minimum, what you need from here, and your CGPA.", x: 'grade cgpa target sgpa' },
   { u: '/tools/pyq/', t: 'Past-paper analyser', s: 'Add old question papers and see which topics keep coming up.', x: 'pyq previous year question papers pdf library frequency topics exam' },
 ];
+
+/** Words a student might search for that a rule's own title doesn't have. */
+export const RULE_WORDS: Record<string, string> = {
+  structure: 'basics overview how what is a minor size core electives',
+  overlap: 'cdc gir compulsory share both',
+  'no-double': 'two minors double count',
+  project: 'sop lop dop',
+  gpa: 'grade cgpa minimum',
+  cutoffs: 'cgpa cutoff minimum eligibility',
+  declare: 'register apply date when deadline process',
+  fee: 'cost money price charge payment',
+  priority: 'registration prs',
+  certificate: 'transcript proof',
+  'any-degree': 'branch major combination',
+  'open-electives': 'opel',
+  prerequisites: 'prereq before needs',
+  'not-running': 'closed offered low enrolment',
+  'dual-degree': 'thesis fifth year',
+};

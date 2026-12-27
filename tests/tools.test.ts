@@ -1,7 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { analyse, stripHeaders } from '../src/lib/pyq';
 import { autoPlan, semesters } from '../src/lib/planner';
-// @ts-expect-error plain JavaScript
 import { securityHeaders } from '../integrations/minormap.mjs';
 
 describe('past papers', () => {
@@ -14,12 +13,12 @@ describe('past papers', () => {
     expect(stripHeaders('2) Instructions to the processor are pipelined. Explain.')).toMatch(/pipelined/);
   });
   it('ranks a phrase by how many papers mention it', () => {
-    const { terms } = analyse(['Q1. Explain gradient descent.', 'Q2. Derive gradient descent for softmax softmax.', 'Q1. Use gradient descent.']);
+    const terms = analyse(['Q1. Explain gradient descent.', 'Q2. Derive gradient descent for softmax softmax.', 'Q1. Use gradient descent.']);
     expect(terms[0]).toMatchObject({ t: 'gradient descent', d: 3 });
     expect(terms.some((t: { t: string }) => t.t === 'gradient')).toBe(false);
   });
   it('joins words split across lines', () => {
-    expect(analyse(['Q1. Explain regres-\nsion.', 'Q1. Use regression.']).terms[0].t).toBe('regression');
+    expect(analyse(['Q1. Explain regres-\nsion.', 'Q1. Use regression.'])[0].t).toBe('regression');
   });
 });
 

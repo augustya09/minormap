@@ -1,6 +1,7 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import type { MinorReq, Slot } from './rules';
-import { runsAt, type Timetable } from './runs';
+import { runsAt, termOf, type Timetable } from './runs';
+import { standing } from './standing';
 import { forCourse, type Video } from './videos';
 
 export const slug = (code: string) => code.toLowerCase().replace(/\s+/g, '-');
@@ -61,13 +62,14 @@ async function build() {
   if (unused.length) throw new Error(`Courses not used by any minor: ${unused.map((c) => c.code).join(', ')}`);
 
   const prereqs = new Map(prerequisites.map((p) => [need(p.data.course, 'prerequisites.yaml').code, { ...p.data, requires: p.data.requires.map((r) => need(r, 'prerequisites.yaml').code) }]));
-  const interchanges = courses.filter((c) => (roles.get(c.code)?.length ?? 0) > 1);
 
   const all: Timetable[] = timetablesRaw.map((t) => ({ id: t.id, ...t.data, courses: t.data.courses.map((c) => need(c, `Timetable ${t.id}`).code) }));
   const timetables = all.filter((t) => t.campus === CAMPUS);
   const runs = new Map(courses.map((c) => [c.code, runsAt(c.code, CAMPUS, timetables)]));
-  /** Courses in neither of this campus's newest timetables. */
+  /** Courses in neither of this campus's newest timetables, and what those two are called. */
   const idle = courses.map((c) => c.code).filter((c) => !runs.get(c)!.now);
+  const newest = ([1, 2] as const).map((sem) => termOf(timetables.filter((t) => t.sem === sem).sort((a, b) => b.year - a.year)[0]));
+  const standings = new Map(minors.map((m) => [m.id, standing(toReq(m), (c) => idle.includes(c))]));
   /** The newest list of textbooks for a course: this campus's own, or else another campus's. */
   const books = new Map(textbooks.map(({ data }) => {
     const lists = data.lists.map((l) => {
@@ -80,14 +82,14 @@ async function build() {
   /** What to watch for each course, best first: the order of the file. */
   const videos = new Map<string, Video[]>(courses.map((c) => [c.code, []]));
   for (const { data: { for: where, at, ...v } } of [...videosRaw].sort((a, b) => a.data.at - b.data.at)) for (const [code, note] of where.map(forCourse)) videos.get(need(code, 'videos.yaml').code)!.push({ ...v, note });
-  return { minors, courses, byCode, roles, prereqs, interchanges, timetables, runs, idle, books, videos };
+  return { minors, courses, byCode, roles, prereqs, timetables, runs, idle, newest, standings, books, videos };
 }
 
 /** Compact, serialisable form of a minor for the interactive tools. */
 export function toReq(m: Minor) {
   const s = (x: ViewSlot) => ({ pool: x.pool, options: x.options.map((c) => ({ code: c.code, u: c.u, kind: c.kind, title: c.title })) });
   return {
-    id: m.id, name: m.name, line: m.line, color: m.color, requirement: m.requirement,
+    id: m.id, name: m.name, requirement: m.requirement,
     core: m.coreSlots.map(s), electives: m.electiveSlots.map(s), excludesCS: m.excludesCS,
   } satisfies MinorReq & Record<string, unknown>;
 }

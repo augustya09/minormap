@@ -1,111 +1,63 @@
-/* MinorMap is drawn as a station, and a quiet one. Three colours, one job each:
-   yellow says where you are, black is what you can press, and a line's colour says which minor. */
+/* MinorMap is set like a university bulletin: a serif title, one plain sans for everything else, thin lines, and no colour
+   but the blue of a link and the amber of a warning. */
 
-/* Anek Latin, by Ek Type (Mumbai). Its width axis lets a long name be squeezed to fit its board, the way sign painters do. */
+/* Cut down from Source Sans 3 and Source Serif 4 by scripts/make-fonts.py. */
 @font-face {
-  font-family: 'Anek Latin'; src: url('../fonts/anek-latin.woff2') format('woff2');
-  font-weight: 400 800; font-stretch: 75% 125%; font-display: swap;
-  unicode-range: U+20-7E, U+A0, U+B0, U+B7, U+D7, U+E9, U+2013-2014, U+2018-2019, U+201C-201D, U+2022, U+2026, U+2039-203A, U+2212;
+  font-family: 'Text'; src: url('../fonts/text.woff2') format('woff2'); font-weight: 400 700; font-display: swap;
+  unicode-range: U+20-7E, U+A0-FF, U+152-153, U+2013-2014, U+2018-2019, U+201C-201D, U+2022, U+2026, U+2191, U+2193, U+2212;
 }
-/* Accented letters. Only fetched when a page has one. */
-@font-face {
-  font-family: 'Anek Latin'; src: url('../fonts/anek-latin-accents.woff2') format('woff2');
-  font-weight: 400 800; font-stretch: 75% 125%; font-display: swap;
-  unicode-range: U+A1-AF, U+B1-B6, U+B8-D6, U+D8-E8, U+EA-FF, U+152-153, U+201A, U+201E, U+2032-2033, U+20AC, U+2122;
-}
-/* The rupee sign, and "at least": a kilobyte each, so they travel inside the stylesheet. */
-@font-face { font-family: 'Anek Latin'; src: url('../fonts/anek-latin-rupee.woff2') format('woff2'); font-weight: 400 800; font-stretch: 75% 125%; font-display: swap; unicode-range: U+20B9; }
-@font-face { font-family: 'Anek Latin'; src: url('../fonts/anek-latin-math.woff2') format('woff2'); font-weight: 400 800; font-stretch: 75% 125%; font-display: swap; unicode-range: U+2264-2265; }
-/* What people see until the real one arrives: Arial (iPhones, laptops) or Roboto (Android), each sized to be as wide
-   as ours at that weight and width. The sizes come from testing every title and paragraph, so lines break in the same places. */
-@font-face { font-family: 'Text stand-in'; src: local('Arial'), local('ArialMT'), local('Liberation Sans'); font-weight: 400 550; font-stretch: 95% 125%; size-adjust: 94%; ascent-override: 95.7%; descent-override: 21.3%; line-gap-override: 0%; }
-@font-face { font-family: 'Text stand-in'; src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'); font-weight: 551 650; font-stretch: 95% 125%; size-adjust: 89.3%; ascent-override: 100.8%; descent-override: 22.4%; line-gap-override: 0%; }
-@font-face { font-family: 'Text stand-in'; src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'); font-weight: 651 800; font-stretch: 95% 125%; size-adjust: 92%; ascent-override: 97.8%; descent-override: 21.7%; line-gap-override: 0%; }
-@font-face { font-family: 'Text stand-in'; src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'); font-weight: 400 800; font-stretch: 91% 94%; size-adjust: 78.5%; ascent-override: 114.6%; descent-override: 25.5%; line-gap-override: 0%; }
-@font-face { font-family: 'Text stand-in'; src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'); font-weight: 400 800; font-stretch: 75% 90%; size-adjust: 74.2%; ascent-override: 121.3%; descent-override: 27.0%; line-gap-override: 0%; }
-@font-face { font-family: 'Board stand-in'; src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'); font-weight: 400 800; font-stretch: 94% 125%; size-adjust: 87%; ascent-override: 103.4%; descent-override: 23.0%; line-gap-override: 0%; }
-@font-face { font-family: 'Board stand-in'; src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'); font-weight: 400 800; font-stretch: 91% 93%; size-adjust: 83.7%; ascent-override: 107.5%; descent-override: 23.9%; line-gap-override: 0%; }
-@font-face { font-family: 'Board stand-in'; src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'); font-weight: 400 800; font-stretch: 84% 90%; size-adjust: 77%; ascent-override: 116.9%; descent-override: 26.0%; line-gap-override: 0%; }
-@font-face { font-family: 'Board stand-in'; src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'); font-weight: 400 800; font-stretch: 79% 83%; size-adjust: 74%; ascent-override: 121.6%; descent-override: 27.0%; line-gap-override: 0%; }
-@font-face { font-family: 'Board stand-in'; src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'); font-weight: 400 800; font-stretch: 75% 78%; size-adjust: 69.7%; ascent-override: 129.1%; descent-override: 28.7%; line-gap-override: 0%; }
-@font-face { font-family: 'Text stand-in 2'; src: local('Roboto'), local('Roboto Regular'), local('Roboto-Regular'); font-weight: 400 550; font-stretch: 95% 125%; size-adjust: 94%; ascent-override: 95.7%; descent-override: 21.3%; line-gap-override: 0%; }
-@font-face { font-family: 'Text stand-in 2'; src: local('Roboto Bold'), local('Roboto-Bold'), local('Roboto'); font-weight: 551 650; font-stretch: 95% 125%; size-adjust: 95.4%; ascent-override: 94.3%; descent-override: 21.0%; line-gap-override: 0%; }
-@font-face { font-family: 'Text stand-in 2'; src: local('Roboto Bold'), local('Roboto-Bold'), local('Roboto'); font-weight: 651 800; font-stretch: 95% 125%; size-adjust: 97%; ascent-override: 92.8%; descent-override: 20.6%; line-gap-override: 0%; }
-@font-face { font-family: 'Text stand-in 2'; src: local('Roboto Bold'), local('Roboto-Bold'), local('Roboto'); font-weight: 400 800; font-stretch: 91% 94%; size-adjust: 83.9%; ascent-override: 107.3%; descent-override: 23.8%; line-gap-override: 0%; }
-@font-face { font-family: 'Text stand-in 2'; src: local('Roboto Bold'), local('Roboto-Bold'), local('Roboto'); font-weight: 400 800; font-stretch: 75% 90%; size-adjust: 76.8%; ascent-override: 117.2%; descent-override: 26.0%; line-gap-override: 0%; }
-@font-face { font-family: 'Board stand-in 2'; src: local('Roboto Bold'), local('Roboto-Bold'), local('Roboto'); font-weight: 400 800; font-stretch: 94% 125%; size-adjust: 93%; ascent-override: 96.8%; descent-override: 21.5%; line-gap-override: 0%; }
-@font-face { font-family: 'Board stand-in 2'; src: local('Roboto Bold'), local('Roboto-Bold'), local('Roboto'); font-weight: 400 800; font-stretch: 91% 93%; size-adjust: 88.6%; ascent-override: 101.6%; descent-override: 22.6%; line-gap-override: 0%; }
-@font-face { font-family: 'Board stand-in 2'; src: local('Roboto Bold'), local('Roboto-Bold'), local('Roboto'); font-weight: 400 800; font-stretch: 84% 90%; size-adjust: 81.5%; ascent-override: 110.4%; descent-override: 24.5%; line-gap-override: 0%; }
-@font-face { font-family: 'Board stand-in 2'; src: local('Roboto Bold'), local('Roboto-Bold'), local('Roboto'); font-weight: 400 800; font-stretch: 79% 83%; size-adjust: 78.6%; ascent-override: 114.5%; descent-override: 25.4%; line-gap-override: 0%; }
-@font-face { font-family: 'Board stand-in 2'; src: local('Roboto Bold'), local('Roboto-Bold'), local('Roboto'); font-weight: 400 800; font-stretch: 75% 78%; size-adjust: 73.5%; ascent-override: 122.4%; descent-override: 27.2%; line-gap-override: 0%; }
+/* The rupee sign: a kilobyte, so it travels inside the stylesheet. */
+@font-face { font-family: 'Text'; src: url('../fonts/text-rupee.woff2') format('woff2'); font-weight: 400 700; font-display: swap; unicode-range: U+20B9; }
+@font-face { font-family: 'Title'; src: url('../fonts/title.woff2') format('woff2'); font-weight: 600; font-display: swap; }
+
+/* What people see until those arrive: a letter the device has, sized to be as wide as ours, so lines break in the same places.
+   Arial and Georgia are on iPhones and laptops, Roboto and Noto Serif on Android, Times (as Liberation) on Linux. */
+@font-face { font-family: 'Text stand-in'; src: local('Arial'), local('ArialMT'), local('Liberation Sans'); font-weight: 400 500; size-adjust: 93.7%; ascent-override: 109.3%; descent-override: 42.7%; line-gap-override: 0%; }
+@font-face { font-family: 'Text stand-in'; src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'); font-weight: 600 700; size-adjust: 89.2%; ascent-override: 114.8%; descent-override: 44.8%; line-gap-override: 0%; }
+@font-face { font-family: 'Text stand-in 2'; src: local('Roboto'), local('Roboto Regular'), local('Roboto-Regular'); font-weight: 400 500; size-adjust: 93.7%; ascent-override: 109.3%; descent-override: 42.7%; line-gap-override: 0%; }
+@font-face { font-family: 'Text stand-in 2'; src: local('Roboto Bold'), local('Roboto-Bold'), local('Roboto'); font-weight: 600 700; size-adjust: 94.8%; ascent-override: 108%; descent-override: 42.2%; line-gap-override: 0%; }
+@font-face { font-family: 'Title stand-in'; src: local('Georgia Bold'), local('Georgia-Bold'); font-weight: 600; size-adjust: 84%; ascent-override: 123.3%; descent-override: 39.9%; line-gap-override: 0%; }
+@font-face { font-family: 'Title stand-in 2'; src: local('Noto Serif Bold'), local('NotoSerif-Bold'); font-weight: 600; size-adjust: 86.8%; ascent-override: 119.4%; descent-override: 38.6%; line-gap-override: 0%; }
+@font-face { font-family: 'Title stand-in 3'; src: local('Times New Roman Bold'), local('TimesNewRomanPS-BoldMT'), local('Liberation Serif Bold'); font-weight: 600; size-adjust: 99%; ascent-override: 104.6%; descent-override: 33.8%; line-gap-override: 0%; }
 
 :root {
   color-scheme: light dark;
 
-  /* ground and surfaces */
-  --ground: light-dark(#f6f5f0, #12110d);     /* the page, and nearly everything on it */
-  --bg: light-dark(#ffffff, #1f1d18);         /* what floats above it, and boxes you type in */
-  --bg-2: light-dark(#e9e7df, #2a2821);       /* wells */
-  --bg-3: light-dark(#cfccc2, #3f3c32);       /* the empty part of a meter */
-  --ink: light-dark(#16140f, #f7f3e8);        /* board black */
-  --ink-2: light-dark(#55514a, #bdb6a5);
-  --rule: light-dark(#d9d6cc, #35322a);       /* the only line between things */
+  --ground: light-dark(#fdfdfc, #14171b);     /* the page */
+  --bg: light-dark(#ffffff, #1b1f24);         /* boxes you type in, and what opens over the page */
+  --bg-2: light-dark(#f1f1ee, #21262c);       /* the row under the mouse, and the choice that is on */
+  --ink: light-dark(#191a1c, #ebebe8);
+  --ink-2: light-dark(#575b61, #a9adb2);
+  --rule: light-dark(#dededa, #2c3137);       /* between rows */
+  --rule-2: light-dark(#8f9398, #565c64);     /* under a table's headings */
+  --edge: light-dark(#7f8389, #70777f);       /* round something you can press or type in */
+  --link: light-dark(#1f3f8f, #b3c6f2);
 
-  /* yellow: where you are */
-  --here: #ffd21f;                            /* station name-board yellow */
-  --here-ink: #16140f;
-  --board: light-dark(#ffd21f, #12110d);      /* page title boards; at night only the letters light up */
-  --board-ink: light-dark(#16140f, #ffd21f);
-  --board-2: light-dark(#3c3719, #d9d2bf);    /* smaller words on a board */
+  /* status, always with words beside it */
+  --warn: light-dark(#8a4b00, #e2b071);
+  --err: light-dark(#a3231b, #f0a29b);
+  --ok: light-dark(#1d6b3f, #8ccfa6);
 
-  /* black: the overhead sign, and anything you press */
-  --sign: light-dark(#16140f, #080705);
-  --sign-ink: #fffdf4;
-  --act: var(--ink);
-  --edge: light-dark(#87857f, #7c7970);        /* round something you can press or type in */
+  --f-text: 'Text', 'Text stand-in', 'Text stand-in 2', system-ui, sans-serif;
+  --f-title: 'Title', 'Title stand-in', 'Title stand-in 2', 'Title stand-in 3', Georgia, serif;
 
-  /* status, always with a word beside it */
-  --warn: light-dark(#8f4700, #ffb35c);
-  --err: light-dark(#b3160f, #ff9185);
-  --err-bg: light-dark(#fde2de, #3a1613);
-  --ok: light-dark(#00693e, #6fdfa5);
-
-  --f-sans: 'Anek Latin', 'Text stand-in', 'Text stand-in 2', system-ui, sans-serif;
-  --f-board: 'Anek Latin', 'Board stand-in', 'Board stand-in 2', system-ui, sans-serif;
-  --w-board: 80%;          /* width of the letters on boards and headings */
-  --w-code: 88%;           /* and of course codes */
-
-  /* type scale (fluid) */
-  --t-xs: 0.875rem;    /* 14px floor */
+  --t-xs: 0.9375rem;   /* 15px: labels, and the line that says where facts come from */
   --t-sm: 1rem;
-  --t-md: 1.125rem;    /* body 18px */
-  --t-lg: clamp(1.2rem, 1.15rem + 0.25vw, 1.35rem);
-  --t-xl: clamp(1.5rem, 1.4rem + 0.4vw, 1.75rem);
-  --t-2xl: clamp(2.4rem, 1.7rem + 2.6vw, 3.9rem);
+  --t-md: 1.09375rem;  /* 17.5px: everything else */
+  --t-lg: 1.25rem;
+  --t-title: clamp(1.8125rem, 1.45rem + 1.6vw, 2.375rem);
 
-  /* spacing (4px base) */
   --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 72px;
   --gutter: max(5vw, 20px);
-  --measure: 36.2em;
+  --measure: 40em;     /* the longest comfortable line */
   --wide: 1120px;
-  --side: 236px;           /* a row's name on the left; what it says goes beside it */
+  --side: 200px;       /* a section's name on the left; what it says goes beside it */
 
-  /* plates have small corners; only lines, trains and interchanges are round */
-  --r1: 4px; --r2: 6px;
-  --float: 0 12px 32px light-dark(#16140f40, #000000a0);   /* only for things that float over the page */
+  --r1: 3px; --r2: 5px;
+  --float: 0 10px 30px light-dark(#191a1c33, #00000099);
 
-  /* motion */
-  --d-fast: 120ms; --d-normal: 200ms; --d-moderate: 300ms; --d-slow: 450ms;
-  --e-standard: cubic-bezier(0.2, 0, 0, 1);
-  --e-out: cubic-bezier(0, 0, 0.2, 1);
+  --d-fast: 120ms; --d-normal: 180ms;
 }
 :root[data-theme='light'] { color-scheme: light; }
 :root[data-theme='dark'] { color-scheme: dark; }
-@media (prefers-reduced-motion: reduce) {
-  :root { --d-fast: 0ms; --d-normal: 0ms; --d-moderate: 0ms; --d-slow: 0ms; }
-}
-/* Konami easter egg: Compre Mode. The boards turn signal red. */
-:root.compre { --ground: light-dark(#fbe4e0, #1a0605); --bg-2: light-dark(#f3cbc5, #360f0b); --here: light-dark(#ff6a5c, #ff8a80); --board: light-dark(#ff6a5c, #260b09); --board-ink: light-dark(#16140f, #ff8a80); }
-/* A line's colour drawn on a plate: lifted a little at night, so the dark blues and browns still show.
-   Worked out on the element that sets --c. */
-[style*='--c:'] { --line: light-dark(var(--c), color-mix(in srgb, var(--c) 78%, #fff)); }
+@media (prefers-reduced-motion: reduce) { :root { --d-fast: 0ms; --d-normal: 0ms; } }

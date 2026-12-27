@@ -2,12 +2,9 @@
 import Base from '../layouts/Base.astro';
 ---
 <Base noindex title="Page not found" description="This page doesn't exist.">
-  <section class="band board"><div class="wrap">
-    <h1>This page isn't offered this semester.</h1>
-    <p class="lede" style="--m:17.9em">The link may be old, or the page has moved.</p>
-    <div class="row nf"><a class="btn" href="/">Back to the map</a><button class="btn ghost" type="button" data-open-search>Search</button></div>
-  </div></section>
+  <div class="head">
+    <h1>Page not found</h1>
+    <p class="lede">The link may be old, or the page may have moved.</p>
+  </div>
+  <div class="row"><a class="btn" href="/">See all minors</a><button class="btn ghost" type="button" data-open-search>Search</button></div>
 </Base>
-<style>
-  .nf { margin-top: var(--s5); }
-</style>

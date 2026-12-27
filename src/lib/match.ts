@@ -1,5 +1,5 @@
-// Matchmaker model. This is MinorMap's own judgement, not the handbook's: each minor gets 0-3 points per
-// strength and career direction, and answers are scored against them. Every result explains itself.
+// How well a student's answers fit each minor. This is MinorMap's own judgement, not the handbook's: each minor gets
+// 0-3 points per strength and career direction, and answers are scored against them. Every result explains itself.
 export type Answers = {
   branch: string; year: string; interests: string[]; strengths: string[]; goal: string; load: string; why: string; shape: string;
 };
@@ -25,12 +25,12 @@ export const PROFILES: Record<string, Profile> = {
 export const Q = {
   branch: [['cs', 'Computer Science'], ['ece', 'ECE, EEE or ENI'], ['mech', 'Mechanical, Manufacturing, Chemical or Civil'], ['bio', 'Biology, Pharmacy or Chemistry'], ['sci', 'M.Sc. Physics or Mathematics'], ['econ', 'M.Sc. Economics'], ['other', 'Something else']],
   year: [['1', '1st year'], ['2', '2nd year'], ['3', '3rd year or later']],
-  interests: [['computing', 'Computing'], ['maths', 'Maths and data'], ['business', 'Business and money'], ['engineering', 'Building things'], ['science', 'How nature works'], ['humanities', 'People, society and stories']],
-  strengths: [['code', 'Writing code'], ['maths', 'Maths'], ['analysis', 'Making sense of data'], ['writing', 'Reading and writing'], ['making', 'Hands-on making'], ['people', 'Leading and persuading']],
-  goal: [['tech', 'Software or AI'], ['data', 'Data and analytics'], ['finance', 'Finance or consulting'], ['core', 'Core engineering'], ['research', "Research or a master's"], ['startup', 'Starting something'], ['policy', 'Policy, government or NGOs'], ['creative', 'Media, writing or design']],
-  load: [['light', 'Keep it light'], ['medium', 'Some extra work is fine'], ['heavy', 'Bring it on']],
-  why: [['placements', 'Placements and jobs'], ['curiosity', 'Pure curiosity'], ['higher', 'Higher studies'], ['switch', 'Switching fields later']],
-  shape: [['flexible', 'Lots of choice'], ['guided', 'A clear set path'], ['either', 'Either is fine']],
+  interests: [['computing', 'Computing'], ['maths', 'Maths and data'], ['business', 'Business and economics'], ['engineering', 'Engineering'], ['science', 'Science'], ['humanities', 'Humanities and media']],
+  strengths: [['code', 'Programming'], ['maths', 'Maths'], ['analysis', 'Working with data'], ['writing', 'Reading and writing'], ['making', 'Building things'], ['people', 'Leading people']],
+  goal: [['tech', 'Software or AI'], ['data', 'Data and analytics'], ['finance', 'Finance or consulting'], ['core', 'Core engineering'], ['research', "Research or a master's"], ['startup', 'Your own company'], ['policy', 'Policy, government or NGOs'], ['creative', 'Media, writing or design']],
+  load: [['light', 'As little as possible'], ['medium', 'Some is fine'], ['heavy', 'As much as it takes']],
+  why: [['placements', 'Placements and jobs'], ['curiosity', 'Interest in the subject'], ['higher', 'Higher studies'], ['switch', 'Changing field later']],
+  shape: [['flexible', 'Many to choose from'], ['guided', 'Mostly set courses'], ['either', 'Either']],
 } as const;
 const label = (k: keyof typeof Q, v: string) => (Q[k] as readonly (readonly [string, string])[]).find(([x]) => x === v)?.[1] ?? v;
 
@@ -44,29 +44,32 @@ export function score(m: M, a: Answers) {
   // interests vs the minor's areas
   const hits = a.interests.filter((i) => m.areas.includes(i));
   s += hits.length * 2 * wInt; max += Math.min(2, Math.max(1, a.interests.length)) * 2 * wInt;
-  if (hits.length) why.push(`Matches your interest in ${hits.map((h) => low(label('interests', h))).join(' and ')}`);
+  if (hits.length) why.push(`Fits your interest in ${hits.map((h) => low(label('interests', h))).join(', ')}`);
   // strengths
   const st = a.strengths.map((x) => [x, p.s[x] ?? 0] as const).filter(([, v]) => v);
   s += st.reduce((t, [, v]) => t + v, 0); max += Math.max(1, a.strengths.length) * 3;
   const top = st.filter(([, v]) => v >= 2).map(([x]) => low(label('strengths', x)));
-  if (top.length) why.push(`Uses your strength in ${top.join(' and ')}`);
+  if (top.length) why.push(`Uses ${top.join(', ')}`);
   // goal
   const g = p.g[a.goal] ?? 0;
   s += g * 2 * wGoal; max += 6 * wGoal;
-  if (g >= 2) why.push(`Supports a path into ${low(label('goal', a.goal))}`);
-  if (a.why === 'higher' && (p.g.research ?? 0) >= 2) { s += 2; why.push('Good grounding for higher studies'); }
+  if (g >= 2) why.push(`Leads towards ${low(label('goal', a.goal))}`);
+  if (a.why === 'higher' && (p.g.research ?? 0) >= 2) { s += 2; why.push('Useful for higher studies'); }
   max += a.why === 'higher' ? 2 : 0;
   // branch affinity
   const b = p.b?.[a.branch] ?? 0;
   s += b * 2; max += 2;
-  if (b) why.push('Often sits well beside your degree');
+  if (b) why.push('Close to your degree');
   // workload and shape
   const heavy = m.requirement.courses > 5;
-  if (a.load === 'light') { if (heavy) { s -= 2; why.splice(2, 0, 'Heads-up: it needs 6 courses, not 5'); } else s += 1; }
+  if (a.load === 'light') { if (heavy) { s -= 2; why.splice(2, 0, 'Needs 6 courses, not 5'); } else s += 1; }
   max += a.load === 'light' ? 1 : 0;
   const choice = m.electives.reduce((t, e) => t + e.options.length, 0) / Math.max(2, m.requirement.courses - m.core.length);
-  if (a.shape === 'flexible') { max += 1; if (choice >= 4) { s += 1; why.push('Plenty of electives to choose from'); } }
-  if (a.shape === 'guided') { max += 1; if (m.core.length >= 3) { s += 1; why.push('A clear core you take in full'); } }
+  if (a.shape === 'flexible') { max += 1; if (choice >= 4) { s += 1; why.push('Many electives to choose from'); } }
+  if (a.shape === 'guided') { max += 1; if (m.core.length >= 3) { s += 1; why.push('Mostly set courses'); } }
   const blocked = !!m.excludesCS && a.branch === 'cs';
   return { pct: blocked ? 0 : Math.max(0, Math.min(99, Math.round((s / max) * 100))), why, blocked };
 }
+
+/** The score in words: a percentage would claim more than a few questions can tell. */
+export const inWords = (pct: number) => (pct >= 60 ? 'Strong match' : pct >= 40 ? 'Good match' : pct >= 25 ? 'Partial match' : 'Weak match');

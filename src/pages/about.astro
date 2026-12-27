@@ -1,21 +1,42 @@
 ---
 import Base from '../layouts/Base.astro';
+import Report from '../components/ui/Report.astro';
+import { CAMPUS, HANDBOOK, TIMETABLES } from '../lib/data';
 ---
-<Base title="About" description="What MinorMap is, who it's for, where the information comes from and what it does with your data.">
-  <section class="band board"><div class="wrap">
+<Base title="About" description="What MinorMap is, where its facts come from, what is only our own view, what we don't know, and how to report a mistake.">
+  <div class="head">
     <h1>About MinorMap</h1>
     <p class="lede">An unofficial, student-run guide to the minors at BITS Pilani. BITS doesn't run it or endorse it.</p>
-  </div></section>
-  <div class="band"><div class="wrap notice">
-    <h2>Why it exists</h2>
-    <p>What students need to know about minors is spread across a PDF handbook, timetables, notices and word of mouth. MinorMap puts it in one place and does the arithmetic for you.</p>
-    <h2>Where it comes from</h2>
-    <p>The facts come from BITS's own handbook and timetables, and the opinions are ours. Every page says which is which, and says so when the handbook contradicts itself or leaves something out. <a href="/sources/">More on the sources</a></p>
-    <h2>Your data</h2>
-    <p>There are no accounts and no ads of ours. What you tick, plan and grade stays in your browser on this device. <a href="/privacy/">What we store, and for how long</a></p>
-    <h2>How it's built</h2>
-    <p>As plain web pages, so you can read them without JavaScript, and offline once you've visited. The data is checked every time the site is built, so a typo in a course code stops the build instead of reaching you.</p>
-    <h2>Always check</h2>
-    <p>Rules, fees, courses and dates change. Confirm anything important with AUGSD before you register.</p>
-  </div></div>
+  </div>
+  <section class="sec" id="sources" aria-labelledby="src-h">
+    <h2 id="src-h">Sources</h2>
+    <div class="prose">
+      <p>The minors, their courses and the rules come from BITS Pilani's minors handbook of {HANDBOOK.date}. We last compared every entry with it on {HANDBOOK.verified}. AUGSD may have changed rules, courses or fees since it was printed.</p>
+      <p>When a course runs comes from the timetables {CAMPUS} publishes each semester, last checked on {TIMETABLES.verified}. A course counts as running if it has a section that wasn't cancelled. The textbooks come from the same timetables, or from another BITS campus's where {CAMPUS}'s names none.</p>
+    </div>
+  </section>
+  <section class="sec" aria-labelledby="us-h">
+    <h2 id="us-h">Our own view</h2>
+    <p class="prose">The one-line summaries of courses, the roles a minor can lead to, the matchmaker's scoring and the choice of videos are ours, not the handbook's.</p>
+  </section>
+  <section class="sec" aria-labelledby="gap-h">
+    <h2 id="gap-h">What we don't know</h2>
+    <ul class="prose">
+      <li>Which courses are compulsory for each branch.</li>
+      <li>This year's declaration date, fee and CGPA cut-offs.</li>
+      <li>Most prerequisites. The handbook gives only one, for <a href="/courses/phy-f312/">PHY F312</a>.</li>
+      <li>How many students take each minor.</li>
+    </ul>
+  </section>
+  <section class="sec" id="report" aria-labelledby="rep-h">
+    <h2 id="rep-h">Put something right</h2>
+    <div class="prose">
+      <p>Tell us about a mistake, a prerequisite, your branch's compulsory courses, or a better video for a course.</p>
+      <Report what="General" label="Write to us" heading="What should we know?" hint="Say which course, minor or branch it's about, and where you got it" button />
+    </div>
+  </section>
 </Base>
+<style>
+  .prose:is(p, ul) { margin: 0; }
+  .prose li:last-child { margin: 0; }
+</style>

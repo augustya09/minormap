@@ -2,21 +2,14 @@
 import Base from '../layouts/Base.astro';
 ---
 <Base title="Privacy" description="What MinorMap stores, who processes it and how long it's kept.">
-  <section class="band board"><div class="wrap">
-    <h1>What we store</h1>
-    <p class="lede">As little as we can. There are no accounts, and reading MinorMap stores nothing about you on our servers.</p>
-  </div></section>
-  <div class="band"><div class="wrap notice">
-    <h2>On your device</h2>
-    <p>Your plans, ticks, grades, saved links and theme are kept in your browser. They never leave your device unless you copy or share them yourself. Past papers you add are read on your device and never uploaded. Clearing your browser data removes all of it.</p>
-    <h2>Page counts</h2>
-    <p>Vercel hosts the site and keeps standard server logs. It also counts page views for us: the page, the site you came from, your rough location (country or city), and your browser and device type. It uses no cookies and doesn't follow you between days or sites.</p>
-    <h2>Errors</h2>
-    <p>When something breaks in your browser, the error message and the page's address are counted so we can fix it. Nothing about you is included. They're deleted after 30 days without a repeat.</p>
-    <h2>Problem reports</h2>
-    <p>If you send one, we keep your message and the page it's about, but not who sent it. It's deleted 180 days after we've dealt with it.</p>
-    <p>Cloudflare keeps the errors and reports for us, in its Asia-Pacific region. It also keeps their recent history for up to 30 days, so that mistakes can be undone.</p>
-    <h2>Videos</h2>
-    <p>Nothing loads from YouTube until you press a video. Then it plays in YouTube's own player, in what YouTube calls privacy-enhanced mode, and YouTube sees your IP address and what you play. It may show an ad first. <a href="https://policies.google.com/privacy" rel="noopener">Google's privacy policy</a> covers all of that.</p>
-  </div></div>
+  <div class="head">
+    <h1>Privacy</h1>
+    <p class="lede">There are no accounts, and reading MinorMap stores nothing about you on our servers.</p>
+  </div>
+  <section class="sec"><h2>On your device</h2><p class="prose">Your plans, ticks, grades, saved links and theme are kept in your browser. They never leave your device unless you copy or share them yourself. Past papers you add are read on your device and never uploaded. Clearing your browser data removes all of it.</p></section>
+  <section class="sec"><h2>Page counts</h2><p class="prose">Vercel hosts the site and keeps standard server logs. It also counts page views for us: the page, the site you came from, your rough location (country or city), and your browser and device type. It uses no cookies and doesn't follow you between days or sites.</p></section>
+  <section class="sec"><h2>Errors</h2><p class="prose">When something breaks in your browser, the error message and the page's address are counted so we can fix it. Nothing about you is included. They're deleted after 30 days without a repeat.</p></section>
+  <section class="sec"><h2>Problem reports</h2><div class="prose"><p>If you send one, we keep your message and the page it's about, but not who sent it. It's deleted 180 days after we've dealt with it.</p><p>Cloudflare keeps the errors and reports for us, in its Asia-Pacific region. It also keeps their recent history for up to 30 days, so that mistakes can be undone.</p></div></section>
+  <section class="sec"><h2>Videos</h2><p class="prose">Nothing loads from YouTube until you press a video. Then it plays in YouTube's own player, in what YouTube calls privacy-enhanced mode, and YouTube sees your IP address and what you play. It may show an ad first. <a href="https://policies.google.com/privacy" rel="noopener">Google's privacy policy</a> covers all of that.</p></section>
 </Base>
+<style>p.prose { margin: 0; }</style>

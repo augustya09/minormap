@@ -28,13 +28,6 @@ electives:
   - [ME F432]
   - [MF F311]
   - [MSE G511]
-notes:
-  - { text: "The Dean noted that robotics and automation knowledge can be put to new uses in the biosciences.", page: 7 }
-forWho:
-  - Mechanical, EEE, ENI and CS students who want robots, control and automation in one package.
-skip:
-  - If control theory and maths-heavy modelling put you off. Control Systems is core.
 careers:
-  industries: [Robotics, Industrial automation, Automotive and EV, Drones, Embedded systems]
   roles: [Robotics engineer, Controls engineer, Embedded engineer, Automation engineer]
   skills: [Control systems, Robot kinematics, AI for robotics, Embedded and IoT]

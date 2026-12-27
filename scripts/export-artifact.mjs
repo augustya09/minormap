@@ -36,7 +36,8 @@ async function* walk(d) {
     if (e.isDirectory()) yield* walk(p); else yield p;
   }
 }
-const ATTR = /(\s(?:href|src|component-url|renderer-url|before-hydration-url|action|poster)=")\/(?!\/)([^"]*)"/g;
+// The last one is a page that moved: it holds nothing but where to go.
+const ATTR = /(\s(?:href|src|component-url|renderer-url|before-hydration-url|action|poster)="|<meta http-equiv="refresh" content="0;url=)\/(?!\/)([^"]*)"/g;
 let pages = 0, links = 0;
 for await (const f of walk(out)) {
   if (f.endsWith('.css')) {

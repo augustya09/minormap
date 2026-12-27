@@ -1,5 +1,5 @@
 // Small fuzzy search, typo-tolerant ("eocn" finds ECON) and code-aware ("csf320" finds CS F320).
-export type Doc = { t: string; k: 'minor' | 'course' | 'term' | 'guide' | 'tool'; u: string; s?: string; x?: string };
+export type Doc = { t: string; k: 'minor' | 'course' | 'term' | 'rule' | 'tool'; u: string; s?: string; x?: string };
 
 const norm = (s: string) => s.toLowerCase().normalize('NFKD').replace(/[^\p{L}\p{N} ]/gu, ' ').replace(/\s+/g, ' ').trim();
 
@@ -50,7 +50,7 @@ export function search(docs: Doc[], query: string, limit = 12) {
     const per = qs.map((w) => Math.max(wordScore(w, words), wordScore(w, extra) * 0.5));
     if (per.every((p) => p > 0)) score += per.reduce((a, b) => a + b, 0);
     else if (!score) return null;
-    score += { minor: 4, tool: 3, guide: 2, course: 1, term: 1 }[d.k];
+    score += { minor: 4, tool: 3, rule: 2, course: 1, term: 1 }[d.k];
     return { d, score };
   }).filter(Boolean) as { d: Doc; score: number }[];
   return scored.sort((a, b) => b.score - a.score || a.d.t.localeCompare(b.d.t)).slice(0, limit).map((x) => x.d);

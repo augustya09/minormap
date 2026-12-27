@@ -2,12 +2,10 @@
 import Base from '../../layouts/Base.astro';
 import { TOOLS } from '../../lib/nav';
 ---
-<Base title="Plan" description="Tools to choose, check and plan a BITS minor: matchmaker, fit checker, comparison, semester planner, progress tracker and GPA.">
-  <section class="band board"><div class="wrap">
-    <h1>Plan</h1>
+<Base title="Tools" description="Choose, check and plan a BITS minor: matchmaker, eligibility checker, comparison, semester planner, progress tracker, GPA calculator and past-paper analyser.">
+  <div class="head">
+    <h1>Tools</h1>
     <p class="lede">What you enter stays on this device.</p>
-  </div></section>
-  <div class="band"><div class="wrap">
-    <ul class="go">{TOOLS.map((t) => <li><a href={t.u}><h2>{t.t}</h2><p>{t.s}</p></a></li>)}</ul>
-  </div></div>
+  </div>
+  <ul class="go">{TOOLS.map((t) => <li><a href={t.u}>{t.t}</a><span>{t.s}</span></li>)}</ul>
 </Base>

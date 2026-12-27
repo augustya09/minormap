@@ -31,13 +31,8 @@ electives:
   - [PHY F379]
   - [PHY F414]
   - [PHY F416]
-discrepancies:
-  - { text: "The first core course is either CHE F243 (3 units) or ME F213 (2 units). With ME F213 you will need an extra unit somewhere to reach 15.", page: 20 }
-forWho:
-  - Chemical, Mechanical, Physics and Chemistry students drawn to materials, nanotech or energy.
-skip:
-  - If lab-heavy, chemistry-flavoured courses are not your thing.
+notes:
+  - { text: "The first core course is either CHE F243 (3 units) or ME F213 (2 units). With ME F213 you need one more unit elsewhere to reach 15.", page: 20 }
 careers:
-  industries: [Materials R&D, Semiconductors, Energy storage, Advanced manufacturing]
   roles: [Materials engineer, Process engineer, R&D associate]
   skills: [Materials characterisation, Processing, Nanomaterials, Polymers and alloys]

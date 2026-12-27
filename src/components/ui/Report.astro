@@ -1,29 +1,31 @@
 ---
 // "Report something wrong": sends a note to the people who run the site. In the offline copy, which has no server, it copies the text.
 import { LIVE } from '../../lib/config';
-interface Props { what: string; label?: string; heading?: string; hint?: string }
-const { what, label = 'Report something wrong', heading = "What's wrong on this page?", hint = 'Tell us what you saw and, if you can, where the right information is' } = Astro.props;
+interface Props { what: string; label?: string; heading?: string; hint?: string; /** a button, where it's what the section is for */ button?: boolean }
+const { button, what, label = 'Report something wrong', heading = "What's wrong on this page?", hint = 'Tell us what you saw and, if you can, where the right information is' } = Astro.props;
 const id = 'rep-' + what.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 ---
 <div class="report noprint">
-  <button class="btn ghost small" type="button" data-report={id}>{label}</button>
+  <button class={button ? 'btn ghost' : 'linkish'} type="button" data-report={id}>{label}</button>
   <dialog id={id} aria-labelledby={`${id}-h`}>
     <form data-report-form data-page={what} data-live={LIVE ? '' : undefined}>
       <h2 id={`${id}-h`}>{heading}</h2>
-      <p class="muted small">{LIVE ? "It goes to the people who run MinorMap, with the page you're on. We don't know who sent it, so we can't write back." : "This is the offline copy, so nothing can be sent from here. Copy the text and send it from the website."}</p>
+      <p class="muted">{LIVE ? "It goes to the people who run MinorMap, with the page you're on. We don't know who sent it, so we can't write back." : "This is the offline copy, so nothing can be sent from here. Copy the text and send it from the website."}</p>
       <div class="field"><label for={`${id}-t`}>{hint}</label>
       <textarea id={`${id}-t`} rows="5" minlength="5" maxlength="1900" required></textarea></div>
-      <p class="small rep-msg" role="status"></p>
+      <p class="rep-msg" role="status"></p>
       <div class="row">
-        <button class="btn small">{LIVE ? 'Send' : 'Copy'}</button>
-        <button class="btn ghost small" type="button" data-report-close>Close</button>
+        <button class="btn">{LIVE ? 'Send' : 'Copy'}</button>
+        <button class="btn ghost" type="button" data-report-close>Close</button>
       </div>
     </form>
   </dialog>
 </div>
 <style>
-  .rep-msg { min-height: 1.5em; margin: var(--s3) 0; }
+  .linkish { min-height: 44px; }
   dialog { width: min(520px, calc(100vw - 24px)); }
+  h2 { margin-bottom: var(--s2); }
+  .rep-msg { min-height: 1.5em; margin: var(--s2) 0; }
 </style>
 <script>
   document.querySelectorAll<HTMLButtonElement>('[data-report]').forEach((b) => b.addEventListener('click', () => (document.getElementById(b.dataset.report!) as HTMLDialogElement).showModal()));

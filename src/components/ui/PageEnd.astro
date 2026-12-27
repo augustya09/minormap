@@ -1,32 +1,27 @@
 ---
-// The last row of a minor's or a course's page: where its facts come from, and what a visitor can add or put right.
+// The end of a minor's or a course's page: where its facts come from, and what a visitor can put right or keep there.
 import Report from './Report.astro';
 interface Props { what: string; /** what a visitor's own links are kept under */ links: string }
 const { what, links } = Astro.props;
 ---
-<section class="sec" aria-labelledby="end-h">
-  <h2 id="end-h">About this page</h2>
-  <div>
-    <p class="prose"><slot /> Check with AUGSD before you rely on any of it.</p>
-    <Report what={what} />
-    <details class="noprint">
-      <summary>Your own links</summary>
-      <ul class="ml-list"></ul>
-      <form data-mylinks={links}>
-        <div class="field"><label for="ml-u">Link</label><input id="ml-u" type="url" name="u" placeholder="https://" required /></div>
-        <div class="field"><label for="ml-t">Label</label><input id="ml-t" type="text" name="t" placeholder="e.g. Midsem notes" /></div>
-        <button class="btn small ghost">Save on this device</button>
-      </form>
-    </details>
-  </div>
-</section>
+<p class="origin"><slot /> Check with AUGSD before you rely on any of it.</p>
+<div class="end noprint">
+  <Report what={what} />
+  <details>
+    <summary>Your own links</summary>
+    <ul class="ml-list"></ul>
+    <form data-mylinks={links}>
+      <div class="field"><label for="ml-u">Link</label><input id="ml-u" type="url" name="u" placeholder="https://" required /></div>
+      <div class="field"><label for="ml-t">Label</label><input id="ml-t" type="text" name="t" placeholder="Such as: midsem notes" /></div>
+      <button class="btn ghost">Save on this device</button>
+    </form>
+  </details>
+</div>
 <style>
-  details { max-width: var(--measure); margin-top: var(--s3); }
-  summary { justify-content: flex-start; font-weight: 600; }
-  summary::after { margin-left: var(--s2); }
-  form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s3) var(--s4); padding-bottom: var(--s2); }
-  form .btn { justify-self: start; }
-  .ml-list { list-style: none; padding: 0; margin: 0 0 var(--s4); }
+  .end { margin-top: var(--s4); font-size: var(--t-sm); }
+  details { max-width: 760px; }
+  form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) auto; gap: var(--s3) var(--s4); align-items: end; }
+  .ml-list { list-style: none; padding: 0; margin: 0 0 var(--s3); }
   .ml-list:empty { display: none; }
-  @media (max-width: 600px) { form { grid-template-columns: minmax(0, 1fr); } }
+  @media screen and (max-width: 700px) { form { grid-template-columns: minmax(0, 1fr); justify-items: start; } form .field { width: 100%; } }
 </style>

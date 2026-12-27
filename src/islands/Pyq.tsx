@@ -14,7 +14,6 @@ export default function Pyq() {
   const filled = papers.filter((p) => p.text.trim().length > 40);
   const reading = papers.some((p) => p.busy);
   const res = useMemo(() => (ran && filled.length ? analyse(filled.map((p) => p.text)) : null), [ran, papers]);
-  const max = res?.terms[0]?.s ?? 1;
   const patch = (id: number, p: Partial<Paper>) => setPapers((all) => all.map((x) => (x.id === id ? { ...x, ...p } : x)));
   useEffect(() => () => ctl.current?.abort(), []);
   useEffect(() => { if (res) out.current?.focus(); }, [!!res]);
@@ -59,25 +58,25 @@ export default function Pyq() {
             {p.busy ? <p class="pq-busy" role="status"><span class="pq-spin" aria-hidden="true" />{p.busy}…</p> : (
               <textarea id={`pq-${p.id}`} rows={p.name ? 5 : 7} placeholder="Or paste the text of one paper" value={p.text} onInput={(e) => { patch(p.id, { text: (e.target as HTMLTextAreaElement).value, err: undefined }); setRan(false); }} />
             )}
-            {p.err && <p class="bad" role="alert">{p.err}</p>}
+            {p.err && <p class="pq-err" role="alert">{p.err}</p>}
             {p.note && !p.err && <p class="muted">{p.note}</p>}
           </div>
         ))}
       </div>
       <div class="row">
         <button class="btn" type="button" disabled={!filled.length || reading} onClick={() => setRan(true)}>Find the repeat topics</button>
-        {reading ? <button class="btn ghost small" type="button" onClick={() => ctl.current?.abort()}>Stop reading</button> : <button class="btn ghost small" type="button" onClick={() => setPapers([...papers, blank()])}>Paste another paper</button>}
-        {!reading && filled.length > 0 && <button class="btn ghost small" type="button" onClick={() => { setPapers([blank()]); setRan(false); }}>Clear all</button>}
+        {reading ? <button class="btn ghost" type="button" onClick={() => ctl.current?.abort()}>Stop reading</button> : <button class="btn ghost" type="button" onClick={() => setPapers([...papers, blank()])}>Paste another paper</button>}
+        {!reading && filled.length > 0 && <button class="btn ghost" type="button" onClick={() => { setPapers([blank()]); setRan(false); }}>Clear all</button>}
       </div>
       {res && (
         <div class="pq-out" ref={out} tabindex={-1}>
           <h2>Topics that keep coming up</h2>
-          {res.terms.length === 0 ? <p>Nothing repeats yet. Add another paper from the same course.</p> : (
-            <ol class="pq-bars">{res.terms.map((t) => (
-              <li><span>{t.t}</span><span class="pq-bar" aria-hidden="true"><i style={{ width: `${(t.s / max) * 100}%` }} /></span><span class="muted">{t.d} of {filled.length} papers</span></li>
-            ))}</ol>
+          {res.length === 0 ? <p>Nothing repeats yet. Add another paper from the same course.</p> : (
+            <table class="pq-t">
+              <thead><tr><th scope="col">Topic</th><th scope="col" class="num">Papers</th><th scope="col" class="num">Mentions</th></tr></thead>
+              <tbody>{res.map((t) => <tr><th scope="row">{t.t}</th><td class="num">{t.d} of {filled.length}</td><td class="num">{t.n}</td></tr>)}</tbody>
+            </table>
           )}
-          {res.verbs.length > 0 && <p>What they ask you to do: {res.verbs.map((v) => `${v.v} (${v.n})`).join(', ')}.</p>}
         </div>
       )}
     </div>

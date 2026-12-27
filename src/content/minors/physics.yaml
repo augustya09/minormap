@@ -8,8 +8,8 @@ pages: { about: 24, table: 24 }
 pitch: The maths of how the universe actually behaves.
 about: >-
   Electromagnetic theory, quantum mechanics and statistical mechanics, then your pick of twenty
-  electives. The handbook is frank: it's not a lucrative choice for placements, but useful for
-  research and higher studies.
+  electives. The handbook says it isn't a lucrative choice for placements, but is useful for research
+  and higher studies.
 core:
   - [PHY F212, ECE F212, EEE F212, INSTR F212]
   - [PHY F242]
@@ -36,20 +36,8 @@ electives:
   - [PHY F427]
   - [PHY F428]
 notes:
-  - { text: "Grading and coursework are described as lighter than in minors such as Data Science.", page: 24 }
-  - { text: "For a single-degree student, the minor limits your open-elective (OPEL) choices.", page: 25 }
-  - { text: "Many electives have prerequisites. AUGSD's website has a document listing the prerequisites for every course.", page: 26 }
-quotes:
-  - { text: "Minors are a great way to explore other fields outside the major. Statistical Mechanics and Quantum Mechanics take real effort, so take the Physics minor only if there is genuine interest.", who: "4th-year student, BITS Goa", page: 25 }
-  - { text: "The minor helps you stand out in placements, because it shows you handled the extra workload. But it does not make up for weak performance in your core discipline.", who: "4th-year student, BITS Goa", page: 25 }
-  - { text: "If you want to know undergraduate physics broadly, pick introductory electives: Nonlinear Dynamics and Chaos, Quantum Informatics, Computational Physics, Theory of Relativity. For research, go deep: QM-1, QM-2, EMT-2 and Atomic Physics together make a strong bundle.", who: "4th-year Physics major, BITS Goa", page: 26 }
-  - { text: "A physics minor shows you are good with mathematical models, so it can help in analytical roles too.", who: "4th-year Physics major, BITS Goa", page: 27 }
-forWho:
-  - Students eyeing research, an MS abroad or a later switch towards physics.
-  - ECE, EEE and ENI students, for whom EMT may already count.
-skip:
-  - If placements are your only reason. The handbook says so plainly.
+  - { text: "For a single-degree student, this minor limits your open-elective (OPEL) choices.", page: 25 }
+  - { text: "Many of the electives have prerequisites. AUGSD's website has a document that lists every course's.", page: 26 }
 careers:
-  industries: [Research, Quantum technology, Semiconductors, Analytics]
   roles: [Research assistant, Quantum engineer, Analyst]
   skills: [Quantum mechanics, Statistical mechanics, Electromagnetic theory, Mathematical modelling]

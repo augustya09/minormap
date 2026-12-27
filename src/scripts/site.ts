@@ -19,7 +19,6 @@ const store = {
   get: (k: string) => { try { return localStorage.getItem(k); } catch { return null; } },
   set: (k: string, v: string | null) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} },
 };
-const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export function toast(msg: string) {
   const t = document.getElementById('toast');
@@ -31,28 +30,13 @@ export function toast(msg: string) {
 }
 (window as any).mmToast = toast;
 
-/* Theme: light/dark, with a circular reveal from the button where supported. */
-{
-  const btn = document.getElementById('theme');
-  btn?.addEventListener('click', (e) => {
-    const dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
-    const next = dark ? 'light' : 'dark';
-    const apply = () => { root.dataset.theme = next; store.set('mm:theme', next); };
-    const vt = (document as any).startViewTransition;
-    if (!vt || reduced()) return apply();
-    const x = (e as MouseEvent).clientX || innerWidth - 40, y = (e as MouseEvent).clientY || 32;
-    const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-    root.classList.add('vt-theme');
-    const t = vt.call(document, apply);
-    t.ready.then(() => root.animate({ clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] }, { duration: 450, easing: 'cubic-bezier(0.2,0,0,1)', pseudoElement: '::view-transition-new(root)' }));
-    t.finished.finally(() => root.classList.remove('vt-theme'));
-  });
-  const s = document.createElement('style');
-  s.textContent = '.vt-theme::view-transition-old(root),.vt-theme::view-transition-new(root){animation:none;mix-blend-mode:normal}';
-  document.head.append(s);
-}
+/* Theme: light or dark, kept on this device. */
+document.getElementById('theme')?.addEventListener('click', () => {
+  const dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  store.set('mm:theme', (root.dataset.theme = dark ? 'light' : 'dark'));
+});
 
-/* Command palette */
+/* Search */
 {
   const dlg = document.getElementById('palette') as HTMLDialogElement | null;
   const q = document.getElementById('pal-q') as HTMLInputElement | null;
@@ -60,8 +44,9 @@ export function toast(msg: string) {
   const foot = document.getElementById('pal-foot')!;
   let docs: Doc[] | null = null;
   let sel = 0;
-  const kinds: Record<string, string> = { minor: 'Minor', course: 'Course', term: 'Glossary', guide: 'Guide', tool: 'Tool' };
+  const kinds: Record<string, string> = { minor: 'Minor', course: 'Course', term: 'Term', rule: 'Rule', tool: 'Tool' };
   const recent = (): Doc[] => { try { return JSON.parse(store.get('mm:recent') || '[]'); } catch { return []; } };
+  const keys = matchMedia('(hover: hover)').matches ? ' Use ↑ ↓ and Enter.' : ''; // of no use without a keyboard
   const render = (items: Doc[], heading?: string) => {
     list.textContent = '';
     sel = 0;
@@ -74,20 +59,20 @@ export function toast(msg: string) {
       const t = document.createElement('span');
       t.textContent = d.t;
       if (d.s) { const s = document.createElement('span'); s.className = 's'; s.textContent = d.s; t.append(s); }
-      const k = document.createElement('span'); k.className = 'k'; k.textContent = kinds[d.k];
+      const k = document.createElement('span'); k.className = 'k'; k.textContent = kinds[d.k] ?? '';
       a.append(t, k);
       a.addEventListener('click', () => store.set('mm:recent', JSON.stringify([d, ...recent().filter((r) => r.u !== d.u)].slice(0, 6))));
       li.append(a); list.append(li);
     });
-    foot.textContent = heading ?? (items.length ? `${items.length} result${items.length > 1 ? 's' : ''}. Use ↑ ↓ and Enter.` : 'Nothing found. Try a course code like “ECON F212”, or a word like “robots”.');
+    foot.textContent = heading ?? (items.length ? `${items.length} result${items.length > 1 ? 's' : ''}.${keys}` : 'Nothing found. Try a course code, such as ECON F212.');
   };
   const run = () => {
     if (!docs || !q) return;
-    if (!q.value.trim()) { const r = recent(); return render(r, r.length ? 'Recent' : 'Search minors, all 227 courses, guides, tools and BITS terms. Typos are fine.'); }
+    if (!q.value.trim()) { const r = recent(); return render(r, r.length ? 'Recent' : 'Search minors, all 227 courses, the rules, tools and BITS terms.'); }
     render(search(docs, q.value));
   };
   const open = async () => {
-    if (!dlg || !q) return;
+    if (!dlg || !q || dlg.open) return;
     dlg.showModal(); q.value = ''; q.focus();
     if (!docs) {
       foot.textContent = 'Loading the index…';
@@ -109,35 +94,13 @@ export function toast(msg: string) {
   dlg?.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
   document.querySelectorAll('[data-open-search]').forEach((b) => b.addEventListener('click', open));
 
-  /* Keyboard shortcuts */
-  const keys = document.getElementById('keys') as HTMLDialogElement | null;
-  let g = 0;
-  const konami = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
-  let ki = 0;
   addEventListener('keydown', (e) => {
-    const el = e.target as HTMLElement;
-    const typing = el.closest('input, textarea, select, [contenteditable]');
-    ki = e.key === konami[ki] ? ki + 1 : e.key === konami[0] ? 1 : 0;
-    if (ki === konami.length) {
-      ki = 0;
-      const on = root.classList.toggle('compre');
-      store.set('mm:compre', on ? '1' : null);
-      toast(on ? 'Compre Mode on. Deep breaths. (Konami code again to leave.)' : 'Compre Mode off. You survived.');
-    }
-    if (typing || e.altKey) return;
-    if ((e.key === 'k' && (e.metaKey || e.ctrlKey)) || (e.key === '/' && !e.metaKey && !e.ctrlKey)) { e.preventDefault(); open(); return; }
-    if (e.metaKey || e.ctrlKey) return;
-    if (e.key === '?') { keys?.showModal(); return; }
-    if (e.key === 'g' && Date.now() - g >= 1200) { g = Date.now(); return; }
-    if (Date.now() - g < 1200) {
-      const to: Record<string, string> = { m: '/minors/', c: '/courses/', p: '/plan/', h: '/', g: '/guides/' };
-      if (to[e.key]) location.href = link(to[e.key]);
-      g = 0;
-    }
+    const slash = e.key === '/' && !e.metaKey && !e.ctrlKey && !e.altKey && !(e.target as HTMLElement).closest('input, textarea, select, [contenteditable]');
+    if (slash || (e.key === 'k' && (e.metaKey || e.ctrlKey))) { e.preventDefault(); open(); }
   });
 }
 
-/* Glossary tooltips: any element with data-term. */
+/* What a BITS term means, on any element with data-term. */
 {
   const data: Record<string, [string, string]> = JSON.parse(document.getElementById('glossary-data')?.textContent || '{}');
   let tip: HTMLDivElement | null = null, of: HTMLElement | null = null;
@@ -171,15 +134,6 @@ export function toast(msg: string) {
   addEventListener('scroll', hide, { passive: true });
 }
 
-/* Copy buttons: <button data-copy="#id or text"> */
-document.addEventListener('click', async (e) => {
-  const b = (e.target as HTMLElement).closest<HTMLElement>('[data-copy]');
-  if (!b) return;
-  const v = b.dataset.copy!;
-  const text = v.startsWith('#') ? document.querySelector(v)?.textContent?.trim() ?? '' : v === 'url' ? location.href : v;
-  try { await navigator.clipboard.writeText(text); toast('Copied'); } catch { toast('Copy was blocked here. Select the text and copy it yourself.'); }
-});
-
 /* Offline support where allowed (never inside an embedded frame). */
 if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top === window) {
   addEventListener('load', () => navigator.serviceWorker.register(link('/sw.js')).catch(() => {}));
@@ -195,7 +149,7 @@ document.querySelectorAll<HTMLFormElement>('form[data-mylinks]').forEach((f) => 
     get().forEach((l, i) => {
       const li = document.createElement('li'); li.className = 'row';
       const a = document.createElement('a'); a.href = l.u; a.textContent = l.t || l.u; a.rel = 'noopener noreferrer'; a.target = '_blank';
-      const x = document.createElement('button'); x.type = 'button'; x.className = 'btn ghost small'; x.textContent = 'Remove'; x.setAttribute('aria-label', `Remove ${l.t || l.u}`);
+      const x = document.createElement('button'); x.type = 'button'; x.className = 'linkish'; x.textContent = 'Remove'; x.setAttribute('aria-label', `Remove ${l.t || l.u}`);
       x.onclick = () => { const v = get(); v.splice(i, 1); store.set(key, JSON.stringify(v)); render(); };
       li.append(a, x); ul.append(li);
     });
@@ -209,25 +163,3 @@ document.querySelectorAll<HTMLFormElement>('form[data-mylinks]').forEach((f) => 
     store.set(key, JSON.stringify([...get(), { u, t }])); f.reset(); render(); toast('Saved on this device');
   });
 });
-
-/* The ride: the row or link you press opens into its minor's coloured board, where the browser can animate between pages. */
-{
-  const rides = '.metro-pick, .mrow, .lines a, .rideable';
-  const named = new Set<HTMLElement>();
-  const name = (el: HTMLElement, n: string) => { (el.style as any).viewTransitionName = n; named.add(el); };
-  addEventListener('pageswap', (e) => {
-    const to = (e as any).activation?.entry?.url as string | undefined;
-    if (!(e as any).viewTransition || !to) return;
-    const path = new URL(to).pathname;
-    if (!/\/minors\/[^/]+\//.test(path)) return;
-    const seen = (el: HTMLElement) => { const r = el.getBoundingClientRect(); return !!r.height && r.bottom > 0 && r.top < innerHeight; };
-    // From one minor to the next: its own board changes colour if you can see it, or else it hands over to the link you pressed.
-    const board = document.querySelector<HTMLElement>('.mhero');
-    if (board && seen(board)) return;
-    if (board) name(board, 'none');
-    const on = [...document.querySelectorAll<HTMLAnchorElement>(rides)].find((a) => !a.hidden && a.pathname === path && seen(a));
-    if (on) name(on, 'line');
-  });
-  // Coming back from the browser's memory: everything gets its own name back.
-  addEventListener('pageshow', () => { named.forEach((el) => { (el.style as any).viewTransitionName = ''; }); named.clear(); });
-}

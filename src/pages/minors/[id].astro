@@ -1,175 +1,85 @@
 ---
 import Base from '../../layouts/Base.astro';
-import Badge from '../../components/ui/Badge.astro';
-import Electives from '../../components/ui/Electives.astro';
+import CourseTable from '../../components/ui/CourseTable.astro';
 import PageEnd from '../../components/ui/PageEnd.astro';
-import { loadAll, units, slug, plural, HANDBOOK, CAMPUS, type Minor } from '../../lib/data';
-import { longOf } from '../../lib/runs';
-import { onColor } from '../../lib/color';
+import Whole from '../../components/ui/Whole.astro';
+import { loadAll, plural, HANDBOOK, CAMPUS, type Minor } from '../../lib/data';
 
 export async function getStaticPaths() {
   const { minors } = await loadAll();
   return minors.map((m) => ({ params: { id: m.id }, props: { id: m.id } }));
 }
-const { minors, roles, runs } = await loadAll();
+const { minors, roles, runs, standings, newest } = await loadAll();
 const m = minors.find((x) => x.id === Astro.props.id) as Minor;
+const { ok, why, core, electives: { on, of, need } } = standings.get(m.id)!;
 const pool = m.electiveSlots.flatMap((s) => s.options.map((c) => ({ c, pool: s.pool })));
-const need = Math.max(2, m.requirement.courses - m.coreSlots.length);
-const needUnits = Math.max(6, m.requirement.units - units(m.coreSlots));
-const pools = [...new Set(pool.map((p) => p.pool).filter(Boolean))];
-const on = (code: string) => !!runs.get(code)!.now;
-const [now, rest] = [pool.filter((p) => on(p.c.code)), pool.filter((p) => !on(p.c.code))];
-const off = m.coreSlots.filter((s) => !s.options.some((c) => on(c.code))).length;
-const also = (code: string) => roles.get(code)!.filter((r) => r.minor.id !== m.id);
-const sharedCore = m.coreSlots.some((s) => s.options.some((c) => also(c.code).length > 0));
-const shared = sharedCore || pool.some((p) => also(p.c.code).length > 0); // whether the page needs an "Also in" column at all
+const now = pool.filter((p) => runs.get(p.c.code)!.now), rest = pool.filter((p) => !runs.get(p.c.code)!.now);
+const pools = [...new Set(pool.map((p) => p.pool))];
+const groups = [
+  { name: 'Core courses', say: core.of === 2 ? 'both' : `all ${core.of}`, rows: m.coreSlots.flatMap((s) => s.options.map((c, i) => ({ c, or: i > 0 }))) },
+  ...pools.map((p, i) => ({ name: p ? `${p} electives` : 'Electives', say: i === 0 ? `at least ${need}${p ? ' in all' : ''}` : undefined, rows: now.filter((x) => x.pool === p) })),
+];
+/** Other minors that take some of the same courses, most in common first. */
+const shared = [...new Set([...m.coreSlots, ...m.electiveSlots].flatMap((s) => s.options.map((c) => c.code)))]
+  .flatMap((c) => roles.get(c)!.map((r) => r.minor)).filter((x) => x.id !== m.id)
+  .reduce((n, x) => n.set(x, (n.get(x) ?? 0) + 1), new Map<Minor, number>());
 const pages = [...new Set([m.pages.about, m.pages.table])];
 ---
-<Base title={m.name} description={`${m.name} minor at BITS Pilani: ${m.pitch} Core courses, ${pool.length} electives, rules and what it takes.`} accent={m.color}>
-  <style is:inline set:html={`:root{--ride:${m.color}}`}></style>
-  <section class="band mhero" style={`--c:${m.color};--on:${onColor(m.color)}`}>
-    <div class="wrap opening">
-      <div>
-        <a class="back" href="/minors/">All minors</a>
-        <h1><span class="mh-code" aria-hidden="true">{m.line}</span><span>{m.name}</span></h1>
-        <p class="lede">{m.pitch}</p>
-      </div>
-      <div class="row">
-        <a class="btn" href={`/plan/roadmap/#${m.id}`}>Plan it</a>
-        <a class="btn ghost" href={`/plan/fit/#${m.id}`}>Check my fit</a>
-      </div>
-    </div>
-  </section>
+<Base title={m.name} description={`The ${m.name} minor at BITS Pilani: ${plural(m.requirement.courses, 'course')}, ${m.requirement.units} units, its core courses, its ${of} electives and which of them are running.`}>
+  <div class="head">
+    <a class="back" href="/">All minors</a>
+    <h1>{m.name}</h1>
+    <p class="lede">{m.about}</p>
+  </div>
+  <dl class="facts">
+    <div><dt>Size</dt><dd>At least {m.requirement.courses} courses, <span class="nw">{m.requirement.units} units</span></dd></div>
+    <div><dt>Core</dt><dd>{core.of} courses</dd></div>
+    <div><dt>Electives</dt><dd>At least {need}, from {of}</dd></div>
+    <div><dt>Running now</dt><dd class={ok ? undefined : 'warn'}>{core.on} of {core.of} core, <span class="nw">{plural(on, 'elective')}</span></dd></div>
+    {m.restrictions.map((r) => <div><dt>Open to</dt><dd>{r.text}</dd></div>)}
+  </dl>
+  {!ok && <p class="note"><strong>You can't finish this minor with the courses running now.</strong> {why}. The handbook says you can speak to the head of the {m.offeredBy ?? 'department'}, and that minors have run before with very few students (page 8).</p>}
+  <div class="row act noprint">
+    <a class="btn" href={`/plan/roadmap/#${m.id}`}>Plan this minor</a>
+    <a class="btn ghost" href={`/plan/fit/#${m.id}`}>Check it against my degree</a>
+  </div>
 
-  <div class="band"><div class="wrap">
-    <section class="sec" aria-labelledby="what-h">
-      <h2 id="what-h">What it is</h2>
-      <div class="prose"><p>{m.about}</p></div>
-    </section>
+  <CourseTable groups={groups} />
+  {rest.length > 0 && (
+    <details class="more">
+      <summary>{rest.length} more {rest.length === 1 ? "elective that isn't" : "electives that aren't"} running now</summary>
+      <CourseTable idle groups={[{ rows: rest }]} />
+    </details>
+  )}
 
-    <section class="sec" id="route" aria-labelledby="route-h">
-      <h2 id="route-h">What you take</h2>
-      <div>
-        <div class:list={['stop top', { shared }]}><p>{plural(m.requirement.courses, 'course')}, {m.requirement.units} units: every core course, then electives.</p><span aria-hidden="true">Runs in</span>{sharedCore && <span aria-hidden="true">Also in</span>}</div>
-        <ol class:list={['strip', { shared }]} style={`--c:${m.color}`}>
-          {m.coreSlots.map((s) => (
-            <li>
-              {s.options.length > 1 && <p class="any">Any one of these {s.options.length}</p>}
-              {s.options.map((c) => (
-                <div class="stop">
-                  <a href={`/courses/${slug(c.code)}/`}><code>{c.code}</code> {c.title}</a>
-                  <span class="when">{longOf(runs.get(c.code)!)}</span>
-                  <span class="also">{also(c.code).map((r) => <a href={`/minors/${r.minor.id}/`} title={`Also in ${r.minor.name}`}><Badge color={r.minor.color} line={r.minor.line} /><span class="sr-only">Also in {r.minor.name}</span></a>)}</span>
-                </div>
-              ))}
-            </li>
-          ))}
-          <li class="yours"><p>At least {need} electives, worth {needUnits} units or more</p></li>
-        </ol>
-        {off > 0 && <p class="note">{off === m.coreSlots.length ? 'None of the core courses is' : `${off} of the ${m.coreSlots.length} core courses ${off === 1 ? "isn't" : "aren't"}`} in {CAMPUS}'s newest timetables. Ask the department before you declare this minor.</p>}
-      </div>
-    </section>
-
-    <section class="sec" id="electives" aria-labelledby="el-h">
-      <h2 id="el-h">Electives</h2>
-      <div>
-        {now.length < need && <p class="note">{now.length === 0 ? 'None of these is' : `Only ${now.length} of these ${now.length === 1 ? 'is' : 'are'}`} in {CAMPUS}'s newest timetables, and you need {need}. Ask the department before you declare this minor.</p>}
-        {now.length > 0 && <Electives of={now} except={m.id} pools={pools.length > 0} shared={shared} />}
-        {rest.length > 0 && (
-          <details open={now.length === 0}>
-            <summary>{rest.length} more that {rest.length === 1 ? "isn't" : "aren't"} running now</summary>
-            <Electives of={rest} except={m.id} pools={pools.length > 0} shared={shared} />
-          </details>
-        )}
-        {pool.filter((p) => p.c.kind === 'project').length > 1 && <p>Only one project or seminar course can count towards a minor.</p>}
-      </div>
-    </section>
-
-    <section class="sec" id="who" aria-labelledby="who-h">
-      <h2 id="who-h">Is it for me?</h2>
-      <div class="two">
-        <div><h3>Good fit</h3><ul class="ticks">{m.forWho.map((x) => <li>{x}</li>)}</ul></div>
-        <div><h3>Think twice</h3><ul class="crosses">{m.skip.map((x) => <li>{x}</li>)}{m.restrictions.map((r) => <li>{r.text}</li>)}</ul></div>
-      </div>
-    </section>
-
-    {(m.notes.length > 0 || m.discrepancies.length > 0) && (
+  <div class="secs">
+    {m.notes.length > 0 && (
       <section class="sec" aria-labelledby="note-h">
-        <h2 id="note-h">Worth knowing</h2>
-        <div class="prose">
-          <ul>{m.notes.map((n) => <li>{n.text}</li>)}{m.discrepancies.map((d) => <li>{d.text}</li>)}</ul>
-          {m.quotes.length > 0 && <details><summary>What students told the handbook</summary>{m.quotes.map((q) => <blockquote><p>“{q.text}”</p><footer>{q.who}</footer></blockquote>)}</details>}
-        </div>
+        <h2 id="note-h">Before you choose</h2>
+        <ul class="prose plain">{m.notes.map((n) => <li>{n.text}</li>)}</ul>
       </section>
     )}
-
+    {shared.size > 0 && (
+      <section class="sec" aria-labelledby="also-h">
+        <h2 id="also-h">Shares courses with</h2>
+        <p class="prose">{[...shared].sort((a, b) => b[1] - a[1] || a[0].name.localeCompare(b[0].name)).map(([x, n], i) => <>{i > 0 && ', '}<a href={`/minors/${x.id}/`}>{x.name}</a> ({n})</>)}. A course can count towards only one minor.</p>
+      </section>
+    )}
     <section class="sec" aria-labelledby="lead-h">
-      <h2 id="lead-h">Where it can lead</h2>
-      <dl class="leads">
-        <div><dt>Skills</dt><dd>{m.careers.skills.join(', ')}</dd></div>
-        <div><dt>Roles</dt><dd>{m.careers.roles.join(', ')}</dd></div>
-        <div><dt>Industries</dt><dd>{m.careers.industries.join(', ')}</dd></div>
-      </dl>
+      <h2 id="lead-h">Roles it can lead to</h2>
+      <p class="prose">{m.careers.roles.join(', ')}. This is our own view, not the handbook's.</p>
     </section>
-
-    <PageEnd what={m.name} links={`minor:${m.id}`}>
-      The course list and rules come from the <a href="/sources/">minors handbook</a> of {HANDBOOK.date}, {`page${pages.length > 1 ? 's' : ''} ${pages.join(' and ')}`}, and the semesters from {CAMPUS}'s timetables. “Is it for me?” and “Where it can lead” are our own view.
-    </PageEnd>
-  </div></div>
+  </div>
+  <PageEnd what={m.name} links={`minor:${m.id}`}>
+    Courses and rules are from {`page${pages.length > 1 ? 's' : ''} ${pages.join(' and ')}`} of the minors handbook of {HANDBOOK.date}. “Running” means {CAMPUS} lists it in <Whole t={newest.join(' or ')} />. {m.discrepancies.map((d) => `${d.text} `)}
+  </PageEnd>
 </Base>
-
 <style>
-  .mhero { background: var(--c); color: var(--on); view-transition-name: line; padding-block: clamp(18px, 2vw, 28px) clamp(24px, 2.8vw, 38px); }
-  .mhero h1 { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s4); margin: 0; }
-  .mh-code { display: grid; place-items: center; min-width: 1.5em; height: 1.12em; padding: 0 0.2em; border-radius: var(--r2); background: var(--on); color: var(--c); font: 800 0.72em/1 var(--f-sans); }
-  .mhero .lede { margin: var(--s2) 0 0; }
-  .mhero .btn { border-color: var(--on); background: var(--on); color: var(--c); }
-  .mhero .btn.ghost { background: transparent; color: var(--on); }
-  .mhero .btn:hover { background: var(--here); color: var(--here-ink); border-color: var(--here-ink); }
-  .mhero :global(:focus-visible) { outline-color: var(--on); box-shadow: none; }
-
-  /* The minor's own line: a black-ringed stop for each course you must take, and an open end where the choice is yours. */
-  .strip { list-style: none; padding: 0; margin: var(--s5) 0 0; }
-  .strip li { position: relative; margin: 0; padding: 0 0 var(--s5) 42px; }
-  .strip li::before { content: ''; position: absolute; left: 7px; top: 13px; bottom: -13px; width: 10px; background: var(--line); }
-  .strip li::after { content: ''; position: absolute; left: 0; top: 2px; width: 24px; height: 24px; border-radius: 50%; border: 5px solid var(--ink); background: var(--ground); }
-  .strip .yours { padding-bottom: 0; }
-  .strip .yours::before { content: none; }
-  .strip .yours::after { border-color: var(--line); }
-  .strip p { margin: 0; }
-  .strip .any { margin-bottom: var(--s1); color: var(--ink-2); }
-  .stop { display: grid; grid-template-columns: minmax(0, 1fr) 7.6em; gap: 0 var(--s5); align-items: baseline; }
-  .shared .stop, .shared.stop { grid-template-columns: minmax(0, 1fr) 7.6em 112px; }
-  .stop + .stop { margin-top: var(--s2); }
-  .top p { margin: 0; }
-  .top span { font-size: var(--t-sm); font-weight: 600; color: var(--ink-2); }
-  .stop > a { color: var(--ink); text-decoration: none; font-weight: 600; }
-  .stop > a:hover { text-decoration: underline; }
-  .when { color: var(--ink-2); }
-  .also { display: flex; gap: var(--s2); align-self: center; }
-  .also a { display: grid; text-decoration: none; }
-  .also a:hover :global(.badge) { outline: 2px solid var(--ink); }
-  .strip + .note { margin-top: var(--s5); }
-
-  .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s5) var(--s7); }
-  .two h3 { margin-bottom: var(--s3); }
-  .two ul { margin: 0; }
-  blockquote { margin: var(--s2) 0 var(--s5); }
-  blockquote p { margin: 0 0 var(--s1); }
-  blockquote footer { font-size: var(--t-sm); color: var(--ink-2); }
-  .leads { margin: 0; display: grid; gap: var(--s3); }
-  .leads div { display: grid; grid-template-columns: 7em minmax(0, 1fr); gap: 0 var(--s4); }
-  .leads dt { font-weight: 600; }
-  .leads dd { margin: 0; }
-  @media (max-width: 700px) {
-    .stop, .shared .stop, .shared.stop { grid-template-columns: auto minmax(0, 1fr); gap: 0 var(--s4); }
-    .stop > a, .top p { grid-column: 1 / -1; }
-    .top span { display: none; }
-    .when, .also { font-size: var(--t-sm); }
-    .also { align-items: center; }
-    .also:not(:empty)::before { content: 'Also in'; color: var(--ink-2); }
-    .two { grid-template-columns: minmax(0, 1fr); }
-    .leads div { grid-template-columns: minmax(0, 1fr); }
-  }
-  @media print { .mhero { background: none; color: var(--ink); --on: var(--ink); --c: #fff; padding-block: 0 12px; } .mhero .mh-code { color: #fff; } }
+  .act { margin-bottom: var(--s5); }
+  .note { margin-top: calc(-1 * var(--s3)); }
+  .more { margin-top: var(--s4); }
+  .secs { margin-top: var(--s7); }
+  :global(.ct) + .secs > .sec:first-child { padding-top: 0; border-top: 0; } /* the table already ends in a line */
+  .plain { list-style: none; padding: 0; margin: 0; }
+  p.prose { margin: 0; }
 </style>

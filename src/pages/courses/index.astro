@@ -1,65 +1,47 @@
 ---
 import Base from '../../layouts/Base.astro';
-import Badge from '../../components/ui/Badge.astro';
-import { loadAll, slug } from '../../lib/data';
-const { minors, courses, roles, runs } = await loadAll();
+import CourseTable from '../../components/ui/CourseTable.astro';
+import Whole from '../../components/ui/Whole.astro';
+import { loadAll, CAMPUS } from '../../lib/data';
+const { minors, courses, newest } = await loadAll();
 const list = [...courses].sort((a, b) => a.code.localeCompare(b.code));
-const sems = (code: string) => { const { now } = runs.get(code)!; return now === 'both' ? '1 2' : String(now ?? ''); };
+const names = [...minors].sort((a, b) => a.name.localeCompare(b.name));
 ---
-<Base title="All courses" description={`All ${list.length} courses that count towards a BITS Pilani minor, and which minors use them.`}>
-  <section class="band board"><div class="wrap">
-    <h1>All courses</h1>
-    <p class="lede">The {list.length} courses that count towards a minor.</p>
-    <div class="cf" role="search">
-      <div class="field"><label for="cq">Search</label><input id="cq" type="search" placeholder="Code or title" autocomplete="off" /></div>
-      <div class="field"><label for="cm">Minor</label><select id="cm"><option value="">Any</option>{minors.map((m) => <option value={m.id}>{m.name}</option>)}</select></div>
-      <div class="field"><label for="cw">Runs in</label><select id="cw"><option value="">Any semester</option><option value="1">Semester 1</option><option value="2">Semester 2</option></select></div>
-    </div>
-  </div></section>
-  <div class="band"><div class="wrap">
-    <p id="ccount" class="sr-only" role="status"></p>
-    <ul class="clist" id="clist">
-      {list.map((c) => (
-        <li data-q={`${c.code} ${c.code.replace(' ', '')} ${c.title}`.toLowerCase()} data-m={roles.get(c.code)!.map((r) => r.minor.id).join(' ')} data-at={sems(c.code)}>
-          <a href={`/courses/${slug(c.code)}/`}>
-            <code>{c.code}</code>
-            <span>{c.title}</span>
-            <span class="cb">{roles.get(c.code)!.map((r) => <span title={r.minor.name}><Badge color={r.minor.color} line={r.minor.line} /><span class="sr-only">{r.minor.name}</span></span>)}</span>
-          </a>
-        </li>
-      ))}
-    </ul>
-    <p id="cnone" hidden>Nothing matches. Clear a filter, or check the code.</p>
-  </div></div>
+<Base title="Courses" description={`All ${list.length} courses that count towards a BITS Pilani minor: units, the semesters each runs in, and the minors it counts towards.`}>
+  <div class="head">
+    <h1>Courses</h1>
+    <p class="lede">The {list.length} courses that count towards a minor, each with videos, textbooks and past papers.</p>
+  </div>
+  <div class="cf noprint" role="search">
+    <div class="field"><label for="cq">Search</label><input id="cq" type="search" placeholder="Number or title" autocomplete="off" /></div>
+    <div class="field"><label for="cm">Minor</label><select id="cm"><option value="">Any</option>{names.map((m) => <option value={m.id}>{m.name}</option>)}</select></div>
+    <div class="field"><label for="cw">Runs in</label><select id="cw"><option value="">Any semester</option><option value="1">Semester 1</option><option value="2">Semester 2</option></select></div>
+  </div>
+  <p id="ccount" class="sr-only" role="status"></p>
+  <div class="cl"><CourseTable id="clist" towards groups={[{ rows: list.map((c) => ({ c })) }]} /></div>
+  <p id="cnone" hidden>Nothing matches. Clear a filter, or check the number.</p>
+  <p class="origin">The semesters are from {CAMPUS}'s timetables for <Whole t={newest.join(' and ')} />.</p>
 </Base>
 <style>
-  .cf { display: grid; grid-template-columns: minmax(0, 1.6fr) repeat(2, minmax(0, 1fr)); gap: var(--s4); margin-top: var(--s5); align-items: end; }
-  @media (max-width: 700px) { .cf { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s3); } .cf .field:first-child { grid-column: 1 / -1; } }
-  .clist { list-style: none; padding: 0; margin: 0; }
-  .clist li { margin: 0; border-bottom: 1px solid var(--rule); }
-  .clist a { display: grid; grid-template-columns: 7em minmax(0, 1fr) 190px; gap: 0 var(--s4); align-items: center; min-height: 48px; padding: 6px 0; color: var(--ink); text-decoration: none; }
-  .clist a:hover > span:not(.cb) { text-decoration: underline; }
-  .cb { display: flex; gap: var(--s2); }
-  .cb > span { display: grid; }
-  @media (max-width: 700px) {
-    .clist a { grid-template-columns: minmax(0, 1fr) auto; padding: 10px 0; }
-    .clist a > span:not(.cb) { grid-column: 1 / -1; grid-row: 2; line-height: 1.35; }
-  }
+  .cf { display: grid; grid-template-columns: minmax(0, 1.6fr) repeat(2, minmax(0, 1fr)); gap: var(--s4); margin-bottom: var(--s4); }
+  @media screen and (max-width: 700px) { .cf { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s3); } .cf .field:first-child { grid-column: 1 / -1; } }
+  /* The column headings stay in sight, just under the page's own header. */
+  @media screen and (min-width: 701px) { .cl :global(thead th) { position: sticky; top: 57px; z-index: 1; padding-top: var(--s2); border-bottom: 0; background: var(--ground); box-shadow: inset 0 -2px var(--rule-2); } .cl :global(tbody a) { scroll-margin-top: 44px; } }
 </style>
 <script>
   const $ = (id: string) => document.getElementById(id) as HTMLInputElement;
-  const items = [...document.querySelectorAll<HTMLLIElement>('#clist li')];
+  const rows = [...document.querySelectorAll<HTMLTableRowElement>('#clist tbody tr')];
   const run = () => {
     const w = $('cq').value.toLowerCase().trim().split(/\s+/).filter(Boolean);
     const m = $('cm').value, a = $('cw').value;
     let n = 0;
-    for (const it of items) {
-      const s = it.dataset;
+    for (const row of rows) {
+      const s = row.dataset;
       const ok = w.every((x) => s.q!.includes(x)) && (!m || s.m!.split(' ').includes(m)) && (!a || s.at!.split(' ').includes(a));
-      it.hidden = !ok; if (ok) n++;
+      row.hidden = !ok; if (ok) n++;
     }
-    $('ccount').textContent = `${n} of ${items.length} courses`;
-    $('cnone').hidden = n > 0;
+    $('ccount').textContent = `${n} of ${rows.length} courses`;
+    $('cnone').hidden = n > 0; $('clist').hidden = n === 0;
     history.replaceState(null, '', m ? `#${m}` : location.pathname);
   };
   ['cq', 'cm', 'cw'].forEach((id) => $(id).addEventListener('input', run));

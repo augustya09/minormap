@@ -28,15 +28,7 @@ electives:
   - [IS F311]
   - [IS F341]
 restrictions:
-  - { text: "If Computer Science is one of your degrees. It's only for first-degree students of other disciplines.", page: 12, excludesCS: true }
-notes:
-  - { text: "A popular choice among students.", page: 12 }
-  - { text: "It was new at Pilani when the handbook came out.", page: 6 }
-forWho:
-  - Non-CS students who want software or AI roles and need the fundamentals, not just a course or two.
-skip:
-  - If you cannot spare 6 courses. It is one of the larger minors.
+  - { text: "Any degree except Computer Science", page: 12, excludesCS: true }
 careers:
-  industries: [Software, AI and ML products, Fintech, Product companies]
   roles: [Software engineer, ML engineer (with projects), Technical analyst]
   skills: [Data structures and algorithms, Operating systems, Artificial intelligence, Programming]

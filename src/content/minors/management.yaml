@@ -29,11 +29,6 @@ electives:
   - [MGTS F315]
   - [MGTS F316]
   - [MGTS F351]
-forWho:
-  - Future managers, consultants and product people who want the vocabulary of business.
-skip:
-  - If you want depth in one area. This minor is broad by design.
 careers:
-  industries: [Consulting, Product, Operations, Marketing]
   roles: [Business analyst, Associate product manager, Operations associate, Marketing associate]
   skills: [Strategy, Marketing, Organisational behaviour, Financial management]

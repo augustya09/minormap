@@ -225,6 +225,6 @@
 - { code: BIO F266, title: Study Project, l: null, p: null, u: 3, kind: project }
 - { code: SAN G511, title: Sanitation Technology, l: 3, p: 2, u: 5 }
 - { code: SAN G512, title: Sanitation and Public Health, l: 3, p: 2, u: 5 }
-- { code: SAN G513, title: "Sanitation Governance, Behaviour Change and Advocacy", l: null, p: null, u: 5, unitsNote: "Printed as 5* with no explanation" }
-- { code: SAN G514, title: Sanitation Finance and Project Management, l: null, p: null, u: 5, unitsNote: "Printed as 5* with no explanation" }
-- { code: SAN G515, title: Emergency Sanitation and Leadership, l: null, p: null, u: 5, unitsNote: "Printed as 5* with no explanation" }
+- { code: SAN G513, title: "Sanitation Governance, Behaviour Change and Advocacy", l: null, p: null, u: 5, unitsNote: "It prints the units as “5*” and doesn't explain the asterisk." }
+- { code: SAN G514, title: Sanitation Finance and Project Management, l: null, p: null, u: 5, unitsNote: "It prints the units as “5*” and doesn't explain the asterisk." }
+- { code: SAN G515, title: Emergency Sanitation and Leadership, l: null, p: null, u: 5, unitsNote: "It prints the units as “5*” and doesn't explain the asterisk." }

@@ -1,0 +1,57 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Whole from '../components/ui/Whole.astro';
+import { HANDBOOK } from '../lib/data';
+const rules = (await getCollection('rules')).map((r) => ({ id: r.id, ...r.data })).sort((a, b) => a.at - b.at);
+const terms = (await getCollection('glossary')).map((g) => ({ id: g.id, ...g.data })).sort((a, b) => a.term.localeCompare(b.term));
+const twice = terms.find((t) => rules.some((r) => r.id === t.id));
+if (twice) throw new Error(`"${twice.id}" is both a rule and a term, so a link to /rules/#${twice.id} could open either. Rename one.`);
+const parts = [['takes', 'What a minor takes'], ['steps', 'From declaring it to the certificate'], ['also', 'Also in the handbook']] as const;
+---
+<Base title="Rules" description="Every rule for minors at BITS Pilani with its page in the handbook: size, overlap with your degree, GPA, how to declare, the fee, the certificate, and what the terms mean.">
+  <div class="head">
+    <h1>Rules for every minor</h1>
+    <p class="lede">From the minors handbook of {HANDBOOK.date}, with its page numbers. Some may have changed since.</p>
+  </div>
+
+  <table class="rules" role="table">
+    <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Rule</th><th role="columnheader" scope="col">In full</th><th role="columnheader" scope="col" class="num">Page</th></tr></thead>
+    {parts.map(([k, name]) => (
+      <tbody role="rowgroup">
+        <tr class="group" role="row"><th role="rowheader" colspan="3" scope="rowgroup">{name}</th></tr>
+        {rules.filter((r) => r.part === k).map((r) => (
+          <tr id={r.id} role="row"><th role="rowheader" scope="row"><Whole t={r.title} /></th><td role="cell"><Whole t={r.text} />{r.caveat && <> <Whole t={r.caveat} /></>}</td><td role="cell" class="num">{r.page}</td></tr>
+        ))}
+      </tbody>
+    ))}
+  </table>
+
+  <section class="sec" id="terms" aria-labelledby="terms-h">
+    <h2 id="terms-h">Terms</h2>
+    <dl>{terms.map((t) => <div id={t.id}><dt>{t.term}</dt><dd>{t.def}</dd></div>)}</dl>
+  </section>
+</Base>
+<style>
+  .rules thead th:first-child { width: 33%; }
+  .rules thead th:last-child { width: 60px; }
+  .rules td:last-child { color: var(--ink-2); }
+  tr:target > *, dl div:target { background: var(--bg-2); }
+  .sec { margin-top: var(--s7); padding-top: 0; border-top: 0; } /* the table already ends in a line */
+  dl { margin: 0; }
+  dl div { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 0 var(--s5); padding: 7px 0 8px; border-bottom: 1px solid var(--rule); }
+  dl div:first-child { padding-top: 0; }
+  dl div:last-child { border-bottom: 0; }
+  dt { font-weight: 600; }
+  dd { margin: 0; }
+  @media screen and (max-width: 700px) {
+    .rules, .rules tbody { display: block; }
+    .rules thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .rules tr { display: grid; padding: 11px 0 12px; border-bottom: 1px solid var(--rule); }
+    .rules tr > * { padding: 0; border: 0; }
+    .rules .group { padding: 24px 0 8px; }
+    .rules td:last-child { text-align: left; font-size: var(--t-xs); }
+    .rules td:last-child::before { content: 'Page '; }
+    dl div { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>

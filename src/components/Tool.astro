@@ -1,0 +1,16 @@
+---
+// The frame every tool shares. Its name and what it's for come from the one list of tools.
+import Base from '../layouts/Base.astro';
+import { TOOLS } from '../lib/nav';
+interface Props { u: string; description: string }
+const { u, description } = Astro.props;
+const { t, s } = TOOLS.find((x) => x.u === u)!;
+---
+<Base title={t} description={description}>
+  <div class="head">
+    <a class="back" href="/plan/">All tools</a>
+    <h1>{t}</h1>
+    <p class="lede">{s}</p>
+  </div>
+  <slot />
+</Base>

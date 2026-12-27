@@ -26,13 +26,7 @@ electives:
   - [FIN F314]
   - [FIN F414]
 notes:
-  - { text: "270 of more than 300 applicants were selected. Cut-offs exist to avoid overcrowding.", page: 8 }
-forWho:
-  - Anyone aiming at finance, banking, consulting or quant roles.
-  - Anyone who simply wants to understand money properly.
-skip:
-  - If your only goal is a seat because everyone else applies. The handbook warns against picking a minor for its popularity.
+  - { text: "The handbook mentions a time when 270 of more than 300 applicants got in, and says cut-offs are there to stop a department being overcrowded.", page: 8 }
 careers:
-  industries: [Banking, Asset management, Fintech, Corporate finance, Consulting]
   roles: [Financial analyst, Investment banking analyst, Risk analyst, Equity research associate]
   skills: [Accounting, Valuation, Derivatives, Portfolio management]

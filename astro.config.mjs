@@ -2,6 +2,7 @@ import { defineConfig } from 'astro/config';
 import preact from '@astrojs/preact';
 import minormap, { TO_DATABASE } from './integrations/minormap.mjs';
 import hoverOnlyWithAMouse from './integrations/hover.mjs';
+import { MOVED } from './integrations/moved.mjs';
 
 // MM_TARGET picks how the site is built:
 //   vercel (default on Vercel): static pages plus the server route in src/server
@@ -21,6 +22,7 @@ export default defineConfig({
   integrations: [preact(), minormap({ target, api })],
   adapter,
   trailingSlash: 'ignore',
+  redirects: MOVED,
   build: { inlineStylesheets: 'auto' },
   devToolbar: { enabled: false },
   vite: {

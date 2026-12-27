@@ -1,5 +1,5 @@
 ---
-import Base from '../../layouts/Base.astro';
+import Tool from '../../components/Tool.astro';
 import Loading from '../../components/ui/Loading.astro';
 import Gpa from '../../islands/Gpa';
 import { loadAll } from '../../lib/data';
@@ -7,33 +7,29 @@ import { toCard } from '../../lib/cards';
 const { minors, courses } = await loadAll();
 const titles = Object.fromEntries(courses.map((c) => [c.code, c.title]));
 ---
-<Base title="CGPA and minor GPA" description="Check your minor GPA against the 4.5 minimum, see what you need in the courses left, and work out your CGPA.">
-  <section class="band board"><div class="wrap">
-    <a class="back" href="/plan/">Plan</a>
-    <h1>Am I above 4.5?</h1>
-    <p class="lede">That's the GPA you need across your minor's courses.</p>
-  </div></section>
-  <div class="band"><div class="wrap">
-    <Gpa client:only="preact" minors={minors.map(toCard)} titles={titles}><Loading slot="fallback" what="calculator" /></Gpa>
-  </div></div>
-</Base>
+<Tool u="/tools/gpa/" description="Check your minor's GPA against the 4.5 minimum, see what you need in the courses left, and work out your CGPA.">
+  <Gpa client:only="preact" minors={minors.map(toCard)} titles={titles}><Loading slot="fallback" what="calculator" /></Gpa>
+</Tool>
 <style is:global>
   .gp-top { display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr); gap: var(--s4) var(--s6); align-items: end; margin-bottom: var(--s4); }
-  .gp-out { margin: 0; min-height: 48px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--s3); }
-  .gp-top .gp-out { align-items: center; }
-  .gp-out strong { font: 800 2.2rem/1.2 var(--f-board); font-stretch: var(--w-board); }
+  .gp-out { margin: 0; min-height: 44px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--s2); }
+  .gp-out strong { font-size: 1.5rem; }
+  .gp-out strong + span { margin-left: var(--s4); }
+  .gp-ok { color: var(--ok); }
+  .gp-no { color: var(--err); }
   .gp-target input { width: 92px; margin-inline: var(--s1); }
-  .gp-list { list-style: none; padding: 0; margin: 0; max-width: var(--measure); }
-  .gp-list li { display: flex; justify-content: space-between; gap: var(--s3); align-items: center; min-height: 52px; margin: 0; line-height: 1.35; }
+  .gp-list { list-style: none; padding: 0; margin: 0; max-width: 38em; }
+  .gp-list li { display: flex; justify-content: space-between; gap: var(--s3); align-items: center; min-height: 48px; margin: 0; padding-block: 5px; line-height: 1.3; }
   .gp-list .gp-any { display: block; }
-  .gp-any > p { margin: var(--s3) 0 0; }
-  .gp-list select { flex: none; width: auto; min-height: 44px; }
-  .gp-el { max-width: var(--measure); }
-  .gp-t { max-width: 640px; margin-bottom: var(--s3); font-size: var(--t-md); }
+  .gp-any > p { margin: var(--s2) 0 0; }
+  .gp-list code { color: var(--ink-2); }
+  .gp-list select { flex: none; width: auto; }
+  .gp-t { max-width: 38em; margin-bottom: var(--s3); }
+  .gp-t :is(th, td):not(:first-child) { width: 1px; }
   .gp-t :is(th, td) { padding: 6px var(--s2) 0 0; border: 0; }
   .gp-t input[type='number'] { width: 76px; }
   .gp-t select { min-width: 82px; }
   .gp-prev { display: grid; grid-template-columns: repeat(2, minmax(0, 160px)); gap: var(--s4); margin: var(--s5) 0 var(--s4); }
-  @media (max-width: 700px) { .gp-top { grid-template-columns: minmax(0, 1fr); } }
-  @media (max-width: 480px) { .gp-t input[type='number'] { width: 56px; } .gp-t select { min-width: 70px; padding-left: var(--s2); } .gp-t th { line-height: 1.2; } }
+  @media screen and (max-width: 700px) { .gp-top { grid-template-columns: minmax(0, 1fr); } }
+  @media screen and (max-width: 480px) { .gp-t input[type='number'] { width: 56px; } .gp-t select { min-width: 70px; padding-left: var(--s2); } .gp-t th { line-height: 1.2; } }
 </style>

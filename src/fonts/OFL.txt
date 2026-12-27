@@ -1,8 +1,13 @@
-Copyright 2021 The Anek Project Authors (https://github.com/EkType/Anek)
+text.woff2 and text-rupee.woff2 are cut down from Source Sans 3, and title.woff2 from Source Serif 4, by scripts/make-fonts.py.
+They are modified versions with names of their own, because the originals' name is reserved.
+
+Copyright 2010-2020 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'. All Rights Reserved. Source is a trademark of Adobe in the United States and/or other countries.
+Copyright 2014 - 2021 Adobe Systems Incorporated (http://www.adobe.com/), with Reserved Font Name 'Source'.
+Copyright 2014 The Source Serif 4 Project Authors (https://github.com/adobe-fonts/source-serif)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
-http://scripts.sil.org/OFL
+https://openfontlicense.org
 
 
 -----------------------------------------------------------

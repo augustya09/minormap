@@ -165,7 +165,7 @@ export default function Roadmap({ minors, titles, tables, prereqs }: Props) {
           onKeyDown={(e) => onCardKey(e as any, code)} onPointerDown={(e) => onPointerDown(e as any, code)}>
           <span class="rm-code">{code}</span>
           <span class="rm-t">{titles[code]}</span>
-          <span class="rm-meta">{c.gap ? <b class="rm-off">Not running lately</b> : longOf(at(code))}{c.requires?.length ? `, after ${c.requires.join(', ')}` : ''}</span>
+          <span class="rm-meta">{c.gap ? <span class="warn">Not running</span> : longOf(at(code))}{c.requires?.length ? `, after ${c.requires.join(', ')}` : ''}</span>
         </button>
       </li>
     );
@@ -179,7 +179,7 @@ export default function Roadmap({ minors, titles, tables, prereqs }: Props) {
   const held = drag?.code ?? picked;
 
   return (
-    <div class="rm" style={{ '--c': m.color } as any}>
+    <div class="rm">
       <div class="rm-bar">
         <div class="field"><label for="rm-m">Minor</label>
           <select id="rm-m" value={m.id} onChange={(e) => switchMinor((e.target as HTMLSelectElement).value)}>{minors.map((x) => <option value={x.id}>{x.name}</option>)}</select></div>
@@ -198,30 +198,30 @@ export default function Roadmap({ minors, titles, tables, prereqs }: Props) {
       </div>
 
       <details class="rm-sel" open={choosing} onToggle={(e) => setChoosing((e.target as HTMLDetailsElement).open)}>
-        <summary><strong>{sel.length} courses, {totalU} units</strong> <span class={okSet ? 'ok-t' : 'bad-t'}>{okSet ? 'Meets the minimum' : `Needs ${m.requirement.courses} courses and ${m.requirement.units} units, with every core and 2 electives`}</span><span class="rm-ch">{choosing ? 'Done' : 'Change courses'}</span></summary>
+        <summary>{sel.length} courses, {totalU} units <span class={okSet ? 'ok-t' : 'bad-t'}>{okSet ? 'Meets the minimum' : `Needs ${m.requirement.courses} courses and ${m.requirement.units} units, with every core course and 2 electives`}</span><span class="rm-ch">{choosing ? 'Done' : 'Change courses'}</span></summary>
         <div class="rm-sel-b">
-          <div><h2 class="h-s">Core</h2>{m.core.map((s, k) => (
+          <div><h2>Core courses</h2>{m.core.map((s, k) => (
             <fieldset><legend class={s.options.length > 1 ? 'muted' : 'sr-only'}>{s.options.length > 1 ? 'Any one of these' : `Core ${k + 1}`}</legend>{s.options.map((c) => (
               <label class="check"><input type={s.options.length > 1 ? 'radio' : 'checkbox'} name={`core-${k}`} checked={sel.includes(c.code)} onChange={() => (s.options.length > 1 ? toggleSel(c.code, s.options.map((o) => o.code)) : toggleSel(c.code))} /><span><code>{c.code}</code> {titles[c.code]} <span class="muted">{longOf(at(c.code))}</span></span></label>
             ))}</fieldset>
           ))}</div>
-          <div id="rm-elec"><h2 class="h-s">Electives</h2>
+          <div id="rm-elec"><h2>Electives</h2>
             <div class="rm-el">{m.electives.flatMap((s) => s.options.map((c) => (
-              <label class="check"><input type="checkbox" checked={sel.includes(c.code)} onChange={() => toggleSel(c.code)} /><span><code>{c.code}</code> {titles[c.code]} <span class="muted">{[c.u !== 3 && `${c.u} units`, s.pool, c.kind === 'project' && 'project', longOf(at(c.code))].filter(Boolean).join(' · ')}</span></span></label>
+              <label class="check"><input type="checkbox" checked={sel.includes(c.code)} onChange={() => toggleSel(c.code)} /><span><code>{c.code}</code> {titles[c.code]} <span class="muted">{[c.u !== 3 && `${c.u} units`, s.pool, c.kind === 'project' && 'project', longOf(at(c.code))].filter(Boolean).join(', ')}</span></span></label>
             )))}</div>
           </div>
         </div>
       </details>
-      {example && elec.length > 0 && !choosing && <p class="rm-eg muted">The {elec.length} electives here are only examples.</p>}
+      {example && elec.length > 0 && !choosing && <p class="rm-eg muted">The {elec.length} electives are only examples.</p>}
 
-      <div class="rm-board scroll" role="region" aria-label="Semester board" tabindex={0}>
+      <div class="rm-board" role="region" aria-label="Semester board" tabindex={0}>
         {sems.map((s: Sem) => {
           const u = units[s.id] ?? 0;
           return (
             <section class={`rm-col${s.locked ? ' locked' : ''}${held ? ' target' : ''}`} data-sem={s.id} aria-label={`${s.label}${s.locked ? ', PS-2' : ''}, ${u} minor units`}
               onClick={(e) => { if (picked && !(e.target as HTMLElement).closest('.rm-card')) move(picked, s.id); }}>
               <header><strong>{s.label}</strong><span class={u > opts.cap ? 'bad-t' : 'muted'}>{u > 0 && `${u} unit${u === 1 ? '' : 's'}`}</span></header>
-              {s.locked && <p class="rm-lock">PS-2, away from campus</p>}
+              {s.locked && <p class="rm-lock">Away on PS-2</p>}
               <ul>{sel.filter((c) => plan[c] === s.id).map(card)}</ul>
               {picked && plan[picked] !== s.id && <p class="rm-drop">Move {picked} here</p>}
             </section>
@@ -230,17 +230,17 @@ export default function Roadmap({ minors, titles, tables, prereqs }: Props) {
       </div>
       {(unplaced.length > 0 || held) && (
         <section class={`rm-tray${held && plan[held] ? ' target' : ''}`} data-sem="" aria-label="Not placed yet" onClick={(e) => { if (picked && !(e.target as HTMLElement).closest('.rm-card, .btn')) move(picked, null); }}>
-          <header><strong>Not placed</strong>{unplaced.length > 0 ? <button class="btn small" type="button" onClick={() => auto(true)}>Place {unplaced.length === 1 ? 'it' : 'them'} for me</button> : <span class="muted">Put {held} here to take it off the plan</span>}</header>
+          <header><strong>Not placed</strong>{unplaced.length > 0 ? <button class="btn ghost" type="button" onClick={() => auto(true)}>Place {unplaced.length === 1 ? 'it' : 'them'} for me</button> : <span class="muted">Put {held} here to take it off the plan</span>}</header>
           <ul>{unplaced.map(card)}</ul>
         </section>
       )}
       <p class="muted rm-help">Drag a course to another semester, or tap it and then tap where it should go.</p>
       <div class="row rm-act">
-        <button class="btn small ghost" type="button" onClick={() => auto(false)}>Lay it out again</button>
-        <button class="btn small ghost" type="button" onClick={() => copy(location.href, 'Link copied. It opens this exact plan.')}>Copy link</button>
-        <button class="btn small ghost" type="button" onClick={() => copy(asText(), 'Plan copied as text')}>Copy as text</button>
-        {hist.past.length > 0 && <button class="btn small ghost" type="button" onClick={undo} aria-keyshortcuts="Control+Z">Undo</button>}
-        {hist.future.length > 0 && <button class="btn small ghost" type="button" onClick={redo} aria-keyshortcuts="Control+Shift+Z">Redo</button>}
+        <button class="btn ghost" type="button" onClick={() => auto(false)}>Lay it out again</button>
+        <button class="btn ghost" type="button" onClick={() => copy(location.href, 'Link copied. It opens this exact plan.')}>Copy link</button>
+        <button class="btn ghost" type="button" onClick={() => copy(asText(), 'Plan copied as text')}>Copy as text</button>
+        {hist.past.length > 0 && <button class="btn ghost" type="button" onClick={undo} aria-keyshortcuts="Control+Z">Undo</button>}
+        {hist.future.length > 0 && <button class="btn ghost" type="button" onClick={redo} aria-keyshortcuts="Control+Shift+Z">Redo</button>}
       </div>
 
       <section class="sec" aria-labelledby="rm-ch">
@@ -249,7 +249,7 @@ export default function Roadmap({ minors, titles, tables, prereqs }: Props) {
           {warnings.length === 0 ? <p class="note ok">No clashes with PS-2, the timetables or your unit limit.</p> : (
             <ul class="rm-w">{warnings.map((w) => <li class={`note ${w.level === 'error' ? 'err' : ''}`}>{pieces(w.text).map((t, i) => (i % 2 ? <span class="nw">{t}</span> : t))}</li>)}</ul>
           )}
-          <p>{unknown.length > 0 && <>The handbook doesn't say what you need before {unknown.length === sel.length ? 'any of these' : unknown.map((c, i) => <>{i > 0 && (i === unknown.length - 1 ? ' or ' : ', ')}<code>{c}</code></>)}, so look {unknown.length === 1 ? 'it' : 'them'} up in AUGSD's prerequisite list. </>}Semesters come from {CAMPUS}'s timetables and can change.</p>
+          <p class="muted">{unknown.length > 0 && <>The handbook doesn't say what you need before {unknown.length === sel.length ? 'any of these' : unknown.map((c, i) => <>{i > 0 && (i === unknown.length - 1 ? ' or ' : ', ')}<code>{c}</code></>)}, so look {unknown.length === 1 ? 'it' : 'them'} up in AUGSD's prerequisite list. </>}Semesters come from {CAMPUS}'s timetables and can change.</p>
           <details>
             <summary>What if PS-2 moves?</summary>
             <ul class="rm-what">{whatIf.map(({ s, n }) => (

@@ -1,0 +1,89 @@
+---
+// Courses in rows: number, title, units, and the semesters each runs in. A minor's page has one for what's running and one
+// for what isn't, and the list of all courses adds the minors each one counts towards.
+import { loadAll, slug, type ViewSlot } from '../../lib/data';
+import { yearOf } from '../../lib/runs';
+export type Row = { c: ViewSlot['options'][number]; /** another way to fill the slot of the row above */ or?: boolean };
+interface Props {
+  groups: { name?: string; say?: string; rows: Row[] }[];
+  /** Courses that aren't running: when each last did, in place of the two semesters. */
+  idle?: boolean;
+  towards?: boolean;
+  id?: string;
+}
+const { groups, idle, towards, id } = Astro.props;
+const { roles, runs, prereqs } = await loadAll();
+const cols = (idle ? 4 : 5) + (towards ? 1 : 0);
+const on = (code: string, sem: 1 | 2) => { const { now } = runs.get(code)!; return now === sem || now === 'both'; };
+const last = (code: string) => { const t = runs.get(code)!.last; return t ? yearOf(t.year) : 'Never'; };
+/** What the filters on the list of all courses look at. */
+const find = (c: Row['c']) => (towards ? { 'data-q': `${c.code} ${c.code.replace(' ', '')} ${c.title}`.toLowerCase(), 'data-m': roles.get(c.code)!.map((r) => r.minor.id).join(' '), 'data-at': ([1, 2] as const).filter((s) => on(c.code, s)).join(' ') } : {});
+---
+<table class:list={['ct', { towards }]} id={id} role="table">
+  <colgroup><col class="c-no" /><col /><col class="c-u" />{idle ? <col class="c-last" /> : <><col class="c-sem" /><col class="c-sem" /></>}{towards && <col class="c-to" />}</colgroup>
+  <thead role="rowgroup"><tr role="row">
+    <th role="columnheader" scope="col">Course no.</th><th role="columnheader" scope="col">Title</th><th role="columnheader" scope="col" class="num u">Units</th>
+    {idle ? <th role="columnheader" scope="col" class="last">Last listed</th> : <><th role="columnheader" scope="col" class="sem">S<span class="w">em </span>1</th><th role="columnheader" scope="col" class="sem">S<span class="w">em </span>2</th></>}
+    {towards && <th role="columnheader" scope="col" class="to">Counts towards</th>}
+  </tr></thead>
+  {groups.map((g) => (
+    <tbody role="rowgroup">
+      {g.name && <tr class="group" role="row"><th role="rowheader" colspan={cols} scope="rowgroup">{g.name}{g.say && <small>, {g.say}</small>}</th></tr>}
+      {g.rows.map(({ c, or }) => (
+        <tr class:list={{ or }} role="row" {...find(c)}>
+          <td class="no" role="cell">{or && 'or '}{c.code}</td>
+          <td class="t" role="cell"><a href={`/courses/${slug(c.code)}/`}>{c.title}</a>{!towards && prereqs.has(c.code) && <small>after {prereqs.get(c.code)!.requires.join(' and ')}</small>}</td>
+          <td class="num u" role="cell">{c.u}</td>
+          {idle ? <td class="last" role="cell">{last(c.code)}</td>
+            : runs.get(c.code)!.now ? ([1, 2] as const).map((s) => <td class="sem" role="cell">{on(c.code, s) ? <span class="dot"><span class="sr-only">Yes</span></span> : <span class="sr-only">No</span>}</td>)
+            : <td class="sem off" role="cell" colspan="2">Not running</td>}
+          {towards && <td class="to" role="cell">{roles.get(c.code)!.map((r) => r.minor.name).join(', ')}</td>}
+        </tr>
+      ))}
+      {!g.rows.length && <tr role="row"><td role="cell" colspan={cols} class="none">None is running now.</td></tr>}
+    </tbody>
+  ))}
+</table>
+<style>
+  .ct { table-layout: fixed; }
+  /* In rem, so the columns shrink with the letters on paper. */
+  .c-no { width: 8rem; }
+  .c-u { width: 3.5rem; }
+  .c-sem { width: 4.5rem; }
+  .c-last { width: 9rem; }
+  .c-to { width: 20.5rem; }
+  .no, .to, .last, small { color: var(--ink-2); }
+  .no { white-space: nowrap; }
+  .t { position: relative; }
+  .t a { text-decoration: none; }
+  .t a::after { content: ''; position: absolute; inset: 0; } /* the whole cell opens the course */
+  .t a:hover { text-decoration: underline 1px; }
+  .t small { display: block; font-size: var(--t-xs); }
+  .to { font-size: var(--t-xs); }
+  .last { text-align: right; }
+  .off { color: var(--warn); font-size: var(--t-xs); }
+  .towards .off { color: var(--ink-2); } /* half of the long list, so it stays quiet there */
+  tr:has(+ .or) > * { border-bottom-color: transparent; }
+  .or .no { text-indent: 0; }
+  .none { color: var(--warn); }
+  @media screen and (max-width: 1000px) { .c-to { width: 15.5rem; } }
+  /* On a phone the number goes above the title, and the table keeps its columns. */
+  @media screen and (max-width: 700px) {
+    .ct, thead, tbody { display: block; }
+    tr { display: grid; grid-template-columns: minmax(0, 1fr) 38px 30px 30px; column-gap: 4px; padding: 7px 0 8px; border-bottom: 1px solid var(--rule); }
+    tr:has(> .last) { grid-template-columns: minmax(0, 1fr) 38px 78px; }
+    thead tr { padding: 0 0 6px; border-bottom: 2px solid var(--rule-2); }
+    tr:has(+ .or) { border-bottom-color: transparent; }
+    th, td, tr > :first-child { padding: 0; border: 0; }
+    thead th:first-child { display: none; }
+    .no { grid-area: 1 / 1; font-size: var(--t-xs); }
+    .t { grid-area: 2 / 1; line-height: 1.35; }
+    thead th { grid-row: 1; }
+    td:is(.u, .sem, .last) { grid-row: 1 / 3; align-self: center; }
+    .sem { width: auto; }
+    .off { grid-column: 3 / 5; white-space: normal; line-height: 1.2; }
+    .group { grid-template-columns: minmax(0, 1fr); padding: 24px 0 8px; }
+    .to { grid-area: 3 / 1 / auto / -1; }
+    thead .to { display: none; }
+  }
+</style>

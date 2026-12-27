@@ -1,7 +1,7 @@
 // Offline support: pages you've visited, and the site's own files, stay available without a connection.
-const CACHE = 'minormap-v4';
+const CACHE = 'minormap-v5';
 const MAX = 300;
-const OFFLINE = '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="theme-color" content="#16140f"><title>Offline · MinorMap</title><body style="font:700 20px/1.45 system-ui;margin:0;min-height:100vh;background:#ffd21f;color:#16140f"><div style="max-width:30em;margin:0 auto;padding:15vh 24px"><h1 style="font-size:clamp(48px,12vw,96px);line-height:.95;letter-spacing:-.03em;margin:0 0 24px">You\'re offline</h1><p>You haven\'t opened this page before, so there\'s no saved copy. Pages you\'ve visited still work.</p><p><a href="/" style="display:inline-block;background:#16140f;color:#fffdf4;padding:14px 20px;border-radius:4px;text-decoration:none">Go to the home page</a></p></div>';
+const OFFLINE = '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="color-scheme" content="light dark"><title>Offline · MinorMap</title><style>body{margin:0;font:17.5px/1.5 system-ui,sans-serif;background:light-dark(#fdfdfc,#14171b);color:light-dark(#191a1c,#ebebe8)}main{max-width:34em;margin:0 auto;padding:15vh 24px}h1{margin:0 0 12px;font:600 36px/1.15 Georgia,serif}a{color:light-dark(#1f3f8f,#b3c6f2)}</style><main><h1>You\'re offline</h1><p>There\'s no saved copy of this page, because you haven\'t opened it on this device before. Pages you have opened still work.</p><p><a href="/">All minors</a></p></main>';
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();

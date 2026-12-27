@@ -38,15 +38,7 @@ electives:
   - { options: [HSS F373], pool: Literature }
   - { options: [HSS F399], pool: Literature }
 notes:
-  - { text: "Described as useful when applying abroad for an MS, and for the TOEFL, the GRE and language certification.", page: 8 }
-discrepancies:
-  - { text: "The handbook does not say how many electives must come from each pool. Check with the department before you plan.", page: 14 }
-forWho:
-  - Readers and writers who want that recognised on paper.
-  - Students heading for an MS abroad, or communication-heavy careers.
-skip:
-  - If you want a quantitative or technical edge from your minor.
+  - { text: "The handbook doesn't say how many electives must come from each group, so ask the department before you plan.", page: 14 }
 careers:
-  industries: [Media and publishing, Communications and content, Consulting, Education]
   roles: [Content strategist, Communications associate, Editor, UX writer]
   skills: [Writing, Literary analysis, Public speaking, Linguistics]

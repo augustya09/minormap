@@ -1,10 +1,11 @@
 // Everything about hosting that Astro doesn't do by itself: the server route, OCR files, security headers,
-// and the Vercel settings (region, the way to the database) that go with them.
+// and the Vercel settings (region, the way to the database, pages that moved) that go with them.
 import { createHash } from 'node:crypto';
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { movedRoutes } from './moved.mjs';
 
 const require = createRequire(import.meta.url);
 const pkgDir = (name, file = 'package.json') => path.dirname(require.resolve(`${name}/${file}`));
@@ -90,6 +91,7 @@ export default function minormap({ target, api }) {
           { src: '^/.*$', headers, continue: true },
           { src: '^/ocr/.*$', headers: { 'cache-control': 'public, max-age=604800' }, continue: true },
           { src: TO_DATABASE, dest: `${api}/rpc/$1` },
+          ...movedRoutes,
           ...cfg.routes,
         ];
         writeFileSync(file, JSON.stringify(cfg, null, 2));
@@ -100,7 +102,7 @@ export default function minormap({ target, api }) {
           const vc = JSON.parse(readFileSync(f, 'utf8'));
           if (vc.runtime !== 'edge') writeFileSync(f, JSON.stringify({ ...vc, regions: ['bom1'] }, null, 2));
         }
-        logger.info('Added security headers, the way to the database and the Mumbai region.');
+        logger.info('Added security headers, the way to the database, the moved pages and the Mumbai region.');
       },
     },
   };

@@ -27,7 +27,9 @@ MM_TARGET=node npm run build        # server build; run with: node dist/server/e
 npm run export:artifact             # offline copy in artifact/
 ```
 
-`integrations/minormap.mjs` adds the server route, copies the text-recognition files for the past-paper tool into `public/ocr` (not in git), and writes the security headers, the way to the database and the Mumbai region into the Vercel output. Scripts written straight into a page are allowed by their hash, which is worked out on every build.
+`integrations/minormap.mjs` adds the server route, copies the text-recognition files for the past-paper tool into `public/ocr` (not in git), and writes the security headers, the way to the database, the pages that moved and the Mumbai region into the Vercel output. Scripts written straight into a page are allowed by their hash, which is worked out on every build.
+
+When a page moves or goes, add its old address to `integrations/moved.mjs`, so that links to it still work.
 
 ## Where the facts come from
 
@@ -109,12 +111,16 @@ A job in the Worker clears out old rows every night.
 
 ## Design
 
-The site is a quiet station: yellow says where you are, black is what you can press, and a line's colour says which minor. Every page is a title and then rows, with a row's name on the left, what it says on the right and a thin line between two rows (`.sec`, or `.notice` for a page of plain text). Nothing is said twice on a page, what few people need is folded away, and the map is the only drawing. Every colour, size and corner is a named value in `src/styles/tokens.css`, and `/styleguide/` shows them all, with contrast worked out on every build.
+The site is set like a university bulletin. A page has a serif title, a line of facts (`.facts`), then one ruled table, or rows with a name on the left and what it says on the right (`.sec`). There is one plain sans for everything else. The only colours are blue for links and amber for “this isn't running”, so either one means something wherever it shows. Nothing is said twice on a page, and what few people need is folded away.
 
-The lettering is [Anek Latin](https://github.com/EkType/Anek) by Ek Type (SIL Open Font Licence 1.1, in `src/fonts/OFL.txt`), cut down to the characters the site uses.
+Whether a minor can be finished now is worked out, not written down: `src/lib/standing.ts` compares the handbook's lists with the newest timetables on every build.
+
+Every colour, size and corner is a named value in `src/styles/tokens.css`.
+
+The lettering is cut from [Source Serif 4](https://github.com/adobe-fonts/source-serif) and [Source Sans 3](https://github.com/adobe-fonts/source-sans) by Adobe (SIL Open Font Licence 1.1, in `src/fonts/OFL.txt`). “Source” is a reserved name, so the cut-down files go by names of their own.
 
 ## Generated files
 
-- `public/og.png` and the app icons: the share picture and icons, drawn from the site's own lettering and map. After changing the map, the logo or the colours, run `node scripts/gen-brand.mjs http://localhost:4321` with `npm run dev` going.
-- `src/fonts/*.woff2`: made with [fontTools](https://github.com/fonttools/fonttools) from Anek Latin's variable font, keeping weights 400 to 800 and widths 75 to 125. `unicode-range` in `src/styles/tokens.css` lists the characters in each file. If the site starts using a new character, add it to one of them.
+- `public/og.png` and the app icons: drawn from the site's own lettering and its list of minors. After changing either, or the colours, run `node scripts/gen-brand.mjs http://localhost:4321` with `npm run dev` going.
+- `src/fonts/*.woff2`: made by `scripts/make-fonts.py`, whose first lines say what it needs. `unicode-range` in `src/styles/tokens.css` lists the characters in each file. If the site starts using a new character, add it in both places.
 - `cloudflare/migrations/0002_catalog.sql`: the minors and courses catalogue in the database, built by `scripts/gen-catalog-sql.mjs` from `src/content`. Only the health check counts it now, so it needn't follow every change.

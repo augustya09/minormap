@@ -1,5 +1,5 @@
 ---
-import Base from '../../layouts/Base.astro';
+import Tool from '../../components/Tool.astro';
 import Loading from '../../components/ui/Loading.astro';
 import Track from '../../islands/Track';
 import { loadAll } from '../../lib/data';
@@ -7,38 +7,20 @@ import { toCard } from '../../lib/cards';
 const { minors, courses } = await loadAll();
 const titles = Object.fromEntries(courses.map((c) => [c.code, c.title]));
 ---
-<Base title="Progress tracker" description="Tick off the minor courses you've done, check every requirement, and get a shareable card and a CV line.">
-  <section class="band board"><div class="wrap">
-    <a class="back" href="/plan/">Plan</a>
-    <h1>How far along am I?</h1>
-  </div></section>
-  <div class="band"><div class="wrap">
-    <Track client:only="preact" minors={minors.map(toCard)} titles={titles}><Loading slot="fallback" what="tracker" /></Track>
-  </div></div>
-</Base>
+<Tool u="/plan/track/" description="Tick off the courses of your BITS minor as you finish them, see what is left of every requirement, and get a line for your CV.">
+  <Track client:only="preact" minors={minors.map(toCard)} titles={titles}><Loading slot="fallback" what="tracker" /></Track>
+</Tool>
 <style is:global>
-  .tr-top { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: var(--s5) var(--s7); align-items: end; margin-bottom: var(--s6); }
-  /* How far along: the line fills up, and the train is where you are. */
-  .tr-ring { --p: 0; position: relative; padding-bottom: 30px; }
-  .tr-ring strong { font: 800 1.9rem/1 var(--f-board); font-stretch: var(--w-board); }
-  .tr-ring::after { content: ''; position: absolute; inset: auto 0 6px; height: 10px; background: linear-gradient(var(--line) 0 0) 0 0 / calc(var(--p) * 1%) 100% no-repeat, var(--bg-3); }
-  .tr-ring::before { content: ''; position: absolute; z-index: 1; bottom: 0; left: clamp(0px, calc(var(--p) * 1% - 20px), calc(100% - 40px)); width: 40px; height: 22px; border-radius: 7px; background: #ffd21f; border: 4px solid #16140f; }
-  .tr-list { list-style: none; padding: 0; margin: 0; max-width: var(--measure); }
+  .tr > .field { max-width: 350px; margin-bottom: var(--s5); }
+  .tr .done { color: var(--ok); }
+  .tr-list { list-style: none; padding: 0; margin: 0; max-width: 38em; }
   .tr-list > li { display: flex; gap: var(--s3); align-items: center; justify-content: space-between; min-height: 48px; margin: 0; }
   .tr-list > .tr-any { display: block; }
-  .tr-any > p { margin: var(--s3) 0 0; }
-  .tr details { max-width: var(--measure); }
-  .tr details:has(.tr-wr) { max-width: none; }
+  .tr-any > p { margin: 0; }
   .tr-list .check { flex: 1; line-height: 1.35; }
-  .tr-list select { width: auto; min-height: 44px; }
-  .tr-checks { max-width: 32em; margin: 0; }
-  .tr-checks > li { display: flex; justify-content: space-between; gap: var(--s3); margin: 0; padding-block: 6px; }
-  .tr-checks > li::before { top: 0.5em; }
-  .tr-checks > li:not(.ok)::before { width: 16px; height: 16px; margin: 3px; border: 2px solid var(--edge); border-radius: 50%; background: none; mask: none; }
-  .tr-checks b { font-weight: 600; }
-  .tr-checks li.ok { color: var(--ok); }
-  .tr-wr { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: var(--s6) var(--s7); align-items: start; padding-top: var(--s3); }
-  .tr-canvas { display: block; width: 100%; height: auto; border-radius: var(--r2); }
+  .tr-list code { color: var(--ink-2); }
+  .tr-list select { width: auto; }
   .tr-cv { font-weight: 600; }
-  @media (max-width: 760px) { .tr-top, .tr-wr { grid-template-columns: minmax(0, 1fr); } }
+  .tr-in { display: flex; flex-wrap: wrap; align-items: end; gap: var(--s3); margin-bottom: var(--s4); }
+  .tr-in .field { width: 180px; }
 </style>

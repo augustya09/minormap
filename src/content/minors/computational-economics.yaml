@@ -22,14 +22,6 @@ electives:
   - [ECON F419]
   - [ECON F420]
   - [MATH F424]
-notes:
-  - { text: "It was new when the handbook came out, with more than twenty students.", page: 6 }
-forWho:
-  - Students who like economics but want the maths and code behind it.
-  - Anyone aiming at economics or decision-science graduate programmes.
-skip:
-  - If statistics and mathematical models are not your thing. Econometrics sits at the core.
 careers:
-  industries: [Economic consulting, Fintech and quant, Policy research, Tech (pricing and marketplaces)]
   roles: [Economic analyst, Data or quant analyst, Research associate]
   skills: [Econometrics, Microeconomic theory, Computational methods, Machine-learning basics]
