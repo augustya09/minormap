@@ -1,6 +1,7 @@
 // Drives the built site in a real browser, with the live site's security headers switched on.
 //   npm run build:e2e && npm run test:e2e            all of it
 //   npm run test:e2e -- hash planner                 only the named checks
+import { AsyncLocalStorage } from 'node:async_hooks';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import os from 'node:os';
@@ -20,6 +21,8 @@ const PHONE = { viewport: { width: 360, height: 740 } }, DESK = { viewport: { wi
 const browser = await chromium.launch();
 let failed = 0;
 const ok = (name, pass, info) => { if (!pass) failed++; console.log(pass ? 'ok  ' : 'FAIL', name, pass ? '' : JSON.stringify(info) ?? ''); };
+const check = new AsyncLocalStorage(); // the pages each check has open, so that a failure can say where it was
+const stuckAt = (p) => `${p.url()} (still open: ${[...p.waiting].map((r) => `${r.method()} ${r.url()}`).join(', ') || 'nothing'})`;
 /** A page in its own browser profile. */
 async function open(url, { signedIn = false, setup, ...opts } = {}) {
   const c = await browser.newContext({ ...DESK, ...opts });
@@ -30,9 +33,16 @@ async function open(url, { signedIn = false, setup, ...opts } = {}) {
   p.on('console', (m) => { if (m.type() === 'error' && !/status of (404|500|503)/.test(m.text())) p.errors.push(m.text().slice(0, 200)); });
   p.calls = [];
   p.on('request', (r) => { const m = r.url().match(/\/rpc\/([a-z_]+)/); if (m && r.method() === 'POST') p.calls.push({ fn: m[1], args: r.postDataJSON() }); });
+  p.waiting = new Set(); check.getStore()?.push(p);
+  p.on('request', (r) => { p.waiting.add(r); p.last = Date.now(); });
+  for (const end of ['requestfinished', 'requestfailed']) p.on(end, (r) => { p.waiting.delete(r); p.last = Date.now(); });
   await setup?.(c, p);
   await p.goto(SITE + url);
   return p;
+}
+/** Waits until a page has asked for nothing for half a second. Playwright's own "networkidle" now and then never comes, with nothing open. */
+async function quiet(p) {
+  for (const end = Date.now() + 20000; p.waiting.size || Date.now() - p.last < 500; await p.waitForTimeout(50)) if (Date.now() > end) throw new Error('A page never went quiet.');
 }
 const lastCall = async (p, fn) => { for (let i = 0; i < 40; i++) { const c = p.calls.findLast((x) => x.fn === fn); if (c) return c.args; await p.waitForTimeout(50); } };
 const text = (p, sel = 'main') => p.locator(sel).first().innerText();
@@ -231,7 +241,7 @@ for (const [name, opts] of [['desktop', DESK], ['phone', PHONE], ['dark', { ...D
   const bad = [], mine = pages.filter((_, k) => k % 3 === i);
   for (const u of mine) {
     const p = await open(u, { ...opts, reducedMotion: 'reduce' });
-    await p.waitForLoadState('networkidle');
+    await quiet(p);
     const { violations } = await new Axe({ page: p }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice']).analyze();
     const wide = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     if (violations.length || p.errors.length || wide > 0) bad.push({ u, axe: violations.map((v) => `${v.id} ${v.nodes[0].html.slice(0, 80)}`), errors: p.errors, wide });
@@ -247,11 +257,15 @@ for (const [name, opts] of [['phone', PHONE], ['desktop', DESK]]) checks[`steady
       const p = await open(u, { ...opts, setup: async (c, p) => {
         const line = await c.newCDPSession(p); await line.send('Network.enable');
         await line.send('Network.emulateNetworkConditions', { offline: false, latency: 150, downloadThroughput: 2e5, uploadThroughput: 1e5 });
-        await p.addInitScript(() => { window.moved = 0; new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.moved += e.value; }).observe({ type: 'layout-shift', buffered: true }); });
+        await p.addInitScript(() => {
+          window.moves = [];
+          const name = (n) => `${n?.nodeName.toLowerCase()} "${(n?.textContent ?? '').trim().slice(0, 30)}"`;
+          new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.moves.push({ score: e.value, at: Math.round(e.startTime), what: e.sources.map((s) => `${name(s.node)} from ${Math.round(s.previousRect.top)} to ${Math.round(s.currentRect.top)}`) }); }).observe({ type: 'layout-shift', buffered: true });
+        });
       } });
-      await p.waitForLoadState('networkidle'); await p.waitForTimeout(200);
-      const score = await p.evaluate(() => +window.moved.toFixed(3));
-      if (score > 0.05) bad.push({ u, score });
+      await quiet(p); await p.waitForTimeout(200);
+      const moves = await p.evaluate(() => window.moves), score = moves.reduce((n, m) => n + m.score, 0);
+      if (score > 0.05) bad.push({ u, score: score.toFixed(3), moves });
       await p.context().close();
     }
   }));
@@ -263,7 +277,10 @@ const unknown = only.filter((k) => !checks[k]);
 if (unknown.length) { console.log(`Unknown: ${unknown.join(', ')}. Choose from: ${Object.keys(checks).join(', ')}`); failed++; }
 const queue = Object.entries(checks).filter(([k]) => !only.length || only.includes(k));
 await Promise.all(Array.from({ length: 6 }, async () => {
-  for (let job; (job = queue.shift());) try { await job[1](); } catch (e) { ok(job[0], false, e.message.slice(0, 400)); }
+  for (let job; (job = queue.shift());) {
+    const pages = [];
+    try { await check.run(pages, job[1]); } catch (e) { ok(job[0], false, `${e.message.slice(0, 400)} At: ${pages.filter((p) => !p.isClosed()).map(stuckAt).join('; ')}`); }
+  }
 }));
 await browser.close();
 stopSite(); mock.close(); mock.closeAllConnections();

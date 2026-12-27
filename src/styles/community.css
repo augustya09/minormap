@@ -525,7 +525,7 @@ a.cite:hover { background: var(--here); color: var(--here-ink); }
 
 @keyframes ai-in { from { opacity: 0; } }
 @keyframes ai-blink { 50% { opacity: 0; } }
-@keyframes ai-ride { to { left: calc(100% - 30px); } }
+@keyframes ai-ride { to { transform: translateX(54px); } } /* the bar less the train */
 @media (prefers-reduced-motion: reduce) { .ai-msg, .ai-caret, .ai-think span::after { animation: none; } }
 
 @media print { .cm-sub, .hub-top, .hub-bar, .sorts, .hub-side, .th-side, .acts, .reply-form, .reply-cta, .rv-cta, .ai-form { display: none !important; } }
