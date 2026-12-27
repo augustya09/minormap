@@ -1,6 +1,7 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import type { MinorReq, Slot } from './rules';
 import { runsAt, type Timetable } from './runs';
+import { forCourse, type Video } from './videos';
 
 export const slug = (code: string) => code.toLowerCase().replace(/\s+/g, '-');
 export const SOURCE = { title: 'Minors handbook', date: 'Dec 2022', file: 'minor-doc.pdf', verified: '21 Dec 2026' };
@@ -16,9 +17,9 @@ let cache: ReturnType<typeof build> | undefined;
 export const loadAll = () => (cache ??= build());
 
 async function build() {
-  const [minorsRaw, coursesRaw, offerings, prerequisites, timetablesRaw, textbooks, papersRaw] = await Promise.all([
+  const [minorsRaw, coursesRaw, offerings, prerequisites, timetablesRaw, textbooks, papersRaw, videosRaw] = await Promise.all([
     getCollection('minors'), getCollection('courses'), getCollection('offerings'), getCollection('prerequisites'),
-    getCollection('timetables'), getCollection('textbooks'), getCollection('papers'),
+    getCollection('timetables'), getCollection('textbooks'), getCollection('papers'), getCollection('videos'),
   ]);
   const courses: Course[] = coursesRaw.map((c) => ({ id: c.id, ...c.data }));
   const byCode = new Map(courses.map((c) => [c.code, c]));
@@ -70,7 +71,10 @@ async function build() {
   })]));
   const rank = (x: string) => (campuses.includes(x) ? campuses.indexOf(x) : campuses.length);
   const papers = papersRaw.map((p) => ({ id: p.id, ...p.data })).sort((a, b) => rank(a.campus) - rank(b.campus));
-  return { minors, courses, byCode, roles, offered, prereqs, interchanges, timetables, campuses, runs, books, papers };
+  /** What to watch for each course, best first: the order of the file. */
+  const videos = new Map<string, Video[]>(courses.map((c) => [c.code, []]));
+  for (const { data: { for: where, at, ...v } } of [...videosRaw].sort((a, b) => a.data.at - b.data.at)) for (const [code, note] of where.map(forCourse)) videos.get(need(code, 'videos.yaml').code)!.push({ ...v, note });
+  return { minors, courses, byCode, roles, offered, prereqs, interchanges, timetables, campuses, runs, books, papers, videos };
 }
 
 /** Compact, serialisable form of a minor for the interactive tools. */

@@ -237,7 +237,7 @@ tr > :first-child { padding-left: 0; }
   .board.band { padding-block: 0 12px; box-shadow: none; border-bottom: var(--frame) solid; }
   .card, .band.alt .card, .band.alt .card.flat { border: 1px solid var(--rule); background: none; }
   a { color: inherit; text-decoration: none; }
-  h1, h2, h3, h4, thead, summary, .section-head, .section-head + p { break-after: avoid; }
+  h1, h2, h3, h4, thead, summary, .section-head, .section-head + p:not(:last-child) { break-after: avoid; }
   li, tr, blockquote, figure, .note, .card { break-inside: avoid; }
 }
 

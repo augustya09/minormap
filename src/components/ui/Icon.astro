@@ -1,6 +1,6 @@
 ---
 // Line icons drawn on a 24px grid, stroke = currentColor.
-interface Props { name: 'search' | 'theme' | 'map' | 'list' | 'plan' | 'book' | 'arrow' | 'check' | 'x' | 'flag' | 'copy' | 'calendar' | 'spark' | 'link' | 'out'; size?: number }
+interface Props { name: 'search' | 'theme' | 'map' | 'list' | 'plan' | 'book' | 'arrow' | 'check' | 'x' | 'flag' | 'copy' | 'calendar' | 'spark' | 'link' | 'out' | 'play'; size?: number }
 const { name, size = 22 } = Astro.props;
 const d: Record<string, string> = {
   search: 'M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13Zm5-1.5L20 20',
@@ -18,8 +18,9 @@ const d: Record<string, string> = {
   spark: 'M12 3v5m0 8v5M3 12h5m8 0h5M6 6l3 3m6 6 3 3M18 6l-3 3m-6 6-3 3',
   link: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7L12 6.3M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',
   out: 'M7 17 17 7M8.5 7H17v8.5',
+  play: 'M7 4.5v15L19 12 7 4.5Z',
 };
 ---
 <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-  {name === 'theme' ? <><circle cx="12" cy="12" r="9" /><path d="M12 3a9 9 0 0 0 0 18Z" fill="currentColor" /></> : <path d={d[name]} />}
+  {name === 'theme' ? <><circle cx="12" cy="12" r="9" /><path d="M12 3a9 9 0 0 0 0 18Z" fill="currentColor" /></> : <path d={d[name]} fill={name === 'play' ? 'currentColor' : undefined} />}
 </svg>

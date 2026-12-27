@@ -1,0 +1,355 @@
+# Lectures on YouTube that we recommend for each course: our picks, not BITS's.
+# A row is a playlist (list: its id) or a single video (video: its id), and "for" says which courses it suits. A course shows
+# its videos in the order of this file, so put the best one highest. To tell one course something about a video, write the
+# course as { CS F320: The note, without a full stop }.
+# title and by are YouTube's own, tidied: no department in front, and the teacher's name where we know it.
+# After changing anything here, run "npm run check:videos". It asks YouTube whether every one still exists.
+
+# Aircraft, engines and machines
+- { list: 'PLbMVogVj5nJRMx9Ou8luatlFpTpZJTxu2', title: Introduction to Aerodynamics, by: 'K. P. Sinhamahapatra, IIT Kharagpur', for: [AN F311] }
+- { list: 'PLbMVogVj5nJS7srFCd_hJwdgHRd27YMgF', title: Jet Aircraft Propulsion, by: 'Bhaskar Roy and A. M. Pradeep, IIT Bombay', for: [AN F312] }
+- { list: 'PLbMVogVj5nJSm6LFzKGSHmaPQnKjpmZYF', title: Introduction to Aerospace Propulsion, by: 'Bhaskar Roy and A. M. Pradeep, IIT Bombay', for: [AN F312] }
+- { list: 'PL54A4E6BABF2F90B9', title: Flight Dynamics II (Stability), by: 'Nandan Kumar Sinha, IIT Madras', for: [AN F313] }
+- { list: 'PLUl4u3cNGP63cUdAG3v311Vl72ozOiK25', title: Private Pilot Ground School, by: MIT, for: [{ AN F314: 'Taught to people learning to fly, so it''s about flying more than design' }] }
+- { list: 'UUCDa0i043Cr0hVJAL_vFeQA', title: Aerospace Structures, by: UNSW Sydney, for: [AN F315] }
+- { list: 'PLbMVogVj5nJRm6ODNAemYPS7E62_hPiqH', title: Gas Dynamics, by: 'T. M. Muruganandam, IIT Madras', for: [ME F415] }
+- { list: 'PLbMVogVj5nJR0Vt9CLGK7ck2yrS1zQjMo', title: Gas Dynamics and Propulsion, by: 'V. Babu, IIT Madras', for: [ME F415] }
+- { list: 'PL99EA5ECCC34949DB', title: Rocket Propulsion, by: 'K. Ramamurthi, IIT Madras', for: [ME F418] }
+- { list: 'PLbMVogVj5nJSCWZNo0sUSxanAp4TN2G-x', title: Jet and Rocket Propulsion, by: 'A. Kushari, IIT Kanpur', for: [ME F418] }
+- { list: 'PLJN7mr1gK7YWjJgwCsjIb8R3TGxLvPipW', title: Composite Strength, by: Todd Coburn, for: [ME F452] }
+- { video: 'JBMVZpRD-Zk', title: 'Composite Materials: Introduction', by: IIT Guwahati, for: [ME F452] }
+- { list: 'PLyqSpQzTE6M927gXIZdVbbsyj9cmxam-b', title: Fundamentals of Combustion, by: NPTEL, for: [ME F482] }
+- { list: 'PLbMVogVj5nJQDbg-ivB9ilWI9h3aJ78-y', title: Combustion, by: NPTEL, for: [ME F482] }
+- { list: 'PL8EAF844326CBB2E3', title: Computational Fluid Dynamics, by: 'Suman Chakraborty, IIT Kharagpur', for: [ME F485] }
+- { list: 'PLjiZ26l9QIkwVlEVaO3VM4pj9L2ONOORZ', title: Kinematics and Mechanism Design (ME 3751), by: 'Haijun Su, Ohio State University', for: [ME F221, MF F221] }
+- { list: 'UUItNgRbmPHL98AtzIc12Nwg', title: Product Engineering Processes (2.009), by: MIT, for: [ME F376] }
+- { video: 'HN9GtL21rb4', title: Introduction to Product Design and Development, by: 'Inderdeep Singh, IIT Roorkee', for: [ME F376, BITS F325] }
+- { list: 'PLFW6lRTa1g808_CfYhZKdv2eXplAQiAwS', title: Computer Integrated Manufacturing, by: IIT Kanpur, for: [ME F432] }
+- { list: 'PL8F39D0611CB7BD3B', title: Six Sigma, by: 'T. P. Bagchi, IIT Kharagpur', for: [ME F443] }
+
+# Factories and supply chains
+- { list: 'PLvINVddGUMQXU_kvcrzpLPFddEeiJkGbb', title: Supply Chain Analytics, by: Supply Science, for: [BITS F455] }
+- { list: 'PL040D2F9406691BE6', title: Operations and Supply Chain Management, by: 'G. Srinivasan, IIT Madras', for: [MF F219, MF F319, MF F422, BITS F455] }
+- { list: 'PLbMVogVj5nJSF8ldMqvP905muWlo1r7L2', title: Global Supply Chain Management, by: 'N. Viswanadham, IISc', for: [MF F319, MF F422] }
+- { video: 'pc6siO1G0n0', title: 'Live Session: Supply Chain Analytics', by: 'Rajat Agrawal, IIT Roorkee', for: [BITS F455] }
+- { list: 'PLwdnzlV3ogoW31clPN6Dn6c8Ia-n36vXk', title: Automation in Manufacturing, by: 'Shrikrishna N. Joshi, IIT Guwahati', for: [MF F311] }
+- { list: 'PLLy_2iUCG87BNHXRb6L2pWEpMcLoFaY_U', title: Mechatronics, by: IIT Roorkee, for: [MF F311, MSE G511] }
+- { list: 'PL_uaeekrhGzJMZTb5etIdXasVO9-WVPVH', title: Introduction to Mechatronics and Robotics, by: IIT Bombay, for: [MSE G511] }
+- { list: 'PLyqSpQzTE6M9ehZLlIw_R66dS4np2BJSW', title: Strategic Sourcing, by: IIT Madras, for: [MF F321] }
+- { list: 'PLWySm7JMfPqM1ltnM56xSu4_g0AW7KGtB', title: Procurement Management, by: Americo e-Learning, for: [MF F321] }
+- { video: '50yrQ5Ub1lc', title: Toyota Production System, by: 'Rajat Agrawal, IIT Roorkee', for: [MF F418] }
+- { list: 'PL5zxuVBhOv_EKJsRwYoreslPNYh5IUhZn', title: Basics of Lean Manufacturing, by: KaizenClub, for: [MF F418] }
+- { video: 'VDz-SS6-P4s', title: Sustainable Manufacturing, by: IIT Roorkee, for: [MF F485] }
+- { video: 'PliP5SyUhT8', title: Introduction to Sustainability, by: IIT Roorkee, for: [MF F485] }
+- { video: 'EdGRDlycCkw', title: 'Life Cycle Assessment: An Introduction', by: IIT Roorkee, for: [MF F485] }
+
+# Control, robots and electronics
+- { list: 'PLA74601484F6994D8', title: Control Engineering, by: 'Madan Gopal, IIT Delhi', for: [EEE F242, INSTR F242, ECE F242] }
+- { list: 'PLUMWjy5jgHK1NC52DXXrriwihVrYZKqjk', title: Classical Control Theory, by: Brian Douglas, for: [EEE F242, INSTR F242, ECE F242] }
+- { list: 'PLzqux5myRDHV6S4gRiq48JJzTenQIpFSF', title: Digital Control Systems, by: Imperial College London, for: [EEE F417] }
+- { list: 'PLMrJAkhIeNNR20Mz-VpzgfQs5zrYi085m', title: Control Bootcamp, by: 'Steve Brunton, University of Washington', for: [EEE F422] }
+- { list: 'PLAWu8xH2-DFskIi3uAt406R-wI7S9SM05', title: Modern Control (ECE 463), by: Bison Academy, for: [EEE F422] }
+- { list: 'PLC7B26029C4E955FA', title: Industrial Instrumentation, by: 'Alok Barua, IIT Kharagpur', for: [INSTR F343] }
+- { list: 'PLbMVogVj5nJTNkhtkCEKQHhPOr2bpS3za', title: Advanced Control Systems, by: 'Somanath Majhi, IIT Guwahati', for: [INSTR G611] }
+- { list: 'PLbMVogVj5nJQNzJT6sYZpB7H1G6WF0FZ4', title: Optimal Control, by: NPTEL, for: [INSTR G611] }
+- { list: 'PLbRMhDVUMngcdUbBySzyzcPiFTYWr4rV_', title: Robotics, by: 'D. K. Pratihar, IIT Kharagpur', for: [BITS F441] }
+- { list: 'PLAwxTw4SYaPkCSYXw6-a_aAoXVKLDwnHK', title: Artificial Intelligence for Robotics, by: 'Sebastian Thrun, Udacity', for: [BITS F327] }
+- { list: 'PLZHQObOWTQDNU6R1_67000Dx_ZCJB-3pi', title: Neural Networks, by: 3Blue1Brown, for: [{ BITS F312: The neural networks half }] }
+- { list: 'PLyqSpQzTE6M9gCgajvQbc68Hk_JKGBAYT', title: Deep Learning, by: 'Mitesh Khapra, IIT Madras', for: [{ BITS F312: The neural networks half }, CS F425] }
+- { list: 'PLbMVogVj5nJSw6pU8aKJSvwetHfhRgxva', title: Micro and Smart Systems, by: 'K. N. Bhat, G. K. Ananthasuresh and others, IISc', for: [BITS F415] }
+- { video: 'gzgMWRIl-Fg', title: MEMS Materials, by: 'Santiram Kal, IIT Kharagpur', for: [BITS F415] }
+- { list: 'PLwdnzlV3ogoUdLSIGNmXpnDLrnEqcNbaI', title: Remote Sensing and GIS, by: 'Rishikesh Bharti, IIT Guwahati', for: [BITS F442] }
+- { list: 'PLiuUQ9asub3T__VvcJht16B0mQJyuFwer', title: Fundamentals of Remote Sensing, by: NASA, for: [BITS F442] }
+- { list: 'PL8157CA8884571BA2', title: Digital Signal Processing, by: 'Alan Oppenheim, MIT', for: [ECE F434] }
+- { video: '6dFnpz_AEyA', title: 'Digital Signal Processing: Introduction', by: NPTEL, for: [ECE F434] }
+- { list: 'PLaxu2gn-9WXMf_ln5pMvxjf043jzof4-i', title: Introduction to Internet of Things, by: 'Sudip Misra, IIT Kharagpur', for: [EEE F411] }
+- { list: 'PLsAtoG7tyROM_MOp9W1vY_O_Aw6LkJjdk', title: Design for Internet of Things, by: 'Prabhakar Venkata, IISc', for: [EEE F411] }
+- { list: 'PLyB1_dMg8sy8W2EMtSUymI3KpAhXBQOlT', title: Introduction to Embedded Systems, by: University of Washington, for: [EEE G512] }
+- { list: 'PLvc6lm5tDTeXrHgQf2CFPM4wO64UAi7pe', title: Electromagnetic Fields and Waves, by: Imran Cheema, for: [ECE F212, EEE F212, INSTR F212] }
+- { list: 'PLbMVogVj5nJSKsAlDEbNwKZY6zD0EbGMF', title: Electromagnetic Theory, by: 'D. K. Ghosh, IIT Bombay', for: [ECE F212, EEE F212, INSTR F212, PHY F212, PHY F241] }
+- { video: '7EjB2OJH7jc', title: 'Applied Electromagnetics for Engineers: Introduction', by: 'Pradeep Kumar K, IIT Kanpur', for: [ECE F212, EEE F212, INSTR F212] }
+
+# Computing
+- { list: 'PLyqSpQzTE6M-Rf2y3MT5aZ1UpTF1UQBK0', title: Data Science for Engineers, by: 'Ragunathan Rengasamy and Shankar Narasimhan, IIT Madras', for: [CS F320] }
+- { list: 'PLUl4u3cNGP63EdVPNLG3ToM6LaEUuStEY', title: Introduction to Algorithms (6.006), by: 'Jason Ku and Erik Demaine, MIT', for: [BITS F232] }
+- { list: 'PLF2K2xZjNEf97A_uBCwEl61sdxWVP7VWC', title: Operating Systems and Systems Programming (CS 162), by: UC Berkeley, for: [CS F372] }
+- { list: 'PLUl4u3cNGP63gFHB6xb-kVBiQHYe_4hSi', title: Artificial Intelligence (6.034), by: 'Patrick Winston, MIT', for: [CS F407] }
+- { list: 'PLuh62Q4Sv7BUf60vkjePfcOQc8sHxmnDX', title: Introduction to Image Processing, by: 'Rich Radke, Rensselaer Polytechnic Institute', for: [BITS F311] }
+- { list: 'PLUl4u3cNGP63UUkfL0onkxF6MYgVa04Fn', title: Blockchain and Money (15.S12), by: 'Gary Gensler, MIT', for: [BITS F452] }
+- { list: 'PLwJWuZfL_Ga2KJrTf9hOIgAQWkSpn9RNm', title: Introduction to Cryptography, by: 'Christof Paar, Ruhr University Bochum', for: [BITS F463] }
+- { list: 'PLSE8ODhjZXjaKScG3l0nuOiDTTqpfnWFf', title: Database Systems (15-445), by: 'Andy Pavlo, Carnegie Mellon', for: [CS F212] }
+- { list: 'PL9gnSGHSqcno1G3XjUbwzXHL8_EttOuKk', title: Object Oriented Programming in Java, by: Kunal Kushwaha, for: [CS F213] }
+- { list: 'PL6A437F2F561C4168', title: Programming Methodology (CS106A), by: 'Mehran Sahami, Stanford', for: [CS F213] }
+- { list: 'PLvV9DPeJV9xx0NegrG4gNu8WXSXibDICu', title: Theories of Programming Languages (CS520), by: 'Hongseok Yang, KAIST', for: [CS F301] }
+- { list: 'PL9D558D49CA734A02', title: Programming Paradigms (CS107), by: 'Jerry Cain, Stanford', for: [CS F301] }
+- { list: 'PLm556dMNleHc1MWN5BX9B2XkwkNE2Djiu', title: 'Computer Networking: A Top-Down Approach', by: Jim Kurose, for: [CS F303] }
+- { list: 'PLbRMhDVUMngf-peFloB7kyiA40EptH1up', title: Computer Networks and Internet Protocol, by: IIT Kharagpur, for: [CS F303] }
+- { list: 'PLhQjrBD2T382gdfveyad09Ierl_3Jh_wR', title: Mobile App Development with React Native, by: 'CS50, Harvard', for: [{ CS F314: iPhone and Android apps }] }
+- { list: 'PL6Rs84MkNq7nAsT5uTqCwWejXVVKelY8v', title: Android Development with Kotlin, by: Papaya Coders, for: [{ CS F314: Android apps }] }
+- { list: 'PLLyzKr0fU-LgugQ7kEvy0YiT72QBwksOW', title: ICT4D, by: ICT4Development, for: [CS F315] }
+- { video: 'yvan-hqUOoA', title: Foundations of ICT4D, by: Ibrahim Osman Adam, for: [CS F315] }
+- { list: 'PLEAYkSg4uSQ2XjkkD8FSB84p_nCkT1dKY', title: Data Mining, by: 'Pabitra Mitra, IIT Kharagpur', for: [CS F415] }
+- { list: 'PLplnkTzzqsZTfYh4UbhLGpI5kGd5oW_Hh', title: Introduction to Computer Graphics, by: 'Cem Yuksel, University of Utah', for: [IS F311] }
+- { list: 'PLxmsQaZsRXBRsn6Vk1RFo6hOlioMMdQBL', title: Software Engineering Fundamentals (COMP1531), by: UNSW Sydney, for: [IS F341] }
+- { list: 'PLvV9DPeJV9xzOggE1dvO4gcFr6Rf2AfeN', title: Computational Learning Theory (CS492), by: 'Hongseok Yang, KAIST', for: [BITS F453] }
+- { list: 'PLD63A284B7615313A', title: Machine Learning (CS 156), by: 'Yaser Abu-Mostafa, Caltech', for: [BITS F464, BITS F453] }
+- { list: 'PLl8OlHZGYOQ7bkVbuRthEsaLr7bONzbXS', title: Machine Learning (CS4780), by: 'Kilian Weinberger, Cornell', for: [BITS F464] }
+- { list: 'PLAuiGdPEdw0inlKisMbjDypCbvcb_GBN9', title: Evolutionary Computation, by: 'Josh Bongard, University of Vermont', for: [BITS F454] }
+- { list: 'PLAuiGdPEdw0jySMqCxj2-BQ5QKM9ts8ik', title: Evolutionary Robotics, by: 'Josh Bongard, University of Vermont', for: [BITS F454] }
+- { video: 'M0-Cp4zO-o0', title: Binary-Coded Genetic Algorithm, by: 'Deepak Sharma, IIT Guwahati', for: [BITS F454] }
+- { video: 'd86McbWXh4E', title: Evolutionary Computation for Single and Multi-Objective Optimization, by: 'Deepak Sharma, IIT Guwahati', for: [BITS F454] }
+- { list: 'PLoROMvodv4rN4wG6Nk6sNpTEbuOSosZdX', title: Reinforcement Learning (CS234), by: 'Emma Brunskill, Stanford', for: [CS F317] }
+- { list: 'PLqYmG7hTraZDM-OYHWgPebj2MfCFzFObQ', title: Reinforcement Learning, by: 'David Silver, Google DeepMind and UCL', for: [CS F317] }
+- { list: 'PL_iWQOsE6TfVYGEGiAOMaOzzv41Jfm_Ps', title: Deep Reinforcement Learning (CS 285), by: 'Sergey Levine, UC Berkeley', for: [CS F317] }
+- { list: 'PLp-0K3kfddPxUJzAW0KxNNjGiK_hISFas', title: Introduction to Deep Learning (11-785), by: Carnegie Mellon, for: [CS F425] }
+- { video: 'JAB_plj2rbA', title: 'Machine Learning with Graphs (CS224W): Why Graphs', by: 'Jure Leskovec, Stanford', for: [CS F426] }
+- { list: 'PLoROMvodv4rOSH4v6133s9LFPRHjEmbmJ', title: Natural Language Processing with Deep Learning (CS224N), by: 'Christopher Manning, Stanford', for: [CS F429] }
+- { list: 'PL09WqqDbQWHErc8xOyWdKpNEk78Jjk0EL', title: Neuroscience for Machine Learners, by: 'Dan Goodman, Imperial College London', for: [CS F432] }
+- { video: 'GTXTQ_sOxak', title: 'Tutorial on Spiking Neural Networks, Part 1', by: 'Dan Goodman, Imperial College London', for: [CS F432] }
+- { video: 'rfck_p0JrIc', title: 'Tutorial on Spiking Neural Networks, Part 2', by: 'Dan Goodman, Imperial College London', for: [CS F432] }
+- { list: 'PLUl4u3cNGP61I4aI5T6OaFfRK2gihjiMm', title: Introduction to Neural Computation (9.40), by: 'Michale Fee, MIT', for: [CS F433] }
+- { list: 'PLrAPN1qtMsr9XM_2MqXx2brXBpNit3whQ', title: Theoretical and Computational Neuroscience Summer School, by: CNeuro, for: [CS F433] }
+- { list: 'PLR_UJvfva77Q078kFDax977pCSKY1nc7E', title: Information Retrieval, by: 'Hannah Bast, University of Freiburg', for: [CS F469] }
+- { list: 'PL1M5TsfDV6Vs7tnHGNgowEUwJW-O8QVp5', title: Social Network Analysis, by: Duke University, for: [CS G519] }
+- { list: 'PLriUvS7Iljvn0GYwsGSRA8PWSE9eEiEoE', title: Introduction to Social Network Analysis, by: Leonid Zhukov, for: [CS F426, CS G519] }
+
+# Maths
+- { list: 'PLbMVogVj5nJT8iTaUR8FoWBuJy0vs-Z3C', title: Optimization, by: 'A. Goswami and Debjani Chakraborty, IIT Kharagpur', for: [MATH F212] }
+- { list: 'PLbMVogVj5nJRRbofh3Qm3P6_NVyevDGD_', title: Foundations of Optimization, by: 'Joydeep Dutta, IIT Kanpur', for: [MATH F212] }
+- { list: 'PL05350A31E6C09B7A', title: Fundamentals of Operations Research, by: 'G. Srinivasan, IIT Madras', for: [MATH F242] }
+- { list: 'PL004010FEA702502F', title: Advanced Operations Research, by: 'G. Srinivasan, IIT Madras', for: [MATH F242] }
+- { list: 'PLUl4u3cNGP60uVBMaoNERc6knT_MgPKS0', title: Statistics for Applications (18.650), by: 'Philippe Rigollet, MIT', for: [MATH F353] }
+- { list: 'PLUl4u3cNGP60hI9ATjSFgLZpbNJ7myAg6', title: Introduction to Probability, by: 'John Tsitsiklis and Patrick Jaillet, MIT', for: [MATH F424] }
+- { list: 'PLEEF5322B331C1B98', title: Discrete Stochastic Processes (6.262), by: 'Robert Gallager, MIT', for: [MATH F424] }
+- { list: 'PLbMVogVj5nJQo8D9D-D6lMqh4FJbPeE_f', title: Physical Applications of Stochastic Processes, by: 'V. Balakrishnan, IIT Madras', for: [MATH F424] }
+- { list: 'PL3DFCC23FCE3C7EFB', title: Applied Multivariate Analysis, by: IIT Kanpur, for: [MATH F432] }
+- { list: 'PLbMVogVj5nJSpj5sl-8tdKARg1lw2wEa-', title: Regression Analysis, by: 'Soumen Maity, IIT Kharagpur', for: [MATH F432] }
+- { list: 'PLoROMvodv4rMJqxxviPa4AmDClvcbHi6h', title: Convex Optimization I (EE364A), by: 'Stephen Boyd, Stanford', for: [MATH F471] }
+
+# Aircraft, engines and machines
+- { list: 'PL6EA0722B99332589', title: Numerical Optimization, by: 'Shirish Shevade, IISc', for: [ME F320, MF F320, MATH F471] }
+
+# Economics and finance
+- { list: 'PLUl4u3cNGP62EXoZ4B3_Ob7lRRwpGQxkb', title: Principles of Macroeconomics (14.02), by: 'Ricardo Caballero, MIT', for: [ECON F211] }
+- { list: 'PLUl4u3cNGP62oJSoqb4Rf-vZMGUBe59G-', title: 'Principles of Microeconomics (14.01, 2018)', by: 'Jonathan Gruber, MIT', for: [ECON F211] }
+- { list: 'PLUl4u3cNGP60V7HxLYRaJMbFzP77bzEjb', title: 'Principles of Microeconomics (14.01, 2023)', by: 'Jonathan Gruber, MIT', for: [ECON F242] }
+- { list: 'PLcrc6i6xwaQSZsr92M-OsbYiviFuJkNv-', title: 'Microeconomic Theory: General Equilibrium', by: Selcuk Ozyurt, for: [ECON F419] }
+- { list: 'PLWs2dSJolpWKBCBPVymYBm0BM8VPksmLv', title: Foundations of Computational Economics, by: 'Fedor Iskhakov, ANU', for: [ECON F215] }
+- { list: 'PL0vEWJI_pj7SWa-cOUZZlHtpMQ7ULrTdY', title: Time Series Analysis, by: 'Cache Lack Math & Stats Lectures', for: [ECON F420] }
+- { list: 'PLwJRxp3blEvaxmHgI2iOzNP6KGLSyd4dz', title: 'Econometrics, Graduate Level', by: Ben Lambert, for: [ECON F342, ECON F420] }
+- { list: 'PLABBE3EC0B7E2130D', title: Econometric Modelling, by: 'Rudra P. Pradhan, IIT Kharagpur', for: [ECON F241, ECON F342] }
+- { list: 'PLwJRxp3blEvZyQBTTOMFRP_TDaSdly3gU', title: 'Econometrics, Undergraduate Level', by: Ben Lambert, for: [ECON F241] }
+- { list: 'PLyqSpQzTE6M-YZKVfuVSYqZnMfyDNLtkw', title: Introduction to Econometrics, by: 'Sabuj Mandal, IIT Madras', for: [ECON F241] }
+- { list: 'PL6EF60E1027E1A10B', title: Game Theory, by: 'Ben Polak, Yale', for: [BITS F314] }
+- { list: 'PLbMVogVj5nJT-3_cO6KRCY6cwCYoZzOnl', title: Managerial Accounting, by: 'Varadraj Bapat, IIT Bombay', for: [ECON F212, MGTS F314] }
+- { list: 'PLUl4u3cNGP63B2lDhyKOsImI7FjCf6eDW', title: Finance Theory I (15.401), by: 'Andrew Lo, MIT', for: [ECON F212, MGTS F314, FIN F315, FIN F311] }
+- { list: 'PLKEGeRpr9Bk7g7NuABgJEwmsojz-BjZKw', title: Money and Banking, by: Perry Mehrling, for: [ECON F312] }
+- { list: 'PL8FB14A2200B87185', title: Financial Markets, by: 'Robert Shiller, Yale', for: [ECON F312, FIN F243] }
+- { list: 'PLUkh9m2BorqkHJz49csCvaCXf3diCLRLl', title: Valuation, by: 'Aswath Damodaran, NYU Stern', for: [ECON F355] }
+- { video: 'IOn-erkINAo', title: 'Project Appraisal: Part 1', by: 'Arun Kanda, IIT Delhi', for: [ECON F411] }
+- { video: '2Ow8JUgRC1Q', title: 'Project Appraisal: Part 2', by: 'Arun Kanda, IIT Delhi', for: [ECON F411] }
+- { video: '924DTd14d0w', title: Cost/Benefit Analysis (14.41), by: 'Jonathan Gruber, MIT', for: [ECON F411] }
+- { list: 'PLUl4u3cNGP63ctJIEC1UnZ0btsphnnoHR', title: Mathematics with Applications in Finance (18.S096), by: MIT, for: [ECON F413, FIN F414, FIN F311] }
+- { list: 'PLEDC55106E0BA18FC', title: Financial Theory, by: 'John Geanakoplos, Yale', for: [FIN F242] }
+- { list: 'PL6ix0O1UXKI8Ias0HAsTyFgoRlT3o4_6O', title: Income Tax, by: Taxguru, for: [FIN F312] }
+- { video: '452enyOAluM', title: Introduction to Income Tax Law in India, by: Ekeeda, for: [FIN F312] }
+- { list: 'PLEC357A2BC142F57E', title: Security Analysis and Portfolio Management, by: 'J. Mahakud and C. S. Mishra, IIT Kharagpur', for: [FIN F313] }
+- { list: 'PL5hdd9oiuWS_6CJ_bjVXcLDpDmlSW-LeA', title: 'M&A and Merger Models', by: Breaking Into Wall Street, for: [FIN F314] }
+- { list: 'PLDTD_zA1rilsy93L3l2OH1FM2r1mlWVav', title: 'Mergers, Acquisitions and Corporate Restructuring', by: CA Akshay Ramnani, for: [FIN F314] }
+
+# Running and starting companies
+- { list: 'PLLy_2iUCG87DH0iQSVWZ8iamVl5SaLlXQ', title: Principles of Management, by: IIT Roorkee, for: [MGTS F211] }
+- { list: 'PLbMVogVj5nJQYXoO3foSZ6CrU7aCCwTsb', title: Organizational Behaviour, by: 'Susmita Mukhopadhyay, IIT Kharagpur', for: [MGTS F351] }
+- { list: 'PLbMVogVj5nJRLj4IAD-qinMIQ_SiMUWfn', title: 'Strategic Marketing: Contemporary Issues', by: 'Jayanta Chatterjee, IIT Kanpur', for: [MGTS F311] }
+- { list: 'PLLy_2iUCG87BRuLgSpHX_-Xr3uNtULKBC', title: Product and Brand Management, by: IIT Roorkee, for: [MGTS F313] }
+- { list: 'PLLy_2iUCG87CNafffzNZPVa9rW-QmOmEv', title: Data Analytics with Python, by: 'A. Ramesh, IIT Roorkee', for: [MGTS F315] }
+- { list: 'PLos822zNwtUudRr9bQSadP5OfBFhFkP_g', title: Marketing Analytics, by: 'Swagato Chatterjee, IIT Kharagpur', for: [MGTS F315] }
+- { list: 'PLbMVogVj5nJTo4HvMx6OevSLEWJqFyJOf', title: International Finance, by: 'Arun K. Misra, IIT Kharagpur', for: [ECON F434] }
+- { video: 'zK27IMrWkKw', title: Introduction to Marketing Research, by: 'J. K. Nayak, IIT Roorkee', for: [ECON F435] }
+- { list: 'PLfXtAjqPLWKRjgMrwtTUQLJ2rqpc0UcCw', title: Marketing Research, by: Piyusa Das, for: [ECON F435] }
+- { list: 'PLMM7ZjFcpspVriz5modz7qbvYG7XsJzYc', title: Marketing Research Lectures, by: Toni Eagar, for: [ECON F435] }
+- { video: 'OjdT2l-EZJA', title: 'Human Resource Development: Introduction', by: 'KBL Srivastava, IIT Kharagpur', for: [HSS F328] }
+- { video: 'Fa8E3tCDIpo', title: Nature and Scope of HRM, by: 'Kalyan Chakravarti, IIT Kharagpur', for: [HSS F328] }
+- { list: 'PL1C1BA88BD78AE49A', title: Strategic Management, by: 'R. Srinivasan, IISc', for: [BITS F428, BITS F324] }
+- { list: 'PLLy_2iUCG87A3bWaN-wjZemnITKmRejeD', title: Strategic Management, by: IIT Roorkee, for: [BITS F428, BITS F324] }
+- { video: 'Fk9BCr5pLTU', title: How to Find a Co-Founder, by: Y Combinator, for: [BITS F322] }
+- { video: 'zBUhQPPS9AY', title: How Startup Fundraising Works, by: Y Combinator, for: [BITS F323] }
+- { video: 'ETUDcy2hn98', title: Building Cap Tables and Modelling a VC Fund, by: IndiaQuotient, for: [BITS F323] }
+- { list: 'PL5q_lef6zVkaTY_cT1k7qFNF2TidHCe-1', title: How to Start a Startup, by: Y Combinator, for: [BITS F468, ECON F415, BITS F482, ECON F414, BITS F323] }
+- { video: 'QM1Z8Vc9i9k', title: 'Introduction to Leadership: Functions', by: 'Kalyan Chakravarti, IIT Kharagpur', for: [MGTS F316, BITS F482, ECON F414] }
+- { video: 'Ihv0KFFSdCE', title: Introduction to Leadership and Team Management, by: IIT Roorkee, for: [MGTS F316, BITS F322] }
+- { list: 'PLUl4u3cNGP61x5b_88idmqeRdPULQjGnv', title: Nuts and Bolts of Business Plans (15.S21), by: 'Joe Hadzima, MIT', for: [BITS F468, ECON F415] }
+- { video: 'S3029adE_-M', title: 'Live Session: Innovation, Business Models and Entrepreneurship', by: 'Rajat Agrawal, IIT Roorkee', for: [BITS F325] }
+- { video: 'DJxBjfpWcTA', title: 'Design Thinking: A Primer', by: 'Ashwin Mahalingam and Bala Ramadurai, IIT Madras', for: [BITS F326] }
+- { video: '6-NRiom8K9Y', title: Introduction to Design Thinking, by: IIT Madras, for: [BITS F326] }
+- { list: 'PLvJ_dXFSpd2skLjxy0QRHwa9MS4xzFIIs', title: Digital Marketing for Beginners, by: Ahrefs, for: [BITS F427] }
+
+# Language, literature and film
+- { list: 'PLSH_xM-KC3ZvzkfVo_Dls0B5GiE2oMcLY', title: Writing Science Fiction and Fantasy (2025), by: 'Brandon Sanderson, Brigham Young University', for: [GS F241] }
+- { list: 'PLA3ZfaJiaf5xCQwC1c5sguPR1vmzT6Yiw', title: Writing Science Fiction and Fantasy (2020), by: 'Brandon Sanderson, Brigham Young University', for: [GS F241] }
+- { video: 'UghgTDWSyQM', title: 'History of English Language and Literature: Introduction', by: 'Merin Simi Raj, IIT Madras', for: [HSS F337] }
+- { video: 'LF_mFeBSuTY', title: 'Literary History: Introduction', by: 'Merin Simi Raj, IIT Madras', for: [HSS F337] }
+- { video: 'tKrzggqkvQE', title: 'Postmodernism in Literature: Introduction', by: 'Merin Simi Raj, IIT Madras', for: [HSS F226] }
+- { video: '7yQ7qS7eV48', title: 'Postcolonialism: Introduction', by: Masood Raja, for: [HSS F340] }
+- { video: 'MUpYooXfIHI', title: Postcolonialism, by: 'Liza Das and Krishna Barua, IIT Guwahati', for: [HSS F340] }
+- { video: 'HAnw168huqA', title: 'Think Fast, Talk Smart', by: 'Matt Abrahams, Stanford', for: [GS F245] }
+- { list: 'PLbMVogVj5nJSZB8BV29_sPwwkzMTYXpaH', title: Communication Skills, by: 'T. Ravichandran, IIT Kanpur', for: [GS F221, GS F245, HSS F342] }
+- { video: 'hiOO8L031PY', title: Cross Cultural Communication, by: 'T. Ravichandran, IIT Kanpur', for: [HSS F227] }
+- { video: 'BEdc8L4G4tU', title: Cross-Cultural Communication Challenges, by: Study Hall, for: [HSS F227] }
+- { list: 'PLUl4u3cNGP63BZGNOqrF2qf_yxOjuG35j', title: Introduction to Linguistics (24.900), by: 'Norvin Richards, MIT', for: [HSS F222] }
+- { list: 'PL6F55740D1D073ADC', title: Phonetics and Phonology, by: 'Virtual Linguistics Campus, University of Marburg', for: [HSS F228] }
+- { video: '1Jlbk_Ibgko', title: 'Phonetics and Phonology: A Broad Overview', by: 'Shakuntala Mahanta, IIT Guwahati', for: [HSS F228] }
+- { list: 'PLJ_ypeqYlQmQ93lmVmhiIDrUYlYqq8odI', title: Journalism 101, by: Mark Grabowski, for: [GS F244] }
+- { list: 'PLyqSpQzTE6M9vZHZ2ZS5Z763NFtm2sPVz', title: Introduction to Cultural Studies, by: 'Avishek Parui, IIT Madras', for: [GS F242] }
+- { list: 'PLbMVogVj5nJRF1Envz3MSfxIT3rLe5Ds7', title: Cultural Studies, by: 'Liza Das, IIT Guwahati', for: [GS F242] }
+- { video: 'bB2fLkVPtMs', title: 'Contemporary Literature: Introduction to Drama', by: 'Aysha Iqbal, IIT Madras', for: [HSS F327] }
+- { list: 'PL8dPuuaLjXtONXALkeh5uisZqrAcPKCee', title: Theater and Drama, by: CrashCourse, for: [HSS F221, HSS F327] }
+- { list: 'PLyqSpQzTE6M_xDU8pJVfqM-Ep8Xq7Ov07', title: Indian Fiction in English, by: 'Merin Simi Raj, IIT Madras', for: [HSS F237, { HSS F338: Fiction written in English only }] }
+- { list: 'PLyqSpQzTE6M-GsEMwXwAifkfj2NHHL1CI', title: Indian Popular Culture, by: 'Bibhuti Mary Kachhap, IIT Tirupati', for: [HSS F316] }
+- { list: 'PL8dPuuaLjXtMg4YXg6jCIDMbHUDaHDXXZ', title: Art History, by: CrashCourse, for: [HSS F330] }
+- { list: 'PLE33BCD966FF96F23', title: The American Novel Since 1945, by: 'Amy Hungerford, Yale', for: [HSS F336, HSS F399] }
+- { list: 'PLxYUpljfsNvgA_I5nHWRwyHikFl51_bWC', title: Introduction to Literature and the Environment, by: 'Ken Hiltner, UC Santa Barbara', for: [HSS F349] }
+- { list: 'UUiopo73uhXPiA3yJV_rg72Q', title: Shakespeare and Politics, by: 'Paul Cantor, University of Virginia', for: [HSS F373] }
+- { video: '0b773Pc1fYs', title: Introduction to Shakespeare and Politics, by: 'Paul Cantor, University of Virginia', for: [HSS F373] }
+- { list: 'PLQ9WvSdxSNGWBHAndNhnS2ab0uizd8KIS', title: Introduction to Mass Communication (COM 150), by: Jamie Lynn Gilbert, for: [GS F223] }
+- { video: 'GyxdlocMSpY', title: Introduction to Integrated Marketing Communication, by: IIT Roorkee, for: [GS F224] }
+- { video: 'J6by9ljoAr8', title: History of Advertising, by: IIT Roorkee, for: [GS F224] }
+- { list: 'PL8dPuuaLjXtM6jSpzb5gMNsx9kdmqBfmY', title: Media Literacy, by: CrashCourse, for: [GS F223, GS F321, GS F224] }
+- { list: 'PLdUf6R6k8wwb3fDxlU3G09Nm6KliYETKt', title: How to Make a Short Film, by: The 5 Shorts Project, for: [GS F343] }
+- { list: 'PLbMVogVj5nJQsaj5p_MRYLGhUtmpaEDB0', title: Introduction to Film Studies, by: 'Aysha Iqbal, IIT Madras', for: [{ GS F322: The cinema half }, HSS F332, GS F343] }
+- { list: 'PLD00D35CBC75941BD', title: Introduction to Theory of Literature, by: 'Paul Fry, Yale', for: [HSS F337, HSS F335, HSS F226, HSS F340, { GS F322: The literature half }] }
+- { list: 'PL8dPuuaLjXtN-Bd-H_TGq72CN50Fpv_JX', title: Film History, by: CrashCourse, for: [HSS F332] }
+
+# Materials and chemistry
+- { list: 'PL_CaELB4HyT6_mkEMZGz4nX2rFaRY6v5b', title: Introduction to Materials Science and Engineering, by: Mehdi Shahedi Asl, for: [CHE F243, ME F213] }
+- { video: 'BKQOmGxFXzs', title: Introduction to Materials Science, by: 'Rajesh Prasad, IIT Delhi', for: [CHE F243, ME F213] }
+- { list: 'PLbMVogVj5nJRbajyOAp_GHxTW9tQEqd0W', title: Materials Characterization, by: 'S. Sankaran, IIT Madras', for: [MST F331] }
+- { list: 'PLbMVogVj5nJSzoQXmu7dsj9ZKJyZ1P4O8', title: Advanced Manufacturing Processes, by: 'A. K. Sharma, IIT Roorkee', for: [MST F332] }
+- { list: 'PL_CaELB4HyT4lmzv1-e17n8qUeg8VWDJs', title: Metal Casting, by: Mehdi Shahedi Asl, for: [MST F332] }
+- { list: 'PLyqSpQzTE6M8682dGkNTN8936vSY4CbqZ', title: 'Nanotechnology, Science and Applications', by: 'Prathap Haridoss, IIT Madras', for: [BITS F416, CHEM F336] }
+- { list: 'PLIaYx0h2JaiBlH7u29aWmdBAQB9n8SBvF', title: Nano Science and Nanotechnology, by: Mukesh Dimri, for: [BITS F416] }
+- { video: '9EKqNBvz4cA', title: Fullerenes and Carbon Nanotubes, by: 'A. K. Ganguli, IIT Delhi', for: [CHEM F336] }
+- { list: 'PLi2m25LNRIFRbXXqhg8gEQof7h0uwaTl_', title: Corrosion, by: Faran Whyde, for: [CHE F433] }
+- { video: 'xCYnHqGAINY', title: 'Aqueous Corrosion and Its Control: Introduction', by: 'V. S. Raja, IIT Bombay', for: [CHE F433] }
+- { video: 'QWjufDhjbdc', title: 'Colloids and Surfaces: Introduction', by: 'Basavaraj M. Gurappa, IIT Madras', for: [CHEM F223] }
+- { video: 'T6AGwoiLviI', title: Stability in Colloids, by: 'Basavaraj M. Gurappa, IIT Madras', for: [CHEM F223] }
+- { list: 'PLUl4u3cNGP63z5HAguqleEbsICfHgDPaG', title: Introduction to Solid State Chemistry (3.091), by: MIT, for: [CHEM F326] }
+- { list: 'PLF051FCC12CB73ADC', title: Introduction to Biomaterials, by: 'Bikramjit Basu and Kantesh Balani, IIT Kanpur', for: [MST F333] }
+- { list: 'PLbMVogVj5nJQVyjZ-lEYm8Sp1jSynW9MD', title: Heterogeneous Catalysis and Catalytic Processes, by: 'K. K. Pant, IIT Delhi', for: [MST F334] }
+- { video: 'tyKtUoQo9VM', title: 'Technology of Surface Coating: Lecture 1', by: 'A. K. Chattopadhyay, IIT Kharagpur', for: [MST F335] }
+- { video: 'P3yxq7y9FKc', title: Introduction to Thin Film Deposition, by: Pervaiz Ahmad, for: [MST F335, PHY F379] }
+- { video: 'Gpx2gR1Qexw', title: Mechanism of Sputtering and DC Plasma, by: Pervaiz Ahmad, for: [PHY F379] }
+- { list: 'PLK09rQoJ1rIgWCYZwy0AKWdbd1nIODSBR', title: Introduction to Glass Science (MATSE 415), by: Penn State, for: [MST F336] }
+- { list: 'PLB41970323E7D1E1A', title: Energy Resources and Technology, by: 'S. Banerjee, IIT Kharagpur', for: [MST F337] }
+- { list: 'PLbMVogVj5nJSkVfiNz6f9HeghkYD5u3c0', title: Principles of Physical Metallurgy, by: 'R. N. Ghosh, IIT Kharagpur', for: [MST F338] }
+- { list: 'PLbMVogVj5nJQ5jqiXDYuE6ETz5F5Kn4dA', title: Structure of Materials, by: NPTEL, for: [MST F338] }
+- { list: 'PL1AFB213453E37EC3', title: Science and Technology of Polymers, by: 'B. Adhikari, IIT Kharagpur', for: [MST F339] }
+- { list: 'PL7B_29ynGKv3v81zK9C9AcTNtGDCvbojV', title: Statistical Mechanics of Soft Matter, by: 'Jonathan Selinger, Kent State University', for: [PHY F416] }
+
+# Physics
+- { list: 'PL5E4E56893588CBA8', title: Classical Physics, by: 'V. Balakrishnan, IIT Madras', for: [PHY F211] }
+- { list: 'PL47F408D36D4CF129', title: Classical Mechanics, by: 'Leonard Susskind, Stanford', for: [PHY F211] }
+- { list: 'PLBZrb0wA6HTd9CclN_Ku_I065MXbHZh6U', title: Introduction to Electromagnetism, by: NPTEL, for: [PHY F212] }
+- { list: 'PLEA084AC2DD3CEC09', title: Optics (2.71), by: MIT, for: [PHY F213] }
+- { list: 'PLyqSpQzTE6M9KuQnanecDqCiJUCnCgSQf', title: Optical Engineering, by: NPTEL, for: [PHY F213] }
+- { video: 'W5hrPxiTJfI', title: The Single-Slit Experiment, by: University of Göttingen, for: [PHY F214] }
+- { video: 'Jckgt5X9p60', title: The Franck-Hertz Experiment, by: University of Göttingen, for: [PHY F244] }
+- { video: 'ZmObNFAqkBE', title: The Zeeman Effect, by: University of Göttingen, for: [PHY F244] }
+- { video: 'Oa-lqEK9FR4', title: 'Live Session: Experimental Physics II', by: 'Amal Kumar Das, IIT Kharagpur', for: [PHY F214, PHY F244] }
+- { list: 'PLgg-_kzDkaSFS4JwgDaifTQcYcVSqMBfu', title: 'Astronomy and Astrophysics: An Introductory Survey', by: G. Srinivasan, for: [PHY F215] }
+- { list: 'PLbMVogVj5nJROKq6v6sZq74sjty86dAQ2', title: Astrophysics and Cosmology, by: NPTEL, for: [PHY F215] }
+- { list: 'PLUl4u3cNGP61-9PEhRognw5vryrSEVLPr', title: Quantum Physics I (8.04), by: 'Allan Adams, MIT', for: [PHY F242] }
+- { list: 'PL0F530F3BAF8C6FCC', title: Quantum Physics, by: 'V. Balakrishnan, IIT Madras', for: [PHY F242] }
+- { list: 'PLbMVogVj5nJRhl_6TUGChpnt2Lg0AZvZu', title: Selected Topics in Mathematical Physics, by: 'V. Balakrishnan, IIT Madras', for: [PHY F243] }
+- { list: 'PLUl4u3cNGP60QlYNsy52fctVBOlk-4lYx', title: Quantum Physics II (8.05), by: 'Barton Zwiebach, MIT', for: [PHY F311] }
+- { list: 'PLUl4u3cNGP60Zcz8LnCDFI8RPqRhJbb4L', title: Quantum Physics III (8.06), by: 'Barton Zwiebach, MIT', for: [PHY F311] }
+- { list: 'PLUl4u3cNGP60gl3fdUTKRrt5t_GPx2sRg', title: Statistical Mechanics I (8.333), by: 'Mehran Kardar, MIT', for: [PHY F312] }
+- { list: 'PL0ojjrEqIyPzgJUUW76koGcSCy6OGtDRI', title: Statistical Mechanics (Physics 12c), by: 'John Preskill, Caltech', for: [PHY F312] }
+- { list: 'PLXmUYdQdC9IGv61Y1lhGBH0NsDQRdwcJE', title: Computational Physics in Python, by: Rutgers University, for: [PHY F313] }
+- { list: 'PLnWQ_pnPVzmJnp794rQXIcwJIjwy7Nb2U', title: Computational Physics, by: Rubin Landau, for: [PHY F313] }
+- { list: 'PLB11E80403FB98CFF', title: General Relativity, by: 'Sunil Mukhi, TIFR', for: [PHY F315] }
+- { list: 'PLD9DDFBDC338226CA', title: Special Relativity, by: 'Leonard Susskind, Stanford', for: [PHY F315] }
+- { list: 'PLRyh7dLVqglno_zP-PG5O1cNpIBFR2oZe', title: Atomic and Molecular Physics, by: 'Physics, Materials Science and Nano Lecture Series', for: [PHY F342] }
+- { list: 'PLUl4u3cNGP60Do91PdN978llIsvjKW0au', title: Introduction to Nuclear and Particle Physics (8.701), by: MIT, for: [PHY F343] }
+- { list: 'PLbMVogVj5nJRvq-w3zway7k3GzmUDte3a', title: 'Nuclear Physics: Fundamentals and Application', by: NPTEL, for: [PHY F343] }
+- { list: 'PL0b6maW-5d1fvnUXykaaD0JPjEB0pTDF9', title: Nuclear and Particle Physics, by: IIT Guwahati, for: [PHY F343] }
+- { list: 'PLbyY_QNEZ_7SmvXyqRx0L7kz1qYFJtlFm', title: Laser Applications, by: 'Harshawardhan Wanare, IIT Kanpur', for: [PHY F346, PHY F418] }
+- { list: 'PLU0oJASIjGxdZMtypwhvGrnmuzNnNdcKt', title: 'Laser: Fundamentals and Applications', by: 'Manabendra Chandra, IIT Kanpur', for: [PHY F346, PHY F418] }
+- { list: 'PLbMVogVj5nJSvhvgcBfT3e6HFFuhq2xqz', title: Semiconductor Optoelectronics, by: 'M. R. Shenoy, IIT Delhi', for: [PHY F426] }
+
+# Materials and chemistry
+- { list: 'PLbMVogVj5nJTqQc4Takon3QAhrtOLBV4M', title: 'Electronic Materials, Devices and Fabrication', by: NPTEL, for: [PHY F414, PHY F426] }
+- { list: 'PLbMVogVj5nJRjLrXp3kMtrIO8kZl1D1Jp', title: Condensed Matter Physics, by: 'G. Rangarajan, IIT Madras', for: [PHY F414, PHY F341] }
+
+# Physics
+- { list: 'PLq-Gm0yRYwTiBq31sFlnb_C8jt4ldSagb', title: Solid State Physics, by: 'Amal Kumar Das, IIT Kharagpur', for: [PHY F341] }
+- { list: 'PLZJlS8XjDjxtpktOwmfNhCvPdRJZGSYv2', title: Introduction to Atmospheric Sciences (ATMOS 5000), by: University of Utah, for: [PHY F427] }
+- { list: 'PLiZiIJMDh4ykRUFqr7RmTJHHyIxoW-DTL', title: Atmospheric Physics, by: Simon Clark, for: [PHY F427] }
+- { list: 'PLm3J0oaFux3YL5qLskC6xQ24JpMwOAeJz', title: Quantum Computation and Quantum Information (15-859BB), by: 'Ryan O''Donnell, Carnegie Mellon', for: [PHY F428] }
+- { list: 'PL0ojjrEqIyPy-1RRD8cTD_lF1hflo89Iu', title: Quantum Computation (Ph/CS 219A), by: 'John Preskill, Caltech', for: [PHY F428] }
+- { list: 'PLbN57C5Zdl6j_qJA-pARJnKsmROzPnO9V', title: Nonlinear Dynamics and Chaos, by: 'Steven Strogatz, Cornell', for: [BITS F316] }
+- { list: 'PLbMVogVj5nJQKk1E7OUQs_TcW_zQoaO4t', title: Topics in Nonlinear Dynamics, by: 'V. Balakrishnan, IIT Madras', for: [BITS F316] }
+- { list: 'PLOFEBzvs-VvqKKMXX4vbi4EB1uaErFMSO', title: Understanding Quantum Information and Computation, by: 'John Watrous, Qiskit', for: [BITS F386] }
+- { list: 'PLqLyTdPNhQZwfLoL4QMeI6scnyH1c__tE', title: Quantum Computation and Quantum Information, by: IIT Madras, for: [BITS F386] }
+
+# People, politics and ideas
+- { list: 'PL8D95DEA9B7DFE825', title: Introduction to Political Philosophy, by: 'Steven Smith, Yale', for: [GS F211] }
+- { list: 'PLM6LeGBYW4gc0B0ddemhN8XkoVm_IJeKp', title: Aspects of Western Philosophy, by: 'Sreekumar Nellickappilly, IIT Madras', for: [HSS F235] }
+- { list: 'PL30C13C91CFFEFEA6', title: 'Justice: What''s the Right Thing to Do?', by: 'Michael Sandel, Harvard', for: [GS F312, HSS F343] }
+- { list: 'PL2FD48CE33DFBEA7E', title: Moral Foundations of Politics, by: 'Ian Shapiro, Yale', for: [GS F211, GS F312] }
+- { list: 'PL0A7FFF28B99C1303', title: 'Reading Marx''s Capital, Volume I', by: David Harvey, for: [GS F313] }
+- { list: 'PLbMVogVj5nJS1F-yeDwn16nsuYrpSYzaO', title: Introduction to Logic, by: 'A. V. Ravishankar Sarma, IIT Kanpur', for: [HSS F236] }
+- { list: 'PLDqahtm2vA72ilWvaXhKRDUemEsz4VCKd', title: Lectures on Vedanta, by: 'Swami Sarvapriyananda, Vedanta Society of New York', for: [HSS F331] }
+- { list: 'PLBh-iYJ1Q_hRn-1WgwiBj7CfasK6TOqG5', title: 'Introduction to Vedanta: Drg Drsya Viveka', by: Swami Sarvapriyananda, for: [HSS F331] }
+- { list: 'PLbMVogVj5nJQ7AafWW-MEk0T4f6t0ySPr', title: Indian Philosophy, by: 'Satya Sundar Sethy, IIT Madras', for: [HSS F235, HSS F331] }
+- { list: 'PL8dPuuaLjXtNDV8GjzfScxgEe4OgIlh3c', title: Religions, by: CrashCourse, for: [HSS F333] }
+- { video: 'tVBwIyTc-6o', title: Gandhi and Gandhi Ashram, by: Tridip Suhrud, for: [HSS F345] }
+- { video: 'WbLLNnfJSeg', title: Gandhian Ethics, by: 'Vineet Sahu, IIT Kanpur', for: [HSS F345] }
+- { list: 'PL2VCCjshTuUOqs7WJdF1CufNjOGMgsR_F', title: Aesthetics and Philosophy of Art, by: 'Ellie Anderson, Overthink', for: [HSS F353] }
+- { list: 'PLB5965C13F4B0B2DA', title: International Relations 101, by: William Spaniel, for: [HSS F346] }
+- { list: 'PLJH0mvqm2B9ARmqXvmpX30jiOuhEAdOQk', title: An Introduction to Human Rights, by: Allversity, for: [HSS F350] }
+- { video: '9EBz77dsAmo', title: 'Human Rights: Philosophy and History', by: 'Geoffrey Nice, Gresham College', for: [HSS F350] }
+- { video: '-7pD6Oogdeg', title: 'Do Human Rights Need a History?', by: Lynn Hunt, for: [HSS F350] }
+- { list: 'PLh9mgdi4rNeyViG2ar68jkgEi4y6doNZy', title: 'Power and Politics in Today''s World', by: 'Ian Shapiro, Yale', for: [HSS F315, HSS F355, GS F243] }
+- { video: '4OzfhUy_QOQ', title: 'Social Movements and Democracy in Today''s Politics', by: David S. Meyer, for: [HSS F356] }
+- { video: 'I2FMBb0MInE', title: Protests and Social Movements, by: Zachariah Mampilly, for: [HSS F356] }
+- { video: 'I0dPJXYT2Uw', title: 'Collective Action, Social Movements and Social Change', by: Victoria P. Panna, for: [HSS F356] }
+- { list: 'PL648OdKhWVX_8PeSlT112XSaVtErfX8w2', title: Islamic Finance 101, by: Almir Colan, for: [HSS F354] }
+- { video: 'd2EQD0F0EAs', title: Islamic Banking and Finance, by: Ibrahim Warde, for: [HSS F354] }
+- { video: '9RL1Ig4VPqs', title: 'Feminism: Introduction', by: 'Mathangi Krishnamurthy, IIT Madras', for: [BITS F385] }
+- { video: 'IOdtoyRjOP0', title: 'Beauvoir''s Second Sex: Introduction', by: Overthink Podcast, for: [BITS F385] }
+- { video: '5NJtxE18CQ0', title: Feminist Criticism, by: IIT Guwahati, for: [BITS F385] }
+- { list: 'PLyqSpQzTE6M8c15W33WGhCKqpP5DhnD5E', title: 'Indian Society: Sociological Perspectives', by: 'R. Santhosh, IIT Madras', for: [GS F231, GS F332] }
+- { list: 'PLwdnzlV3ogoVvivly9xCPTtLXfr3IkBUc', title: Sociology of Development, by: 'Sambit Mallick, IIT Guwahati', for: [GS F231, HSS F232] }
+- { list: 'PLDF7B08FF8564D1FE', title: Foundations of Modern Social Theory, by: 'Iván Szelényi, Yale', for: [GS F313, GS F231] }
+- { video: 'hwifMnpeDQ0', title: 'India''s Fault Lines', by: Ramachandra Guha, for: [GS F332, GS F243] }
+- { list: 'PLUl4u3cNGP620R91K4KP_fO4l3eeK5lDn', title: The Challenge of World Poverty (14.73), by: 'Esther Duflo and Abhijit Banerjee, MIT', for: [GS F234, HSS F232] }
+- { list: 'PLyqSpQzTE6M-Zj2GBVpJ3c7cfvMTcKrPL', title: Constitution Law and Public Administration in India, by: 'Sairam Bhat, NLSIU', for: [GS F333, HSS F362] }
+- { list: 'PLjSvbbhu6GB6dhJV_u4nCAJrfRh3amGq4', title: Solving Public Policy Problems, by: Stanford, for: [GS F233] }
+- { video: 'Auo1r_qRcDw', title: 'Globalization: Theoretical Perspectives', by: IIT Madras, for: [HSS F317] }
+- { video: 'VN8NUeZ4QXI', title: Practicing Political Ecology, by: Paige West, for: [HSS F322] }
+- { video: 'sUD5LD5E9cY', title: Social Ecology, by: IIT Guwahati, for: [HSS F322] }
+- { video: '_R1Mcrqa1ZM', title: 'Sociology''s Engagement with the Environment', by: National Socio-Environmental Synthesis Center, for: [HSS F322] }
+- { video: 'SxM1rmnA9gc', title: 'Live Session: Urban Governance and Development Management', by: 'Uttam K. Roy, IIT Roorkee', for: [HSS F361] }
+- { video: 'vHop5VgamRc', title: Urbanization and Sustainable Development, by: IIT Roorkee, for: [HSS F361] }
+- { list: 'PLBDwPnveHho86Fndz-Q2XRiER5IWicESC', title: Introduction to Disaster Risk Reduction, by: UN Office for Disaster Risk Reduction, for: [HSS F363] }
+- { list: 'PLi9vmTDePsrcqXo9sI8m2NvpsLbwRwFdX', title: Themes in Risk and Disaster Reduction, by: University College London, for: [HSS F363] }
+
+# Water, waste and sanitation
+- { list: 'PLwdnzlV3ogoXAap_BHeApkcF7M8nt13hv', title: Municipal Solid Waste Management, by: 'Ajay Kalamdhad, IIT Guwahati', for: [BIO F216] }
+- { video: 'PnX83_d11GI', title: 'Biochemical Oxygen Demand Test: How to Do It', by: 'Kim Research Group, University at Albany', for: [BIO F217] }
+- { video: 'msVEDf2wGSA', title: Water Sample Testing, by: 'Julie Wells, Orange Coast College', for: [BIO F217] }
+- { video: 'ROL-Y3Yk62E', title: COD Test of Water, by: Tanomas Vigyaan, for: [BIO F217] }
+- { video: 'Yzfl3rtF0SM', title: Overview of Literature Survey, by: 'Introduction to Research, IIT Madras', for: [BIO F266] }
+- { video: 'JyYb6V8mUdc', title: Literature Survey using Scopus, by: 'Introduction to Research, IIT Madras', for: [BIO F266] }
+- { list: 'UUA6q0XkRVlRpjD8_Sv0QK9w', title: Introduction to Faecal Sludge Management, by: Eawag and EPFL, for: [SAN G511] }
+- { list: 'UUgHWg270mPystIe5rVFOvCA', title: Sanitation Systems and Technologies, by: Eawag and EPFL, for: [BIO F216, SAN G511] }
+- { list: 'PL8dPuuaLjXtPjQj_LcJ0Zvj-VI3sslJyF', title: Public Health, by: CrashCourse, for: [SAN G512] }
+- { video: 'Q2POQhk9Sus', title: 'A Journey Through Public Health: Sanitation', by: 'Joe Brown, UNC Gillings', for: [SAN G512] }
+- { list: 'PLtPhDYPLgT0UdsNaGY2x693vbhHRNRnwi', title: Key Concepts and Tools for Urban Diagnostics, by: Eawag, for: [SAN G513, SAN G514] }
+- { video: '_lqD5SpIp2s', title: The Strange Case of Community-Led Total Sanitation Interventions, by: Dale Whittington, for: [SAN G513] }
+- { video: 'J7Vh_fydXxI', title: How WASH Financing Facilities Can Close the Finance Gap, by: USAID Water, for: [SAN G514] }
+- { list: 'PLFGUksPYY9Qp5rLjedeUIwcu13eAeETkh', title: Infrastructure Planning and Management, by: 'Ashwin Mahalingam, IIT Madras', for: [SAN G514] }
+- { video: 'emern6grR00', title: Best Practices in Emergency Sanitation, by: Oxfam, for: [SAN G515] }
+- { list: 'PLBDwPnveHho-tvqNF5Gubb4X9rxlVuXbB', title: Humanitarian Action and Disaster Risk, by: UN Office for Disaster Risk Reduction, for: [SAN G515] }
+- { video: '1xZdoMDHxYg', title: WASH Webinar, by: Humanitarian Global, for: [SAN G515] }

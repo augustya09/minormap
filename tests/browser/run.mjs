@@ -71,7 +71,39 @@ const checks = {
     }
     ok('every link leads somewhere', n > 5000 && !dead.size, [n, ...dead].slice(0, 12));
     const out = new Set([...pages.values()].flatMap((html) => [...html.matchAll(/<a [^>]*?href="(https?:[^"]*)"/g)].map((m) => new URL(m[1]).host)));
-    ok('links that leave the site go only to BITS', out.size > 0 && [...out].every((h) => /^(www|academic|library)\.bits-pilani\.ac\.in$/.test(h)), [...out]);
+    ok("links that leave the site go only to BITS, YouTube and Google's privacy policy", out.size > 0 && [...out].every((h) => /^((www|academic|library)\.bits-pilani\.ac\.in|www\.youtube\.com|policies\.google\.com)$/.test(h)), [...out]);
+  },
+  /** Videos play where they stand, and YouTube hears nothing before that. */
+  async videos() {
+    const rows = parse(readFileSync(new URL('../../src/content/videos.yaml', import.meta.url), 'utf8')), mine = rows.filter((v) => v.for.includes('CS F317')), asked = [];
+    const setup = (c) => c.route(/youtube|google/, (r) => { asked.push({ url: r.request().url(), from: r.request().headers().referer }); return r.fulfill({ contentType: 'text/html', body: '<title>A player</title><button>Pause</button>' }); });
+    const p = await open('/courses/cs-f317/', { setup }), screen = (i) => p.locator('.screen').nth(i), high = () => p.evaluate(() => document.documentElement.scrollHeight);
+    await quiet(p);
+    ok('a course shows its videos best first, and nothing is asked of YouTube yet', mine.length > 2 && (await p.locator('.screen strong').allTextContents()).join() === mine.map((v) => v.title).join() && !asked.length, [mine.map((v) => v.title), asked]);
+
+    const box = await screen(0).boundingBox(), page = await high();
+    await screen(0).getByRole('button').click(); await quiet(p);
+    const f = await p.locator('.screen iframe').boundingBox(), on = await p.evaluate(() => [document.activeElement.nodeName, document.activeElement.title, location.pathname]);
+    ok('pressing one plays it on the spot', asked.length === 1 && asked[0].url.startsWith(`https://www.youtube-nocookie.com/embed/videoseries?list=${mine[0].list}&autoplay=1`) && asked[0].from === SITE + '/'
+      && f.width === box.width - 6 && f.height === box.height - 6 && f.height >= 200 && (await high()) === page && on.join() === `IFRAME,YouTube player: ${mine[0].title},/courses/cs-f317/`, [asked, f, box, page, await high(), on]);
+
+    const playing = () => p.locator('.screen').evaluateAll((s) => s.map((x) => (x.querySelector('iframe') ? new URL(x.querySelector('iframe').src).searchParams.get('list') : getComputedStyle(x.querySelector('a')).visibility)).join());
+    const seen = [];
+    for (const [i, key] of [[1, 'Space'], [2, 'Enter']]) { await screen(i).getByRole('button').focus(); await p.keyboard.press(key); await p.waitForTimeout(100); seen.push(await playing()); }
+    ok('the keyboard works too, and only one plays at a time', seen[0] === `visible,${mine[1].list},visible` && seen[1] === `visible,visible,${mine[2].list}`, seen);
+
+    const [tab] = await Promise.all([p.context().waitForEvent('page'), screen(0).getByRole('button').click({ modifiers: ['ControlOrMeta'] })]);
+    await tab.waitForURL(/youtube/); const kept = await playing();
+    ok('asking for a new tab opens YouTube there', tab.url() === `https://www.youtube.com/playlist?list=${mine[0].list}` && kept === seen[1], [tab.url(), kept]);
+
+    await p.context().setOffline(true); await screen(0).getByRole('button').focus();
+    const still = async () => { for (let a, b = -1; ; ) { a = b; await p.waitForTimeout(150); b = await p.evaluate(() => scrollY); if (a === b) return b; } };
+    const y = await still(); await p.keyboard.press('Space'); await p.locator('#toast.on').waitFor(); const after = await still();
+    ok('offline, it says so and stays where it is', /offline/.test(await text(p, '#toast')) && (await playing()) === seen[1] && after === y, [await text(p, '#toast'), await playing(), y, after]);
+
+    const q = await open('/courses/cs-f317/', { setup, javaScriptEnabled: false });
+    const plain = await q.locator('.screen a').evaluateAll((a) => a.map((x) => [x.href, x.getAttribute('role')].join(' ')));
+    ok('without JavaScript a video is a link to YouTube', plain.join() === mine.map((v) => `https://www.youtube.com/playlist?list=${v.list} `).join(), plain);
   },
   async report() {
     const p = await open('/courses/cs-f320/');

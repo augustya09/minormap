@@ -7,11 +7,12 @@ import Src from '../components/ui/Src.astro';
 import Note from '../components/ui/Note.astro';
 import Empty from '../components/ui/Empty.astro';
 import Term from '../components/ui/Term.astro';
+import Videos from '../components/ui/Videos.astro';
 import tokens from '../styles/tokens.css?raw';
 import { loadAll } from '../lib/data';
 import { contrast, onColor } from '../lib/color';
 
-const { minors } = await loadAll();
+const { minors, videos } = await loadAll();
 type Tok = { n: string; light: string; dark: string; job: string };
 const named: Tok[] = [...tokens.split('--f-sans')[0].matchAll(/--([\w-]+):\s*(?:light-dark\((#\w{6}),\s*(#\w{6})\)|(#\w{6}));(?:[ \t]*\/\*\s*(.*?)\s*\*\/)?/g)]
   .map(([, n, l, d, one, job]) => ({ n, light: l ?? one, dark: d ?? one, job: job ?? '' }));
@@ -91,6 +92,7 @@ const px = (v: string) => { const m = tokens.match(new RegExp(`${v}:\\s*(?:clamp
       <Note kind="err" title="Problem.">A rule is broken, such as a course placed in the PS-2 semester.</Note>
       <Note kind="ok" title="All good.">Every requirement is met.</Note>
       <Empty title="Designed empty state">Says what belongs here and how to help fill it, instead of a blank or a fake number.</Empty>
+      <Videos videos={videos.get('CS F320')!.slice(0, 1)}>A platform's screen, for a video. It plays where it stands, turns its frame yellow while it does, and asks YouTube for nothing before it's pressed.</Videos>
     </div>
   </div></section>
 

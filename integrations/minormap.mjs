@@ -45,6 +45,7 @@ export function securityHeaders(hashes) {
     'img-src': ["'self'", 'data:', 'blob:'],
     'font-src': ["'self'", 'data:'],
     'connect-src': ["'self'", 'data:', 'blob:'],
+    'frame-src': ['https://www.youtube-nocookie.com'], // the player for the videos on course pages
     'worker-src': ["'self'", 'blob:'],
     'object-src': ["'none'"],
     'base-uri': ["'self'"],

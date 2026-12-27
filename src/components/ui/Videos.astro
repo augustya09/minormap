@@ -1,0 +1,83 @@
+---
+// Recommended lectures, as a platform's screens. Press one and it plays right there, in YouTube's own player. Until then
+// nothing is asked of YouTube. Without JavaScript, and in the offline copy, a screen is a link to YouTube.
+import Icon from './Icon.astro';
+import { pageOf, playerOf, type Video } from '../../lib/videos';
+interface Props { videos: Video[] }
+const { videos } = Astro.props;
+---
+<ul class="screens">
+  {videos.map((v) => (
+    <li>
+      <div class="screen">
+        <a href={pageOf(v)} data-player={playerOf(v)} rel="noopener">
+          <span class="sr-only">Play</span>
+          <span class="kind">{v.list ? 'Playlist' : 'One video'}</span>
+          <strong>{v.title}</strong>
+          <span class="by">{v.by}</span>
+          <Icon name="play" size={52} />
+        </a>
+      </div>
+      <p>{v.note && <span>{v.note}</span>}<a href={pageOf(v)} rel="noopener">Open on YouTube<span class="sr-only">: {v.title}</span></a></p>
+    </li>
+  ))}
+  <li><slot /></li>
+</ul>
+<style>
+  .screens { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s5) var(--s6); }
+  .screens li { margin: 0; }
+  /* The player fills the screen that was pressed, so nothing around it moves. */
+  .screen { position: relative; display: grid; width: 100%; aspect-ratio: 16 / 9; border: var(--frame) solid var(--ink); border-radius: var(--r2); background: var(--sign); overflow: clip; }
+  .screen > a, .screen::before { grid-area: 1 / 1; }
+  .screen::before { content: ''; height: 200px; } /* the smallest YouTube allows its player to be */
+  .screen > a { display: grid; grid-template: auto 1fr auto / minmax(0, 1fr) auto; gap: var(--s2) var(--s4); padding: var(--s4) var(--s5); color: var(--sign-ink); text-decoration: none; line-height: 1.25; }
+  .kind, .screen strong { grid-column: 1 / -1; }
+  .kind { font-size: var(--t-sm); font-weight: 600; opacity: 0.8; }
+  .screen strong { font: 800 clamp(1.75rem, 1.2rem + 1.8vw, 2.9rem)/0.98 var(--f-board); font-stretch: var(--w-board); text-wrap: balance; }
+  .by { font-weight: 600; text-wrap: balance; }
+  .by, .screen :global(svg) { align-self: end; }
+  .screen > a:hover { background: var(--here); color: var(--here-ink); }
+  .screen > a:focus-visible { outline-color: var(--here); outline-offset: -8px; box-shadow: none; }
+  .screen > a:hover:focus-visible { outline-color: var(--here-ink); }
+  .screen:has(iframe) { border-color: var(--here); }
+  .screen:has(iframe) > a { visibility: hidden; }
+  .screen :global(iframe) { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .screens p { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 var(--s4); margin: var(--s2) 0 0; font-size: var(--t-sm); line-height: 1.35; }
+  .screens p > a { margin-left: auto; }
+  @media (max-width: 700px) {
+    .screens { grid-template-columns: minmax(0, 1fr); }
+    .screen > a { padding: var(--s3) var(--s4); }
+  }
+  @media print {
+    .screens { gap: var(--s4) var(--s6); }
+    .screen { display: block; aspect-ratio: auto; border: 0; border-radius: 0; background: none; }
+    .screen > a { display: block; padding: 0; color: inherit; visibility: visible !important; }
+    .screen strong { display: block; font-size: 1.5rem; }
+    .kind { opacity: 1; }
+    .screen::before, .screen :global(svg), .screen :global(iframe), .screens p > a { display: none; }
+  }
+</style>
+<script>
+  import { LIVE } from '../../lib/config';
+  if (LIVE) {
+    let stop = () => {};
+    document.querySelectorAll<HTMLAnchorElement>('.screen > a').forEach((a) => {
+      a.setAttribute('role', 'button');
+      a.addEventListener('keydown', (e) => { if (e.key === ' ') { e.preventDefault(); a.click(); } });
+      a.addEventListener('click', (e) => {
+        if (e.ctrlKey || e.metaKey || e.shiftKey) return; // "in a new tab", which the link already does
+        e.preventDefault();
+        if (!navigator.onLine) return (window as any).mmToast?.("You're offline. Videos need a connection.");
+        stop(); // one at a time
+        const f = document.createElement('iframe');
+        f.title = `YouTube player: ${a.querySelector('strong')!.textContent}`;
+        f.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture';
+        f.referrerPolicy = 'strict-origin-when-cross-origin'; // the player won't start without knowing which site it's on
+        f.src = a.dataset.player!;
+        a.after(f);
+        f.focus();
+        stop = () => f.remove();
+      });
+    });
+  }
+</script>

@@ -6,6 +6,7 @@ import Crumbs from '../../components/ui/Crumbs.astro';
 import Report from '../../components/ui/Report.astro';
 import Term from '../../components/ui/Term.astro';
 import Papers from '../../components/ui/Papers.astro';
+import Videos from '../../components/ui/Videos.astro';
 import RunGrid from '../../components/viz/RunGrid.astro';
 import { loadAll, slug, lpu } from '../../lib/data';
 import { answer, pieces, termOf } from '../../lib/runs';
@@ -14,7 +15,7 @@ export async function getStaticPaths() {
   const { courses } = await loadAll();
   return courses.map((c) => ({ params: { id: slug(c.code) }, props: { code: c.code } }));
 }
-const { byCode, roles, offered, prereqs, timetables, campuses, runs, books } = await loadAll();
+const { byCode, roles, offered, prereqs, timetables, campuses, runs, books, videos } = await loadAll();
 const c = byCode.get(Astro.props.code)!;
 const rs = roles.get(c.code)!;
 const off = offered.get(c.code);
@@ -93,7 +94,16 @@ const lists = books.get(c.code) ?? [];
     </div>
   </section>
 
-  <section class="band alt" aria-labelledby="books-h">
+  <section class="band alt" aria-labelledby="videos-h">
+    <div class="wrap">
+      <div class="section-head"><h2 id="videos-h">Recommended videos</h2><Src ours text="Our picks, not from BITS" /></div>
+      <Videos videos={videos.get(c.code)!}>
+        Made for other courses, so the syllabus won't match yours exactly. Go by your course handout. <span class="noprint">Know a better one? <a href="/contribute/">Tell us</a>.</span>
+      </Videos>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="books-h">
     <div class="wrap two">
       <div>
         <h2 id="books-h">Textbooks</h2>
@@ -117,7 +127,7 @@ const lists = books.get(c.code) ?? [];
     </div>
   </section>
 
-  <section class="band tight">
+  <section class="band tight alt">
     <div class="wrap two">
       <form class="mylinks" id="mine" data-mylinks={`course:${c.code}`}>
         <h2 class="h3">My links for {c.code}</h2>
@@ -201,7 +211,7 @@ const lists = books.get(c.code) ?? [];
     .copy, section:has(> .wrap > .mylinks) { display: none; }
     .code { font-size: 96px; }
     .lines { --row: 60px; }
-    .when { grid-template-columns: minmax(0, 1fr) 290px; gap: var(--s6); }
+    .when { grid-template-columns: minmax(0, 1fr) 290px; gap: var(--s6); break-inside: avoid; }
     .two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s6); }
   }
 </style>

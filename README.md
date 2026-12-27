@@ -1,6 +1,6 @@
 # MinorMap
 
-An unofficial, student-made guide to the minor programmes at BITS Pilani: every minor and course from the minors handbook (Dec 2022), when each course runs and its textbooks from BITS's own timetables, and planning tools. It has no accounts: plans, shortlists and saved links stay in the visitor's browser.
+An unofficial, student-made guide to the minor programmes at BITS Pilani: every minor and course from the minors handbook (Dec 2022), when each course runs and its textbooks from BITS's own timetables, recommended lectures on YouTube, and planning tools. It has no accounts: plans, shortlists and saved links stay in the visitor's browser.
 
 Not affiliated with or endorsed by BITS Pilani.
 
@@ -37,6 +37,7 @@ Everything is in `src/content`, as YAML that is checked on every build: a wrong 
 |---|---|
 | `timetables.yaml`, `textbooks.yaml` | The timetables BITS publishes each semester: Pilani from 2018-19, Hyderabad from 2024-25. Goa's don't seem to be public. |
 | `papers.yaml` | The libraries' own pages of past papers. The site links to them and copies nothing. |
+| `videos.yaml` | YouTube. Which videos suit which course is our own choice, and the site says so. |
 | The rest | The minors handbook (Dec 2022), with page numbers. Our own summaries are marked as ours. |
 
 To add a semester:
@@ -47,16 +48,20 @@ To add a semester:
 4. Pilani's newest row links to the page above, because the PDF's own address changes. Once there's a newer one, point the old row at the archive: `https://academic.bits-pilani.ac.in/Downloads/Time-Table/Old_Timetable/2025-26/I-Sem-2025-26.pdf`, and so on.
 5. Change the date in `TIMETABLES` in `src/lib/data.ts`, and run `npm test`.
 
+To change a course's videos, edit `videos.yaml`: its first lines say how. Then run `npm run check:videos`, which asks YouTube whether each one still exists and can be played on other sites. Run it now and then anyway, because videos get taken down.
+
+A video plays on the page in YouTube's own player, which loads only when someone presses it. The security headers let that player in, and nothing else from outside.
+
 ## Tests
 
 ```bash
-npm test                                    # rules, planner, timetables, search, past papers, headers
+npm test                                    # rules, planner, timetables, videos, search, past papers, headers
 npm run test:db                             # the database's functions, on the engine Cloudflare runs
 npm run build:e2e && npm run test:e2e       # the built site in a real browser, with a stand-in for the database
 npm run test:together                       # the built site on the real database functions
 ```
 
-`test:db` and `test:together` need `npm ci` in `cloudflare/` first. Nothing in any of them touches the live database.
+`test:db` and `test:together` need `npm ci` in `cloudflare/` first. Nothing in any of them touches the live database or YouTube.
 
 The browser tests need Playwright with Chromium, which isn't in `package.json`: `npm install --no-save playwright@1.63.0 && npx playwright install chromium`.
 

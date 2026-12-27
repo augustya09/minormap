@@ -34,8 +34,9 @@ const minors = defineCollection({
   }),
 });
 
+/** Astro hands entries back sorted by id, so each one also carries its place in the file: declare "at" where that matters. */
 const yamlList = (path: string, idFrom?: (x: any) => string) =>
-  file(path, { parser: (t) => (parse(t) as any[]).map((x) => (idFrom ? { id: idFrom(x), ...x } : x)) });
+  file(path, { parser: (t) => (parse(t) as any[]).map((x, at) => (idFrom ? { id: idFrom(x), at, ...x } : x)) });
 
 const courses = defineCollection({
   loader: yamlList('src/content/courses.yaml', (c) => slug(c.code)),
@@ -85,6 +86,18 @@ const papers = defineCollection({
   loader: yamlList('src/content/papers.yaml'),
   schema: z.object({ campus, url: bits, note: z.string() }),
 });
+// Lectures on YouTube, chosen by us. A row is a playlist or one video, and "for" lists the courses it suits.
+const videos = defineCollection({
+  loader: yamlList('src/content/videos.yaml', (v) => v.list ?? v.video),
+  schema: z.object({
+    list: z.string().regex(/^(PL|UU)[\w-]{16,}$/, 'A playlist id starts with PL, or with UU for everything on a channel').optional(),
+    video: z.string().regex(/^[\w-]{11}$/, 'A video id is 11 characters long').optional(),
+    title: z.string(),
+    by: z.string(),
+    for: z.array(z.union([code, z.record(code, z.string())])).min(1),
+    at: z.number(),
+  }).refine((v) => !v.list !== !v.video, 'Give either a list or a video'),
+});
 const quotes = defineCollection({
   loader: yamlList('src/content/quotes.yaml'),
   schema: z.object({ text: z.string(), who: z.string(), page }),
@@ -102,4 +115,4 @@ const changelog = defineCollection({
   schema: z.object({ date: z.coerce.date(), title: z.string(), text: z.string() }),
 });
 
-export const collections = { minors, courses, rules, offerings, prerequisites, timetables, textbooks, papers, quotes, myths, glossary, changelog };
+export const collections = { minors, courses, rules, offerings, prerequisites, timetables, textbooks, papers, videos, quotes, myths, glossary, changelog };
