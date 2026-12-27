@@ -105,7 +105,7 @@ function Row({ m, r, open, titles, pinned, onUnpin }: { m: Card; r: FitResult; o
               })}
             </ul>
             {r.uncounted.length > 0 && <p class="small muted">Courses marked “over the overlap cap” still fill their slot, but don't count towards the {need.courses} courses and {need.units} units, so you take extra electives to make up the total.</p>}
-            <p class="small muted">This is one cheapest route; the minor page lists every elective you could swap in.</p>
+            <p class="small muted">This is one cheapest route; the minor page lists every elective you could swap in, and which of them run at your campus.</p>
           </>
         )}
         <div class="row">

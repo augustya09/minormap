@@ -5,13 +5,16 @@ import Src from '../../components/ui/Src.astro';
 import Crumbs from '../../components/ui/Crumbs.astro';
 import Report from '../../components/ui/Report.astro';
 import Term from '../../components/ui/Term.astro';
+import Papers from '../../components/ui/Papers.astro';
+import RunGrid from '../../components/viz/RunGrid.astro';
 import { loadAll, slug, lpu } from '../../lib/data';
+import { answer, pieces, termOf } from '../../lib/runs';
 
 export async function getStaticPaths() {
   const { courses } = await loadAll();
   return courses.map((c) => ({ params: { id: slug(c.code) }, props: { code: c.code } }));
 }
-const { byCode, roles, offered, prereqs } = await loadAll();
+const { byCode, roles, offered, prereqs, timetables, campuses, runs, books } = await loadAll();
 const c = byCode.get(Astro.props.code)!;
 const rs = roles.get(c.code)!;
 const off = offered.get(c.code);
@@ -22,6 +25,9 @@ const main = rs[0].minor;
 const alts = new Set<string>();
 for (const r of rs) for (const s of [...r.minor.coreSlots, ...r.minor.electiveSlots]) if (s.options.some((o) => o.code === c.code) && s.options.length > 1) s.options.forEach((o) => o.code !== c.code && alts.add(o.code));
 const pages = [...new Set(rs.map((r) => r.minor.pages.table))];
+const when = runs.get(c.code)!;
+const listed = when.some((r) => r.last || r.summers.length);
+const lists = books.get(c.code) ?? [];
 ---
 <Base title={`${c.code} ${c.title}`} description={`${c.code} ${c.title} (${lpu(c)}) counts towards ${rs.map((r) => r.minor.name).join(', ')} at BITS Pilani.`} accent={main.color}>
   <section class="band board">
@@ -62,32 +68,56 @@ const pages = [...new Set(rs.map((r) => r.minor.pages.table))];
     </div>
   </section>
 
-  <section class="band tight" aria-labelledby="facts-h">
+  <section class="band" aria-labelledby="when-h">
     <div class="wrap">
-      {pre || off || unlocks.length > 0 ? (
-        <div class="two">
-          <div>
-            <h2 id="facts-h" class="h3">Prerequisites</h2>
-            {pre ? <p>Needs {pre.requires.map((x) => <a href={`/courses/${slug(x)}/`}><code>{x}</code> {byCode.get(x)!.title}</a>)} first. {pre.note} <Src page={pre.page} /></p>
-              : <p>The handbook doesn't list any. Check AUGSD's prerequisite list before you plan.</p>}
-            {unlocks.length > 0 && <p>Opens up: {unlocks.map((u) => <a href={`/courses/${slug(u.course)}/`}><code>{u.course}</code> {byCode.get(u.course)!.title}</a>)}</p>}
-          </div>
-          <div>
-            <h2 class="h3">When it runs</h2>
-            {off ? <p>Usually in the <strong>{off.pattern}</strong> semester ({off.campus}). {off.note} <Src page={off.page} /></p>
-              : <p>We don't know which semesters it runs in. Check the timetable.</p>}
-          </div>
+      <div class="section-head"><h2 id="when-h">When it runs</h2><Src tt /></div>
+      <div class="when">
+        <div>
+          <dl class="says">
+            {when.map((r) => { const a = answer(r); return (
+              <div><dt>{r.campus}</dt><dd><strong>{a.head}</strong> {pieces(a.text).map((t, i) => (i % 2 ? <span class="nw">{t}</span> : t))}{r.summers.length > 0 && ` Also in ${termOf(r.summers[0]).toLowerCase()}.`}</dd></div>
+            ); })}
+            <div><dt>Goa</dt><dd>{off ? <><strong>Semester {off.pattern === 'odd' ? 1 : 2}</strong> {off.note} <Src page={off.page} /></>
+              : <>We haven't found any Goa timetables online. <a href="/contribute/">Got a link to one?</a></>}</dd></div>
+          </dl>
+          <h3>What it needs first</h3>
+          {pre ? <p>{pre.requires.map((x) => <a href={`/courses/${slug(x)}/`}><code>{x}</code> {byCode.get(x)!.title}</a>)}. {pre.note} <Src page={pre.page} /></p>
+            : <p>The handbook doesn't list anything. Check AUGSD's prerequisite list before you plan.</p>}
+          {unlocks.length > 0 && <p>It opens up {unlocks.map((u) => <a href={`/courses/${slug(u.course)}/`}><code>{u.course}</code> {byCode.get(u.course)!.title}</a>)}.</p>}
         </div>
-      ) : (
-        <div class="unk">
-          <h2 id="facts-h" class="h3">Check before you plan</h2>
-          <p>The handbook doesn't say what this course needs first or which semester it runs in. Look in AUGSD's prerequisite list and the timetable. <a href="/contribute/">Know the answer? Tell us.</a></p>
+        <div>
+          {listed ? <RunGrid code={c.code} campuses={campuses} timetables={timetables} />
+            : <div class="note"><div><strong>It may not be running.</strong> None of the timetables we have lists this course, so ask the department before you plan around it.</div></div>}
         </div>
-      )}
+      </div>
     </div>
   </section>
 
-  <section class="band tight alt">
+  <section class="band alt" aria-labelledby="books-h">
+    <div class="wrap two">
+      <div>
+        <h2 id="books-h">Textbooks</h2>
+        {lists.map((l) => (
+          <div class="bk">
+            <h3>{l.from.campus}</h3>
+            <a class="src" href={`${l.from.url}#page=${l.page}`} rel="noopener" title={`Opens page ${l.page} of BITS's timetable PDF`}>{termOf(l.from)}, PDF p.{l.page}</a>
+            {l.books.length > 0 ? <ul>{l.books.map((b) => <li><cite>{b.title}</cite><span>{[b.by, b.note, b.free && 'free online'].filter(Boolean).join(' · ')}</span></li>)}</ul>
+              : <p>No textbook required.</p>}
+          </div>
+        ))}
+        {lists.length > 0 ? <p>Books change with the instructor, so wait for the course handout before you buy one.</p>
+          : <p>BITS's timetables don't name one for this course, so go by the course handout.</p>}
+      </div>
+      <div>
+        <h2>Past papers</h2>
+        <p>BITS's libraries keep old question papers. {listed ? <>Open yours and look for <code>{c.code}</code>.</> : "A course that hasn't run may not have any."}</p>
+        <Papers />
+        <p>Got two or more? <a href="/tools/pyq/">See which topics keep coming up</a>.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band tight">
     <div class="wrap two">
       <form class="mylinks" id="mine" data-mylinks={`course:${c.code}`}>
         <h2 class="h3">My links for {c.code}</h2>
@@ -99,7 +129,7 @@ const pages = [...new Set(rs.map((r) => r.minor.pages.table))];
       </form>
       <div>
         <h2 class="h3">Spotted a mistake?</h2>
-        <p>These facts come from the Dec 2022 handbook, and things change. Tell us and we'll fix it.</p>
+        <p>These facts come from the Dec 2022 handbook and BITS's timetables, and things change. Tell us and we'll fix it.</p>
         <Report what={`${c.code} ${c.title}`} />
       </div>
     </div>
@@ -133,17 +163,32 @@ const pages = [...new Set(rs.map((r) => r.minor.pages.table))];
   .lines a:hover { background: var(--here); color: var(--here-ink); }
   .lines a:hover .muted { color: inherit; }
 
-  .unk { max-width: 43em; }
-  .unk p { margin: 0; }
+  /* When it runs: the answer in big letters for each campus, and the timetables it was read from beside it. */
+  .when { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 460px); gap: var(--s6) var(--s8); align-items: start; }
+  .says { margin: 0 0 var(--s5); border-top: var(--frame) solid var(--ink); }
+  .says > div { display: grid; grid-template-columns: 6.4em minmax(0, 1fr); gap: 0 var(--s4); align-items: baseline; padding: 13px 0 11px; border-bottom: 1px solid var(--rule); }
+  .says dt { font-weight: 700; }
+  .says dd { margin: 0; text-wrap: pretty; }
+  .says strong { display: block; margin-bottom: 3px; font: 800 clamp(1.7rem, 1.3rem + 1.4vw, 2.4rem)/1 var(--f-board); font-stretch: var(--w-board); }
+  .when > div > :last-child { margin-bottom: 0; }
+
+  .bk { margin-bottom: var(--s5); }
+  .bk h3 { margin: 0; }
+  .bk ul { list-style: none; padding: 0; margin: 6px 0 0; border-top: var(--frame) solid var(--ink); }
+  .bk li { margin: 0; padding: 10px 0 8px; border-bottom: 1px solid var(--rule); }
+  .bk cite { display: block; font-style: normal; font-weight: 700; line-height: 1.25; }
+  .bk li span { font-size: var(--t-sm); line-height: 1.3; color: var(--ink-2); }
   .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s6) var(--s8); align-items: start; }
   .mylinks { display: grid; gap: var(--s3); max-width: 640px; }
   .mylinks h2, .mylinks p { margin: 0; }
   .mylinks .btn { justify-self: start; }
   .ml-list { list-style: none; padding: 0; display: grid; gap: var(--s2); }
+  @media (max-width: 1000px) { .when { grid-template-columns: minmax(0, 1fr); } }
   @media (max-width: 760px) {
     .two { grid-template-columns: 1fr; }
+    .says > div { grid-template-columns: minmax(0, 1fr); gap: 3px; }
     .lines { --row: 84px; }
-    .lines::before { width: 42px; border-width: 9px; }
+    .lines::before { width: 42px; border-width: 9px; top: calc(var(--row) / 2 - 21px); bottom: calc(var(--row) / 2 - 21px); }
     .lines li::before { height: 12px; margin-top: -6px; }
     .lines a { margin-left: 58px; padding-inline: var(--s3); gap: var(--s3); }
     .fact { padding-right: var(--s4); margin-right: var(--s4); }
@@ -156,5 +201,7 @@ const pages = [...new Set(rs.map((r) => r.minor.pages.table))];
     .copy, section:has(> .wrap > .mylinks) { display: none; }
     .code { font-size: 96px; }
     .lines { --row: 60px; }
+    .when { grid-template-columns: minmax(0, 1fr) 290px; gap: var(--s6); }
+    .two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s6); }
   }
 </style>

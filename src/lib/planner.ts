@@ -1,8 +1,9 @@
 // Semester planner: pure functions. Places minor courses into semesters, respecting the semester you're away
-// on PS-2, prerequisites, known offering patterns (odd/even), and how many minor units you want per semester.
+// on PS-2, prerequisites, the semesters each course runs in at your campus, and how many minor units you want per semester.
+import type { Rule } from './runs';
 
 export type Sem = { id: string; label: string; parity: 'odd' | 'even' | 'summer'; locked?: boolean };
-export type PlanCourse = { code: string; u: number; offered?: 'odd' | 'even'; requires?: string[]; core?: boolean };
+export type PlanCourse = { code: string; u: number; requires?: string[]; core?: boolean } & Rule;
 export type Placement = Record<string, string | null>; // course code -> semester id (null = unplanned)
 export type Warning = { code?: string; sem?: string; level: 'info' | 'warn' | 'error'; text: string };
 
@@ -55,7 +56,7 @@ export function autoPlan(courses: PlanCourse[], sems: Sem[], cap: number, pinned
 }
 
 /** Everything a student should know about a plan, worst first. */
-export function check(courses: PlanCourse[], sems: Sem[], cap: number, plan: Placement): Warning[] {
+export function check(courses: PlanCourse[], sems: Sem[], cap: number, plan: Placement, campus = 'your campus'): Warning[] {
   const byCode = new Map(courses.map((c) => [c.code, c]));
   const idx = (id: string | null | undefined) => (id ? sems.findIndex((s) => s.id === id) : -1);
   const w: Warning[] = [];
@@ -66,13 +67,15 @@ export function check(courses: PlanCourse[], sems: Sem[], cap: number, plan: Pla
     if (!sem) continue;
     if (sem.locked) w.push({ code: c.code, sem: s, level: 'error', text: `${c.code} is in ${sem.label}, the semester you're away on PS-2.` });
     if (c.offered && sem.parity !== 'summer' && sem.parity !== c.offered)
-      w.push({ code: c.code, sem: s, level: 'error', text: `${c.code} has been offered only in ${c.offered} semesters, but it's in ${sem.label}.` });
-    if (sem.parity === 'summer') w.push({ code: c.code, sem: s, level: 'warn', text: `${c.code} is in a summer term. Not every course runs in summer, so check before counting on it.` });
+      w.push({ code: c.code, sem: s, level: c.soft ? 'warn' : 'error', text: `${c.code} is in ${sem.label}, but ${c.why ?? `it has been offered only in ${c.offered} semesters`}.` });
+    if (sem.parity === 'summer') w.push({ code: c.code, sem: s, level: 'warn', text: `${c.code} is in a summer term. ${c.summer ? `It ran in ${c.summer}, but summers differ` : 'Not every course runs in summer'}, so check before counting on it.` });
     for (const r of c.requires ?? []) {
       const ri = idx(plan[r]);
       if (byCode.has(r) && (ri < 0 || ri >= idx(s))) w.push({ code: c.code, sem: s, level: 'error', text: `${c.code} needs ${r} first, so place ${r} in an earlier semester.` });
     }
   }
+  const off = courses.filter((c) => c.gap);
+  if (off.length) w.push({ level: 'warn', text: `${off.map((c) => `${c.code} (${c.gap})`).join(', ')}: not in ${campus}'s newest timetables. Ask the department before you count on ${off.length > 1 ? 'them' : 'it'}.` });
   for (const s of sems) {
     const u = unitsIn(s.id, plan, byCode);
     if (u > cap) w.push({ sem: s.id, level: 'warn', text: `${s.label} has ${u} minor units, more than the ${cap} you said you're comfortable with.` });

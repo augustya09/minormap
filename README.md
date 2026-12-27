@@ -1,6 +1,6 @@
 # MinorMap
 
-An unofficial, student-made guide to the minor programmes at BITS Pilani: every minor and course from the minors handbook (Dec 2022), with planning tools. It has no accounts: plans, shortlists and saved links stay in the visitor's browser.
+An unofficial, student-made guide to the minor programmes at BITS Pilani: every minor and course from the minors handbook (Dec 2022), when each course runs and its textbooks from BITS's own timetables, and planning tools. It has no accounts: plans, shortlists and saved links stay in the visitor's browser.
 
 Not affiliated with or endorsed by BITS Pilani.
 
@@ -29,10 +29,28 @@ npm run export:artifact             # offline copy in artifact/
 
 `integrations/minormap.mjs` adds the server route, copies the text-recognition files for the past-paper tool into `public/ocr` (not in git), and writes the security headers, the way to the database and the Mumbai region into the Vercel output. Scripts written straight into a page are allowed by their hash, which is worked out on every build.
 
+## Where the facts come from
+
+Everything is in `src/content`, as YAML that is checked on every build: a wrong course code, or a textbook from a timetable that isn't there, stops it.
+
+| Files | Source |
+|---|---|
+| `timetables.yaml`, `textbooks.yaml` | The timetables BITS publishes each semester: Pilani from 2018-19, Hyderabad from 2024-25. Goa's don't seem to be public. |
+| `papers.yaml` | The libraries' own pages of past papers. The site links to them and copies nothing. |
+| The rest | The minors handbook (Dec 2022), with page numbers. Our own summaries are marked as ours. |
+
+To add a semester:
+
+1. Download the timetable from [Pilani](https://academic.bits-pilani.ac.in/Institute_Important_Documents.aspx) or [Hyderabad](https://www.bits-pilani.ac.in/hyderabad/time-table/), then `pip install pdfplumber` and run `python3 scripts/read-timetable.py timetable.pdf Pilani 2026 2 <its address>`.
+2. Add the row it prints above that campus's other rows in `timetables.yaml`. The course pages, minor pages, filters and planner all work from it.
+3. The script also prints the PDF's textbooks for our courses. `textbooks.yaml` keeps one list per course and campus: the newest that names a book.
+4. Pilani's newest row links to the page above, because the PDF's own address changes. Once there's a newer one, point the old row at the archive: `https://academic.bits-pilani.ac.in/Downloads/Time-Table/Old_Timetable/2025-26/I-Sem-2025-26.pdf`, and so on.
+5. Change the date in `TIMETABLES` in `src/lib/data.ts`, and run `npm test`.
+
 ## Tests
 
 ```bash
-npm test                                    # rules, planner, search, past papers, headers
+npm test                                    # rules, planner, timetables, search, past papers, headers
 npm run test:db                             # the database's functions, on the engine Cloudflare runs
 npm run build:e2e && npm run test:e2e       # the built site in a real browser, with a stand-in for the database
 npm run test:together                       # the built site on the real database functions

@@ -1,0 +1,1426 @@
+# Textbooks as BITS's own timetables list them (their last pages, "List of text books").
+# Per course and campus: the newest timetable that names one, and the page of that PDF. An empty list means
+# the timetable says no textbook is required. Spelling slips in the PDFs are corrected; publishers are left out.
+# free: the timetable says the book is open access or links to its free edition.
+
+- course: AN F311
+  lists:
+    - in: hyderabad-2026-1
+      page: 78
+      books:
+        - { title: Fundamentals of Aerodynamics, by: J. D. Anderson Jr., note: '2001' }
+- course: AN F312
+  lists:
+    - in: hyderabad-2025-2
+      page: 79
+      books:
+        - { title: Aircraft Propulsion and Gas Turbine Engines, by: Ahmed F. El-Sayed, note: '2008' }
+- course: AN F313
+  lists:
+    - in: hyderabad-2026-1
+      page: 78
+      books:
+        - { title: Flight Dynamics Principles, by: M. V. Cook, note: '2007' }
+- course: AN F314
+  lists:
+    - in: hyderabad-2024-2
+      page: 58
+      books:
+        - { title: Introduction to Flight, by: John D. Anderson, note: '6th ed., 2017' }
+        - { title: Aircraft Structures for Engineering Students, by: T. H. G. Megson, note: '2005' }
+- course: AN F315
+  lists:
+    - in: hyderabad-2025-2
+      page: 79
+      books:
+        - { title: Aircraft Structures for Engineering Students, by: T. H. G. Megson, note: '7th ed., 2022' }
+        - { title: Mechanics of Aircraft Structures, by: 'C. T. Sun, A. Adnan', note: '3rd ed., 2021' }
+- course: ME F415
+  lists:
+    - in: pilani-2025-1
+      page: 125
+      books:
+        - { title: Gas Dynamics, by: Ethirajan Rathakrishnan, note: '4th ed., 2017' }
+- course: ME F418
+  lists:
+    - in: hyderabad-2024-1
+      page: 89
+      books:
+        - { title: Rocket Propulsion Elements, by: 'George P. Sutton, Oscar Biblarz', note: '2010' }
+- course: ME F485
+  lists:
+    - in: pilani-2025-2
+      page: 125
+      books:
+        - { title: 'An Introduction to Computational Fluid Dynamics: The Finite Volume Method', by: 'Versteeg, Malalasekera', note: '2nd ed.' }
+- course: EEE F242
+  lists:
+    - in: pilani-2025-2
+      page: 110
+      books:
+        - { title: Control System Design, by: Graham C. Goodwin, note: '1st ed., 2015' }
+    - in: hyderabad-2025-2
+      page: 92
+      books:
+        - { title: Control Systems Engineering, by: 'I. J. Nagrath, M. Gopal', note: '5th ed., 2007' }
+- course: INSTR F242
+  lists:
+    - in: pilani-2025-2
+      page: 119
+      books:
+        - { title: Control System Design, by: Graham C. Goodwin, note: '1st ed., 2015' }
+    - in: hyderabad-2025-2
+      page: 97
+      books:
+        - { title: Control Systems Engineering, by: 'I. J. Nagrath, M. Gopal', note: '5th ed., 2007' }
+- course: ECE F242
+  lists:
+    - in: pilani-2025-2
+      page: 106
+      books:
+        - { title: Control Systems Engineering, by: 'I. J. Nagrath, M. Gopal' }
+    - in: hyderabad-2025-2
+      page: 90
+      books:
+        - { title: Control Systems Engineering, by: 'I. J. Nagrath, M. Gopal', note: '5th ed., 2007' }
+- course: ME F376
+  lists:
+    - { in: pilani-2025-summer, page: 29, books: [] }
+    - { in: hyderabad-2026-1, page: 99, books: [] }
+- course: ECON F215
+  lists:
+    - in: pilani-2025-2
+      page: 108
+      books:
+        - { title: Time Series Analysis, by: James D. Hamilton }
+        - { title: 'Applied Econometrics: A Modern Approach', by: 'Dimitrios Asteriou, Stephen G. Hall' }
+        - { title: EViews 13 Users Guide I, by: 'S&P Global' }
+    - { in: hyderabad-2026-1, page: 90, books: [] }
+- course: ECON F241
+  lists:
+    - in: pilani-2025-summer
+      page: 24
+      books:
+        - { title: Introduction to Econometrics, by: Christopher Dougherty, note: '4th ed., 2011' }
+    - in: hyderabad-2026-1
+      page: 90
+      books:
+        - { title: Introduction to Econometrics, by: Christopher Dougherty, note: '5th ed., 2016' }
+- course: ECON F242
+  lists:
+    - in: pilani-2025-summer
+      page: 24
+      books:
+        - { title: Fundamentals of Microeconomics, by: 'Christopher Snyder, W. Nicholson', note: '11th ed., 2014' }
+    - in: hyderabad-2026-1
+      page: 90
+      books:
+        - { title: Microeconomic Analysis, by: Hal R. Varian, note: '3rd ed., 2009' }
+        - { title: Intermediate Microeconomics, by: Hal R. Varian, note: '8th ed., 2010' }
+- course: BITS F314
+  lists:
+    - in: pilani-2025-2
+      page: 90
+      books:
+        - { title: An Introduction to Game Theory, by: Martin J. Osborne, note: '2004' }
+        - { title: Introduction to Game Theory in Business and Economics, by: Thomas J. Webster, note: '2009' }
+    - in: hyderabad-2026-1
+      page: 81
+      books:
+        - { title: An Introduction to Game Theory, by: M. J. Osborne, note: '2004' }
+        - { title: Game Theory for Applied Economists, by: R. Gibbons, note: '1992' }
+- course: BITS F464
+  lists:
+    - in: pilani-2025-2
+      page: 92
+      books:
+        - { title: Machine Learning, by: Tom M. Mitchell, note: '1st ed., 2013' }
+    - in: hyderabad-2026-1
+      page: 82
+      books:
+        - { title: Pattern Recognition and Machine Learning, by: Christopher Bishop, note: '2006' }
+        - { title: Machine Learning, by: Tom M. Mitchell, note: Indian ed. }
+- course: CS F320
+  lists:
+    - in: pilani-2025-2
+      page: 104
+      books:
+        - { title: Foundations of Data Science, by: 'Avrim Blum, John Hopcroft, Ravi Kannan', note: '2018' }
+    - in: hyderabad-2026-1
+      page: 87
+      books:
+        - { title: Pattern Recognition and Machine Learning, by: Christopher M. Bishop, note: '1st ed., 2013' }
+        - { title: Introduction to Data Mining, by: 'Pang-Ning Tan, Michael Steinbach, Anuj Karpatne, Vipin Kumar', note: '2nd ed., 2005' }
+- course: ECON F342
+  lists:
+    - in: pilani-2025-2
+      page: 108
+      books:
+        - { title: 'Introductory Econometrics: A Modern Approach', by: Jeffrey M. Wooldridge, note: '5th ed., 2014' }
+    - in: hyderabad-2025-2
+      page: 91
+      books:
+        - { title: 'Introductory Econometrics: A Modern Approach', by: J. Wooldridge, note: '4th ed., 2012' }
+- course: ECON F420
+  lists:
+    - in: hyderabad-2024-2
+      page: 75
+      books:
+        - { title: Applied Econometric Time Series, by: W. Enders, note: '3rd ed.' }
+        - { title: 'Introductory Econometrics: A Modern Approach', by: Jeffrey Wooldridge, note: '5th ed.' }
+        - { title: Applied Macroeconometrics, by: C. A. Favero, note: '2001' }
+- course: MATH F424
+  lists:
+    - { in: pilani-2025-2, page: 123, books: [] }
+    - in: hyderabad-2026-1
+      page: 97
+      books:
+        - { title: Stochastic Processes, by: Sheldon M. Ross, note: '2nd ed.' }
+- course: BITS F232
+  lists:
+    - in: hyderabad-2026-1
+      page: 80
+      books:
+        - { title: Introduction to Algorithms, by: 'T. H. Cormen, C. E. Leiserson, R. L. Rivest, C. Stein', note: '2nd ed., 2009' }
+- course: CS F372
+  lists:
+    - in: pilani-2025-summer
+      page: 23
+      books:
+        - { title: Operating System Concepts, by: A. Silberschatz and others, note: '9th ed., 2015' }
+    - in: hyderabad-2026-1
+      page: 88
+      books:
+        - { title: Operating System Concepts, by: 'Silberschatz, Galvin, Gagne', note: '9th ed., 2012' }
+- course: CS F407
+  lists:
+    - in: pilani-2025-summer
+      page: 23
+      books:
+        - { title: 'Artificial Intelligence: A Modern Approach', by: 'Stuart J. Russell, Peter Norvig', note: '3rd ed., 2015' }
+    - in: hyderabad-2026-1
+      page: 88
+      books:
+        - { title: 'Artificial Intelligence: A Modern Approach', by: 'Stuart J. Russell, Peter Norvig', note: '3rd ed., 2009' }
+- course: BITS F311
+  lists:
+    - in: pilani-2025-2
+      page: 90
+      books:
+        - { title: Digital Image Processing, by: 'R. C. Gonzalez, R. E. Woods', note: '4th ed., 2019' }
+- course: BITS F452
+  lists:
+    - in: pilani-2025-2
+      page: 92
+      books:
+        - { title: Mastering Blockchain, by: Imran Bashir, note: '3rd ed., 2020' }
+    - in: hyderabad-2026-1
+      page: 82
+      books:
+        - { title: Mastering Blockchain, by: Imran Bashir, note: '2nd ed., 2018' }
+- course: BITS F463
+  lists:
+    - in: pilani-2025-2
+      page: 92
+      books:
+        - { title: Cryptography and Network Security, by: 'B. A. Forouzan, D. Mukhopadhyay', note: '3rd ed., 2015' }
+    - in: hyderabad-2026-1
+      page: 82
+      books:
+        - { title: 'Cryptography: Theory and Practice', by: Douglas Stinson, note: '2018' }
+- course: CS F212
+  lists:
+    - in: pilani-2025-2
+      page: 103
+      books:
+        - { title: Database System Concepts, by: 'Abraham Silberschatz, H. F. Korth', note: '6th ed., 2010' }
+    - in: hyderabad-2026-1
+      page: 87
+      books:
+        - { title: Fundamentals of Database Systems, by: 'R. Elmasri, S. B. Navathe', note: '7th ed., 2016' }
+- course: CS F213
+  lists:
+    - in: pilani-2025-summer
+      page: 22
+      books:
+        - { title: 'Java: The Complete Reference', by: Herbert Schildt, note: '10th ed., 2017' }
+        - { title: 'Object Oriented Design & Patterns', by: Cay Horstmann, note: '2004' }
+    - in: hyderabad-2026-1
+      page: 87
+      books:
+        - { title: The Object-Oriented Thought Process, by: Matt Weisfeld, note: '3rd ed., 2013' }
+        - { title: 'Java: The Complete Reference', by: Herbert Schildt, note: '12th ed.' }
+- course: CS F301
+  lists:
+    - in: pilani-2025-summer
+      page: 22
+      books:
+        - { title: 'Programming Languages: Concepts & Constructs', by: Ravi Sethi, note: '2nd ed., 2006' }
+    - in: hyderabad-2026-1
+      page: 87
+      books:
+        - { title: Concepts of Programming Languages, by: Robert Sebesta, note: '10th ed.' }
+- course: CS F303
+  lists:
+    - in: pilani-2025-summer
+      page: 22
+      books:
+        - { title: 'Computer Networking: A Top-Down Approach', by: 'James F. Kurose, Keith W. Ross', note: '8th ed., 2022' }
+        - { title: 'Computer Networks: A Systems Approach', by: 'L. Peterson, B. Davie', note: '5th ed., 2012' }
+    - in: hyderabad-2025-2
+      page: 89
+      books:
+        - { title: 'Computer Networking: A Top-Down Approach', by: 'James F. Kurose, Keith W. Ross', note: '6th ed., 2013' }
+- course: CS F415
+  lists:
+    - in: pilani-2025-1
+      page: 107
+      books:
+        - { title: Introduction to Data Mining, by: Pang-Ning Tan and others, note: '1st ed., 2016' }
+    - in: hyderabad-2025-2
+      page: 89
+      books:
+        - { title: Introduction to Data Mining, by: Pang-Ning Tan and others, note: '2006' }
+- course: IS F311
+  lists:
+    - in: pilani-2024-2
+      page: 100
+      books:
+        - { title: 'Computer Graphics: Principles & Practice', by: J. D. Foley and others, note: '2nd ed., 1996' }
+    - in: hyderabad-2026-1
+      page: 96
+      books:
+        - { title: 'Computer Graphics: Principles and Practice in C', by: 'James D. Foley, A. Van Dam, S. K. Feiner, J. F. Hughes', note: '2nd ed.' }
+- course: IS F341
+  lists:
+    - in: hyderabad-2025-2
+      page: 97
+      books:
+        - { title: Software Engineering, by: Ian Sommerville, note: '10th ed., 2017' }
+- course: MATH F432
+  lists:
+    - in: pilani-2025-1
+      page: 123
+      books:
+        - { title: Statistics for Business and Economics, by: 'David R. Anderson, Dennis J. Sweeney, Thomas A. Williams, Jeffrey D. Camm, James J. Cochran', note: '12th ed., 2014' }
+    - in: hyderabad-2026-1
+      page: 98
+      books:
+        - { title: Statistics for Business and Economics, by: 'David R. Anderson, Dennis J. Sweeney, Thomas A. Williams, Jeffrey D. Camm, James J. Cochran', note: '12th ed., 2014' }
+- course: CS F317
+  lists:
+    - in: hyderabad-2025-2
+      page: 89
+      books:
+        - { title: 'Reinforcement Learning: An Introduction', by: 'Richard S. Sutton, Andrew G. Barto', note: '2nd ed., 2018' }
+- course: CS F425
+  lists:
+    - in: pilani-2025-2
+      page: 105
+      books:
+        - { title: Deep Learning, by: 'Ian Goodfellow, Yoshua Bengio, Aaron Courville' }
+        - { title: Dive into Deep Learning, by: 'Aston Zhang, Zachary C. Lipton, Mu Li, Alexander J. Smola', note: '2021', free: true }
+    - in: hyderabad-2026-1
+      page: 88
+      books:
+        - { title: Deep Learning, by: 'Ian Goodfellow, Yoshua Bengio, Aaron Courville', note: '1st ed.' }
+- course: CS F426
+  lists:
+    - in: pilani-2025-2
+      page: 105
+      books:
+        - { title: Managing and Mining Graph Data, by: 'Charu C. Aggarwal, Haixun Wang' }
+- course: CS F429
+  lists:
+    - in: pilani-2025-1
+      page: 107
+      books:
+        - { title: Speech and Language Processing, by: 'Jurafsky, Martin', note: '2nd and 3rd eds.' }
+    - in: hyderabad-2026-1
+      page: 88
+      books:
+        - { title: Speech and Language Processing, by: 'Jurafsky, Martin', note: '3rd ed., 2008' }
+- course: CS F433
+  lists:
+    - in: hyderabad-2025-2
+      page: 89
+      books:
+        - { title: Theoretical Neuroscience, by: 'P. Dayan, L. F. Abbott', note: '2001' }
+- course: CS F469
+  lists:
+    - { in: pilani-2024-2, page: 90, books: [] }
+    - in: hyderabad-2025-2
+      page: 89
+      books:
+        - { title: Introduction to Information Retrieval, by: 'C. D. Manning, P. Raghavan, H. Schütze', note: '2008' }
+- course: CS G519
+  lists:
+    - in: pilani-2024-1
+      page: 101
+      books:
+        - { title: Social Media Mining, by: 'R. Zafarani, M. A. Abbasi, H. Liu', note: '2014' }
+    - in: hyderabad-2025-1
+      page: 64
+      books:
+        - { title: Social Media Mining, by: 'R. Zafarani, M. A. Abbasi, H. Liu', note: '2014' }
+- course: MATH F212
+  lists:
+    - in: pilani-2025-1
+      page: 122
+      books:
+        - { title: 'Operations Research: An Introduction', by: Hamdy A. Taha, note: '10th ed., 2018' }
+    - in: hyderabad-2026-1
+      page: 97
+      books:
+        - { title: 'Operations Research: An Introduction', by: H. A. Taha, note: '10th ed., 2019' }
+- course: MATH F353
+  lists:
+    - in: pilani-2025-2
+      page: 122
+      books:
+        - { title: 'Operations Research (EDD notes, volumes 1 and 2)', by: 'S. Venkateswaran, B. Singh', note: '2007' }
+        - { title: 'Miller & Freund''s Probability & Statistics for Engineers', by: Richard A. Johnson, note: '8th ed., 2015' }
+    - in: hyderabad-2024-2
+      page: 83
+      books:
+        - { title: 'Operations Research (EDD notes, volumes 1 and 2)', by: 'S. Venkateswaran, B. Singh', note: '1997' }
+- course: MATH F471
+  lists:
+    - in: hyderabad-2025-2
+      page: 100
+      books:
+        - { title: 'Nonlinear Programming: Theory and Algorithms', by: 'M. S. Bazaraa, H. D. Sherali, C. M. Shetty', note: '3rd ed., 2006' }
+- course: GS F241
+  lists:
+    - in: pilani-2025-2
+      page: 114
+      books:
+        - { title: The Routledge Creative Writing Coursebook, by: Paul Mills, note: '2006' }
+    - in: hyderabad-2026-1
+      page: 94
+      books:
+        - { title: The Routledge Creative Writing Coursebook, by: Paul Mills }
+- course: HSS F337
+  lists:
+    - in: hyderabad-2026-1
+      page: 95
+      books:
+        - { title: 'English Literature: Its History and Its Significance', by: William J. Long, note: '2009' }
+        - { title: A Glossary of Literary Terms, by: 'M. H. Abrams, Geoffrey Galt Harpham', note: '10th ed., 2012' }
+- course: GS F221
+  lists:
+    - in: pilani-2025-summer
+      page: 26
+      books:
+        - { title: Business Communication, by: 'Meenakshi Raman, Prakash Singh', note: '2nd ed., 2012' }
+    - in: hyderabad-2024-1
+      page: 82
+      books:
+        - { title: Business Communication, by: 'Meenakshi Raman, Prakash Singh', note: '2006' }
+- course: GS F244
+  lists:
+    - in: pilani-2025-2
+      page: 114
+      books:
+        - { title: 'News Reporting & Writing', by: 'Alfred Lawrence Lorenz, John Vivian', note: '1996' }
+    - in: hyderabad-2026-1
+      page: 94
+      books:
+        - { title: Writing for the Media, by: Usha Raman, note: '2009' }
+- course: GS F245
+  lists:
+    - in: pilani-2025-2
+      page: 115
+      books:
+        - { title: Communicate or Collapse, by: 'Pushp Lata, Sanjay Kumar', note: '2007' }
+    - in: hyderabad-2026-1
+      page: 94
+      books:
+        - { title: Fundamentals of Public Speaking, by: T. A. Rice (editor), note: '2017', free: true }
+- course: HSS F222
+  lists:
+    - in: pilani-2025-2
+      page: 117
+      books:
+        - { title: The Study of Language, by: George Yule, note: '5th ed., 2016' }
+    - in: hyderabad-2026-1
+      page: 94
+      books:
+        - { title: The Study of Language, by: G. Yule, note: '4th ed., 2010' }
+        - { title: 'An Introduction to Language and Linguistics: Breaking the Language Spell', by: Christopher J. Hall, note: '2008' }
+        - { title: 'The Stuff of Thought: Language as a Window into Human Nature', by: S. Pinker }
+- course: HSS F227
+  lists:
+    - in: pilani-2025-1
+      page: 119
+      books:
+        - { title: Cross Cultural Management, by: Shobhana Madhavan, note: '2nd ed., 2016' }
+- course: HSS F228
+  lists:
+    - in: hyderabad-2024-2
+      page: 79
+      books:
+        - { title: A Textbook of English Phonetics for Indian Students, by: T. Balasubramanian, note: '2nd ed., 2013' }
+        - { title: A Course in Phonetics, by: 'Peter Ladefoged, Keith Johnson', note: '6th ed., 2013' }
+- course: HSS F342
+  lists:
+    - in: hyderabad-2025-2
+      page: 96
+      books:
+        - { title: Advanced Communicative English, by: 'Krishna Mohan, Meenakshi Raman', note: '2010' }
+- course: GS F242
+  lists:
+    - { in: pilani-2025-2, page: 114, books: [] }
+    - in: hyderabad-2024-2
+      page: 78
+      books:
+        - { title: A Critical and Cultural Theory Reader, by: 'Anthony Easthope, Kate McGowan', note: '2nd ed., 2004' }
+- course: GS F322
+  lists:
+    - in: pilani-2025-2
+      page: 115
+      books:
+        - { title: The McGraw Hill Introduction to Literature, by: 'G. H. Muller, J. A. Williams', note: '2nd ed., 1995' }
+        - { title: Introduction to Film Appreciation (EDD notes), by: B. Geetha, note: '2008' }
+    - in: hyderabad-2024-1
+      page: 83
+      books:
+        - { title: 'Studying Literature: An Introduction to Fiction and Poetry', by: Pramod K. Nayar, note: '2013' }
+        - { title: The History of Cinema for Beginners, by: Jarek Kupsc, note: '2010' }
+        - { title: Introduction to Film Analysis (EDD notes), by: B. Geeta }
+- course: HSS F221
+  lists:
+    - { in: pilani-2024-2, page: 97, books: [] }
+- course: HSS F237
+  lists:
+    - in: hyderabad-2025-2
+      page: 95
+      books:
+        - { title: 'The Perishable Empire: Essays on Indian Writing in English', by: Meenakshi Mukherjee, note: '2000' }
+        - { title: Indian Writing in English, by: K. R. S. Iyengar, note: '1984' }
+- course: HSS F316
+  lists:
+    - in: hyderabad-2025-2
+      page: 95
+      books:
+        - { title: A History of Popular Culture, by: 'Raymond Betts, Lyz Bly', note: '2nd ed., 2013' }
+- course: HSS F332
+  lists:
+    - in: hyderabad-2025-2
+      page: 96
+      books:
+        - { title: 'Film Art: An Introduction', by: 'David Bordwell, Kristin Thompson', note: '11th ed., 2012' }
+- course: HSS F336
+  lists:
+    - in: hyderabad-2025-1
+      page: 69
+      books:
+        - { title: 'Modernism: A Very Short Introduction', by: Christopher Butler, note: '2010' }
+- course: HSS F338
+  lists:
+    - in: pilani-2019-1
+      page: 91
+      books:
+        - { title: The Penguin Book of Modern Indian Short Stories, by: 'Stephen Alter, W. Dissanayake', note: '2001' }
+        - { title: The Picador Book of Modern Indian Literature, by: Amit Chaudhuri, note: '2001' }
+    - in: hyderabad-2025-2
+      page: 96
+      books:
+        - { title: Comparative Literature, by: Ben Hutchinson, note: '2018' }
+- course: HSS F340
+  lists:
+    - in: hyderabad-2025-2
+      page: 96
+      books:
+        - { title: Beginning Postcolonialism, by: John McLeod, note: '2nd ed., 2010' }
+        - { title: 'Post-Colonial Studies: The Key Concepts', by: Bill Ashcroft and others, note: '2nd ed., 2007' }
+- course: BITS F468
+  lists:
+    - in: pilani-2025-1
+      page: 93
+      books:
+        - { title: The Four Steps to the Epiphany, by: Steven G. Blank, note: '2nd ed.' }
+- course: BITS F482
+  lists:
+    - in: pilani-2025-2
+      page: 93
+      books:
+        - { title: Entrepreneurship, by: Arya Kumar, note: '1st ed., 2012' }
+- course: ECON F414
+  lists:
+    - in: pilani-2025-2
+      page: 109
+      books:
+        - { title: Entrepreneurship, by: Arya Kumar, note: '1st ed., 2012' }
+- course: ECON F212
+  lists:
+    - in: pilani-2025-summer
+      page: 24
+      books:
+        - { title: Introduction to Financial Accounting, by: 'Horngren, Sundem, Elliott, Philbrick', note: '11th ed., 2018' }
+    - in: hyderabad-2026-1
+      page: 90
+      books:
+        - { title: 'Financial Accounting: A Managerial Perspective', by: R. Narayanaswamy, note: '5th ed., 2014' }
+        - { title: 'Accounting: Text & Cases', by: 'Robert Anthony, David Hawkins, Kenneth Merchant' }
+        - { title: 'Financial Institutions & Markets', by: 'L. M. Bhole, Jitendra Mahakud' }
+- course: BITS F324
+  lists:
+    - in: pilani-2024-1
+      page: 85
+      books:
+        - { title: 'Entrepreneurship: Strategies and Resources', by: Marc J. Dollinger, note: '2003' }
+- course: BITS F326
+  lists:
+    - in: pilani-2025-1
+      page: 91
+      books:
+        - { title: The Design Thinking Playbook, by: 'Michael Lewrick, Patrick Link, Larry Leifer', note: '2018' }
+- course: BITS F427
+  lists:
+    - in: pilani-2025-2
+      page: 92
+      books:
+        - { title: The Art of Digital Marketing, by: Ian Dodson, note: '2016' }
+- course: GS F223
+  lists:
+    - in: pilani-2025-2
+      page: 114
+      books:
+        - { title: Mass Communication in India, by: Keval J. Kumar, note: '4th ed., 2010' }
+    - in: hyderabad-2025-2
+      page: 94
+      books:
+        - { title: 'Introduction to Mass Communication: Media Literacy and Culture', by: Stanley J. Baran, note: '5th ed., 2017' }
+- course: GS F224
+  lists:
+    - in: pilani-2025-1
+      page: 116
+      books:
+        - { title: 'Advertising: Planning & Implementation', by: 'Sangeeta Sharma, Raghuvir Singh', note: '1st ed., 2013' }
+- course: GS F321
+  lists:
+    - in: pilani-2025-1
+      page: 117
+      books:
+        - { title: Writing for the Mass Media, by: James Glen Stovall }
+        - { title: An Introduction to Mass Media, by: Shirley Biagi }
+- course: GS F343
+  lists:
+    - { in: pilani-2025-2, page: 116, books: [] }
+- course: FIN F315
+  lists:
+    - in: pilani-2025-summer
+      page: 26
+      books:
+        - { title: 'Financial Management: Theory and Practice', by: 'Eugene F. Brigham, Michael C. Ehrhardt', note: '14th ed., 2014' }
+    - in: hyderabad-2026-1
+      page: 94
+      books:
+        - { title: Principles of Corporate Finance, by: 'Richard A. Brealey, Stewart C. Myers, Franklin Allen, Pitabas Mohanty', note: '2012' }
+- course: ECON F312
+  lists:
+    - in: pilani-2025-1
+      page: 111
+      books:
+        - { title: 'Financial Markets & Institutions', by: 'F. S. Mishkin, S. G. Eakins', note: '8th ed., 2017' }
+    - in: hyderabad-2026-1
+      page: 90
+      books:
+        - { title: 'The Economics of Money, Banking and Financial Markets', by: Frederic S. Mishkin, note: 'Business School ed., or Global 12th ed., 2019' }
+- course: ECON F355
+  lists:
+    - in: pilani-2025-summer
+      page: 24
+      books:
+        - { title: 'Valuation: The Art and Science of Corporate Investment Decisions', by: 'Titman, Martin', note: '3rd ed.' }
+        - { title: 'Business Analysis & Valuation: Using Financial Statements', by: 'Palepu, Healy', note: '3rd ed. or later' }
+        - { title: 'Damodaran on Valuation: Security Analysis for Investment and Corporate Finance', by: Damodaran, note: '2nd ed.' }
+    - in: hyderabad-2026-1
+      page: 91
+      books:
+        - { title: 'Business Analysis & Valuation: Using Financial Statements', by: 'Palepu, Healy, Bernard', note: '3rd ed.' }
+        - { title: Damodaran on Valuation, by: A. Damodaran, note: '2nd ed.' }
+- course: ECON F411
+  lists:
+    - in: hyderabad-2024-1
+      page: 79
+      books:
+        - { title: 'Projects: Planning, Analysis, Selection, Implementation & Review', by: P. Chandra, note: '8th ed., 2014' }
+- course: ECON F413
+  lists:
+    - in: pilani-2024-2
+      page: 92
+      books:
+        - { title: Principles of Financial Engineering, by: Salih N. Neftci, note: '2nd ed., 2009' }
+    - in: hyderabad-2026-1
+      page: 91
+      books:
+        - { title: Principles of Financial Engineering, by: Salih N. Neftci }
+- course: FIN F311
+  lists:
+    - in: pilani-2025-summer
+      page: 26
+      books:
+        - { title: 'Options, Futures, and Other Derivatives', by: John C. Hull, note: '9th ed., 2016' }
+    - in: hyderabad-2026-1
+      page: 93
+      books:
+        - { title: 'Options, Futures, and Other Derivatives', by: 'John C. Hull, Sankarshan Basu', note: '11th ed.' }
+- course: FIN F313
+  lists:
+    - in: pilani-2025-summer
+      page: 26
+      books:
+        - { title: 'Analysis of Investments & Management of Portfolios', by: 'Frank K. Reilly, Keith C. Brown', note: '13th ed., 2017' }
+    - in: hyderabad-2026-1
+      page: 93
+      books:
+        - { title: Investment Analysis and Portfolio Management, by: 'Frank K. Reilly, Keith C. Brown', note: '10th ed., 2012' }
+- course: FIN F414
+  lists:
+    - in: pilani-2025-2
+      page: 114
+      books:
+        - { title: Risk Management and Financial Institutions, by: J. C. Hull, note: '4th ed.' }
+    - in: hyderabad-2026-1
+      page: 94
+      books:
+        - { title: Risk Management and Financial Institutions, by: John C. Hull, note: '4th ed.' }
+- course: BITS F428
+  lists:
+    - in: pilani-2025-1
+      page: 93
+      books:
+        - { title: 'Strategic Management: Theory & Cases', by: 'Charles W. L. Hill, Melissa A. Schilling, Gareth R. Jones', note: '13th ed.' }
+        - { title: 'Strategic Management: An Integrated Approach', by: 'Charles W. L. Hill, Gareth R. Jones' }
+    - in: hyderabad-2026-1
+      page: 81
+      books:
+        - { title: 'Strategic Management: Theory & Application', by: 'Adrian Haberberg, Alison Rieple' }
+        - { title: 'Strategic Management: An Integrated Approach', by: 'Charles W. L. Hill, Gareth R. Jones' }
+- course: MGTS F211
+  lists:
+    - in: pilani-2025-2
+      page: 128
+      books:
+        - { title: Management, by: 'Stephen P. Robbins, Mary Coulter', note: '13th ed., 2017' }
+    - in: hyderabad-2026-1
+      page: 100
+      books:
+        - { title: Management, by: 'Stephen P. Robbins, Mary Coulter, Agna Fernandez', note: '14th ed., 2019' }
+- course: MGTS F314
+  lists:
+    - in: pilani-2025-2
+      page: 128
+      books:
+        - { title: 'Financial Management: Theory and Practice', by: Prasanna Chandra, note: '6th ed., 2005, or later' }
+- course: ECON F415
+  lists:
+    - { in: pilani-2025-1, page: 112, books: [] }
+    - in: hyderabad-2026-1
+      page: 91
+      books:
+        - { title: The Four Steps to the Epiphany, by: Steven G. Blank, note: '2nd ed.' }
+- course: ECON F434
+  lists:
+    - in: hyderabad-2024-1
+      page: 79
+      books:
+        - { title: 'International Business: Environment & Operations', by: 'John D. Daniels, Lee H. Radebaugh', note: '16th ed., 2018' }
+- course: ECON F435
+  lists:
+    - in: pilani-2025-2
+      page: 109
+      books:
+        - { title: Marketing Research, by: Naresh K. Malhotra, note: '7th ed., 2015' }
+    - in: hyderabad-2024-1
+      page: 79
+      books:
+        - { title: 'Marketing Research: An Applied Orientation', by: Naresh K. Malhotra, note: '6th ed., 2013' }
+- course: HSS F328
+  lists:
+    - in: pilani-2025-2
+      page: 117
+      books:
+        - { title: Human Resources Development, by: T. V. Rao, note: '1996' }
+    - in: hyderabad-2026-1
+      page: 95
+      books:
+        - { title: 'Human Resource Management: Text and Cases', by: 'K. Aswathappa, Sadhna Dash', note: '10th ed., 2024' }
+- course: MF F219
+  lists:
+    - in: pilani-2025-2
+      page: 126
+      books:
+        - { title: Operations Management, by: 'R. S. Russell, B. W. Taylor', note: '7th ed., 2011' }
+- course: MF F319
+  lists:
+    - in: pilani-2025-2
+      page: 127
+      books:
+        - { title: 'Supply Chain Management: Strategy, Planning and Operation', by: 'Sunil Chopra, Peter Meindl, D. V. Kalra', note: '6th ed., 2016' }
+- course: ME F443
+  lists:
+    - in: pilani-2025-1
+      page: 126
+      books:
+        - { title: 'Fundamentals of Quality Control & Improvement', by: Amitava Mitra, note: '3rd ed., 2015' }
+    - in: hyderabad-2025-1
+      page: 73
+      books:
+        - { title: 'Fundamentals of Quality Control & Improvement', by: A. Mitra, note: '2nd ed., 2004' }
+- course: MGTS F311
+  lists:
+    - { in: hyderabad-2024-1, page: 92, books: [] }
+- course: MGTS F313
+  lists:
+    - in: hyderabad-2026-1
+      page: 100
+      books:
+        - { title: Strategic Brand Management, by: 'K. L. Keller, M. G. Parameswaran, I. C. Jacob, V. Swaminathan', note: '2020' }
+- course: MGTS F316
+  lists:
+    - { in: hyderabad-2026-1, page: 100, books: [] }
+- course: CHE F243
+  lists:
+    - in: pilani-2025-2
+      page: 98
+      books:
+        - { title: 'Callister''s Materials Science & Engineering', by: 'W. D. Callister, R. Balasubramaniam', note: '2nd ed., 2014' }
+    - in: hyderabad-2025-2
+      page: 85
+      books:
+        - { title: 'Materials Science and Engineering: An Introduction', by: William D. Callister Jr., note: '9th ed., 2013' }
+- course: ME F213
+  lists:
+    - in: pilani-2024-1
+      page: 117
+      books:
+        - { title: 'Callister''s Materials Science & Engineering', by: 'William D. Callister, R. Balasubramaniam', note: '2nd ed., 2014' }
+- course: BITS F416
+  lists:
+    - in: pilani-2025-2
+      page: 91
+      books:
+        - { title: 'Handbook of Nanoscience, Engineering and Technology', by: 'William A. Goddard III, Donald W. Brenner, Sergey E. Lyshevski, Gerald J. Iafrate', note: '3rd ed., 2012' }
+        - { title: Introduction to Nanotechnology, by: 'Risal Singh, Shipra Mital Gupta', note: '1st ed., 2016' }
+        - { title: Textbook of Nanoscience and Nanotechnology, by: 'James Murday, B. S. Murty, P. Shankar, Baldev Raj, B. B. Rath', note: '1st ed., 2012' }
+    - in: hyderabad-2026-1
+      page: 81
+      books:
+        - { title: Introduction to Nanoscience, by: 'G. L. Hornyak, J. Dutta, H. F. Tibbals, A. K. Rao' }
+        - { title: Fundamentals of Nanotechnology, by: 'G. L. Hornyak, J. J. Moore, H. F. Tibbals, J. Dutta' }
+- course: CHEM F223
+  lists:
+    - in: hyderabad-2025-2
+      page: 86
+      books:
+        - { title: 'Surfaces, Interfaces, and Colloids: Principles and Applications', by: Drew Myers, note: '2nd ed., 1999' }
+        - { title: Colloid and Interface Science, by: Pallab Ghosh, note: '2009' }
+        - { title: Physical Chemistry, by: I. N. Levine, note: '5th ed., 2011' }
+- course: CHEM F326
+  lists:
+    - in: hyderabad-2026-1
+      page: 86
+      books:
+        - { title: Solid State Chemistry and its Applications, by: Anthony R. West, note: '2007' }
+- course: CHEM F336
+  lists:
+    - in: pilani-2025-2
+      page: 102
+      books:
+        - { title: Textbook of Nanoscience and Nanotechnology, by: T. Pradeep, note: '2012' }
+- course: PHY F379
+  lists:
+    - { in: pilani-2025-1, page: 137, books: [] }
+    - { in: hyderabad-2025-2, page: 106, books: [] }
+- course: PHY F416
+  lists:
+    - { in: pilani-2024-2, page: 111, books: [] }
+- course: ECON F211
+  lists:
+    - in: pilani-2025-summer
+      page: 24
+      books:
+        - { title: Principles of Economics, by: 'Karl E. Case, Ray C. Fair', note: '12th ed., 2017' }
+    - in: hyderabad-2026-1
+      page: 90
+      books:
+        - { title: Principles of Economics, by: 'Karl E. Case, Ray C. Fair, Sharon M. Oster', note: '12th ed., 2017' }
+- course: GS F211
+  lists:
+    - in: pilani-2025-1
+      page: 116
+      books:
+        - { title: Issues in Political Theory, by: Catriona McKinnon, note: '2nd ed., 2012' }
+    - in: hyderabad-2024-2
+      page: 77
+      books:
+        - { title: 'Political Theory: An Introduction', by: 'Rajeev Bhargava, Ashok Acharya (editors)', note: '2008' }
+        - { title: 'Political Ideologies: An Introduction', by: A. Heywood, note: '2021' }
+        - { title: Politics, by: A. Heywood, note: '2013' }
+- course: HSS F235
+  lists:
+    - in: pilani-2025-2
+      page: 117
+      books:
+        - { title: A Critical Survey of Indian Philosophy, by: C. D. Sharma, note: '1960' }
+        - { title: A History of Philosophy, by: Frank Thilly, note: '3rd ed., 1978' }
+    - in: hyderabad-2026-1
+      page: 94
+      books:
+        - { title: 'This Is Philosophy: An Introduction', by: Steven D. Hales, note: '2013' }
+- course: BITS F385
+  lists:
+    - in: pilani-2025-summer
+      page: 19
+      books:
+        - { title: 'Gender and Society in India, volume I', by: 'R. Indira, D. K. Behera', note: '1999' }
+    - in: hyderabad-2026-1
+      page: 81
+      books:
+        - { title: 'Women''s Studies in India: A Reader', by: Mary E. John (editor), note: '2008' }
+- course: GS F231
+  lists:
+    - in: pilani-2025-2
+      page: 114
+      books:
+        - { title: Contemporary Sociology, by: M. Francis Abraham, note: '2nd ed., 2014' }
+        - { title: Dynamics of Social Change (EDD notes), by: 'Nirupama Prakash, Motilal Das', note: '2006' }
+    - in: hyderabad-2024-2
+      page: 78
+      books:
+        - { title: 'Contemporary Sociology: An Introduction to Concepts and Theories', by: M. Francis Abraham, note: '2nd ed., 2015' }
+- course: GS F234
+  lists:
+    - in: pilani-2025-2
+      page: 114
+      books:
+        - { title: 'Economics of Development & Planning: Theory & Practice', by: 'S. K. Misra, V. K. Puri', note: '15th ed., 2014' }
+- course: GS F243
+  lists:
+    - in: pilani-2025-2
+      page: 114
+      books:
+        - { title: Understanding News, by: John Hartley, note: '1982' }
+- course: GS F312
+  lists:
+    - in: pilani-2025-summer
+      page: 26
+      books:
+        - { title: 'Sophie''s World', by: Jostein Gaarder, note: '1995' }
+    - in: hyderabad-2024-2
+      page: 78
+      books:
+        - { title: An Introduction to Political Philosophy, by: Jonathan Wolff, note: '3rd ed., 2016' }
+- course: GS F313
+  lists:
+    - in: pilani-2025-2
+      page: 115
+      books:
+        - { title: 'Capital, volumes I and III', by: Karl Marx }
+        - { title: The Communist Manifesto, by: 'Karl Marx, Friedrich Engels' }
+        - { title: 'A Reader''s Guide to Marx''s Capital', by: Joseph Choonara }
+        - { title: Bad Samaritans, by: Ha-Joon Chang }
+- course: GS F332
+  lists:
+    - in: pilani-2025-2
+      page: 115
+      books:
+        - { title: 'Contemporary India: Political, Economic and Social Developments since 1947', by: Dietmar Rothermund, note: '2017' }
+- course: GS F333
+  lists:
+    - in: pilani-2025-2
+      page: 115
+      books:
+        - { title: Public Administration in Theory and Practice, by: M. P. Sharma and others, note: '48th ed., 2013' }
+    - in: hyderabad-2026-1
+      page: 94
+      books:
+        - { title: 'Indian Administration: Evolution and Practice', by: 'Bidyut Chakrabarty, Prakash Chand' }
+- course: HSS F236
+  lists:
+    - in: pilani-2025-2
+      page: 117
+      books:
+        - { title: Symbolic Logic, by: I. M. Copi, note: '5th ed., 2015' }
+- course: HSS F331
+  lists:
+    - in: hyderabad-2026-1
+      page: 95
+      books:
+        - { title: The Message of Vivekachudamani, by: Swami Ranganathananda, note: '2013' }
+- course: HSS F343
+  lists:
+    - in: pilani-2025-summer
+      page: 26
+      books:
+        - { title: Ethics and the Conduct of Business, by: John R. Boatright, note: '8th ed., 2017' }
+- course: HSS F345
+  lists:
+    - in: pilani-2024-2
+      page: 98
+      books:
+        - { title: Gandhi in His Time and Ours, by: David Hardiman, note: '3rd ed., 1999' }
+- course: HSS F346
+  lists:
+    - in: pilani-2025-summer
+      page: 26
+      books:
+        - { title: The Globalization of World Politics, by: 'John Baylis, Steve Smith, Patricia Owens (editors)', note: '7th ed., 2017' }
+    - in: hyderabad-2026-1
+      page: 95
+      books:
+        - { title: Introduction to International Relations, by: 'Robert Jackson, Georg Sorensen', note: '5th ed., 2018' }
+- course: PHY F212
+  lists:
+    - in: pilani-2025-summer
+      page: 30
+      books:
+        - { title: Introduction to Electrodynamics, by: David J. Griffiths, note: '4th ed., 2015' }
+    - in: hyderabad-2026-1
+      page: 103
+      books:
+        - { title: Introduction to Electrodynamics, by: David J. Griffiths, note: '2015' }
+- course: ECE F212
+  lists:
+    - in: pilani-2025-1
+      page: 109
+      books:
+        - { title: Field and Wave Electromagnetics, by: David K. Cheng, note: '2nd ed., 2009' }
+    - in: hyderabad-2026-1
+      page: 89
+      books:
+        - { title: Introduction to Electrodynamics, by: David J. Griffiths, note: '2015' }
+- course: EEE F212
+  lists:
+    - in: pilani-2025-1
+      page: 112
+      books:
+        - { title: Field and Wave Electromagnetics, by: David K. Cheng, note: '2nd ed., 2014' }
+    - in: hyderabad-2026-1
+      page: 91
+      books:
+        - { title: Introduction to Electrodynamics, by: David J. Griffiths, note: '2015' }
+- course: INSTR F212
+  lists:
+    - in: pilani-2025-1
+      page: 120
+      books:
+        - { title: Field and Wave Electromagnetics, by: David K. Cheng, note: '2nd ed., 2014' }
+    - in: hyderabad-2026-1
+      page: 95
+      books:
+        - { title: Introduction to Electrodynamics, by: David J. Griffiths, note: '2015' }
+- course: PHY F242
+  lists:
+    - in: pilani-2025-summer
+      page: 30
+      books:
+        - { title: Introduction to Quantum Mechanics, by: David J. Griffiths, note: '2nd ed., 2015' }
+    - in: hyderabad-2025-2
+      page: 105
+      books:
+        - { title: 'Quantum Mechanics: A Paradigms Approach', by: David H. McIntyre, note: '2012' }
+        - { title: Concepts of Modern Physics, by: Arthur Beiser, note: '6th ed., 2003' }
+- course: PHY F312
+  lists:
+    - in: pilani-2025-summer
+      page: 30
+      books:
+        - { title: Statistical Mechanics, by: 'R. K. Pathria, P. D. Beale', note: '3rd ed., 2011' }
+    - in: hyderabad-2026-1
+      page: 103
+      books:
+        - { title: Fundamentals of Statistical and Thermal Physics, by: F. Reif }
+- course: BITS F316
+  lists:
+    - in: pilani-2025-2
+      page: 90
+      books:
+        - { title: Chaos and Nonlinear Dynamics, by: Robert C. Hilborn, note: '2nd ed., 2004' }
+    - in: hyderabad-2026-1
+      page: 81
+      books:
+        - { title: Nonlinear Dynamics and Chaos, by: Steven Strogatz }
+- course: BITS F386
+  lists:
+    - in: pilani-2025-2
+      page: 90
+      books:
+        - { title: Quantum Computation and Quantum Information, by: 'M. A. Nielsen, I. L. Chuang', note: '2002' }
+    - in: hyderabad-2026-1
+      page: 81
+      books:
+        - { title: Quantum Computation and Quantum Information, by: 'Michael A. Nielsen, Isaac L. Chuang', note: '2002' }
+- course: PHY F211
+  lists:
+    - in: pilani-2025-summer
+      page: 30
+      books:
+        - { title: Classical Mechanics, by: 'H. Goldstein, C. Poole, J. Safko', note: '3rd ed., 2002' }
+        - { title: Classical Mechanics, by: 'N. C. Rana, P. S. Joag', note: '2006' }
+    - in: hyderabad-2026-1
+      page: 103
+      books:
+        - { title: Classical Mechanics, by: John R. Taylor, note: '2005' }
+- course: PHY F213
+  lists:
+    - in: pilani-2025-1
+      page: 136
+      books:
+        - { title: Optics, by: Ajoy Ghatak, note: '6th ed., 2017' }
+    - in: hyderabad-2026-1
+      page: 103
+      books:
+        - { title: Optics, by: Ajoy Ghatak, note: '6th ed., 2017' }
+- course: PHY F214
+  lists:
+    - { in: pilani-2025-1, page: 136, books: [] }
+    - { in: hyderabad-2026-1, page: 103, books: [] }
+- course: PHY F215
+  lists:
+    - in: pilani-2025-2
+      page: 133
+      books:
+        - { title: An Introduction to Modern Astrophysics, by: 'Bradley W. Carroll, Dale A. Ostlie', note: '2nd ed., 2007' }
+    - in: hyderabad-2025-2
+      page: 105
+      books:
+        - { title: Fundamental Astronomy, by: Hannu Karttunen, note: '6th ed., 2017' }
+- course: PHY F241
+  lists:
+    - in: pilani-2025-summer
+      page: 30
+      books:
+        - { title: Introduction to Electrodynamics, by: David J. Griffiths, note: '4th ed., 2013' }
+    - in: hyderabad-2025-2
+      page: 105
+      books:
+        - { title: Introduction to Electrodynamics, by: David J. Griffiths, note: '4th ed., 2018' }
+- course: PHY F243
+  lists:
+    - in: pilani-2025-2
+      page: 133
+      books:
+        - { title: Mathematical Methods for Physicists, by: George B. Arfken and others, note: '7th ed., 2012' }
+    - in: hyderabad-2025-2
+      page: 105
+      books:
+        - { title: Mathematical Methods for Physicists, by: 'Arfken, Weber, Harris', note: '7th ed., 2012' }
+        - { title: Mathematics for Physicists, by: 'Philippe Dennery, Andre Krzywicki', note: '1996' }
+- course: PHY F244
+  lists:
+    - { in: pilani-2025-2, page: 133, books: [] }
+    - { in: hyderabad-2025-2, page: 106, books: [] }
+- course: PHY F311
+  lists:
+    - in: pilani-2025-summer
+      page: 30
+      books:
+        - { title: Modern Quantum Mechanics, by: J. J. Sakurai, note: Revised ed. }
+    - in: hyderabad-2026-1
+      page: 103
+      books:
+        - { title: Principles of Quantum Mechanics, by: R. Shankar }
+- course: PHY F313
+  lists:
+    - in: pilani-2025-2
+      page: 133
+      books:
+        - { title: Computational Physics, by: 'N. J. Giordano, H. Nakanishi', note: '2nd ed., 2006' }
+        - { title: An Introduction to Computer Simulation Methods, by: 'Harvey Gould, Tobochnik', note: '2nd ed., 1996' }
+    - in: hyderabad-2026-1
+      page: 103
+      books:
+        - { title: A First Course in Computational Physics, by: 'Paul DeVries, Javier E. Hasbun', note: 'Indian ed., 2011' }
+- course: PHY F315
+  lists:
+    - in: pilani-2025-2
+      page: 133
+      books:
+        - { title: Introduction to Special Relativity, by: Robert Resnick, note: '2002' }
+    - in: hyderabad-2025-2
+      page: 106
+      books:
+        - { title: Introduction to Special Relativity, by: Robert Resnick }
+- course: PHY F341
+  lists:
+    - in: pilani-2025-summer
+      page: 30
+      books:
+        - { title: Introduction to Solid State Physics, by: Charles Kittel, note: '8th ed., 2005' }
+    - in: hyderabad-2025-2
+      page: 106
+      books:
+        - { title: Introduction to Solid State Physics, by: C. Kittel, note: '8th ed.' }
+- course: PHY F342
+  lists:
+    - in: pilani-2025-summer
+      page: 30
+      books:
+        - { title: Physics of Atoms and Molecules, by: 'B. H. Bransden, C. J. Joachain', note: '2nd ed., 2005' }
+    - in: hyderabad-2025-2
+      page: 106
+      books:
+        - { title: Physics of Atoms and Molecules, by: 'B. H. Bransden, C. J. Joachain', note: '2nd ed., 2001' }
+- course: PHY F343
+  lists:
+    - in: pilani-2025-summer
+      page: 30
+      books:
+        - { title: Theoretical Nuclear Physics, by: 'John M. Blatt, V. F. Weisskopf', note: '2010' }
+        - { title: Introduction to Elementary Particles, by: David Griffiths, note: '2nd ed., 2008' }
+    - in: hyderabad-2024-2
+      page: 91
+      books:
+        - { title: Introduction to Nuclear and Particle Physics, by: 'A. Das, T. Ferbel' }
+- course: PHY F428
+  lists:
+    - in: hyderabad-2026-1
+      page: 104
+      books:
+        - { title: Quantum Computation and Quantum Information, by: 'M. A. Nielsen, I. L. Chuang' }
+- course: GS F233
+  lists:
+    - in: pilani-2025-2
+      page: 114
+      books:
+        - { title: 'Public Policy: Art and Craft of Policy Analysis', by: R. K. Sapru, note: '2nd ed., 2011' }
+    - in: hyderabad-2025-2
+      page: 94
+      books:
+        - { title: Policy, by: H. Colebatch, note: '3rd ed., 2009' }
+        - { title: 'Public Policy and Politics in India: How Institutions Matter', by: K. Mathur, note: '2013' }
+- course: HSS F232
+  lists:
+    - { in: hyderabad-2024-2, page: 79, books: [] }
+- course: HSS F317
+  lists:
+    - in: hyderabad-2025-2
+      page: 95
+      books:
+        - { title: 'Globalization: A Very Short Introduction', by: Manfred B. Steger, note: '2020' }
+- course: HSS F361
+  lists:
+    - in: hyderabad-2026-1
+      page: 95
+      books:
+        - { title: Cities and Urban Life, by: 'John J. Macionis, Vincent N. Parrillo', note: '5th ed., 2010' }
+- course: HSS F363
+  lists:
+    - { in: hyderabad-2025-1, page: 70, books: [] }
+- course: BITS F441
+  lists:
+    - in: pilani-2025-2
+      page: 92
+      books:
+        - { title: 'Robotics & Control', by: 'R. K. Mittal, I. J. Nagrath', note: '2003' }
+    - in: hyderabad-2025-2
+      page: 82
+      books:
+        - { title: Robotics and Control, by: 'R. K. Mittal, I. J. Nagrath', note: '2003, reprint 2007 or later' }
+- course: BITS F327
+  lists:
+    - in: hyderabad-2026-1
+      page: 81
+      books:
+        - { title: 'Artificial Intelligence: A Modern Approach', by: 'Stuart J. Russell, Peter Norvig', note: '4th ed., 2022' }
+- course: BITS F312
+  lists:
+    - { in: pilani-2024-2, page: 80, books: [] }
+    - in: hyderabad-2024-1
+      page: 63
+      books:
+        - { title: Fuzzy Logic with Engineering Applications, by: T. J. Ross, note: '2021' }
+- course: BITS F415
+  lists:
+    - in: pilani-2025-2
+      page: 91
+      books:
+        - { title: 'Micro & Smart Systems', by: G. K. Ananthasuresh and others, note: '2015' }
+        - { title: Microsystem Design, by: Stephen D. Senturia, note: '2001' }
+    - in: hyderabad-2026-1
+      page: 81
+      books:
+        - { title: 'MEMS and Microsystems: Design and Manufacture', by: Tai-Ran Hsu, note: '2002' }
+- course: BITS F442
+  lists:
+    - in: hyderabad-2025-2
+      page: 82
+      books:
+        - { title: Remote Sensing and Image Interpretation, by: 'T. M. Lillesand, R. W. Kiefer', note: '7th ed., 2015' }
+- course: ECE F434
+  lists:
+    - in: pilani-2025-summer
+      page: 23
+      books:
+        - { title: 'Digital Signal Processing: Principles, Algorithms and Applications', by: 'John G. Proakis, D. G. Manolakis', note: '4th ed., 2007' }
+        - { title: Digital Signal Processing, by: S. K. Mitra, note: '3rd ed., 2005' }
+    - in: hyderabad-2026-1
+      page: 90
+      books:
+        - { title: 'Digital Signal Processing: Principles, Algorithms and Applications', by: John G. Proakis, note: '4th ed., 2008' }
+- course: EEE F411
+  lists:
+    - in: pilani-2025-1
+      page: 114
+      books:
+        - { title: 'Internet of Things: Principles and Paradigms', by: 'R. Buyya, A. V. Dastjerdi', note: '2016' }
+    - in: hyderabad-2026-1
+      page: 92
+      books:
+        - { title: Introduction to IoT, by: 'Sudip Misra, Anandarup Mukherjee, Arijit Roy', note: '2021' }
+- course: EEE F422
+  lists:
+    - { in: pilani-2025-1, page: 114, books: [] }
+    - in: hyderabad-2026-1
+      page: 92
+      books:
+        - { title: Control Systems Engineering, by: 'I. J. Nagrath, M. Gopal', note: '5th ed., 2007' }
+- course: EEE G512
+  lists:
+    - in: pilani-2025-1
+      page: 114
+      books:
+        - { title: Computers as Components, by: Wayne Wolf, note: '3rd ed., 2012' }
+    - in: hyderabad-2026-1
+      page: 93
+      books:
+        - { title: Computers as Components, by: Wayne Wolf, note: '2nd ed., 2008' }
+- course: INSTR F343
+  lists:
+    - in: pilani-2025-2
+      page: 119
+      books:
+        - { title: Computer-Based Industrial Control, by: Krishna Kant, note: '2nd ed., 2010' }
+        - { title: 'Process Control: Principles & Applications', by: Surekha Bhanot, note: '2008' }
+    - in: hyderabad-2025-2
+      page: 97
+      books:
+        - { title: 'Process Control: Principles and Applications', by: Surekha Bhanot, note: '2010' }
+- course: ME F221
+  lists:
+    - in: pilani-2025-2
+      page: 123
+      books:
+        - { title: Theory of Machines and Mechanisms, by: 'J. J. Uicker, G. R. Pennock, J. E. Shigley', note: '3rd ed., 2003' }
+        - { title: Theory of Mechanisms and Machines, by: 'Amitabha Ghosh, A. K. Mallik', note: '3rd ed.' }
+    - in: hyderabad-2025-2
+      page: 100
+      books:
+        - { title: Theory of Machines and Mechanisms, by: J. J. Uicker and others, note: '3rd ed., 2003' }
+- course: ME F432
+  lists:
+    - in: pilani-2024-2
+      page: 104
+      books:
+        - { title: 'CAD/CAM: Principles & Applications', by: P. N. Rao, note: '3rd ed., 2010' }
+- course: MF F311
+  lists:
+    - in: pilani-2024-1
+      page: 121
+      books:
+        - { title: Mechatronics, by: W. Bolton, note: '4th ed., 2016' }
+    - in: hyderabad-2026-1
+      page: 100
+      books:
+        - { title: Mechatronics, by: W. Bolton, note: '3rd ed., 2004' }
+- course: MSE G511
+  lists:
+    - in: pilani-2025-2
+      page: 129
+      books:
+        - { title: Mechatronics, by: W. Bolton, note: '4th ed., 2010' }
+    - in: hyderabad-2026-1
+      page: 100
+      books:
+        - { title: Mechatronics, by: W. Bolton, note: '3rd ed., 2004' }
+- course: BITS F455
+  lists:
+    - in: pilani-2025-2
+      page: 92
+      books:
+        - { title: Supply Chain Analytics, by: T. A. S. Vijayaraghavan }
+        - { title: Supply Chain Management, by: Sunil Chopra }
+- course: MF F422
+  lists:
+    - in: pilani-2025-1
+      page: 129
+      books:
+        - { title: A Primer on Partial Least Squares Structural Equation Modeling (PLS-SEM), by: 'J. F. Hair Jr., G. T. M. Hult, C. Ringle, M. Sarstedt', note: '2016' }
+        - { title: 'Sustainable Supply Chains: A Research-Based Textbook on Operations and Strategy', by: 'Yann Bouchery, Charles J. Corbett, Jan C. Fransoo, Tarkan Tan (editors)', note: '2016' }
+- course: MF F418
+  lists:
+    - in: pilani-2025-1
+      page: 128
+      books:
+        - { title: Lean Production Simplified, by: Pascal Dennis, note: '2nd ed., 2007' }
+        - { title: The Toyota Way, by: Jeffrey K. Liker, note: '2004' }
+    - in: hyderabad-2025-2
+      page: 103
+      books:
+        - { title: Lean Production Simplified, by: Pascal Dennis, note: '2nd ed., 2007' }
+        - { title: The Toyota Way, by: Jeffrey K. Liker, note: '2004' }
+- course: MF F485
+  lists:
+    - { in: pilani-2024-2, page: 107, books: [] }
+    - in: hyderabad-2025-2
+      page: 103
+      books:
+        - { title: 'Green Manufacturing: Fundamentals and Applications', by: D. Dornfeld (editor), note: '2013' }
+        - { title: Sustainability in Engineering Design, by: Anthony Johnson, note: '2014' }
+        - { title: Sustainability in Manufacturing, by: Gunther Seliger (editor), note: '2007' }
+- course: ME F320
+  lists:
+    - in: pilani-2025-summer
+      page: 28
+      books:
+        - { title: 'Operations Research: An Introduction', by: H. A. Taha, note: '10th ed., 2018' }
+    - in: hyderabad-2026-1
+      page: 98
+      books:
+        - { title: 'Operations Research: An Introduction', by: H. A. Taha, note: '10th ed.' }
+- course: MATH F242
+  lists:
+    - in: pilani-2025-2
+      page: 121
+      books:
+        - { title: 'Operations Research: An Introduction', by: Hamdy A. Taha, note: '9th ed., 2013' }
+        - { title: 'Operations Research (EDD notes, volume 3)', by: 'S. Venkateswaran, B. Singh', note: '2007' }
+    - in: hyderabad-2025-2
+      page: 98
+      books:
+        - { title: 'Operations Research: An Introduction', by: Hamdy A. Taha, note: '10th ed.' }
+        - { title: 'Operations Research (EDD notes, volume 3)', by: 'S. Venkateswaran, B. Singh', note: '2007' }
+- course: BIO F216
+  lists:
+    - in: hyderabad-2026-1
+      page: 78
+      books:
+        - { title: 'Faecal Sludge Management: Systems Approach for Implementation and Operation', by: 'Linda Strande, Mariska Ronteltap, Damir Brdjanovic' }
+        - { title: Solid Waste Management in Developing Countries, by: C. Zurbrügg, note: '2002' }
+- course: BIO F217
+  lists:
+    - in: hyderabad-2025-2
+      page: 79
+      books:
+        - { title: 'Solid Waste Management (Sandec Training Tool 1.0, Module 6)', by: 'Yvonne Vögeli, Sylvie Peter', note: '2008', free: true }
+        - { title: Faecal Sludge Management, by: 'Linda Strande, Damir Brdjanovic', note: '2014', free: true }
+- course: BIO F266
+  lists:
+    - { in: pilani-2025-2, page: 86, books: [] }
+    - { in: hyderabad-2026-1, page: 78, books: [] }
+- course: SAN G511
+  lists:
+    - in: pilani-2025-1
+      page: 138
+      books:
+        - { title: 'Biological Wastewater Treatment: Principles, Modelling and Design', by: 'Guanghao Chen, Mark C. M. van Loosdrecht, George A. Ekama, Damir Brdjanovic', note: '2020' }
+- course: SAN G512
+  lists:
+    - { in: pilani-2024-1, page: 130, books: [] }
+- course: SAN G513
+  lists:
+    - { in: pilani-2024-1, page: 130, books: [] }

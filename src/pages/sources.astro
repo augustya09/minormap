@@ -3,8 +3,9 @@ import Base from '../layouts/Base.astro';
 import Crumbs from '../components/ui/Crumbs.astro';
 import Badge from '../components/ui/Badge.astro';
 import { getCollection } from 'astro:content';
-import { loadAll, SOURCE } from '../lib/data';
-const { minors } = await loadAll();
+import { loadAll, SOURCE, TIMETABLES } from '../lib/data';
+import { yearOf } from '../lib/runs';
+const { minors, courses, timetables, campuses, runs, books } = await loadAll();
 const [rules, quotes, myths, offerings, prereqs, changelog] = await Promise.all(['rules', 'quotes', 'myths', 'offerings', 'prerequisites', 'changelog'].map((c) => getCollection(c as any)));
 type Cite = { what: string; href: string; m?: (typeof minors)[number] };
 const by = new Map<number, Cite[]>();
@@ -22,16 +23,23 @@ offerings.forEach((o: any) => add(o.data.page, { what: `${o.data.course} runs in
 prereqs.forEach((o: any) => add(o.data.page, { what: `${o.data.course} needs ${o.data.requires.join(', ')}`, href: `/courses/${o.data.course.toLowerCase().replace(' ', '-')}/` }));
 const pages = [...by.keys()].sort((a, b) => a - b);
 const log = changelog.map((c: any) => c.data).sort((a: any, b: any) => +b.date - +a.date);
+const seen = [...runs.values()].filter((rs) => rs.some((r) => r.last || r.summers.length)).length;
+const named = [...books.values()].filter((ls) => ls.some((l) => l.books.length)).length;
+const years = (campus: string) => {
+  const ts = timetables.filter((t) => t.campus === campus), at = { 1: 1, 2: 2, summer: 3 };
+  return [...new Set(ts.map((t) => t.year))].sort((a, b) => b - a).map((y) => ({ y, ts: ts.filter((t) => t.year === y).sort((a, b) => at[a.sem] - at[b.sem]) }));
+};
 const gaps = [
   'Which courses are compulsory for each branch, so overlaps have to be ticked by you in the fit checker.',
   'Declaration dates. The handbook only says “end of 2nd year”.',
   'CGPA cut-off values, if any.',
-  'Prerequisites and offering semesters for almost all courses (only a few Physics ones are given).',
+  'Most prerequisites. The handbook gives only one, for PHY\u00a0F312. BITS\'s timetables carry a longer list that isn\'t here yet.',
+  'What runs at Goa. We haven\'t found its timetables online, only three notes about Physics courses in the handbook.',
   'How many students take each minor, and how they rate it.',
   'The current fee. The handbook gives 2022-23 figures in two different forms.',
 ];
 ---
-<Base title="Sources and changelog" description="Where every fact on MinorMap comes from, page by page, what the handbook doesn't tell us, and what changed.">
+<Base title="Sources and changelog" description="Where every fact on MinorMap comes from, page by page, the timetables we read, what we still don't know, and what changed.">
   <section class="band board"><div class="wrap">
     <Crumbs items={[['Home', '/'], ['Sources']]} />
     <h1 class="one" style="--one:8.5">Sources and changelog</h1>
@@ -39,20 +47,35 @@ const gaps = [
   <section class="band tight"><div class="wrap">
     <div class="two">
       <div class="prose">
-        <h2 class="h3">The source</h2>
-        <p>Everything marked with a green dot comes from one document: the <strong>{SOURCE.title}</strong> ({SOURCE.date}), a guide to the minors offered at BITS Pilani. The minor descriptions and course tables are on its printed pages 10 to 31. We last compared our entries with that document on {SOURCE.verified}. That means they match the {SOURCE.date} handbook, not that nothing has changed since then: AUGSD may have newer rules, courses or fees.</p>
+        <h2 class="h3">Two sources</h2>
+        <p>Everything marked with a green dot comes from one of two places, and the label says which.</p>
+        <p>The <strong>{SOURCE.title}</strong> ({SOURCE.date}) is a guide to the minors offered at BITS Pilani. The minor descriptions and course tables are on its printed pages 10 to 31, and page numbers here are the printed ones. We last compared our entries with it on {SOURCE.verified}. That means they match the {SOURCE.date} handbook, not that nothing has changed since then: AUGSD may have newer rules, courses or fees.</p>
+        <p>The <strong>timetables BITS publishes each semester</strong> say when a course ran and which textbooks it used. <a href="#timetables">All {timetables.length} we read</a> are listed below.</p>
         <p>Text with an amber dot is our own writing: summaries, “is it for me?” notes and career ideas. We label it everywhere so you can tell the difference.</p>
-        <p>Page numbers are the handbook's printed page numbers.</p>
       </div>
       <div class="gaps">
-        <h2 class="h3">What the handbook doesn't tell us</h2>
+        <h2 class="h3">What we still don't know</h2>
         <ul class="crosses">{gaps.map((g) => <li>{g}</li>)}</ul>
         <a href="/contribute/">Help fill a gap</a>
       </div>
     </div>
   </div></section>
-  <section class="band alt" aria-labelledby="cites-h"><div class="wrap">
-    <h2 id="cites-h">Every citation, by page</h2>
+  <section class="band alt" id="timetables" aria-labelledby="tt-h"><div class="wrap">
+    <h2 id="tt-h">The timetables</h2>
+    <div class="prose">
+      <p>We looked for the {courses.length} minor courses in each of these. {seen} are in at least one, and {named} have a textbook. A course counts as running if it has a section that wasn't cancelled. We last checked them on {TIMETABLES.verified}, and every link goes to BITS's own site.</p>
+    </div>
+    <div class="tts">
+      {campuses.map((c) => (
+        <div>
+          <h3>{c}</h3>
+          <ul>{years(c).map(({ y, ts }) => <li><strong>{yearOf(y)}</strong>{ts.map((t) => <a href={t.url} rel="noopener">{t.sem === 'summer' ? 'Summer' : `Semester ${t.sem}`}<span class="sr-only">, {yearOf(y)}, {c}</span></a>)}</li>)}</ul>
+        </div>
+      ))}
+    </div>
+  </div></section>
+  <section class="band" aria-labelledby="cites-h"><div class="wrap">
+    <h2 id="cites-h">Every handbook citation, by page</h2>
     <nav class="pg-nav" aria-label="Jump to page">{pages.map((p) => <a href={`#p${p}`}>p.{p}</a>)}</nav>
     <div class="pgs">
       {pages.map((p) => (
@@ -63,7 +86,7 @@ const gaps = [
       ))}
     </div>
   </div></section>
-  <section class="band" aria-labelledby="log-h"><div class="wrap">
+  <section class="band alt" aria-labelledby="log-h"><div class="wrap">
     <h2 id="log-h">Changelog</h2>
     <ol class="log">{log.map((c: any) => <li><time datetime={c.date.toISOString().slice(0, 10)}>{c.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}</time><div><strong>{c.title}</strong><p>{c.text}</p></div></li>)}</ol>
   </div></section>
@@ -73,6 +96,12 @@ const gaps = [
   .two h2 { font-size: var(--t-xl); font-stretch: var(--w-board); line-height: 0.95; }
   .gaps { padding: var(--s5); background: var(--bg); border: var(--frame) solid var(--ink); border-radius: var(--r2); }
   @media (max-width: 860px) { .two { grid-template-columns: minmax(0, 1fr); } .gaps { padding: var(--s4); } }
+  .tts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: var(--s5) var(--s8); align-items: start; }
+  .tts h3 { margin: 0 0 var(--s2); }
+  .tts ul { list-style: none; padding: 0; margin: 0; border-top: var(--frame) solid var(--ink); }
+  .tts li { display: grid; grid-template-columns: 5.4em repeat(3, minmax(0, 1fr)); gap: 0 var(--s3); align-items: center; margin: 0; padding: 7px 0; border-bottom: 1px solid var(--rule); }
+  .tts a { justify-self: start; padding-block: 4px; }
+  @media (max-width: 480px) { .tts li { grid-template-columns: 4.8em 1fr 1fr 0.8fr; gap: 0 var(--s2); } }
   .pg-nav { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: var(--s6); }
   .pg-nav a { display: grid; place-items: center; min-width: 56px; min-height: 44px; padding: 0 var(--s2); background: var(--ink); color: var(--bg); border-radius: var(--r1); font: 800 1.2rem/1 var(--f-board); font-stretch: var(--w-board); text-decoration: none; }
   .pg-nav a:hover { background: var(--here); color: var(--here-ink); }

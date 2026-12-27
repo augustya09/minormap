@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import Crumbs from '../../components/ui/Crumbs.astro';
 import Loading from '../../components/ui/Loading.astro';
+import Papers from '../../components/ui/Papers.astro';
 import Pyq from '../../islands/Pyq';
 ---
 <Base title="Past-paper analyser" description="Add old question papers (PDFs, scans or text) and see which topics keep coming up. Runs entirely in your browser.">
@@ -13,7 +14,19 @@ import Pyq from '../../islands/Pyq';
   <section class="band tight"><div class="wrap">
     <Pyq client:only="preact"><Loading slot="fallback" what="analyser" /></Pyq>
   </div></section>
+  <section class="band alt" id="papers" aria-labelledby="papers-h"><div class="wrap find">
+    <div>
+      <h2 id="papers-h">Need papers first?</h2>
+      <p>BITS's own libraries keep old ones. Download a few from yours, then come back and add them above.</p>
+    </div>
+    <Papers tab />
+  </div></section>
 </Base>
+<style>
+  .find { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 var(--s8); align-items: start; }
+  .find :global(.outs) { margin: 0; }
+  @media (max-width: 760px) { .find { grid-template-columns: minmax(0, 1fr); } }
+</style>
 <style is:global>
   .pq { display: grid; gap: var(--s5); }
   .pq > p { margin: 0; }
