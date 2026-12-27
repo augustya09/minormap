@@ -31,7 +31,7 @@ jobs:
       - run: npm ci
       - run: npm run build
         env: { MM_TARGET: static }
-  # The database's functions and sign-in, on the engine Cloudflare runs, then the whole site on top of them.
+  # The database's functions, on the engine Cloudflare runs, then the site on top of them.
   database:
     runs-on: ubuntu-latest
     timeout-minutes: 15

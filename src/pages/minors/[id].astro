@@ -12,9 +12,6 @@ import Icon from '../../components/ui/Icon.astro';
 import Term from '../../components/ui/Term.astro';
 import { loadAll, units, lpu, slug, type Minor } from '../../lib/data';
 import { onColor } from '../../lib/color';
-import Reviews from '../../islands/community/Reviews';
-import Related from '../../islands/community/Related';
-import '../../styles/community.css';
 
 export async function getStaticPaths() {
   const { minors } = await loadAll();
@@ -40,7 +37,6 @@ const knownOff = myCodes.filter((c) => offered.has(c));
 const i = minors.indexOf(m);
 const prev = minors[(i - 1 + minors.length) % minors.length], next = minors[(i + 1) % minors.length];
 const on = onColor(m.color);
-const minorsLite = minors.map((x) => ({ id: x.id, name: x.name, line: x.line, color: x.color }));
 ---
 <Base title={m.name} description={`${m.name} minor at BITS Pilani: ${m.pitch} Core courses, ${pool.length} electives, rules and what it takes.`} accent={m.color}>
   <style is:inline set:html={`:root{--ride:${m.color}}`}></style>
@@ -71,7 +67,7 @@ const minorsLite = minors.map((x) => ({ id: x.id, name: x.name, line: x.line, co
 
   <nav class="jump" aria-label="On this page">
     <div class="jump-in">
-      <a href="#route">Route</a><a href="#electives">Electives</a><a href="#handbook">What the handbook says</a><a href="#load">Load</a><a href="#who">Is it for me?</a><a href="#careers">Careers</a><a href="#resources">Resources</a><a href="#ask">Ask seniors</a>
+      <a href="#route">Route</a><a href="#electives">Electives</a><a href="#handbook">What the handbook says</a><a href="#load">Load</a><a href="#who">Is it for me?</a><a href="#careers">Careers</a><a href="#resources">Resources</a>
     </div>
   </nav>
 
@@ -130,7 +126,7 @@ const minorsLite = minors.map((x) => ({ id: x.id, name: x.name, line: x.line, co
   </section>
 
   <section class="band" id="handbook" aria-labelledby="hb-h">
-    <div class="wrap two">
+    <div class="wrap">
       <div class="prose">
         <h2 id="hb-h">What the handbook says</h2>
         <p>{m.about}</p>
@@ -152,7 +148,7 @@ const minorsLite = minors.map((x) => ({ id: x.id, name: x.name, line: x.line, co
       <aside aria-label="Quotes">
         {m.quotes.length > 0 ? m.quotes.map((q) => (
           <blockquote class="mq"><p>“{q.text}”</p><footer>{q.who} · <a href={`/sources/#p${q.page}`}>p.{q.page}</a></footer></blockquote>
-        )) : <Empty title="No senior stories yet" cta="Tell your story" href={`/community/new/?kind=story&minor=${m.id}`}>The handbook has no first-hand accounts for this minor. If you've taken it, your two paragraphs would help the next batch.</Empty>}
+        )) : <Empty title="No senior stories yet" cta="Tell your story">The handbook has no first-hand accounts for this minor. If you've taken it, your two paragraphs would help the next batch.</Empty>}
       </aside>
     </div>
   </section>
@@ -160,16 +156,12 @@ const minorsLite = minors.map((x) => ({ id: x.id, name: x.name, line: x.line, co
   <section class="band alt" id="load" aria-labelledby="load-h">
     <div class="wrap">
       <div class="section-head"><h2 id="load-h">How heavy is it?</h2><span class="src ours">Worked out from the course table</span></div>
-      <p class="prose">First the structure, worked out from the course table: what's fixed, how much choice you get, and what's known about prerequisites. Then what students who took it say.</p>
+      <p class="prose">What's fixed, how much choice you get, and what's known about prerequisites.</p>
       <div class="tiles">
         <div class="tile"><p class="t-n">{coreUnits}<small>u</small></p><p class="t-l">fixed core units</p></div>
         <div class="tile"><p class="t-n">{(pool.length / needE).toFixed(1)}×</p><p class="t-l">choice: options per elective you need</p></div>
         <div class="tile"><p class="t-n">{m.requirement.units}<small>u</small></p><p class="t-l">minimum total units, about {Math.ceil(m.requirement.units / 3)} courses' worth of a normal load</p></div>
         <div class="tile"><p class="t-n">{knownPre.length}</p><p class="t-l">courses with prerequisites we can confirm{knownPre.length === 0 && ' (none recorded yet, so check each one)'}</p></div>
-      </div>
-      <div class="rate-wrap" id="reviews">
-        <h3 class="h-s">Student ratings</h3>
-        <Reviews client:visible={{ rootMargin: '400px' }} kind="minor" target={m.id} name={m.name} />
       </div>
     </div>
   </section>
@@ -208,29 +200,28 @@ const minorsLite = minors.map((x) => ({ id: x.id, name: x.name, line: x.line, co
   </section>
 
   <section class="band" id="resources" aria-labelledby="res-h">
-    <div class="wrap two">
-      <div>
-        <h2 id="res-h">Resources</h2>
-        {knownOff.length > 0 ? (
-          <div class="runs"><h3 class="h-s">When courses run</h3><ul>{knownOff.map((c) => { const o = offered.get(c)!; return <li><code>{c}</code> {byCode.get(c)!.title}: usually the <strong>{o.pattern}</strong> semester ({o.campus}). <Src page={o.page} /></li>; })}</ul><p class="small muted">Offering patterns can change. Check the timetable.</p></div>
-        ) : (
-          <p>We don't know which semesters these courses run in. Check the timetable, or <a href="/contribute/">send us an old one</a> and we'll add it.</p>
-        )}
-        <div class="ask-wrap" id="ask">
-          <h3>Ask seniors</h3>
-          <Related client:visible={{ rootMargin: '400px' }} minor={m.id} name={m.name} minors={minorsLite} />
-          <p class="small muted">Shared notes and past papers live on each course page.</p>
+    <div class="wrap">
+      <h2 id="res-h">Resources</h2>
+      <div class="res">
+        <div>
+          <h3>When courses run</h3>
+          {knownOff.length > 0 ? (<>
+            <ul>{knownOff.map((c) => { const o = offered.get(c)!; return <li><code>{c}</code> {byCode.get(c)!.title}: usually the <strong>{o.pattern}</strong> semester ({o.campus}). <Src page={o.page} /></li>; })}</ul>
+            <p class="small muted">Offering patterns can change. Check the timetable.</p>
+          </>) : (
+            <p>We don't know which semesters these courses run in. Check the timetable, or <a href="/contribute/">send us an old one</a> and we'll add it.</p>
+          )}
         </div>
-      </div>
-      <div>
-        <h3>My links for this minor</h3>
-        <p>Notes, playlists, StudyDeck pages: anything you want to find again. Saved only on this device.</p>
-        <form class="mylinks" data-mylinks={`minor:${m.id}`}>
-          <div class="field"><label for="ml-u">Link</label><input id="ml-u" type="url" name="u" placeholder="https://" required /></div>
-          <div class="field"><label for="ml-t">Label</label><input id="ml-t" type="text" name="t" placeholder="e.g. Midsem notes" /></div>
-          <button class="btn small">Add link</button>
-          <ul class="ml-list"></ul>
-        </form>
+        <div>
+          <h3>My links for this minor</h3>
+          <p>Notes, playlists, StudyDeck pages: anything you want to find again. Saved only on this device.</p>
+          <form class="mylinks" data-mylinks={`minor:${m.id}`}>
+            <div class="field"><label for="ml-u">Link</label><input id="ml-u" type="url" name="u" placeholder="https://" required /></div>
+            <div class="field"><label for="ml-t">Label</label><input id="ml-t" type="text" name="t" placeholder="e.g. Midsem notes" /></div>
+            <button class="btn small">Add link</button>
+            <ul class="ml-list"></ul>
+          </form>
+        </div>
       </div>
     </div>
   </section>
@@ -358,15 +349,14 @@ const minorsLite = minors.map((x) => ({ id: x.id, name: x.name, line: x.line, co
     .nbs { vertical-align: middle; }
   }
 
-  .two { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: var(--s6) var(--s8); }
-  @media (max-width: 900px) { .two { grid-template-columns: 1fr; } }
+  #handbook aside { margin-top: var(--s6); }
   .h-s { margin-top: var(--s5); }
   .after { margin-top: var(--s3); }
   .mq { margin: 0 0 var(--s5); }
   .mq p { font: 700 clamp(1.4rem, 1.2rem + 0.8vw, 1.8rem)/1.16 var(--f-board); font-stretch: 88%; margin-bottom: var(--s2); }
   .mq footer { font-size: var(--t-sm); color: var(--ink-2); }
 
-  .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s7); margin: var(--s5) 0 var(--s6); border-top: var(--frame) solid var(--ink); }
+  .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s7); margin: var(--s5) 0 0; border-top: var(--frame) solid var(--ink); }
   .tile { display: grid; grid-template-columns: 4.6em minmax(0, 1fr); align-items: baseline; gap: var(--s4); padding: 14px 0 9px; border-bottom: 1px solid var(--rule); }
   .t-n { font: 800 2.9rem/1 var(--f-board); font-stretch: var(--w-board); margin: 0; }
   .t-n small { font-size: 0.55em; margin-left: 2px; }
@@ -392,8 +382,9 @@ const minorsLite = minors.map((x) => ({ id: x.id, name: x.name, line: x.line, co
   .leads li { margin: 0; padding: 6px 0; border-bottom: 1px solid var(--rule); }
   @media (max-width: 760px) { .career { grid-template-columns: 1fr; } .arrow { display: none; } }
 
-  .ask-wrap { margin-top: var(--s6); scroll-margin-top: 130px; }
-  div + div:has(> .mylinks) { margin-top: var(--s6); }
+  .res { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s6) var(--s8); }
+  .res h3 { margin-top: 0; }
+  @media (max-width: 900px) { .res { grid-template-columns: minmax(0, 1fr); } }
   .mylinks { display: grid; gap: var(--s3); max-width: 640px; }
   .mylinks .btn { justify-self: start; }
   .ml-list { list-style: none; padding: 0; margin: var(--s3) 0 0; display: grid; gap: var(--s2); }
@@ -424,7 +415,7 @@ const minorsLite = minors.map((x) => ({ id: x.id, name: x.name, line: x.line, co
   @media print {
     .mhero { background: none; color: var(--ink); border-top: 14px solid var(--c); view-transition-name: none; }
     .mhero .band { padding-block: 10px; }
-    .mhero :global(.mhero-pat), .mh-act, .jump, .el-f, .rate-wrap, .ask-wrap, .last, .two > div:has(.mylinks), .two > aside:not(:has(blockquote)), .stop.end > a { display: none; }
+    .mhero :global(.mhero-pat), .mh-act, .jump, .el-f, .last, .res > div:has(.mylinks), #handbook aside:not(:has(blockquote)), .stop.end > a { display: none; }
     .mh-code { background: var(--c); color: var(--on); }
     .mhero h1 { font-size: 72px; }
     .mh-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 0; }

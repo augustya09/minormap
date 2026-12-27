@@ -6,16 +6,12 @@ import Crumbs from '../../components/ui/Crumbs.astro';
 import Report from '../../components/ui/Report.astro';
 import Term from '../../components/ui/Term.astro';
 import { loadAll, slug, lpu } from '../../lib/data';
-import Reviews from '../../islands/community/Reviews';
-import Related from '../../islands/community/Related';
-import Links from '../../islands/community/Links';
-import '../../styles/community.css';
 
 export async function getStaticPaths() {
   const { courses } = await loadAll();
   return courses.map((c) => ({ params: { id: slug(c.code) }, props: { code: c.code } }));
 }
-const { byCode, roles, offered, prereqs, minors } = await loadAll();
+const { byCode, roles, offered, prereqs } = await loadAll();
 const c = byCode.get(Astro.props.code)!;
 const rs = roles.get(c.code)!;
 const off = offered.get(c.code);
@@ -26,7 +22,6 @@ const main = rs[0].minor;
 const alts = new Set<string>();
 for (const r of rs) for (const s of [...r.minor.coreSlots, ...r.minor.electiveSlots]) if (s.options.some((o) => o.code === c.code) && s.options.length > 1) s.options.forEach((o) => o.code !== c.code && alts.add(o.code));
 const pages = [...new Set(rs.map((r) => r.minor.pages.table))];
-const minorsLite = minors.map((m) => ({ id: m.id, name: m.name, line: m.line, color: m.color }));
 ---
 <Base title={`${c.code} ${c.title}`} description={`${c.code} ${c.title} (${lpu(c)}) counts towards ${rs.map((r) => r.minor.name).join(', ')} at BITS Pilani.`} accent={main.color}>
   <section class="band board">
@@ -92,26 +87,6 @@ const minorsLite = minors.map((m) => ({ id: m.id, name: m.name, line: m.line, co
     </div>
   </section>
 
-  <section class="band alt" id="reviews" aria-labelledby="rv-h">
-    <div class="wrap">
-      <div class="section-head"><h2 id="rv-h">What students say</h2><span class="src ours">Ratings from students, not the handbook</span></div>
-      <Reviews client:visible={{ rootMargin: '400px' }} kind="course" target={c.code} name={c.code} />
-    </div>
-  </section>
-
-  <section class="band" id="community" aria-labelledby="cq-h">
-    <div class="wrap two">
-      <div>
-        <h2 id="cq-h" class="h3">Questions about {c.code}</h2>
-        <Related client:visible={{ rootMargin: '400px' }} course={c.code} name={c.code} minors={minorsLite} />
-      </div>
-      <div>
-        <h2 class="h3">Notes, papers and links</h2>
-        <Links client:visible={{ rootMargin: '400px' }} code={c.code} />
-      </div>
-    </div>
-  </section>
-
   <section class="band tight alt">
     <div class="wrap two">
       <form class="mylinks" id="mine" data-mylinks={`course:${c.code}`}>
@@ -122,7 +97,11 @@ const minorsLite = minors.map((m) => ({ id: m.id, name: m.name, line: m.line, co
         <button class="btn small">Add link</button>
         <ul class="ml-list"></ul>
       </form>
-      <div><Report what={`${c.code} ${c.title}`} /></div>
+      <div>
+        <h2 class="h3">Spotted a mistake?</h2>
+        <p>These facts come from the Dec 2022 handbook, and things change. Tell us and we'll fix it.</p>
+        <Report what={`${c.code} ${c.title}`} />
+      </div>
     </div>
   </section>
 </Base>
@@ -172,9 +151,9 @@ const minorsLite = minors.map((m) => ({ id: m.id, name: m.name, line: m.line, co
     .proj, .fact:has(+ .from), .fact:has(+ .proj) { border-right: 0; margin-right: 0; }
     .from { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); justify-items: start; gap: 0 10px; margin-left: 0; flex-basis: 100%; border-top: 1px solid var(--board-ink); }
   }
-  /* On paper: the facts. Ratings, questions and links keep changing, so they stay on the site. */
+  /* On paper: the facts. */
   @media print {
-    #reviews, #community, .copy, section:has(> .wrap > .mylinks) { display: none; }
+    .copy, section:has(> .wrap > .mylinks) { display: none; }
     .code { font-size: 96px; }
     .lines { --row: 60px; }
   }

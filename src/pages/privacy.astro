@@ -1,56 +1,29 @@
 ---
 import Base from '../layouts/Base.astro';
 import Crumbs from '../components/ui/Crumbs.astro';
-import { DOMAIN } from '../lib/config';
 ---
-<Base title="Privacy" description="What MinorMap stores, who processes it, and how to delete your account.">
+<Base title="Privacy" description="What MinorMap stores, who processes it and how long it's kept.">
   <section class="band board"><div class="wrap">
     <Crumbs items={[['Home', '/'], ['Privacy']]} />
     <h1>What we store</h1>
-    <p class="lede">As little as we can. Reading MinorMap needs no account and stores nothing about you on our servers.</p>
+    <p class="lede">As little as we can. There are no accounts, and reading MinorMap stores nothing about you on our servers.</p>
   </div></section>
   <section class="band tight"><div class="wrap notice">
     <h2>On your device</h2>
-    <p>Your shortlist, plans, saved links, drafts and theme are kept in your browser's local storage. They never leave your device unless you copy or share them yourself. Past papers you add to the analyser are read on your device and never uploaded. Signing out removes your drafts and assistant chat from the browser.</p>
+    <p>Your shortlist, plans, grades, saved links and theme are kept in your browser's local storage. They never leave your device unless you copy or share them yourself. Past papers you add to the analyser are read on your device and never uploaded. Clearing your browser data removes all of it.</p>
 
-    <h2>Every visit</h2>
+    <h2>What reaches us</h2>
     <ul>
       <li><strong>Page counts.</strong> Vercel counts page views for us, with the page, the site you came from, your rough location (country or city), and your browser and device type. It uses no cookies and doesn't follow you between days or sites.</li>
       <li><strong>Errors.</strong> When something breaks in your browser, the error message and the page's address are counted so we can fix it. Nothing about you is included. They're deleted after 30 days without a repeat.</li>
-      <li><strong>Problem reports.</strong> If you send one, we keep your message and the page it's about. It's deleted 180 days after we've dealt with it.</li>
+      <li><strong>Problem reports.</strong> If you send one, we keep your message and the page it's about, but not who sent it. It's deleted 180 days after we've dealt with it.</li>
     </ul>
-
-    <h2>If you sign in</h2>
-    <ul>
-      <li><strong>Sign-in.</strong> You sign in with Google, and we ask it only for your email address. We keep that and the number Google gives your account, and never show either. We don't ask for your name or picture. We read your email only to check it ends in @{DOMAIN}, and to work out your batch and degree from the start of it (for example, f2022… becomes FD ’22).</li>
-      <li><strong>Cookies.</strong> Two, which keep you signed in on this device. They last 60 days from your last visit and go when you sign out. A third lasts up to ten minutes while you're at Google. None of them is used to track you.</li>
-      <li><strong>Profile.</strong> A handle (random until you change it), your batch and degree (which you can hide), and an optional branch and short bio.</li>
-      <li><strong>What you post.</strong> Questions, answers, ratings, shared links, helpful marks and reports. Anonymous posts still record which account wrote them, so the rules can be enforced, but that's never shown publicly.</li>
-      <li><strong>Notifications.</strong> Replies to your posts and messages about moderation, deleted 120 days after you've seen them.</li>
-      <li><strong>Messages to moderators.</strong> If you ask for another look at a decision, moderators see your handle and what you wrote.</li>
-      <li><strong>Moderation log.</strong> What moderators hid, restored, deleted or suspended, kept for 180 days.</li>
-      <li><strong>Daily counters.</strong> How many posts, votes and assistant questions you've made, to stop spam. They're deleted after a few days.</li>
-    </ul>
-
-    <h2>The handbook assistant</h2>
-    <p>When you ask the assistant a question, your question, the conversation so far and any notes or images you attach are sent to Anthropic, whose Claude model writes the answer. MinorMap doesn't save your questions, answers or files. Anthropic handles them under its own commercial terms and retention policy. Don't attach anything private.</p>
 
     <h2>Who processes it</h2>
     <ul>
-      <li><strong>Cloudflare</strong> runs the database and sign-in, and stores the data in its Asia-Pacific region.</li>
       <li><strong>Vercel</strong> hosts the site, counts page views and keeps standard server logs.</li>
-      <li><strong>Anthropic</strong> answers assistant questions.</li>
-      <li><strong>Google</strong> confirms who you are when you sign in.</li>
+      <li><strong>Cloudflare</strong> keeps the errors and problem reports, in its Asia-Pacific region. It also keeps their recent history for up to 30 days, so that mistakes can be undone. After that, deleted things are gone from there too.</li>
     </ul>
     <p>There are no ads, and nothing that follows you around the web.</p>
-
-    <h2>Deleting your account</h2>
-    <p>On <a href="/community/me/">your account page</a>, delete your account. That removes your sign-in record and profile, and everything you wrote: questions, answers, ratings, links and helpful marks, including anonymous ones. It happens at once and can't be undone.</p>
-    <p>Two things stay:</p>
-    <ul>
-      <li>If other people replied to something you posted, their replies stay, under a post that says “Deleted question” with your words and handle gone.</li>
-      <li>A scrambled code made from your email address, so that deleting an account can't be used to get round a suspension or the daily limits. It can't be turned back into your address. It's deleted within about three days, unless your account was suspended.</li>
-    </ul>
-    <p>Cloudflare keeps the database's recent history for up to 30 days, so that mistakes can be undone. After that, deleted things are gone from there too.</p>
   </div></section>
 </Base>

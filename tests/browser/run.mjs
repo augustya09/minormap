@@ -2,7 +2,7 @@
 //   npm run build:e2e && npm run test:e2e            all of it
 //   npm run test:e2e -- hash planner                 only the named checks
 import { AsyncLocalStorage } from 'node:async_hooks';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
@@ -24,13 +24,12 @@ const ok = (name, pass, info) => { if (!pass) failed++; console.log(pass ? 'ok  
 const check = new AsyncLocalStorage(); // the pages each check has open, so that a failure can say where it was
 const stuckAt = (p) => `${p.url()} (still open: ${[...p.waiting].map((r) => `${r.method()} ${r.url()}`).join(', ') || 'nothing'})`;
 /** A page in its own browser profile. */
-async function open(url, { signedIn = false, setup, ...opts } = {}) {
+async function open(url, { setup, ...opts } = {}) {
   const c = await browser.newContext({ ...DESK, ...opts });
-  if (signedIn) await c.addCookies([{ name: 'mm', value: 'good', url: SITE, httpOnly: true }, { name: 'mm-in', value: 'yes', url: SITE }]);
   const p = await c.newPage();
   p.errors = [];
   p.on('pageerror', (e) => { if (!/^Transition was/.test(e.message)) p.errors.push(e.message); });
-  p.on('console', (m) => { if (m.type() === 'error' && !/status of (404|500|503)/.test(m.text())) p.errors.push(m.text().slice(0, 200)); });
+  p.on('console', (m) => { if (m.type() === 'error' && !/status of 404/.test(m.text())) p.errors.push(m.text().slice(0, 200)); });
   p.calls = [];
   p.on('request', (r) => { const m = r.url().match(/\/rpc\/([a-z_]+)/); if (m && r.method() === 'POST') p.calls.push({ fn: m[1], args: r.postDataJSON() }); });
   p.waiting = new Set(); check.getStore()?.push(p);
@@ -50,111 +49,26 @@ const text = (p, sel = 'main') => p.locator(sel).first().innerText();
 // ── Checks ──────────────────────────────────────────────────────────────────────────────────
 const checks = {
   async server() {
-    const get = async (u) => { const r = await fetch(SITE + u); return { status: r.status, body: await r.text() }; };
-    const [t, gone, none, health, map, threads, robots] = await Promise.all(['/community/thread/?id=101', '/community/thread/?id=999', '/nope/', '/api/health', '/sitemap.xml', '/sitemap-threads.xml', '/robots.txt'].map(get));
-    ok('a shared thread link carries its title', t.status === 200 && /<title>Is the Data Science minor/.test(t.body) && /og:title" content="Is the Data Science minor/.test(t.body), t.status);
-    ok('missing threads and pages are real 404s', gone.status === 404 && none.status === 404, [gone.status, none.status]);
+    const ask = async (u, method) => { const r = await fetch(SITE + u, method && { method, headers: { 'content-type': 'application/json' }, body: '{}' }); return { status: r.status, body: await r.text() }; };
+    const [none, health, map, robots] = await Promise.all(['/nope/', '/api/health', '/sitemap.xml', '/robots.txt'].map((u) => ask(u)));
+    ok('missing pages are real 404s', none.status === 404, none.status);
     ok('health check', health.status === 200 && JSON.parse(health.body).ok, health);
-    ok('sitemaps and robots.txt', /\/minors\/data-science\//.test(map.body) && !/styleguide|\/signin/.test(map.body) && /thread\/\?id=101/.test(threads.body) && /sitemap-threads/.test(robots.body), robots.body);
+    ok('sitemap and robots.txt', /\/minors\/data-science\//.test(map.body) && !/styleguide/.test(map.body) && /\/sitemap\.xml/.test(robots.body), robots.body);
+    const [open, ...shut] = await Promise.all([['/api/rpc/send_feedback', 'POST'], ['/api/rpc/heartbeat', 'POST'], ['/api/rpc/create_post', 'POST'], ['/api/auth/google']].map((a) => ask(...a)));
+    ok('browsers reach the two database calls they need, and no others', open.status === 200 && shut.every((r) => r.status >= 400), [open, ...shut].map((r) => r.status));
   },
-  async compose() {
-    const p = await open('/community/new/?kind=question&minor=data-science', { signedIn: true });
-    await p.locator('#n-t').fill('How heavy is the CS F320 project?');
-    await p.locator('#n-b').fill('Taking it next semester. How many hours a week did the project take?');
-    await p.locator('#n-c').fill('CS F320');
-    await p.locator('button.btn', { hasText: /Post|Ask|Share/ }).last().click();
-    await p.waitForURL(/thread\/\?id=555/);
-    const a = await lastCall(p, 'create_post');
-    ok('a question can be posted', a.p_kind === 'question' && a.p_minor === 'data-science' && a.p_course === 'CS F320' && !p.errors.length, [a, p.errors]);
-  },
-  async thread() {
-    const p = await open('/community/thread/?id=101', { signedIn: true });
-    await p.waitForSelector('.reply');
-    await p.locator('.reply button.help').first().click();
-    const v = await lastCall(p, 'toggle_vote');
-    const box = p.locator('textarea:visible').last();
-    await box.fill('I spent about six hours a week on it.');
-    await box.locator('xpath=ancestor::form').locator('button.btn').last().click();
-    const r = await lastCall(p, 'create_reply');
-    ok('answers can be voted for and written', v?.p_kind === 'reply' && r?.p_post == 101 && /six hours/.test(r.p_body) && !p.errors.length, [v, r, p.errors]);
-    const w = await p.locator('.reply .av').first().evaluate((e) => e.getBoundingClientRect().width);
-    ok('profile pictures have their size', w >= 30, w);
-  },
-  async deleted() {
-    const p = await open('/community/thread/?id=777', { signedIn: true });
-    await p.waitForSelector('.reply');
-    const t = await text(p, '.th-main');
-    ok('answers survive a deleted question', /Deleted question/.test(t) && /mostly maths/.test(t) && /closed to new replies/.test(t), t.slice(0, 200));
-  },
-  async hash() {
-    const p = await open('/community/thread/?id=101#r11', { signedIn: true, viewport: { width: 390, height: 700 } });
-    await p.waitForSelector('#r11.linked');
-    await p.waitForTimeout(600);
-    const top = await p.evaluate(() => document.getElementById('r11').getBoundingClientRect().top);
-    ok('a link to an answer lands on it', top > 60 && top < 640, top);
-  },
-  async rate() {
-    const p = await open('/courses/cs-f320/', { signedIn: true });
-    await p.locator('#reviews').scrollIntoViewIfNeeded();
-    await p.getByRole('button', { name: 'Rate this course' }).click();
-    const f = p.locator('#reviews form');
-    await f.locator('select').first().selectOption({ index: 1 });
-    for (const n of ['difficulty', 'workload', 'grading', 'usefulness']) await f.locator(`input[type=radio][name*=${n}]`).nth(3).check({ force: true });
-    await f.locator('input[type=radio][name*=rec]').first().click({ force: true });
-    await f.getByRole('button', { name: 'Submit rating' }).click();
-    const a = await lastCall(p, 'save_review');
-    ok('a course can be rated', a?.p_target === 'CS F320' && a.p_difficulty === 4, a);
-  },
-  async filters() {
-    const post = (t) => ({ id: 1, kind: 'discussion', title: t, body: 'x', author: null, anonymous: true, score: 0, reply_count: 0, created_at: new Date().toISOString(), last_activity_at: new Date().toISOString() });
-    const p = await open('/community/', { setup: (c) => c.route('**/rpc/list_posts', async (r) => {
-      const k = r.request().postDataJSON().p_kind;
-      await new Promise((z) => setTimeout(z, k === 'question' ? 1000 : 50));
-      await r.fulfill({ json: { total: 1, items: [post('FOR ' + k)] } }).catch(() => {});
-    }) });
-    await p.waitForSelector('.pc');
-    await p.getByRole('tab', { name: 'Ask a senior' }).click();
-    await p.waitForTimeout(80);
-    await p.getByRole('tab', { name: 'Showcase' }).click();
-    await p.waitForTimeout(1300);
-    const t = await p.locator('.pc-t').allTextContents();
-    ok('a slow old filter never replaces the new one', t.join() === 'FOR showcase', t);
-  },
-  async failures() {
-    const p = await open('/courses/cs-f320/', { setup: (c) => c.route('**/rpc/related_posts', (r) => r.fulfill({ status: 500, json: { message: 'boom' } })) });
-    await p.locator('#community').scrollIntoViewIfNeeded();
-    await p.locator('#community').getByText('Try again').waitFor();
-    ok('a loading failure is not shown as "nothing here"', !/No questions/i.test(await text(p, '#community')));
-  },
-  async closed() {
-    const setup = (c) => c.route('**/api/auth/status', (r) => r.fulfill({ json: { google: false } }));
-    const p = await open('/community/signin/', { setup });
-    await p.getByText("isn't open yet").first().waitFor();
-    ok('sign-in says so when it is switched off', !(await p.getByRole('button', { name: /Google/ }).count()));
-  },
-  async notices() {
-    const p = await open('/community/me/', { signedIn: true });
-    await p.waitForSelector('.nt li');
-    ok('notifications are listed', (await p.locator('.nt li').count()) === 5);
-    await p.fill('#ap-m', 'Please look again');
-    await p.locator('#appeal button').click();
-    await p.getByText('Sent. If a moderator').waitFor();
-    ok('an appeal can be sent', (await lastCall(p, 'send_feedback'))?.p_kind === 'appeal');
-    await p.evaluate(() => { sessionStorage.setItem('mm:chat:handbook', '[]'); localStorage.setItem('mm:draft:post', '{}'); });
-    // Even when the server can't be reached.
-    await p.route('**/api/auth/signout', (r) => r.abort());
-    await p.getByRole('button', { name: /Sign out/ }).click();
-    await p.waitForURL('**/community/');
-    await p.waitForTimeout(400);
-    const left = await p.evaluate(() => [...Object.keys(localStorage), ...Object.keys(sessionStorage)].filter((k) => /chat|draft|mm:me/.test(k)));
-    ok('signing out leaves nothing behind', !left.length && !(await p.evaluate(() => document.cookie)).includes('mm-in') && (await p.locator('[data-acct]').innerText()) === 'Sign in', left);
-  },
-  async moderation() {
-    const p = await open('/community/mod/', { signedIn: true });
-    await p.getByText('Messages (2)').waitFor();
-    for (const s of await p.locator('.mod-log summary').all()) await s.click();
-    const t = await text(p, '.mod-page');
-    ok('moderators see reports, messages, history and errors', /The units look wrong/.test(t) && /quoting the handbook/.test(t) && /Automatic/.test(t) && /TypeError/.test(t), t.slice(0, 300));
+  /** Every link on every page leads to a page that exists, and to a place on it that does. */
+  async links() {
+    const root = path.join(dist, 'client'), pages = new Map();
+    for (const f of readdirSync(root, { recursive: true })) if (f.endsWith('.html')) pages.set('/' + f.replace(/(^|\/)index\.html$/, '$1'), readFileSync(path.join(root, f), 'utf8'));
+    const dead = new Set(), file = (u) => statSync(path.join(root, u), { throwIfNoEntry: false })?.isFile();
+    let n = 0;
+    for (const [from, html] of pages) for (const [, to] of html.matchAll(/\shref="([/#][^"]*)"/g)) {
+      const [, p, , hash] = to.match(/^([^?#]*)(\?[^#]*)?(?:#(.*))?$/), at = p || from; n++;
+      // The planning tools read what follows the # themselves.
+      if (pages.has(at) ? hash && !/^\/(plan|courses)\/([a-z]+\/)?$/.test(at) && !pages.get(at).includes(` id="${hash}"`) : !file(at)) dead.add(`${from} → ${to}`);
+    }
+    ok('every link leads somewhere', n > 5000 && !dead.size, [n, ...dead].slice(0, 12));
   },
   async report() {
     const p = await open('/courses/cs-f320/');
@@ -164,21 +78,6 @@ const checks = {
     await p.getByText('Sent. Thank you.').waitFor();
     const a = await lastCall(p, 'send_feedback');
     ok('visitors can report a mistake', a?.p_kind === 'problem' && a.p_page === '/courses/cs-f320/', a);
-  },
-  async assistant() {
-    const p = await open('/assistant/', { signedIn: true });
-    const ask = async (q) => { await p.fill('#ai-q', q); await p.keyboard.press('Enter'); };
-    await ask('What is the core?');
-    await p.waitForSelector('.ai-msg.bot.done');
-    ok('answers cite the page', (await p.locator('.ai-msg.bot a.cite').first().getAttribute('href')) === '/sources/#p13');
-    const one = await text(p, '.ai-left');
-    await ask('OVERLOAD');
-    await p.waitForSelector('.ai-note.bad');
-    ok('a failed answer costs nothing', one === (await text(p, '.ai-left')), one);
-    const before = await p.locator('.ai-msg.me').count();
-    await p.getByRole('button', { name: 'Try again' }).click();
-    await p.waitForSelector('.ai-note.bad');
-    ok('Try again asks once', (await p.locator('.ai-msg.me').count()) === before && !p.errors.length, p.errors);
   },
   async planner() {
     const p = await open('/plan/roadmap/#data-science');
@@ -223,8 +122,6 @@ const checks = {
     await p.locator('[data-area]').first().tap(); await p.locator('.chip[data-heavy]').tap(); await p.waitForTimeout(400);
     const after = await chips(), looks = (on) => new Set(after.filter((c) => c.on === on).map((c) => c.look)).size;
     ok('filters ticked with a finger all look the same, and ticking moves nothing', after.filter((c) => c.on).length === 2 && looks(true) === 1 && looks(false) === 1 && after.every((c, i) => c.at === before[i].at), after);
-    p = await open('/community/me/', { ...PHONE, signedIn: true });
-    ok('the current tab is in view', await p.evaluate(() => { const a = document.querySelector('.cm-sub [aria-current]').getBoundingClientRect(); return a.left >= 0 && a.right <= innerWidth; }));
   },
   async offline() {
     const p = await open('/');
@@ -242,8 +139,8 @@ const checks = {
   },
 };
 // Every kind of page: no accessibility problems, no script errors, nothing wider than the screen.
-const pages = ['/', '/minors/', '/minors/data-science/', '/courses/', '/courses/cs-f320/', '/plan/', '/plan/match/', '/plan/fit/', '/plan/compare/', '/plan/roadmap/', '/plan/track/', '/tools/gpa/', '/tools/pyq/', '/guides/', '/guides/rules/', '/community/', '/community/thread/?id=101', '/community/ratings/', '/community/leaderboard/', '/community/new/', '/community/signin/', '/community/me/', '/community/mod/', '/community/u/?h=ledger-owl', '/assistant/', '/sources/', '/about/', '/contribute/', '/privacy/', '/nope/'];
-for (const [name, opts] of [['desktop', DESK], ['phone', PHONE], ['dark', { ...DESK, colorScheme: 'dark', signedIn: true }]]) for (let i = 0; i < 3; i++) checks[`pages-${name}-${i + 1}`] = async () => {
+const pages = ['/', '/minors/', '/minors/data-science/', '/courses/', '/courses/cs-f320/', '/plan/', '/plan/match/', '/plan/fit/', '/plan/compare/', '/plan/roadmap/', '/plan/track/', '/tools/gpa/', '/tools/pyq/', '/guides/', '/guides/minors-101/', '/guides/rules/', '/guides/deadlines/', '/guides/myths/', '/guides/glossary/', '/guides/show-it/', '/sources/', '/about/', '/contribute/', '/privacy/', '/nope/'];
+for (const [name, opts] of [['desktop', DESK], ['phone', PHONE], ['dark', { ...DESK, colorScheme: 'dark' }]]) for (let i = 0; i < 3; i++) checks[`pages-${name}-${i + 1}`] = async () => {
   const bad = [], mine = pages.filter((_, k) => k % 3 === i);
   for (const u of mine) {
     const p = await open(u, { ...opts, reducedMotion: 'reduce' });
@@ -257,7 +154,7 @@ for (const [name, opts] of [['desktop', DESK], ['phone', PHONE], ['dark', { ...D
 };
 // Nothing the reader can see moves while a page loads on a slow line. 0.1 is the usual limit for this score; ours is 0.05.
 for (const [name, opts] of [['phone', PHONE], ['desktop', DESK]]) checks[`steady-${name}`] = async () => {
-  const bad = [], some = ['/', '/minors/data-science/', '/plan/match/', '/plan/fit/', '/assistant/', '/community/', '/community/ratings/', '/community/new/'];
+  const bad = [], some = ['/', '/minors/data-science/', '/courses/cs-f320/', '/plan/match/', '/plan/fit/', '/plan/compare/', '/plan/roadmap/', '/tools/gpa/'];
   await Promise.all([0, 1].map(async (half) => {
     for (const u of some.filter((_, i) => i % 2 === half)) {
       const p = await open(u, { ...opts, setup: async (c, p) => {

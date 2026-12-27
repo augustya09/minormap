@@ -230,40 +230,9 @@ document.querySelectorAll<HTMLFormElement>('form[data-mylinks]').forEach((f) => 
   });
 });
 
-/* Account chip: shows the signed-in handle from a small cache, without loading the sign-in library. */
-{
-  const chip = document.querySelector<HTMLAnchorElement>('[data-acct]');
-  const paint = (me: { handle: string; unread?: number } | null) => {
-    if (!chip) return;
-    const label = chip.querySelector('span')!;
-    if (me) {
-      chip.href = link('/community/me/');
-      chip.classList.add('in');
-      label.textContent = me.handle;
-      const n = me.unread || 0;
-      n ? chip.setAttribute('data-n', n > 9 ? '9+' : String(n)) : chip.removeAttribute('data-n');
-      chip.setAttribute('aria-label', `Your account: ${me.handle}${n ? `, ${n} new` : ''}`);
-    } else {
-      chip.href = link(`/community/signin/?next=${encodeURIComponent(location.pathname + location.search)}`);
-      chip.classList.remove('in');
-      label.textContent = 'Sign in';
-      chip.removeAttribute('data-n');
-      chip.setAttribute('aria-label', 'Sign in');
-    }
-  };
-  const cached = () => {
-    try { return /(?:^|;\s*)mm-in=[^;]/.test(document.cookie) ? JSON.parse(store.get('mm:me') || 'null') : null; } catch { return null; }
-  };
-  if (chip) {
-    paint(cached());
-    addEventListener('mm:session', (e) => paint((e as CustomEvent).detail));
-    addEventListener('storage', (e) => { if (e.key === 'mm:me') paint(cached()); });
-  }
-}
-
-/* The menus that slide sideways on a phone: when the keyboard reaches a tab that's half out of sight, slide it in. Browsers leave it there. */
+/* The menu that slides sideways on a phone: when the keyboard reaches a tab that's half out of sight, slide it in. Browsers leave it there. */
 document.addEventListener('focusin', (e) => {
-  const tab = e.target as HTMLElement, bar = tab.closest<HTMLElement>('.cm-sub-in, .jump-in');
+  const tab = e.target as HTMLElement, bar = tab.closest<HTMLElement>('.jump-in');
   if (!bar || !tab.matches(':focus-visible')) return; // a finger or mouse is already on it, and moving it would lose the press
   const t = tab.getBoundingClientRect(), b = bar.getBoundingClientRect(), air = 28;
   if (t.left < b.left) bar.scrollLeft += t.left - b.left - air;

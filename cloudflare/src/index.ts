@@ -1,5 +1,5 @@
-// MinorMap's API: the one door to the database. The website passes /api/rpc/* and /api/auth/* on to it, so to the
-// browser it is part of the same site.
+// MinorMap's API: the one door to the database. The website uses send_feedback, log_error and heartbeat. The other
+// functions, and sign-in, belonged to the community, which is no longer on the site.
 //   POST /rpc/<name>      one of the functions in api.ts, with its arguments as JSON
 //   GET  /auth/google     start signing in          GET  /auth/callback   where Google sends people back
 //   GET  /auth/status     is sign-in switched on?   POST /auth/signout

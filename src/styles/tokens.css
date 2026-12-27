@@ -71,7 +71,6 @@
   --err: light-dark(#b3160f, #ff9185);
   --err-bg: light-dark(#fde2de, #3a1613);
   --ok: light-dark(#00693e, #6fdfa5);
-  --ok-bg: light-dark(#d8f1e2, #10301f);
 
   --f-sans: 'Anek Latin', 'Text stand-in', 'Text stand-in 2', system-ui, sans-serif;
   --f-board: 'Anek Latin', 'Board stand-in', 'Board stand-in 2', system-ui, sans-serif;

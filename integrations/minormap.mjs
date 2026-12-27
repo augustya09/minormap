@@ -1,4 +1,4 @@
-// Everything about hosting that Astro doesn't do by itself: server routes, OCR files, security headers,
+// Everything about hosting that Astro doesn't do by itself: the server route, OCR files, security headers,
 // and the Vercel settings (region, the way to the database) that go with them.
 import { createHash } from 'node:crypto';
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
@@ -61,6 +61,9 @@ export function securityHeaders(hashes) {
   };
 }
 
+/** What a browser may ask of the database: to keep a problem report, and to count a script error. The site passes these on, and no others. */
+export const TO_DATABASE = '^/api/rpc/(send_feedback|log_error)/?$';
+
 export default function minormap({ target, api }) {
   let root;
   const server = target !== 'static';
@@ -71,14 +74,7 @@ export default function minormap({ target, api }) {
         root = fileURLToPath(config.root);
         if (!server) return;
         copyOcr(root);
-        const add = (pattern, file) => injectRoute({ pattern, entrypoint: `./src/server/${file}.ts`, prerender: false });
-        add('/api/assistant', 'assistant');
-        add('/api/health', 'health');
-        add('/sitemap-threads.xml', 'sitemap-threads');
-      },
-      // Threads are drawn by the server, so shared links show the question and missing ones are real 404s.
-      'astro:route:setup': ({ route }) => {
-        if (server && route.component.replaceAll('\\', '/').endsWith('src/pages/community/thread/index.astro')) route.prerender = false;
+        injectRoute({ pattern: '/api/health', entrypoint: './src/server/health.ts', prerender: false });
       },
       // Runs after the adapter has written its output.
       'astro:build:done': ({ dir, logger }) => {
@@ -92,8 +88,7 @@ export default function minormap({ target, api }) {
         cfg.routes = [
           { src: '^/.*$', headers, continue: true },
           { src: '^/ocr/.*$', headers: { 'cache-control': 'public, max-age=604800' }, continue: true },
-          // The database and sign-in, on Cloudflare. Passed on from here so that their cookies are this site's own.
-          { src: '^/api/(rpc|auth)/([a-z_]+)/?$', dest: `${api}/$1/$2` },
+          { src: TO_DATABASE, dest: `${api}/rpc/$1` },
           ...cfg.routes,
         ];
         writeFileSync(file, JSON.stringify(cfg, null, 2));

@@ -1,7 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { analyse, stripHeaders } from '../src/lib/pyq';
 import { autoPlan, semesters } from '../src/lib/planner';
-import { urlset } from '../src/lib/sitemap';
 // @ts-expect-error plain JavaScript
 import { securityHeaders } from '../integrations/minormap.mjs';
 
@@ -35,12 +34,6 @@ describe('planner order', () => {
   it('still puts a prerequisite first, even when it is an elective', () => {
     const plan = autoPlan([{ code: 'AA F300', u: 3, core: true, requires: ['BB F200'] }, { code: 'BB F200', u: 3 }], sems, 6);
     expect(at(plan, 'BB F200')).toBeLessThan(at(plan, 'AA F300'));
-  });
-});
-
-describe('sitemap', () => {
-  it('escapes addresses', () => {
-    expect(urlset(new URL('https://example.com'), [{ path: '/a/?x=1&y=2', date: '2026-01-02' }])).toContain('<loc>https://example.com/a/?x=1&amp;y=2</loc><lastmod>2026-01-02</lastmod>');
   });
 });
 

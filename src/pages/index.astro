@@ -8,7 +8,6 @@ import Icon from '../components/ui/Icon.astro';
 import Deadline from '../components/ui/Deadline.astro';
 import { loadAll } from '../lib/data';
 import { getCollection } from 'astro:content';
-import { AI_ON } from '../lib/config';
 const { minors, courses, interchanges } = await loadAll();
 const quotes = (await getCollection('quotes')).map((q) => q.data);
 const rules = Object.fromEntries((await getCollection('rules')).map((r) => [r.id, r.data]));
@@ -111,30 +110,9 @@ const order = ['explore', 'decide', 'plan'];
         </div>
       </div>
     </section>
-
-    <section class="band" data-sec="plan" aria-labelledby="ask-h">
-      <div class="wrap ask">
-        <div class="ask-copy">
-          <h2 id="ask-h">The handbook gives you the rules. Seniors know what it's actually like.</h2>
-          <p class="lede">The community is where students ask, answer, and rate difficulty, workload and grading. It's new, so the first questions and ratings are still to come. Anyone can read; posting needs a BITS Pilani Google account.</p>
-          <div class="ask-cta"><a class="btn" href="/community/"><Icon name="chat" />Open the community</a><a class="btn ghost" href="/community/ratings/">Difficulty Index</a></div>
-        </div>
-        {AI_ON ? <a class="ask-card" href="/assistant/">
-          <span class="ask-k"><Icon name="search" />Handbook assistant</span>
-          <span class="ask-q">“Can a course count towards both my degree and a minor?”</span>
-          <span class="ask-d">Ask in plain words. Answers come from the handbook and link to the page they're from, so you can check them.</span>
-          <span class="ask-go">Ask the handbook <Icon name="arrow" /></span>
-        </a> : <a class="ask-card" href="/guides/rules/">
-          <span class="ask-k"><Icon name="book" />Quick answers</span>
-          <span class="ask-q">“Can a course count towards both my degree and a minor?”</span>
-          <span class="ask-d">Yes, up to two of them. Every rule is written out in plain words, with the handbook page it comes from.</span>
-          <span class="ask-go">Read the rules <Icon name="arrow" /></span>
-        </a>}
-      </div>
-    </section>
   </div>
 
-  <section class="band alt" aria-labelledby="q-h">
+  <section class="band" aria-labelledby="q-h">
     <div class="wrap">
       <h2 id="q-h">In the handbook's own words</h2>
       <ul class="words">
@@ -199,13 +177,6 @@ const order = ['explore', 'decide', 'plan'];
   .dir:focus-visible { outline-color: var(--here); outline-offset: -6px; box-shadow: none; }
   .nw { white-space: nowrap; }
 
-  .ask { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: var(--s6) var(--s8); align-items: center; }
-  .ask-cta { display: flex; flex-wrap: wrap; gap: var(--s3); margin-top: var(--s5); }
-  .ask-card { display: grid; gap: var(--s3); padding: var(--s5); background: var(--bg); border: var(--frame) solid var(--ink); border-radius: var(--r2); color: var(--ink); text-decoration: none; }
-  .ask-card:hover { background: var(--here); color: var(--here-ink); }
-  .ask-k, .ask-go { display: inline-flex; align-items: center; gap: var(--s2); font-weight: 700; }
-  .ask-q { font: 800 var(--t-lg)/1.15 var(--f-board); font-stretch: 92%; }
-
   .words { list-style: none; margin: var(--s5) 0 0; padding: 0; columns: 3 300px; column-gap: var(--s7); }
   .words li { break-inside: avoid; margin: 0; padding: 14px 0 18px; border-top: 1px solid var(--ink); }
   blockquote { margin: 0; }
@@ -235,7 +206,7 @@ const order = ['explore', 'decide', 'plan'];
     /* zoomed in, the map scrolls under your finger, so its key moves out of the way, below */
     .map-frame:has(:global(.zoomed)) .legend { position: static; order: 2; display: flex; flex-wrap: wrap; gap: 10px 20px; width: auto; padding: var(--s3) var(--s4); border-top: 1px solid var(--rule); }
     .map-list { position: static; order: 3; padding: 0 var(--s4) var(--s2); }
-    .deadline, .ask { grid-template-columns: 1fr; }
+    .deadline { grid-template-columns: 1fr; }
   }
   @media (max-width: 1000px) { .dirs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 680px) { .dirs { grid-template-columns: 1fr; } .dir { padding: 18px var(--s4) 16px; } }
@@ -251,7 +222,7 @@ const order = ['explore', 'decide', 'plan'];
     .persona .row { gap: var(--s2); }
   }
   @media print {
-    .hero-cta, .where, .dirs, .deadline, .ask, .map-list { display: none; }
+    .hero-cta, .where, .dirs, .deadline, .map-list { display: none; }
     .hero .wrap { display: block; }
     .map-frame { display: block; border: 0; }
     .legend { position: static; display: flex; justify-content: center; gap: 24px; width: auto; margin-top: 10px; }

@@ -6,21 +6,18 @@ import Icon from '../components/ui/Icon.astro';
 
 interface Props {
   title: string; description: string; accent?: string; og?: string; wide?: boolean; search?: string;
-  /** Path (with any query) this page should be known by. Defaults to its own address without the query. */
-  canonical?: string;
   /** Keep personal and utility pages out of search engines. */
   noindex?: boolean;
 }
-const { title, description, accent, og = "/og.png", search, canonical, noindex } = Astro.props;
+const { title, description, accent, og = "/og.png", search, noindex } = Astro.props;
 const full = title === 'MinorMap' ? 'MinorMap: BITS minors, mapped' : `${title} · MinorMap`;
 const codes = (await getCollection('courses')).map((c) => c.data.code);
-const live = import.meta.env.PUBLIC_MM_TARGET !== 'static';
 const onVercel = import.meta.env.PUBLIC_MM_TARGET === 'vercel';
 const glossary = Object.fromEntries((await getCollection('glossary')).map((g) => [g.id, [g.data.term, g.data.def]]));
 const path = Astro.url.pathname;
 const on = (p: string) => (path.startsWith(p) ? 'page' : undefined);
 const ogUrl = og && Astro.site ? new URL(og, Astro.site).href : og;
-const self = Astro.site ? new URL(canonical ?? path.replace(/\/?$/, '/'), Astro.site).href : undefined;
+const self = Astro.site ? new URL(path.replace(/\/?$/, '/'), Astro.site).href : undefined;
 const searchMeta = search ?? 'MinorMap is an unofficial, student-run guide to the minor programmes at BITS Pilani, drawn as a metro map. Students explore minors and courses, check eligibility and overlap, compare minors, and plan semesters. Yellow station name boards, heavy black lettering and coloured metro lines.';
 ---
 <!doctype html>
@@ -62,15 +59,12 @@ const searchMeta = search ?? 'MinorMap is an unofficial, student-run guide to th
         <a href="/courses/" aria-current={on('/courses')}>Courses</a>
         <a href="/plan/" aria-current={on('/plan') || on('/tools')}>Plan</a>
         <a href="/guides/" aria-current={on('/guides')}>Guides</a>
-        <a href="/community/" aria-current={on('/community') || on('/assistant')}>Community</a>
       </nav>
       <div class="tools">
         <button class="searchbtn" type="button" data-open-search aria-label="Search minors, courses and terms">
           <Icon name="search" /><span>Search</span><kbd>/</kbd>
         </button>
-        <a class="iconbtn guides-m" href="/guides/" aria-label="Guides"><Icon name="book" /></a>
         <button class="iconbtn" type="button" id="theme" aria-label="Switch light or dark theme"><Icon name="theme" /></button>
-        {live && <a class="acct-chip" href="/community/signin/" data-acct aria-label="Sign in"><Icon name="user" size={20} /><span>Sign in</span></a>}
       </div>
     </div>
   </header>
@@ -79,7 +73,7 @@ const searchMeta = search ?? 'MinorMap is an unofficial, student-run guide to th
     <a href="/minors/" aria-current={on('/minors')}><Icon name="map" /><span>Minors</span></a>
     <a href="/courses/" aria-current={on('/courses')}><Icon name="list" /><span>Courses</span></a>
     <a href="/plan/" aria-current={on('/plan') || on('/tools')}><Icon name="plan" /><span>Plan</span></a>
-    <a href="/community/" aria-current={on('/community') || on('/assistant')}><Icon name="chat" /><span>Community</span></a>
+    <a href="/guides/" aria-current={on('/guides')}><Icon name="book" /><span>Guides</span></a>
     <button type="button" data-open-search><Icon name="search" /><span>Search</span></button>
   </nav>
 
@@ -93,7 +87,7 @@ const searchMeta = search ?? 'MinorMap is an unofficial, student-run guide to th
       </div>
       <nav aria-label="Footer" class="foot-links">
         <a href="/about/">About</a><a href="/sources/">Sources and changelog</a><a href="/contribute/">Contribute</a>
-        <a href="/community/">Community</a><a href="/guides/glossary/">Glossary</a><a href="/privacy/">Privacy</a>
+        <a href="/guides/glossary/">Glossary</a><a href="/privacy/">Privacy</a>
         <button type="button" class="linkish" data-open-keys>Keyboard shortcuts</button>
       </nav>
     </div>
@@ -151,20 +145,11 @@ const searchMeta = search ?? 'MinorMap is an unofficial, student-run guide to th
   .searchbtn span { flex: 1; text-align: left; }
   kbd { font: 700 14px/1 var(--f-sans); display: inline-block; min-width: 24px; text-align: center; border: 2px solid var(--ink); border-radius: 4px; padding: 3px 6px; background: var(--bg); color: var(--ink); }
   .searchbtn kbd { border-color: currentColor; background: transparent; color: inherit; }
-  .acct-chip { position: relative; display: inline-flex; align-items: center; gap: var(--s2); min-height: 44px; padding: 0 var(--s4) 0 var(--s3); border-radius: var(--r1); border: 2px solid var(--sign-ink); color: var(--sign-ink); text-decoration: none; font-weight: 700; font-size: var(--t-sm); white-space: nowrap; }
-  .acct-chip:hover, .acct-chip.in:hover { background: var(--here); color: var(--here-ink); border-color: var(--here); }
-  .acct-chip.in { background: var(--sign-ink); color: #16140f; }
-  .acct-chip[data-n]::after { content: attr(data-n); position: absolute; top: -6px; right: -6px; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 99px; background: #c21a10; color: #fff; font: 800 14px/22px var(--f-sans); text-align: center; }
-  .acct-chip span { max-width: 7.3em; overflow: hidden; text-overflow: ellipsis; }
   @media (max-width: 1000px) { .top-in { gap: var(--s4); } nav.primary a { padding-inline: 10px; } }
-  @media (max-width: 1100px) { .searchbtn { min-width: 0; } .searchbtn span, .searchbtn kbd { display: none; } .searchbtn { padding: 0 11px; } }
-  @media (max-width: 520px) { .acct-chip span { display: none; } .acct-chip { padding: 0; width: 44px; justify-content: center; border-color: transparent; } }
-  .guides-m { display: none; }
   nav.tabs { display: none; }
   @media (max-width: 860px) {
     nav.primary, .searchbtn { display: none; }
     .top-in { min-height: 56px; }
-    .guides-m { display: inline-grid; }
     footer.site { padding-bottom: calc(var(--by) + 64px + env(safe-area-inset-bottom, 0px)); }
     nav.tabs { display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; inset: auto 0 0 0; z-index: 45; background: var(--sign); color: var(--sign-ink); padding-bottom: env(safe-area-inset-bottom, 0px); }
     nav.tabs a, nav.tabs button { display: grid; justify-items: center; align-content: center; gap: 3px; min-height: 64px; padding: 0; font: 600 14px/1.1 var(--f-sans); font-stretch: 92%; color: var(--sign-ink); text-decoration: none; background: none; border: 0; border-radius: 0; cursor: pointer; }
