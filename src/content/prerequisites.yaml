@@ -1,2 +1,24 @@
-# Known prerequisites. Only those stated in the handbook. AUGSD publishes the full list.
-- { id: phy-f312, course: PHY F312, requires: [PHY F242], page: 25, note: "Statistical Mechanics has Quantum Mechanics 1 as a prerequisite." }
+# What BITS says a course needs first, and where it says so. Each row of "needs" is one requirement, met by any of the courses
+# in it; a course that isn't on this site comes with its title. BITS states a prerequisite for only some courses. The minors
+# handbook (page 26) says AUGSD's website has a document with every course's.
+- { course: AN F311, needs: [[CE F231: Fluid Mechanics, CHE F212: Fluid Mechanics, ME F212: Fluid Mechanics, MF F218: Transport Phenomena in Manufacturing]], cite: bulletin VI-2 }
+- { course: AN F312, needs: [[CE F231: Fluid Mechanics, CHE F212: Fluid Mechanics, ME F212: Fluid Mechanics, MF F218: Transport Phenomena in Manufacturing]], cite: bulletin VI-2 }
+- { course: AN F315, needs: [[ME F211, CE F211: Mechanics of Solids]], cite: bulletin VI-2 }
+- { course: CS F316, needs: [[CS F215: Digital Design]], cite: bulletin VI-47 }
+- { course: CS F426, needs: [[CS F211: Data Structures and Algorithms]], cite: bulletin VI-49 }
+- { course: CS F437, needs: [[CS F429, BITS F464, CS F425]], cite: bulletin VI-50 }
+- { course: ECE F216, needs: [[ECE F214, EEE F214, INSTR F214]], cite: bulletin VI-54 }
+- { course: ECE F423, needs: [[ECE F214, EEE F214, INSTR F214]], cite: bulletin VI-55 }
+- { course: ECON F419, needs: [[ECON F242]], cite: bulletin VI-59 }
+- { course: EEE F216, needs: [[EEE F214, ECE F214, INSTR F214]], cite: bulletin VI-64 }
+- { course: EEE F420, needs: [[EEE F434: Digital Signal Processing, ECE F434]], cite: bulletin VI-66 }
+- { course: EEE F423, needs: [[EEE F214, ECE F214, INSTR F214]], cite: bulletin VI-66 }
+- { course: EEE F437, needs: [[EEE F214, ECE F214, INSTR F214, ECOM F214]], cite: bulletin VI-67 }
+- { course: INSTR F216, needs: [[INSTR F214, EEE F214, ECE F214]], cite: bulletin VI-86 }
+- { course: INSTR F423, needs: [[INSTR F214, EEE F214, ECE F214]], cite: bulletin VI-87 }
+- { course: MATH F425, needs: [[MATH F112: Mathematics II]], cite: bulletin VI-94 }
+- { course: ME F430, needs: [[ME F211], [ME F212: Fluid Mechanics]], cite: bulletin VI-108 }
+- { course: PHY F312, needs: [[PHY F242]], cite: handbook 26 }
+- { course: PHY F318, needs: [[PHY F242, PHY F345, CHEM F213]], cite: bulletin VI-131 }
+- { course: PHY F346, needs: [[PHY F212, ECE F212, EEE F212, INSTR F212]], cite: bulletin VI-131 }
+- { course: PHY F434, needs: [[PHY F242]], cite: bulletin VI-133 }

@@ -1,106 +1,116 @@
 ---
 import Base from '../../layouts/Base.astro';
+import Plate from '../../components/ui/Plate.astro';
+import Flat from '../../components/ui/Flat.astro';
+import Line from '../../components/ui/Line.astro';
 import Term from '../../components/ui/Term.astro';
 import Videos from '../../components/ui/Videos.astro';
 import PageEnd from '../../components/ui/PageEnd.astro';
+import Cite from '../../components/ui/Cite.astro';
 import Whole from '../../components/ui/Whole.astro';
-import { loadAll, slug, lpu, plural, HANDBOOK, CAMPUS, PAPERS } from '../../lib/data';
+import Cutoffs from '../../components/ui/Cutoffs.astro';
+import { getEntry } from 'astro:content';
+import { inks, setting } from '../../figures';
+import { loadAll, slug, lpu, plural, CAMPUS, PAPERS } from '../../lib/data';
+import { CURVE, SOURCES, cite } from '../../lib/sources';
 import { longOf, termOf, yearOf } from '../../lib/runs';
+import { atAverage } from '../../lib/grades';
 
 export async function getStaticPaths() {
   const { courses } = await loadAll();
   return courses.map((c) => ({ params: { id: slug(c.code) }, props: { code: c.code } }));
 }
-const { byCode, roles, prereqs, runs, timetables, books, videos } = await loadAll();
-const c = byCode.get(Astro.props.code)!;
-const rs = roles.get(c.code)!;
+const { courses, byCode, roles, prereqs, runs, timetables, books, videos, grades } = await loadAll();
+const c = byCode.get(Astro.props.code)!, rs = roles.get(c.code)!, r = runs.get(c.code)!, book = books.get(c.code), vids = videos.get(c.code)!;
+/** It's bound like the minor it belongs to most, and each of that minor's courses has its figure at another setting. */
+const home = (code: string) => roles.get(code)![0].minor;
+const m = home(c.code), same = courses.filter((x) => home(x.code) === m);
 const pre = prereqs.get(c.code);
-const unlocks = [...prereqs.values()].filter((p) => p.requires.includes(c.code)).map((p) => p.course);
-// Other courses that can fill the same slot of a minor.
+const unlocks = [...prereqs].filter(([, p]) => p.needs.some((n) => n.any.includes(c.code))).map(([code]) => code);
+/** Other courses that can fill the same place in a minor. */
 const alts = [...new Set(rs.flatMap((r) => [...r.minor.coreSlots, ...r.minor.electiveSlots]).map((s) => s.options.map((o) => o.code)).filter((o) => o.includes(c.code)).flat())].filter((x) => x !== c.code);
-const pages = [...new Set(rs.map((r) => r.minor.pages.table))].sort((a, b) => a - b);
-const r = runs.get(c.code)!, book = books.get(c.code);
 /** Every year we have a timetable for, oldest first, and whether each semester's lists the course. */
 const years = [...new Set(timetables.map((t) => t.year))].sort();
 const table = (year: number, sem: 1 | 2) => timetables.find((t) => t.year === year && t.sem === sem);
-const list = (codes: string[], and = 'or') => codes.map((x, i) => ({ x, sep: i === 0 ? '' : i === codes.length - 1 ? ` ${and} ` : ', ' }));
+const ran = (y: number) => ([1, 2] as const).some((s) => table(y, s)?.courses.includes(c.code));
+/** A year with a semester still to come only counts once the course has been in it. */
+const known = years.filter((y) => ran(y) || (table(y, 1) && table(y, 2)));
+const count = (n: number, s: string) => n > 0 && plural(n, s);
+const lists = vids.filter((v) => v.list).length;
+const links = (codes: string[], and = 'or') => codes.map((x, i) => ({ x, sep: i === 0 ? '' : i === codes.length - 1 ? ` ${and} ` : ', ' }));
+const [graded, higher] = [(await getEntry('rules', 'how-graded'))!.data, (await getEntry('rules', 'higher-degree'))!.data];
+/** Semesters of grades, newest first. Undefined when The Curve has no page for it. */
+const marks = grades.get(c.code);
+const from = c.page ? cite(`bulletin ${c.page}`) : cite(m.cite);
 ---
-<Base title={`${c.code} ${c.title}`} description={`${c.code} ${c.title} (${lpu(c)}) counts towards ${rs.map((r) => r.minor.name).join(', ')} at BITS Pilani. When it runs, videos, textbooks and past papers.`}>
-  <div class="head">
-    <a class="back" href="/courses/">All courses</a>
-    <h1><span class="no">{c.code}</span> {c.title}</h1>
-    {c.about && <p class="lede">{c.about}</p>}
-  </div>
-  <dl class="facts">
-    <div><dt>Units</dt><dd>{c.u}{c.kind === 'project' && ', a project course'}</dd></div>
-    {c.l !== null && <div><dt><Term t="lpu">L-P-U</Term></dt><dd>{lpu(c)}</dd></div>}
-    <div><dt>Runs in</dt><dd class:list={[{ warn: !r.now }]}>{r.last ? longOf(r) : 'Not listed'}</dd></div>
-    {pre && <div><dt>Take first</dt><dd>{list(pre.requires, 'and').map(({ x, sep }) => <>{sep}<a href={`/courses/${slug(x)}/`}>{x}</a></>)}</dd></div>}
-    <div class="to"><dt>Counts towards</dt><dd>{rs.map((r, i) => <>{i > 0 && ', '}<a href={`/minors/${r.minor.id}/`}>{r.minor.name}</a>{r.role === 'core' && ' (core)'}</>)}</dd></div>
-  </dl>
+<Base bleed title={`${c.code} ${c.title}`} description={`${c.code} ${c.title} (${lpu(c)}) counts towards ${rs.map((r) => r.minor.name).join(', ')} at BITS Pilani. When it runs, videos, textbooks, past papers and how it's graded.`}>
+  <article class="spread" style={inks(m.id)}>
+    <Plate id={m.id} title={c.title} at={setting(m.id, same.indexOf(c), same.length)} says={c.about ?? ''}><p class="no" slot="over">{c.code}</p></Plate>
+    <div class="page">
+      <div class="over noprint"><a class="back" href="/courses/">All courses</a></div>
+      <p class="say">{c.u} units, {!r.now ? <span class="warn">not running now</span> : `in ${longOf(r).replace('Both', 'both')}`}</p>
+      <div class="for"><Flat label="The minors it counts towards" books={rs.map(({ minor, role }) => ({ m: minor, say: role === 'core' ? 'Core course of' : 'Elective in' }))} /></div>
 
-  <section class="sec" aria-labelledby="videos-h">
-    <h2 id="videos-h">Videos</h2>
-    <div>
-      <Videos videos={videos.get(c.code)!} />
-      <p class="muted small">Our picks, made for other courses. Go by your own handout.</p>
+      <div class="toc">
+        <Line open name="Watch" ans={[count(lists, 'playlist'), count(vids.length - lists, 'video')].filter(Boolean).join(' and ')}>
+          <Videos videos={vids} />
+          <p class="muted">Our picks, made for other courses. Go by your own handout.</p>
+        </Line>
+        <Line name="Read" ans={book?.books.length ? plural(book.books.length, 'textbook') : book ? 'No textbook required' : 'No textbook named'}>
+          {book?.books.length ? <>
+            <ul class="books">{book.books.map((b) => <li><cite>{b.title}</cite> <span class="muted">{[b.by, b.note, b.free && 'free online'].filter(Boolean).join(', ')}</span></li>)}</ul>
+            <p class="muted">From {book.away ? "another BITS campus's" : 'the'} <Whole t={termOf(book.from)} /> timetable. Wait for the handout before you buy one.</p>
+          </> : <p><Whole t={book ? `The ${termOf(book.from)} timetable says none is required.` : 'None is in the timetables. Go by the course handout.'} /></p>}
+        </Line>
+        <Line name="Past papers" ans="In the library">
+          <p>{CAMPUS}'s <a href={PAPERS} target="_blank" rel="noopener">library keeps old question papers<span class="sr-only"> (opens a new tab)</span></a>. Sign in with your BITS email and look for {c.code}. With two or more, <a href="/tools/pyq/">see which topics keep coming up</a>.</p>
+        </Line>
+        <Line id="grades" name="Grades" ans={marks?.classes.length ? `Average marks got a ${atAverage(marks.classes[0])}` : 'No marks to show'}>
+          {marks?.classes.length ? <Cutoffs classes={marks.classes} /> : null}
+          {marks?.classes.length ? <p>The marks are from <a href={CURVE.page(c.code)} target="_blank" rel="noopener">{CURVE.name}<span class="sr-only"> (opens a new tab)</span></a>, a separate site, not from BITS. {marks.parts ? 'It also has the average for each quiz and exam.' : "It doesn't say what they were out of."}</p>
+            : marks ? <p>Its classes on <a href={CURVE.page(c.code)} target="_blank" rel="noopener">{CURVE.name}<span class="sr-only"> (opens a new tab)</span></a>, a separate site, are too small for the numbers to mean much.</p>
+            : <p>{CURVE.name}, the separate site where our marks come from, has nothing on this course.</p>}
+          <p>{graded.text} <Cite at={graded.cite} /> <a href="/rules/#letters">What each letter is worth</a></p>
+        </Line>
+        {/ G\d/.test(c.code) && <Line name="Can you take it?" ans="One a semester, above a set CGPA"><p>It's a higher-degree course, which the G stands for. A first-degree student can normally take one of those a semester, and only above a CGPA that BITS sets. <Cite at={higher.cite} /></p></Line>}
+        <Line name="What to take first" ans={pre ? pre.needs.map((n) => n.say).join(', and ') : 'None stated'}>
+          {pre ? pre.needs.map((n, i) => <p>{n.from.map((x, j) => <>{j > 0 && (j === n.from.length - 1 ? ' or ' : ', ')}{x.here ? <a href={`/courses/${slug(x.code)}/`}>{x.code} {x.title}</a> : `${x.code} ${x.title}`}</>)}.{i === pre.needs.length - 1 && <> <Cite at={pre.cite} /></>}</p>)
+            : <p>BITS's bulletin gives none for this course. The minors handbook says AUGSD's website has a document with every course's, so look there before you register. <Cite at="handbook 26" /></p>}
+        </Line>
+        <Line name="When it has run" ans={r.last ? `${known.filter(ran).length} of ${known.length} years` : 'Never listed'}>
+          {r.last ? (
+            <table class="when">
+              <thead><tr><td></td>{years.map((y) => <th scope="col">{yearOf(y)}</th>)}</tr></thead>
+              <tbody>{([1, 2] as const).map((s) => <tr><th scope="row"><span class="w">Semester </span><span class="n" aria-hidden="true">S</span>{s}</th>{years.map((y) => { const t = table(y, s); return <td>{!t ? <span class="muted" title="No timetable yet">–<span class="sr-only"> no timetable yet</span></span> : t.courses.includes(c.code) ? <span class="dot"><span class="sr-only">Listed</span></span> : <span class="sr-only">Not listed</span>}</td>; })}</tr>)}</tbody>
+            </table>
+          ) : <p>It isn't in any {CAMPUS} timetable since <Whole t={r.since} />, so it may not be running.</p>}
+          {r.summers.length > 0 && <p>It also ran in {termOf(r.summers[0]).toLowerCase()}.</p>}
+          {r.last && <p class="muted">From {CAMPUS}'s timetables. They can change before the semester starts.</p>}
+        </Line>
+        {alts.length > 0 && <Line name="Can take its place" ans={alts.length > 2 ? plural(alts.length, 'other course') : alts.join(' or ')}><p>{links(alts).map(({ x, sep }) => <>{sep}<a href={`/courses/${slug(x)}/`}>{x} {byCode.get(x)!.title}</a></>)}. Only one of them counts.</p></Line>}
+        {unlocks.length > 0 && <Line name="You need it before" ans={unlocks.length > 2 ? plural(unlocks.length, 'other course') : unlocks.join(' and ')}><p>{links(unlocks, 'and').map(({ x, sep }) => <>{sep}<a href={`/courses/${slug(x)}/`}>{x} {byCode.get(x)!.title}</a></>)}.</p></Line>}
+      </div>
+
+      <PageEnd what={`${c.code} ${c.title}`} links={`course:${c.code}`} from={from.text}>
+        {c.page ? <>BITS describes the course on <a href={from.url} target="_blank" rel="noopener">page {from.page}</a> of its {SOURCES[from.from].name}. The one-line summary is ours.</> : <>The title and units are on <a href={from.url} target="_blank" rel="noopener">page {from.page}</a> of BITS's {SOURCES[from.from].name}.{c.about && ' The one-line summary is ours, from the title.'}</>}
+        {c.l === null ? c.kind !== 'project' && ' It gives only the total units: how they split between lectures and practicals comes with the timetable.' : <> Its <Term t="lpu">L-P-U</Term> is <span class="nw">{lpu(c)}</span>.</>}{c.unitsNote && ` ${c.unitsNote}`} When it runs, and its textbooks, are from BITS's timetables.
+      </PageEnd>
     </div>
-  </section>
-
-  <section class="sec" aria-labelledby="books-h">
-    <h2 id="books-h">Textbooks</h2>
-    <div class="prose">
-      {book?.books.length ? <>
-        <ul class="books">{book.books.map((b) => <li><cite>{b.title}</cite> <span class="muted">{[b.by, b.note, b.free && 'free online'].filter(Boolean).join(', ')}</span></li>)}</ul>
-        <p class="muted small">From {book.away ? "another BITS campus's" : 'the'} <Whole t={termOf(book.from)} /> timetable. Wait for the handout before you buy one.</p>
-      </> : <p><Whole t={book ? `The ${termOf(book.from)} timetable says none is required.` : 'None is named in the timetables. Go by the course handout.'} /></p>}
-    </div>
-  </section>
-
-  <section class="sec" aria-labelledby="papers-h">
-    <h2 id="papers-h">Past papers</h2>
-    <p class="prose">{CAMPUS}'s <a href={PAPERS} rel="noopener">library keeps old question papers</a>. Sign in with your BITS email and look for {c.code}. With two or more, <a href="/tools/pyq/">see which topics keep coming up</a>.</p>
-  </section>
-
-  <section class="sec" aria-labelledby="when-h">
-    <h2 id="when-h">When it has run</h2>
-    <div class="when">
-      {r.last ? (
-        <table>
-          <thead><tr><td></td>{years.map((y) => <th scope="col">{yearOf(y)}</th>)}</tr></thead>
-          <tbody>{([1, 2] as const).map((s) => <tr><th scope="row"><span class="w">Semester </span><span class="n" aria-hidden="true">S</span>{s}</th>{years.map((y) => { const t = table(y, s); return <td>{!t ? <span class="muted" title="No timetable yet">–<span class="sr-only"> no timetable yet</span></span> : t.courses.includes(c.code) ? <span class="dot"><span class="sr-only">Listed</span></span> : <span class="sr-only">Not listed</span>}</td>; })}</tr>)}</tbody>
-        </table>
-      ) : <p>It isn't in any {CAMPUS} timetable since <Whole t={r.since} />, so it may not be running.</p>}
-      {r.summers.length > 0 && <p>It also ran in {termOf(r.summers[0]).toLowerCase()}.</p>}
-      {alts.length > 0 && <p>{list(alts).map(({ x, sep }) => <>{sep}<a href={`/courses/${slug(x)}/`}>{x} {byCode.get(x)!.title}</a></>)} can take its place.</p>}
-      {unlocks.length > 0 && <p>You need it before {list(unlocks, 'and').map(({ x, sep }) => <>{sep}<a href={`/courses/${slug(x)}/`}>{x} {byCode.get(x)!.title}</a></>)}.</p>}
-    </div>
-  </section>
-  <PageEnd what={`${c.code} ${c.title}`} links={`course:${c.code}`}>
-    The title, units and minors are from {`page${pages.length > 1 ? 's' : ''} ${pages.join(', ').replace(/, (\d+)$/, ' and $1')}`} of the minors handbook of {HANDBOOK.date}{pre ? '' : ", which doesn't say what you need first"}. When it runs and the textbooks are from BITS's timetables.{c.about && ' The one-line summary is ours.'}{c.unitsNote && ` ${c.unitsNote}`}
-  </PageEnd>
+  </article>
 </Base>
 <style>
-  .no { color: var(--ink-2); white-space: nowrap; }
-  .facts { flex-wrap: nowrap; gap: var(--s4) var(--s7); justify-content: flex-start; }
-  .facts > div { flex: none; }
-  .facts > .to { flex: 1 1 0; }
+  .no { margin: 0 0 2px; font-size: var(--t-md); font-weight: 600; }
+  .for { margin: 20px 0 30px; }
   .books { list-style: none; padding: 0; margin-bottom: var(--s3); }
   .books cite { font-style: normal; font-weight: 600; }
-  p.prose { margin: 0; }
-  .when p { margin: var(--s3) 0 0; }
-  .when > p:first-child { margin-top: 0; }
-  .when table { margin-top: -6px; }
+  .when { margin: -4px 0 var(--s3); }
   .when :is(th, td) { padding: 6px 0 7px; text-align: center; white-space: nowrap; }
-  .when thead th { font-size: var(--t-xs); }
+  .when thead th { font-size: 0.8125rem; }
   .when thead td { border-bottom: 2px solid var(--rule-2); }
-  .when tbody th { text-align: left; font-weight: 400; }
+  .when tbody th { text-align: left; font-weight: 400; font-size: var(--t-sm); }
+  .dot { display: inline-block; width: 11px; height: 11px; border-radius: 50%; background: var(--ink); }
   .n { display: none; }
   /* The last five years are what fits, and what matters. */
-  @media screen and (max-width: 860px) { .when tr > :not(:first-child):nth-last-child(n + 6) { display: none; } }
-  @media screen and (max-width: 700px) {
-    .facts > .to { grid-column: 1 / -1; }
-    .when .w { display: none; }
-    .when .n { display: inline; }
-  }
+  @media screen and (max-width: 1160px) { .when tr > :not(:first-child):nth-last-child(n + 6) { display: none; } .when thead th { font-size: var(--t-xs); } }
+  @media screen and (max-width: 700px) { .when .w { display: none; } .when .n { display: inline; } }
 </style>

@@ -1,0 +1,11 @@
+---
+// BITS's letter grades as books: the taller, the more points.
+import { GRADES } from '../../lib/grades';
+---
+<ul class="letters" aria-hidden="true">{GRADES.map(([l, p]) => <li style={`--p:${p}`}><small>{p}</small><b>{l}</b></li>)}</ul>
+<style>
+  .letters { display: flex; align-items: flex-end; gap: 3px; max-width: 420px; margin: 0 0 var(--s3); padding: 0; border-bottom: 7px solid var(--lip); list-style: none; }
+  li { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: space-between; height: calc(var(--p) * 13px + 26px); margin: 0; padding: 5px 0 7px; background: linear-gradient(90deg, #fff2, #0000 18%, #0000 78%, #0003), #41484d; color: #f5ecd8; line-height: 1; }
+  b { font: 600 1.1875rem/1 var(--f-title); }
+  small { font-size: .8125rem; }
+</style>

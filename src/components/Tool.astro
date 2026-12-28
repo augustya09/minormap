@@ -1,16 +1,33 @@
 ---
-// The frame every tool shares. Its name and what it's for come from the one list of tools.
+// The frame every tool shares: its name, what it's for, and its picture standing on a shelf. All come from the one list of tools.
 import Base from '../layouts/Base.astro';
+import Sketch from './ui/Sketch.astro';
 import { TOOLS } from '../lib/nav';
-interface Props { u: string; description: string }
-const { u, description } = Astro.props;
-const { t, s } = TOOLS.find((x) => x.u === u)!;
+interface Props { u: string; description: string; /** without the picture, where the tool itself is one */ plain?: boolean }
+const { u, description, plain } = Astro.props;
+const { t, s, k } = TOOLS.find((x) => x.u === u)!;
 ---
-<Base title={t} description={description}>
-  <div class="head">
-    <a class="back" href="/plan/">All tools</a>
-    <h1>{t}</h1>
-    <p class="lede">{s}</p>
-  </div>
-  <slot />
+<Base bleed title={t} description={description}>
+  <div class:list={['desk', { plain }]}><div class="wrap">
+    <div class="says">
+      <a class="back" href="/plan/">All tools</a>
+      <h1>{t}</h1>
+      <p class="lede">{s}</p>
+    </div>
+    {!plain && <Sketch of={k} />}
+  </div></div>
+  <div class="work wrap"><slot /></div>
 </Base>
+<style>
+  .desk { background: var(--wall); border-bottom: 12px solid var(--board); }
+  .desk > .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 360px); gap: 0 48px; align-items: end; }
+  .says { padding-block: 26px 30px; }
+  h1 { margin-bottom: 8px; }
+  .desk.plain { background: none; border: 0; }
+  .desk.plain > .wrap { grid-template-columns: minmax(0, 1fr); }
+  .desk.plain .says { padding-bottom: 0; }
+  .work { padding-block: 36px 72px; }
+  .plain + .work { padding-top: 28px; }
+  @media screen and (max-width: 860px) { .desk > .wrap { grid-template-columns: minmax(0, 1fr); } .desk :global(.sketch) { display: none; } .desk { border-bottom-width: 8px; } .says { padding-block: 16px 20px; } .work { padding-block: 24px 48px; } }
+  @media print { .desk { background: none; border: 0; } .desk :global(.sketch) { display: none; } .work { padding: 0; } }
+</style>

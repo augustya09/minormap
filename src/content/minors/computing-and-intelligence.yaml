@@ -1,11 +1,9 @@
 name: Computing and Intelligence
 line: CI
-color: "#e0261c"
-order: 3
 areas: [computing]
 requirement: { courses: 6, units: 18 }
-pages: { about: 12, table: 12 }
-pitch: Real computer-science foundations for non-CS majors.
+cite: bulletin IV-132
+pitch: The foundations of computer science, for other degrees.
 about: >-
   It lets non-Computer-Science majors build a deeper understanding of computing and artificial
   intelligence, with data structures and algorithms, operating systems and AI at the core.
@@ -16,6 +14,7 @@ core:
 electives:
   - [BITS F311]
   - [BITS F452]
+  - [BITS F459]
   - [BITS F463]
   - [BITS F464]
   - [CS F212]
@@ -24,11 +23,13 @@ electives:
   - [CS F303]
   - [CS F314]
   - [CS F315]
+  - [CS F321]
   - [CS F415]
+  - [CS F437]
   - [IS F311]
   - [IS F341]
 restrictions:
-  - { text: "Any degree except Computer Science", page: 12, excludesCS: true }
+  - { text: "Any degree except Computer Science", cite: bulletin IV-132, excludesCS: true }
 careers:
   roles: [Software engineer, ML engineer (with projects), Technical analyst]
   skills: [Data structures and algorithms, Operating systems, Artificial intelligence, Programming]

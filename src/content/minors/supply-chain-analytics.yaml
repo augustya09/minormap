@@ -1,10 +1,8 @@
 name: Supply Chain Analytics
 line: SC
-color: "#5f9e0f"
-order: 15
 areas: [business, maths]
 requirement: { courses: 5, units: 15 }
-pages: { about: 30, table: 30 }
+cite: bulletin IV-140
 pitch: Get the right thing to the right place, with data.
 about: >-
   It helps organisations make better, faster and better-informed decisions, covering supply-chain

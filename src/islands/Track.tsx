@@ -3,15 +3,14 @@ import type { Card } from '../lib/cards';
 import { GRADES, counting, gpa } from '../lib/grades';
 import { RULES } from '../lib/rules';
 import { electivesNeeded } from '../lib/standing';
-import { store, useLocal, useHash, copy } from './util';
+import { Options, Stand, copy, firstOf, store, useHash, useLocal } from './util';
 
 type Done = Record<string, string>; // code -> grade ('' = done, no grade entered)
 
 export default function Track({ minors, titles }: { minors: Card[]; titles: Record<string, string> }) {
-  const byId = Object.fromEntries(minors.map((m) => [m.id, m]));
   const [hash, setHash] = useHash();
-  const [id, setId] = useState(() => (byId[hash] ? hash : store.get('mm:plan-minor', '') || minors[0].id));
-  const m = byId[id] ?? minors[0];
+  const [id, setId] = useState(() => firstOf(minors, hash));
+  const m = minors.find((x) => x.id === id)!;
   const [all, setAll] = useLocal<Record<string, Done>>('mm:track', {});
   const done = all[m.id] ?? {};
   const setDone = (d: Done) => setAll({ ...all, [m.id]: d });
@@ -23,12 +22,9 @@ export default function Track({ minors, titles }: { minors: Card[]; titles: Reco
   const units = counted.reduce((a, c) => a + c.u, 0);
   const g = gpa(counted.map((c) => ({ u: c.u, g: done[c.code] })));
   const need = electivesNeeded(m);
-  const facts = [
-    { t: 'Core courses', n: `${core.length} of ${m.core.length}`, ok: core.length === m.core.length },
-    { t: 'Electives', n: `${electives.length} of ${need}`, ok: electives.length >= need },
-    { t: 'Units', n: `${units} of ${m.requirement.units}`, ok: units >= m.requirement.units },
-    { t: `GPA, ${RULES.minGpa} or more`, n: g.gpa === null ? 'No grades yet' : g.gpa.toFixed(2), ok: g.gpa !== null && g.gpa >= RULES.minGpa },
-  ];
+  // Some minors ask for so many electives from each of two groups.
+  const pools = Object.entries(m.atLeast ?? {}).map(([name, n]) => ({ name, n, on: m.electives.filter((s) => s.pool === name).flatMap((s) => s.options).filter((c) => electives.some((e) => e.code === c.code)).length }));
+  const ok = { core: core.length === m.core.length, electives: electives.length >= need && pools.every((p) => p.on >= p.n), units: units >= m.requirement.units, gpa: g.gpa !== null && g.gpa >= RULES.minGpa };
   const toggle = (code: string) => { const n = { ...done }; code in n ? delete n[code] : (n[code] = ''); setDone(n); };
   const grade = (code: string, v: string) => setDone({ ...done, [code]: v });
   const top = counted.slice(0, 4).map((c) => titles[c.code]);
@@ -40,31 +36,44 @@ export default function Track({ minors, titles }: { minors: Card[]; titles: Reco
       {isDone(c.code) && <select aria-label={`Grade in ${c.code}`} value={done[c.code]} onChange={(e) => grade(c.code, (e.target as HTMLSelectElement).value)}><option value="">Grade</option>{GRADES.map(([l]) => <option>{l}</option>)}</select>}
     </li>
   );
+  const places = [...electives.map((c) => ({ code: c.code })), ...Array(Math.max(0, need - electives.length)).fill({})];
+  const groups = [...new Set(m.electives.map((s) => s.pool ?? ''))];
+  const tick = (is: boolean) => is && <span class="sr-only">, done</span>;
 
   return (
     <div class="tr">
-      <div class="field"><label for="tr-m">Minor</label><select id="tr-m" value={m.id} onChange={(e) => setId((e.target as HTMLSelectElement).value)}>{minors.map((x) => <option value={x.id}>{x.name}</option>)}</select></div>
-      <dl class="facts" aria-live="polite">{facts.map((f) => <div><dt>{f.t}</dt><dd class={f.ok ? 'done' : ''}>{f.n}{f.ok && <span class="sr-only">, done</span>}</dd></div>)}</dl>
-      {facts.every((f) => f.ok) && <p class="note ok"><strong>On paper, you've met every requirement.</strong> Confirm it with AUGSD, then apply for the certificate.</p>}
-      <section class="sec" aria-labelledby="tr-c">
-        <h2 id="tr-c">Core courses</h2>
-        <ul class="tr-list">{m.core.map((s) => s.options.length > 1 ? <li class="tr-any"><p class="muted">Any one of these</p><ul class="tr-list">{s.options.map(row)}</ul></li> : row(s.options[0]))}</ul>
-      </section>
-      <section class="sec" aria-labelledby="tr-e">
-        <h2 id="tr-e">Electives</h2>
-        <details open={electives.length > 0 || undefined}><summary>Choose from {m.electives.reduce((a, s) => a + s.options.length, 0)}</summary><ul class="tr-list">{m.electives.flatMap((s) => s.options.map(row))}</ul></details>
-      </section>
-      <section class="sec" aria-labelledby="tr-v">
-        <h2 id="tr-v">On your CV</h2>
-        <div class="prose">
-          <p class="tr-cv">{line}</p>
-          <div class="tr-in">
-            <div class="field"><label for="tr-g">Year you graduate</label><input id="tr-g" type="text" inputMode="numeric" placeholder="Such as 2028" value={grad} onInput={(e) => setGrad((e.target as HTMLInputElement).value)} maxLength={12} /></div>
-            <button class="btn ghost" type="button" onClick={() => copy(line, 'CV line copied')}>Copy the line</button>
+      <Stand m={m} groups={[['Core courses', m.core.map((s) => ({ code: s.options.find((c) => core.some((x) => x.code === c.code))?.code }))], ['Electives', places]]}>
+        <div class="field"><label for="tr-m">Minor</label><select id="tr-m" value={m.id} onChange={(e) => setId((e.target as HTMLSelectElement).value)}><Options minors={minors} /></select></div>
+        <dl aria-live="polite">
+          <div class={ok.units ? 'done' : ''}><dt>Units</dt><dd><b>{units}</b> of {m.requirement.units}{tick(ok.units)}</dd></div>
+          <div class={ok.gpa ? 'done' : ''}><dt>GPA, {RULES.minGpa} or more</dt><dd>{g.gpa === null ? 'No grades yet' : <b>{g.gpa.toFixed(2)}</b>}{tick(ok.gpa)}</dd></div>
+        </dl>
+      </Stand>
+      {Object.values(ok).every(Boolean) && <p class="note ok"><strong>On paper, you've met every requirement.</strong> Confirm it with AUGSD, then apply for the certificate.</p>}
+      <div class="toc">
+        <details class="ln" open>
+          <summary><h2>Core courses</h2><span class="dots" aria-hidden="true" /><span class={`ans${ok.core ? ' done' : ''}`}>{core.length} of {m.core.length}{tick(ok.core)}</span></summary>
+          <div class="ln-b"><ul class="tr-list">{m.core.map((s) => s.options.length > 1 ? <li class="tr-any"><p class="muted">Any one of these</p><ul class="tr-list">{s.options.map(row)}</ul></li> : row(s.options[0]))}</ul></div>
+        </details>
+        <details class="ln" open={electives.length > 0 || undefined}>
+          <summary><h2>Electives</h2><span class="dots" aria-hidden="true" /><span class={`ans${ok.electives ? ' done' : ''}`}>{electives.length} of {need}{tick(ok.electives)}</span></summary>
+          <div class="ln-b">{groups.map((name) => { const p = pools.find((x) => x.name === name); return <>
+            {name && <h3>{name}{p && <span class={p.on >= p.n ? 'done' : 'muted'}> {p.on} of at least {p.n}</span>}</h3>}
+            <ul class="tr-list">{m.electives.filter((s) => (s.pool ?? '') === name).flatMap((s) => s.options.map(row))}</ul>
+          </>; })}</div>
+        </details>
+        <details class="ln">
+          <summary><h2>On your CV</h2><span class="dots" aria-hidden="true" /><span class="ans">A line to copy</span></summary>
+          <div class="ln-b">
+            <p class="tr-cv">{line}</p>
+            <div class="tr-in">
+              <div class="field"><label for="tr-g">Year you graduate</label><input id="tr-g" type="text" inputMode="numeric" placeholder="Such as 2028" value={grad} onInput={(e) => setGrad((e.target as HTMLInputElement).value)} maxLength={12} /></div>
+              <button class="btn ghost" type="button" onClick={() => copy(line, 'CV line copied')}>Copy the line</button>
+            </div>
+            <p class="muted">Keep “expected” in it until you have the certificate, which comes with your degree. Under Projects, add something you built in one of these courses.</p>
           </div>
-          <p class="muted">Keep “expected” in it until you have the certificate, which comes with your degree. Under Projects, add something you built in one of these courses.</p>
-        </div>
-      </section>
+        </details>
+      </div>
     </div>
   );
 }

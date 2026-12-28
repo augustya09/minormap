@@ -1,0 +1,12 @@
+---
+// Where a fact is written: BITS's document and the page, with a link that opens it there.
+import { cite } from '../../lib/sources';
+interface Props { at: string | string[] }
+const pages = [Astro.props.at].flat().map(cite);
+/** Two pages of one document say its name once: "Regulations, page 26; page 28". */
+const say = (i: number) => (i && pages[i - 1].from === pages[i].from ? `page ${pages[i].page}` : pages[i].text);
+---
+<span class="cite">{pages.map(({ url }, i) => <>{i > 0 && '; '}{url ? <a href={url} target="_blank" rel="noopener">{say(i)}<span class="sr-only"> (BITS's PDF, opens a new tab)</span></a> : say(i)}</>)}.</span>
+<style>
+  .cite { color: var(--ink-2); }
+</style>

@@ -1,12 +1,12 @@
 {
-  "name": "MinorMap: minors at BITS Pilani",
-  "short_name": "MinorMap",
+  "name": "minor.pilani: the minors at BITS Pilani",
+  "short_name": "minor.pilani",
   "description": "An unofficial student guide to the minor programmes at BITS Pilani.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#fdfdfc",
-  "theme_color": "#191a1c",
+  "background_color": "#121517",
+  "theme_color": "#121517",
   "icons": [
     {
       "src": "icon-192.png",

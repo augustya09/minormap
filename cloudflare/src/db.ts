@@ -2,8 +2,10 @@
 
 export interface Env {
   DB: D1Database;
-  /** Where the website is, e.g. https://minormap.vercel.app */
+  /** Where the website is, e.g. https://minorpilani.vercel.app */
   SITE: string;
+  /** The address it had before, which still answers. */
+  OLD_SITE?: string;
   GOOGLE_CLIENT_ID?: string;
   GOOGLE_CLIENT_SECRET?: string;
 }

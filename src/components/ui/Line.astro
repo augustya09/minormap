@@ -1,0 +1,10 @@
+---
+// One line of a contents page: what it's about, dots, and the answer. It opens for the rest.
+interface Props { name: string; /** the answer in a few words */ ans?: string; id?: string; open?: boolean; /** amber, for an answer to be careful about */ warn?: boolean; level?: 2 | 3 }
+const { name, ans, id, open, warn, level = 2 } = Astro.props;
+const H = `h${level}` as 'h2';
+---
+<details class="ln" id={id} open={open}>
+  <summary><H>{name}</H><span class="dots" aria-hidden="true"></span><span class:list={['ans', { warn }]}><slot name="ans">{ans}</slot></span></summary>
+  <div class="ln-b"><slot /></div>
+</details>

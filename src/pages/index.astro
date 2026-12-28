@@ -1,107 +1,38 @@
 ---
 import Base from '../layouts/Base.astro';
+import Shelf from '../components/ui/Shelf.astro';
+import Line from '../components/ui/Line.astro';
 import Whole from '../components/ui/Whole.astro';
-import { loadAll, CAMPUS, HANDBOOK } from '../lib/data';
-const { minors, standings, newest } = await loadAll();
-const at = (id: string) => standings.get(id)!;
-const all = [...minors].sort((a, b) => a.name.localeCompare(b.name));
-const groups = [
-  { name: 'Can be finished with the courses running now', rows: all.filter((m) => at(m.id).ok) },
-  { name: "Can't be finished with the courses running now", rows: all.filter((m) => !at(m.id).ok) },
-].filter((g) => g.rows.length);
-const areas = [['computing', 'Computing'], ['maths', 'Maths and data'], ['business', 'Business and economics'], ['engineering', 'Engineering'], ['science', 'Science'], ['humanities', 'Humanities and media']];
-const next = [
-  ['/plan/match/', 'Find one that suits you', 'Eight questions about your interests, strengths and plans.'],
-  ['/plan/fit/', 'Check your eligibility', 'What each minor adds to the courses your degree already has.'],
-  ['/rules/', 'Read the rules', 'What can overlap, the GPA you need, the fee, and how to declare.'],
-];
+import Cite from '../components/ui/Cite.astro';
+import { getCollection } from 'astro:content';
+import { loadAll, CAMPUS } from '../lib/data';
+const { minors, newest } = await loadAll();
+const rules = new Map((await getCollection('rules')).map((r) => [r.id, r.data]));
+const asks = ['structure', 'overlap', 'electives', 'gpa', 'declare', 'fee'].map((id) => rules.get(id)!);
 ---
-<Base title="Minors at BITS Pilani" description={`All ${minors.length} minors at BITS Pilani: what each takes, and which can be finished with the courses running now. Unofficial and student-run.`}>
-  <div class="top">
-    <div class="head">
-      <h1>Minors at BITS Pilani</h1>
-      <p class="lede">An unofficial student guide: what each of the {minors.length} takes, and which {groups[0].rows.length} can be finished with the courses running now.</p>
-    </div>
-    <dl class="facts">
-      <div><dt>Size</dt><dd>5 or 6 courses, <span class="nw">15 or 18 units</span></dd></div>
-      <div><dt>GPA in those courses</dt><dd>4.5 or more</dd></div>
-      <div><dt>Shared with your degree</dt><dd>2 courses at most</dd></div>
-      <div><dt>Declare</dt><dd>End of 2nd year</dd></div>
-      <div><dt>Fee</dt><dd><Whole t="₹26,000 in 2022-23" /></dd></div>
-    </dl>
-    <div class="field area noprint" id="areas" hidden><label for="area">Area</label><select id="area"><option value="">All</option>{areas.map(([k, t]) => <option value={k}>{t}</option>)}</select></div>
+<Base bleed title="Minors at BITS Pilani" description={`All ${minors.length} minors at BITS Pilani: what each takes, and which can be finished with the courses running now. Unofficial and student-run.`}>
+  <div class="intro wrap">
+    <h1>The {minors.length} minors at BITS Pilani</h1>
+    <p>An unofficial student guide. Take one off the shelf to see what it's about, or <a href="/plan/match/">answer eight questions</a> and let us suggest three.</p>
   </div>
-
-  <table class="all" role="table">
-    <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Minor</th><th role="columnheader" scope="col">Core courses</th><th role="columnheader" scope="col" class="num">Courses</th><th role="columnheader" scope="col" class="num">Units</th><th role="columnheader" scope="col" class="num">Electives running</th></tr></thead>
-    {groups.map((g) => (
-      <tbody role="rowgroup">
-        <tr class="group" role="row"><th role="rowheader" colspan="5" scope="rowgroup">{g.name}</th></tr>
-        {g.rows.map((m) => { const { why, electives: e } = at(m.id); return (
-          <tr role="row" data-areas={m.areas.join(' ')}>
-            <th role="rowheader" scope="row"><a href={`/minors/${m.id}/`}>{m.name}</a></th>
-            <td role="cell" class:list={['core', { warn: why }]}>{why ?? m.coreSlots.map((s) => s.options[0].title).join(', ')}</td>
-            <td role="cell" class="num" data-l="courses">{m.requirement.courses}</td>
-            <td role="cell" class="num" data-l="units">{m.requirement.units}</td>
-            <td role="cell" class="num" data-l="electives running">{e.on} of {e.of}</td>
-          </tr>
-        ); })}
-      </tbody>
-    ))}
-  </table>
-  <p id="count" class="sr-only" role="status"></p>
-  <p class="origin">A course is running if {CAMPUS} lists it in <Whole t={newest.join(' or ')} />. Everything else is from the minors handbook of {HANDBOOK.date}. <a href="/about/#sources">More on the sources</a></p>
-
-  <section class="next noprint" aria-labelledby="next-h">
-    <h2 id="next-h">Next steps</h2>
-    <ul class="go">{next.map(([u, t, s]) => <li><a href={u}>{t}</a><span>{s}</span></li>)}</ul>
+  <Shelf />
+  <section class="asks wrap" aria-labelledby="asks-h">
+    <div>
+      <h2 id="asks-h">What all of them ask of you</h2>
+      <p class="muted">From BITS's own bulletin and regulations. <a href="/rules/">All the rules</a></p>
+    </div>
+    <div class="toc">{asks.map((r) => <Line level={3} name={r.ask} ans={r.answer}><p><Whole t={r.text} />{r.caveat && <> <Whole t={r.caveat} /></>} <Cite at={r.cite} /></p></Line>)}</div>
   </section>
+  <p class="origin wrap">A minor can be finished now if {CAMPUS} lists enough of its courses in <Whole t={newest.join(' or ')} />. <a href="/about/#sources">Where this comes from</a></p>
 </Base>
 <style>
-  /* The choice of area stands beside the title; on a phone, right above the table it changes. */
-  .top { display: grid; grid-template: 'head area' auto 'facts facts' auto / minmax(0, 1fr) 230px; gap: 0 var(--s6); align-items: end; }
-  .top .head { grid-area: head; }
-  .top .lede { max-width: none; }
-  .facts { grid-area: facts; margin-bottom: var(--s5); }
-  .area { grid-area: area; margin-bottom: var(--s6); }
-  .all thead th:first-child { width: 21%; }
-  .all th a { display: block; margin: -7px 0 -8px; padding: 7px 0 8px; text-decoration: none; } /* the whole cell opens the minor */
-  .all th a:hover { text-decoration: underline 1px; }
-  .core { font-size: var(--t-sm); color: var(--ink-2); }
-  .core.warn { color: var(--warn); }
-  .next { margin-top: var(--s7); }
-  .next h2 { margin-bottom: var(--s3); }
-  .next .go { --side: calc(21% - 8px); } /* in line with the table's second column */
-  @media print { .top { display: block; } }
-  @media screen and (max-width: 700px) {
-    .top { display: block; }
-    .area { margin: 0; }
-    .area[hidden] { display: grid; visibility: hidden; } /* its room is kept, so nothing moves when it comes */
-    .all, .all tbody { display: block; }
-    .all thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-    .all th a { margin: 0; padding: 0; }
-    .all th a::after { content: ''; position: absolute; inset: 0; } /* and here the whole row */
-    .all tr { position: relative; display: flex; flex-wrap: wrap; gap: 0 var(--s4); padding: 11px 0 12px; border-bottom: 1px solid var(--rule); }
-    .all tr > * { padding: 0; border: 0; }
-    .all tr > :is(th, .core) { flex: 1 0 100%; }
-    .all .group { padding: 22px 0 8px; }
-    .all .num { font-size: var(--t-sm); }
-    .all .num::after { content: ' ' attr(data-l); }
-    .all .core { line-height: 1.4; }
-  }
+  .intro { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px 64px; padding-block: 26px 34px; }
+  h1 { max-width: 11em; }
+  .intro p { max-width: 25em; margin: 0; color: var(--ink-2); }
+  .intro a { color: var(--ink); }
+  .asks { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 20px 64px; padding-block: 76px 0; }
+  .asks h2 { max-width: 9em; margin-bottom: 12px; font-size: var(--t-xl); line-height: 1.15; }
+  .origin { max-width: none; margin: 40px 0 64px; }
+  @media screen and (max-width: 860px) { .intro { display: block; padding-block: 16px 22px; } .intro p { margin-top: 10px; } .asks { grid-template-columns: minmax(0, 1fr); padding-top: 44px; } .asks h2 { max-width: none; } .origin { margin-bottom: 40px; } }
+  @media screen and (max-height: 700px) and (min-width: 861px) { .intro { padding-block: 14px 24px; } }
 </style>
-<script>
-  const box = document.getElementById('areas')!, pick = document.getElementById('area') as HTMLSelectElement;
-  const groups = [...document.querySelectorAll<HTMLElement>('.all tbody')];
-  box.hidden = false;
-  pick.addEventListener('input', () => {
-    let n = 0;
-    for (const g of groups) {
-      const rows = [...g.querySelectorAll<HTMLElement>('[data-areas]')];
-      rows.forEach((r) => { r.hidden = !!pick.value && !r.dataset.areas!.split(' ').includes(pick.value); });
-      const on = rows.filter((r) => !r.hidden).length;
-      g.hidden = !on; n += on;
-    }
-    document.getElementById('count')!.textContent = `${n} minors`;
-  });
-</script>

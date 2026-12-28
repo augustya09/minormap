@@ -7,14 +7,14 @@ import { toCard } from '../../lib/cards';
 const { minors, courses } = await loadAll();
 const titles = Object.fromEntries(courses.map((c) => [c.code, c.title]));
 ---
-<Tool u="/tools/gpa/" description="Check your minor's GPA against the 4.5 minimum, see what you need in the courses left, and work out your CGPA.">
+<Tool plain u="/tools/gpa/" description="Check your minor's GPA against the 4.5 minimum, see what you need in the courses left, and work out your CGPA.">
   <Gpa client:only="preact" minors={minors.map(toCard)} titles={titles}><Loading slot="fallback" what="calculator" /></Gpa>
 </Tool>
 <style is:global>
-  .gp-top { display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr); gap: var(--s4) var(--s6); align-items: end; margin-bottom: var(--s4); }
-  .gp-out { margin: 0; min-height: 44px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--s2); }
-  .gp-out strong { font-size: 1.5rem; }
-  .gp-out strong + span { margin-left: var(--s4); }
+  .gp-out { margin: 0; line-height: 1.35; }
+  .gp-out strong { display: block; font: 600 4.5rem/1 var(--f-title); letter-spacing: -.02em; }
+  .gp-two { display: flex; flex-wrap: wrap; gap: 0 var(--s6); }
+  .gp-two strong { font-size: 1.5rem; }
   .gp-ok { color: var(--ok); }
   .gp-no { color: var(--err); }
   .gp-target input { width: 92px; margin-inline: var(--s1); }
@@ -30,6 +30,5 @@ const titles = Object.fromEntries(courses.map((c) => [c.code, c.title]));
   .gp-t input[type='number'] { width: 76px; }
   .gp-t select { min-width: 82px; }
   .gp-prev { display: grid; grid-template-columns: repeat(2, minmax(0, 160px)); gap: var(--s4); margin: var(--s5) 0 var(--s4); }
-  @media screen and (max-width: 700px) { .gp-top { grid-template-columns: minmax(0, 1fr); } }
   @media screen and (max-width: 480px) { .gp-t input[type='number'] { width: 56px; } .gp-t select { min-width: 70px; padding-left: var(--s2); } .gp-t th { line-height: 1.2; } }
 </style>

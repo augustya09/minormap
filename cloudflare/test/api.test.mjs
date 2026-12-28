@@ -28,10 +28,10 @@ test('sign-in sends people to Google safely', async () => {
   const { google, cookies, at, set } = await s.signIn('f20220900' + BITS, { next: '/community/thread/?id=4#r2' });
   const q = google.searchParams;
   assert.equal(google.origin + google.pathname, 'https://accounts.google.com/o/oauth2/v2/auth');
-  assert.equal(q.get('redirect_uri'), 'https://minormap.test/api/auth/callback');
+  assert.equal(q.get('redirect_uri'), 'https://minorpilani.test/api/auth/callback');
   assert.equal(q.get('scope'), 'openid email', 'asks for nothing beyond the address');
   assert.equal(q.get('code_challenge_method'), 'S256');
-  assert.equal(at, 'https://minormap.test/community/thread/?id=4#r2', 'and brings them back to the page they were on');
+  assert.equal(at, 'https://minorpilani.test/community/thread/?id=4#r2', 'and brings them back to the page they were on');
   assert.deepEqual(Object.keys(cookies).sort(), ['__Host-mm', 'mm-in']);
   assert.match(set.find((c) => c.startsWith('__Host-mm=')), /HttpOnly/);
   assert.ok(set.every((c) => /Secure/.test(c) && /SameSite=Lax/.test(c)));
@@ -57,7 +57,7 @@ test('a tampered or repeated sign-in is refused', async () => {
   assert.match((await s.raw(`/auth/callback?error=access_denied&state=${state}`, { cookies: c })).headers.get('location'), /error=cancelled/);
 });
 test('sign-in only ever returns to this site', async () => {
-  for (const next of ['https://evil.example/x', '//evil.example/x', '/\\evil.example', 'javascript:alert(1)', '/api/auth/google']) assert.equal((await s.signIn('f20220900' + BITS, { next })).at, 'https://minormap.test/community/', next);
+  for (const next of ['https://evil.example/x', '//evil.example/x', '/\\evil.example', 'javascript:alert(1)', '/api/auth/google']) assert.equal((await s.signIn('f20220900' + BITS, { next })).at, 'https://minorpilani.test/community/', next);
 });
 test('signing out ends the session on the server, and either cookie alone is useless', async () => {
   const u = await student();
@@ -104,6 +104,8 @@ test('other sites, odd requests and unknown functions are turned away', async ()
   const post = (p, headers, body = '{}') => s.raw(p, { method: 'POST', cookies: u, headers, body }).then((r) => r.status);
   const J = { 'content-type': 'application/json' };
   assert.equal(await post('/rpc/me', { ...J, origin: 'https://evil.example' }), 403);
+  assert.equal(await post('/rpc/me', { ...J, origin: s.oldSite }), 200, 'the address the site had before still works');
+  assert.equal(await post('/rpc/me', { ...J, origin: s.oldSite + '.evil.example' }), 403);
   assert.equal(await post('/rpc/me', { 'content-type': 'text/plain' }), 415);
   assert.equal(await post('/rpc/constructor', J), 404);
   assert.equal(await post('/rpc/nope', J), 404);

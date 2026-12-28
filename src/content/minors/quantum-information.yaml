@@ -1,0 +1,23 @@
+name: Quantum Information and Technologies
+line: QT
+areas: [science, computing]
+requirement: { courses: 5, units: 15 }
+cite: bulletin IV-139
+pitch: Computing and messages that run on quantum physics.
+about: >-
+  The basic tools and language of quantum information: quantum bits, quantum computers and sending
+  secrets safely. BITS made it with India's National Mission on Quantum Technologies in mind, and says
+  it suits physics and engineering students.
+core:
+  - [BITS F386]
+electives:
+  - [BITS F463]
+  - [BITS F464]
+  - [CS F316]
+  - [PHY F242, PHY F345, CHEM F213]
+  - [PHY F420, PHY F318]
+  - [PHY F428]
+  - [PHY F434]
+careers:
+  roles: [Research assistant, Quantum software developer, Security analyst]
+  skills: [Quantum computing, Quantum mechanics, Cryptography, Quantum optics]

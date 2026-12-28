@@ -1,27 +1,28 @@
 ---
-// The end of a minor's or a course's page: where its facts come from, and what a visitor can put right or keep there.
+// The last lines of a minor's or a course's page: where its facts come from, and what a visitor can keep there or put right.
+import Line from './Line.astro';
 import Report from './Report.astro';
-interface Props { what: string; /** what a visitor's own links are kept under */ links: string }
-const { what, links } = Astro.props;
+interface Props { what: string; /** what a visitor's own links are kept under */ links: string; /** the main source, in a few words */ from: string }
+const { what, links, from } = Astro.props;
 ---
-<p class="origin"><slot /> Check with AUGSD before you rely on any of it.</p>
-<div class="end noprint">
-  <Report what={what} />
-  <details>
-    <summary>Your own links</summary>
-    <ul class="ml-list"></ul>
-    <form data-mylinks={links}>
-      <div class="field"><label for="ml-u">Link</label><input id="ml-u" type="url" name="u" placeholder="https://" required /></div>
-      <div class="field"><label for="ml-t">Label</label><input id="ml-t" type="text" name="t" placeholder="Such as: midsem notes" /></div>
-      <button class="btn ghost">Save on this device</button>
-    </form>
-  </details>
+<div class="toc quiet">
+  <Line name="Where this comes from" ans={from}><p><slot /> Check with AUGSD before you rely on any of it.</p></Line>
+  <div class="noprint">
+    <Line name="Your own links" ans="Kept on this device">
+      <ul class="ml-list"></ul>
+      <form data-mylinks={links}>
+        <div class="field"><label for="ml-u">Link</label><input id="ml-u" type="url" name="u" placeholder="https://" required /></div>
+        <div class="field"><label for="ml-t">Label</label><input id="ml-t" type="text" name="t" placeholder="Such as: midsem notes" /></div>
+        <button class="btn ghost">Save on this device</button>
+      </form>
+    </Line>
+  </div>
 </div>
+<Report what={what} />
 <style>
-  .end { margin-top: var(--s4); font-size: var(--t-sm); }
-  details { max-width: 760px; }
-  form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) auto; gap: var(--s3) var(--s4); align-items: end; }
+  form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s3) var(--s4); justify-items: start; }
+  .field { width: 100%; }
   .ml-list { list-style: none; padding: 0; margin: 0 0 var(--s3); }
   .ml-list:empty { display: none; }
-  @media screen and (max-width: 700px) { form { grid-template-columns: minmax(0, 1fr); justify-items: start; } form .field { width: 100%; } }
+  @media screen and (max-width: 700px) { form { grid-template-columns: minmax(0, 1fr); } }
 </style>

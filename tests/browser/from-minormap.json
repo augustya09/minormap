@@ -1,0 +1,47 @@
+{
+  "about": "What the site saved, and the links its planner made, when it was MinorMap. Taken from the live site on 28 Dec 2026, after using each tool there once.",
+  "links": [
+    {
+      "hash": "#data-science--42606--001011020052061",
+      "plan": [
+        "2-1 MATH F432",
+        "2-2 BITS F464 CS F320 CS F407",
+        "3-1 CS F317",
+        "3-2",
+        "4-1",
+        "4-2"
+      ]
+    },
+    {
+      "hash": "#physics--42606--000041052061073",
+      "plan": [
+        "2-1 PHY F212",
+        "2-2 PHY F242 BITS F316",
+        "3-1 PHY F312",
+        "3-2 BITS F386",
+        "4-1",
+        "4-2"
+      ]
+    }
+  ],
+  "kept": {
+    "mm:links:course:CS F320": "[{\"u\":\"https://example.com/notes\",\"t\":\"Midsem notes\"}]",
+    "mm:grad": "\"2028\"",
+    "mm:plan-opts": "{\"years\":4,\"from\":\"2-1\",\"ps2\":\"4-1\",\"summers\":false,\"cap\":6}",
+    "mm:track": "{\"finance\":{\"ECON F212\":\"B\"}}",
+    "mm:gpa-rows": "[{\"n\":\"\",\"u\":3,\"g\":\"A\"},{\"n\":\"\",\"u\":3,\"g\":\"\"},{\"n\":\"\",\"u\":4,\"g\":\"\"}]",
+    "mm:plan-eg:data-science": "true",
+    "mm:plan:physics": "{\"PHY F212\":\"2-1\",\"PHY F242\":\"2-2\",\"PHY F312\":\"3-1\",\"BITS F316\":\"2-2\",\"BITS F386\":\"3-2\"}",
+    "mm:plan-sel:data-science": "[\"BITS F464\",\"CS F320\",\"MATH F432\",\"CS F317\",\"CS F407\"]",
+    "mm:plan-sel:physics": "[\"PHY F212\",\"PHY F242\",\"PHY F312\",\"BITS F316\",\"BITS F386\"]",
+    "mm:theme": "dark",
+    "mm:overlap": "[\"CS F320\"]",
+    "mm:plan-minor": "\"finance\"",
+    "mm:first": "\"\"",
+    "mm:match": "{\"branch\":\"cs\",\"year\":\"1\",\"interests\":[\"computing\"],\"strengths\":[\"code\"],\"goal\":\"tech\",\"load\":\"light\",\"why\":\"placements\",\"shape\":\"flexible\"}",
+    "mm:plan:data-science": "{\"BITS F464\":\"2-2\",\"CS F320\":\"2-2\",\"MATH F432\":\"2-1\",\"CS F317\":\"3-1\",\"CS F407\":\"2-2\"}",
+    "mm:cs": "false",
+    "mm:plan-eg:physics": "false",
+    "mm:gpa-prev": "{\"cg\":\"7.5\",\"u\":\"40\"}"
+  }
+}

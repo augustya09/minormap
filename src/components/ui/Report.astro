@@ -1,6 +1,6 @@
 ---
 // "Report something wrong": sends a note to the people who run the site. In the offline copy, which has no server, it copies the text.
-import { LIVE } from '../../lib/config';
+import { LIVE, NAME } from '../../lib/config';
 interface Props { what: string; label?: string; heading?: string; hint?: string; /** a button, where it's what the section is for */ button?: boolean }
 const { button, what, label = 'Report something wrong', heading = "What's wrong on this page?", hint = 'Tell us what you saw and, if you can, where the right information is' } = Astro.props;
 const id = 'rep-' + what.toLowerCase().replace(/[^a-z0-9]+/g, '-');
@@ -8,9 +8,9 @@ const id = 'rep-' + what.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 <div class="report noprint">
   <button class={button ? 'btn ghost' : 'linkish'} type="button" data-report={id}>{label}</button>
   <dialog id={id} aria-labelledby={`${id}-h`}>
-    <form data-report-form data-page={what} data-live={LIVE ? '' : undefined}>
+    <form data-report-form data-site={NAME} data-page={what} data-live={LIVE ? '' : undefined}>
       <h2 id={`${id}-h`}>{heading}</h2>
-      <p class="muted">{LIVE ? "It goes to the people who run MinorMap, with the page you're on. We don't know who sent it, so we can't write back." : "This is the offline copy, so nothing can be sent from here. Copy the text and send it from the website."}</p>
+      <p class="muted">{LIVE ? "It goes to the people who run this site, with the page you're on. We don't know who sent it, so we can't write back." : "This is the offline copy, so nothing can be sent from here. Copy the text and send it from the website."}</p>
       <div class="field"><label for={`${id}-t`}>{hint}</label>
       <textarea id={`${id}-t`} rows="5" minlength="5" maxlength="1900" required></textarea></div>
       <p class="rep-msg" role="status"></p>
@@ -36,7 +36,7 @@ const id = 'rep-' + what.toLowerCase().replace(/[^a-z0-9]+/g, '-');
     const text = ta.value.trim();
     if (text.length < 5) { msg.textContent = 'Write a few words first.'; return; }
     if (f.dataset.live === undefined) {
-      try { await navigator.clipboard.writeText(`MinorMap report: ${f.dataset.page} (${location.pathname})\n\n${text}`); msg.textContent = 'Copied.'; } catch { ta.select(); msg.textContent = 'Copying was blocked. The text is selected, so copy it yourself.'; }
+      try { await navigator.clipboard.writeText(`${f.dataset.site} report: ${f.dataset.page} (${location.pathname})\n\n${text}`); msg.textContent = 'Copied.'; } catch { ta.select(); msg.textContent = 'Copying was blocked. The text is selected, so copy it yourself.'; }
       return;
     }
     btn.disabled = true; msg.textContent = 'Sending…';

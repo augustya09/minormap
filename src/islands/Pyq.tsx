@@ -72,10 +72,10 @@ export default function Pyq() {
         <div class="pq-out" ref={out} tabindex={-1}>
           <h2>Topics that keep coming up</h2>
           {res.length === 0 ? <p>Nothing repeats yet. Add another paper from the same course.</p> : (
-            <table class="pq-t">
-              <thead><tr><th scope="col">Topic</th><th scope="col" class="num">Papers</th><th scope="col" class="num">Mentions</th></tr></thead>
-              <tbody>{res.map((t) => <tr><th scope="row">{t.t}</th><td class="num">{t.d} of {filled.length}</td><td class="num">{t.n}</td></tr>)}</tbody>
-            </table>
+            <div class="pq-t"><table>
+              <thead><tr><th scope="col">Topic</th><th scope="col">Papers it's in</th><th scope="col" class="num">Mentions</th></tr></thead>
+              <tbody>{res.map((t) => <tr><th scope="row"><span>{t.t}</span></th><td>{filled.length <= 8 && <span class="pq-n" aria-hidden="true">{filled.map((_, i) => <i class={i < t.d ? 'on' : ''} />)}</span>}{t.d} of {filled.length}</td><td class="num">{t.n}</td></tr>)}</tbody>
+            </table></div>
           )}
         </div>
       )}

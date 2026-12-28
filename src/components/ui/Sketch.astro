@@ -1,0 +1,46 @@
+---
+// What each tool does, drawn with the books from the shelf. They stand on whatever line is under the picture.
+import { BOOKS, INKS } from '../../figures';
+import type { Inks } from '../../figures/kit';
+interface Props { of: string }
+const { of } = Astro.props;
+const H = 190, GREY: Inks = { ...INKS.rules, cloth: '#59626a' }, SHEET = '#f5ecd8';
+const range = (n: number) => Array.from({ length: n }, (_, i) => i);
+/** A book standing up, with its two lines of foil. */
+const book = (x: number, w: number, h: number, k: Inks) => `<path fill="${k.cloth}" d="M${x} ${H - h}h${w}v${h}h${-w}z"/><path fill="none" stroke="${k.paper}" stroke-width="1.5" d="M${x} ${H - h + 13}h${w}M${x} ${H - 11}h${w}"/><path fill="#fff" opacity=".1" d="M${x} ${H - h}h${w * 0.16}v${h}h${-w * 0.16}z"/>`;
+/** The place of a book that isn't there yet. */
+const gap = (x: number, w: number, h: number, k: Inks) => `<path fill="none" stroke="${k.cloth}" stroke-width="2.5" stroke-dasharray="7 6" d="M${x + 1.5} ${H}v${-h + 1.5}h${w - 3}v${h - 1.5}"/>`;
+/** A book lying down. */
+const flat = (x: number, y: number, w: number, k: Inks) => `<path fill="${k.cloth}" d="M${x} ${y - 25}h${w}v24h${-w}z"/><path fill="none" stroke="${k.paper}" stroke-width="1.5" d="M${x + 7} ${y - 25}v24M${x + w - 7} ${y - 25}v24"/>`;
+const word = (x: number, y: number, t: string, more = '') => `<text x="${x}" y="${y}" fill="currentColor" font-size="15" ${more}>${t}</text>`;
+
+const pictures: Record<string, () => string> = {
+  // Three books stand out from the row.
+  match: () => Object.values(BOOKS).map((b, i) => book(8 + i * 15, 14, [2, 12, 17].includes(i) ? 170 - (i % 3) * 8 : 84 + ((i * 7) % 4) * 6, b.inks)).join(''),
+  // Your degree's books, two of which are the minor's too, and the ones it adds.
+  fit: () => { const k = BOOKS['biomedical-engineering'].inks; return range(7).map((i) => book(8 + i * 26, 25, 128 + ((i * 5) % 3) * 9, i === 3 || i === 5 ? k : GREY)).join('') + range(3).map((i) => book(250 + i * 34, 33, 150 - i * 9, k)).join(''); },
+  compare: () => ['data-science', 'computing-and-intelligence', 'physics'].map((id, i) => {
+    const { cloth, paper, spot, deep } = BOOKS[id].inks, x = 14 + i * 116, y = H - 152;
+    const art = [
+      range(5).map((j) => `<path fill="${j % 2 ? spot : paper}" d="M${x + 14 + j * 15} ${H - 14}v${-22 - ((j * 3) % 5) * 13}h11v${22 + ((j * 3) % 5) * 13}z"/>`).join(''),
+      range(4).map((j) => `<circle cx="${x + 50}" cy="${H - 50}" r="${9 + j * 10}" fill="none" stroke="${j % 2 ? deep : paper}" stroke-width="4"/>`).join(''),
+      range(4).map((j) => `<path fill="none" stroke="${j === 1 ? spot : paper}" stroke-width="4" d="M${x + 12} ${H - 26 - j * 17}q19 -26 38 0t38 0"/>`).join(''),
+    ][i];
+    return `<path fill="${cloth}" d="M${x} ${y}h100v152h-100z"/><path stroke="${paper}" stroke-width="5" d="M${x + 13} ${y + 20}h62M${x + 13} ${y + 33}h38"/><path fill="#fff" opacity=".1" d="M${x} ${y}h7v152h-7z"/>${art}`;
+  }).join(''),
+  // A column for each semester, and one you're away for.
+  roadmap: () => {
+    const k = BOOKS.pep.inks, x = (i: number) => 6 + i * 59;
+    return range(6).map((i) => word(x(i) + 26, 34, `${2 + Math.floor(i / 2)}-${1 + (i % 2)}`, 'text-anchor="middle" opacity=".85"')).join('')
+      + range(5).map((i) => `<path stroke="currentColor" opacity=".28" d="M${x(i + 1) - 3.5} 20v${H - 20}"/>`).join('')
+      + `<path stroke="currentColor" opacity=".3" stroke-width="1.5" d="${range(9).map((i) => `M${x(4) + 2} ${H - 4 - i * 15}l46 -18`).join('')}"/>`
+      + [[0, 0], [0, 1], [1, 0], [1, 1], [2, 0]].map(([i, j]) => flat(x(i), H - j * 26, 52, k)).join('');
+  },
+  track: () => { const k = BOOKS['film-and-media'].inks; return range(5).map((i) => (i < 3 ? book : gap)(62 + i * 48, 46, 156 - ((i * 5) % 3) * 12, k)).join(''); },
+  // Grades as heights, and the line they have to average.
+  gpa: () => { const up = BOOKS.entrepreneurship.inks, low = BOOKS['supply-chain-analytics'].inks, h = (g: number) => g * 16; return [9, 6, 10, 4, 8].map((g, i) => book(30 + i * 52, 50, h(g), g < 4.5 ? low : up)).join('') + `<path stroke="currentColor" stroke-width="2" stroke-dasharray="6 5" d="M18 ${H - h(4.5)}h290"/>` + word(314, H - h(4.5) + 5, '4.5'); },
+  // The same line, marked on every paper.
+  pyq: () => range(3).map((i) => `<g transform="translate(${44 + i * 88} ${26 + ((i * 2) % 3) * 5}) rotate(${[-4, 2, 5][i]} 45 160)"><path fill="${SHEET}" stroke="#0002" d="M0 0h98v170h-98z"/><path fill="${INKS.rules.spot}" d="M9 ${[53, 83, 38][i]}h66v13h-66z"/><path stroke="#8b8471" stroke-width="4" d="${range(9).map((j) => `M12 ${15 + j * 15}h${[70, 56, 74, 62, 48][(i * 2 + j) % 5]}`).join('')}"/></g>`).join(''),
+};
+---
+<svg class="sketch" viewBox={`0 0 360 ${H}`} aria-hidden="true" set:html={pictures[of]()} />

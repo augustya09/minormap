@@ -1,0 +1,70 @@
+---
+// Courses as lines of a contents page: number, title, dots, and when it runs where the page number would be.
+import { loadAll, slug, type ViewSlot } from '../../lib/data';
+import { shortOf, longOf } from '../../lib/runs';
+import { BOOKS } from '../../figures';
+interface Props {
+  /** each is a course, or a few that fill the same place */ slots: ViewSlot[]; /** what to say when there are none */ none?: string;
+  /** in the list of all courses: with a tab in the colour of each minor it counts towards, and what the filters look at */ filed?: boolean;
+}
+const { slots, none = 'None is running now.', filed } = Astro.props;
+const { runs, prereqs, roles } = await loadAll();
+type C = ViewSlot['options'][number];
+const at = (c: C) => runs.get(c.code)!;
+/** What sets a course apart from the rest: nearly all are 3 units. */
+const aside = (c: C) => [c.u !== 3 && `${c.u}\u00a0units`, !filed && prereqs.has(c.code) && `after ${prereqs.get(c.code)!.needs.map((n) => n.say).join(' and ')}`].filter(Boolean).join(', ');
+const minors = (c: C) => roles.get(c.code)!.map((r) => r.minor);
+const find = (c: C) => ({ 'data-q': `${c.code} ${c.code.replace(' ', '')} ${c.title}`.toLowerCase(), 'data-m': minors(c).map((m) => m.id).join(' '), 'data-at': { both: '1 2', 1: '1', 2: '2' }[at(c).now!] ?? '' });
+const rows = slots.map(({ options }) => {
+  const c = options.find((o) => at(o).now) ?? options[0];
+  const bare = (t: string) => t.replace(/ \d$/, '');
+  // The others usually are the same course under another department's number, so only what differs is said.
+  const others = options.filter((o) => o !== c).map((o) => ({ o, say: [bare(o.title) !== bare(c.title) && o.title, o.u !== c.u && `${o.u} units`, shortOf(at(o)) !== shortOf(at(c)) && longOf(at(o))].filter(Boolean).join(', ') }));
+  return { c, others };
+});
+---
+{rows.length ? (
+  <ul class="cs">{rows.map(({ c, others }) => (
+    <li {...(filed ? find(c) : {})}>
+      <a href={`/courses/${slug(c.code)}/`}>
+        <span class="no">{c.code}</span><span class="t">{c.title}{aside(c) && <small>{aside(c)}</small>}</span><span class="dots" aria-hidden="true"></span>
+        {filed && <span class="tabs"><span class="sr-only">Counts towards {minors(c).map((m) => m.name).join(', ')}.</span>{minors(c).map((m) => <i style={`background:${BOOKS[m.id].inks.cloth}`} title={m.name} />)}</span>}
+        <span class:list={['when', { off: !at(c).now }]}><span class="wide">{longOf(at(c))}</span><span class="slim" aria-hidden="true">{shortOf(at(c))}</span></span>
+      </a>
+      {others.length > 0 && <p class="or">or {others.map(({ o, say }, i) => <>{i > 0 && ', '}<a href={`/courses/${slug(o.code)}/`}>{o.code}</a>{say && ` (${say})`}</>)}</p>}
+    </li>
+  ))}</ul>
+) : <p class="warn">{none}</p>}
+<style>
+  .cs { container-type: inline-size; list-style: none; margin: 0; padding: 0; }
+  li { margin: 0; }
+  li > a { display: flex; align-items: baseline; gap: 0 10px; padding: 7px 0 8px; text-decoration: none; }
+  .no { flex: none; width: 6.4em; color: var(--ink-2); font-size: var(--t-sm); white-space: nowrap; }
+  .t { font-weight: 600; line-height: 1.35; }
+  small { font-size: var(--t-xs); font-weight: 400; color: var(--ink-2); }
+  small::before { content: ' '; }
+  .when { flex: none; font-size: var(--t-sm); color: var(--ink-2); }
+  .tabs { flex: none; align-self: center; display: flex; gap: 2px; }
+  .tabs i { width: 7px; height: 19px; box-shadow: inset 0 0 0 1px #ffffff2b; }
+  .tabs + .when { width: 8.4em; text-align: right; }
+  .slim { display: none; }
+  li > a:hover .t { text-decoration: underline 2px; text-underline-offset: 0.18em; }
+  .or { margin: -8px 0 6px; padding-left: calc(6.4 * var(--t-sm) + 10px); font-size: var(--t-xs); color: var(--ink-2); }
+  .or a { padding-block: 5px; white-space: nowrap; }
+  /* Where the list is narrow, on a phone or beside something, each course takes two lines. */
+  @media screen { @container (max-width: 600px) {
+    li + li { border-top: 1px solid var(--rule); }
+    li > a { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 var(--s3); padding: 9px 0 10px; }
+    .dots { display: none; }
+    .t { grid-row: 1; }
+    .no { grid-row: 2; width: auto; font-size: var(--t-xs); }
+    .when { grid-area: 1 / 2; }
+    .tabs { grid-area: 2 / 2; justify-self: end; }
+    .tabs i { width: 6px; height: 15px; }
+    .tabs + .when { width: auto; }
+    .wide { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .slim { display: inline; }
+    .or { margin: -10px 0 10px; padding-left: 0; }
+  } }
+  @media print { li > a { padding: 2px 0; } .or { margin-top: 0; } }
+</style>

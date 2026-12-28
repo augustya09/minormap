@@ -36,12 +36,24 @@ document.getElementById('theme')?.addEventListener('click', () => {
   store.set('mm:theme', (root.dataset.theme = dark ? 'light' : 'dark'));
 });
 
+/* A link to one line of a page opens it, and whatever it's folded inside. */
+{
+  const show = () => {
+    const at = document.getElementById(location.hash.slice(1)), line = at?.closest<HTMLElement>('.ln') ?? at;
+    if (!line?.closest('details')) return;
+    for (let d = line.closest('details'); d; d = d.parentElement?.closest('details') ?? null) d.open = true;
+    line.scrollIntoView({ block: 'start', behavior: 'instant' });
+  };
+  show();
+  addEventListener('hashchange', show);
+}
+
 /* Search */
 {
   const dlg = document.getElementById('palette') as HTMLDialogElement | null;
   const q = document.getElementById('pal-q') as HTMLInputElement | null;
   const list = document.getElementById('pal-list')!;
-  const foot = document.getElementById('pal-foot')!;
+  const foot = document.getElementById('pal-foot')!, hint = foot.textContent!;
   let docs: Doc[] | null = null;
   let sel = 0;
   const kinds: Record<string, string> = { minor: 'Minor', course: 'Course', term: 'Term', rule: 'Rule', tool: 'Tool' };
@@ -68,7 +80,7 @@ document.getElementById('theme')?.addEventListener('click', () => {
   };
   const run = () => {
     if (!docs || !q) return;
-    if (!q.value.trim()) { const r = recent(); return render(r, r.length ? 'Recent' : 'Search minors, all 227 courses, the rules, tools and BITS terms.'); }
+    if (!q.value.trim()) { const r = recent(); return render(r, r.length ? 'Recent' : hint); }
     render(search(docs, q.value));
   };
   const open = async () => {
@@ -143,7 +155,8 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top
 document.querySelectorAll<HTMLFormElement>('form[data-mylinks]').forEach((f) => {
   const key = 'mm:links:' + f.dataset.mylinks;
   const ul = f.parentElement!.querySelector('.ml-list')!;
-  const get = (): { u: string; t: string }[] => { try { return JSON.parse(store.get(key) || '[]'); } catch { return []; } };
+  const web = (u: unknown) => /^https?:\/\//i.test(String(u));
+  const get = (): { u: string; t: string }[] => { try { return JSON.parse(store.get(key) || '[]').filter((l: any) => web(l?.u)); } catch { return []; } };
   const render = () => {
     ul.textContent = '';
     get().forEach((l, i) => {
@@ -159,7 +172,7 @@ document.querySelectorAll<HTMLFormElement>('form[data-mylinks]').forEach((f) => 
   f.addEventListener('submit', (e) => {
     e.preventDefault();
     const d = new FormData(f), u = String(d.get('u') || '').trim(), t = String(d.get('t') || '').trim();
-    if (!/^https?:\/\//i.test(u)) { toast('Links must start with http:// or https://'); return; }
+    if (!web(u)) { toast('Links must start with http:// or https://'); return; }
     store.set(key, JSON.stringify([...get(), { u, t }])); f.reset(); render(); toast('Saved on this device');
   });
 });

@@ -3,11 +3,12 @@ import type { MinorReq, Slot } from './rules';
 import { runsAt, termOf, type Timetable } from './runs';
 import { standing } from './standing';
 import { forCourse, type Video } from './videos';
+import { atAverage, mostly } from './grades';
+import type { Need } from './planner';
+import { BOOKS } from '../figures/books';
 
 export const slug = (code: string) => code.toLowerCase().replace(/\s+/g, '-');
-/** The handbook every rule and course table comes from. */
-export const HANDBOOK = { date: 'Dec 2022', verified: '21 Dec 2026' };
-/** The second source: the timetables BITS publishes each semester, with their lists of textbooks. */
+/** Beside the documents in sources.ts: the timetables BITS publishes each semester, with their lists of textbooks. */
 export const TIMETABLES = { verified: '27 Dec 2026' };
 /** The site goes by this campus's timetables. Another campus's rows are used only for a textbook that this one doesn't name. */
 export const CAMPUS = 'Pilani';
@@ -18,14 +19,16 @@ type Course = CollectionEntry<'courses'>['data'] & { id: string };
 export type ViewSlot = { options: Course[]; pool?: string };
 export type Minor = CollectionEntry<'minors'>['data'] & { id: string; coreSlots: ViewSlot[]; electiveSlots: ViewSlot[]; excludesCS: boolean };
 export type Role = { minor: Minor; role: 'core' | 'elective'; pool?: string };
+/** One thing a course needs first, met by any of these. Only a course on this site has a page to link to. */
+export type NeedFirst = Need & { from: { code: string; title: string; here: boolean }[] };
 
 let cache: ReturnType<typeof build> | undefined;
 export const loadAll = () => (cache ??= build());
 
 async function build() {
-  const [minorsRaw, coursesRaw, prerequisites, timetablesRaw, textbooks, videosRaw] = await Promise.all([
+  const [minorsRaw, coursesRaw, prerequisites, timetablesRaw, textbooks, videosRaw, gradesRaw] = await Promise.all([
     getCollection('minors'), getCollection('courses'), getCollection('prerequisites'),
-    getCollection('timetables'), getCollection('textbooks'), getCollection('videos'),
+    getCollection('timetables'), getCollection('textbooks'), getCollection('videos'), getCollection('grades'),
   ]);
   const courses: Course[] = coursesRaw.map((c) => ({ id: c.id, ...c.data }));
   const byCode = new Map(courses.map((c) => [c.code, c]));
@@ -39,6 +42,7 @@ async function build() {
     const o = Array.isArray(s) ? { options: s } : s;
     return { pool: o.pool, options: o.options.map((x: string) => need(x, where)) };
   };
+  const shelf = Object.keys(BOOKS);
   const minors: Minor[] = minorsRaw
     .map((m) => ({
       id: m.id, ...m.data,
@@ -46,7 +50,9 @@ async function build() {
       electiveSlots: m.data.electives.map((s) => norm(s, `Minor ${m.id} (electives)`)),
       excludesCS: m.data.restrictions.some((r) => r.excludesCS),
     }))
-    .sort((a, b) => a.order - b.order);
+    .sort((a, b) => shelf.indexOf(a.id) - shelf.indexOf(b.id));
+  const lost = [...minors.filter((m) => !BOOKS[m.id]).map((m) => m.id), ...shelf.filter((id) => !minors.some((m) => m.id === id))];
+  if (lost.length) throw new Error(`Only in src/content/minors or only in src/figures/books.ts: ${lost.join(', ')}`);
 
   const roles = new Map<string, Role[]>();
   for (const m of minors) {
@@ -58,10 +64,22 @@ async function build() {
     m.coreSlots.forEach((s) => add(s, 'core'));
     m.electiveSlots.forEach((s) => add(s, 'elective'));
   }
+  // Where a course matters most goes first: the minors it's compulsory for, big ones ahead, and then the rest, small ones ahead.
+  const size = (m: Minor) => m.coreSlots.length + m.electiveSlots.length;
+  for (const rs of roles.values()) rs.sort((a, b) => Number(b.role === 'core') - Number(a.role === 'core') || (size(b.minor) - size(a.minor)) * (a.role === 'core' ? 1 : -1));
   const unused = courses.filter((c) => !roles.has(c.code));
   if (unused.length) throw new Error(`Courses not used by any minor: ${unused.map((c) => c.code).join(', ')}`);
 
-  const prereqs = new Map(prerequisites.map((p) => [need(p.data.course, 'prerequisites.yaml').code, { ...p.data, requires: p.data.requires.map((r) => need(r, 'prerequisites.yaml').code) }]));
+  const prereqs = new Map(prerequisites.map(({ data: p }) => [need(p.course, 'prerequisites.yaml').code, {
+    cite: p.cite,
+    needs: p.needs.map((group): NeedFirst => {
+      const from = group.flatMap((x) => (typeof x === 'string' ? [{ code: x, title: need(x, 'prerequisites.yaml').title, here: true }] : Object.entries(x).map(([code, title]) => {
+        if (byCode.has(code)) throw new Error(`prerequisites.yaml gives ${code} a title, but it's one of the site's own courses`);
+        return { code, title, here: false };
+      })));
+      return { from, any: from.map((c) => c.code), say: [...new Set(from.map((c) => c.title))].join(', ').replace(/, ([^,]+)$/, ' or $1') };
+    }),
+  }]));
 
   const all: Timetable[] = timetablesRaw.map((t) => ({ id: t.id, ...t.data, courses: t.data.courses.map((c) => need(c, `Timetable ${t.id}`).code) }));
   const timetables = all.filter((t) => t.campus === CAMPUS);
@@ -82,7 +100,21 @@ async function build() {
   /** What to watch for each course, best first: the order of the file. */
   const videos = new Map<string, Video[]>(courses.map((c) => [c.code, []]));
   for (const { data: { for: where, at, ...v } } of [...videosRaw].sort((a, b) => a.data.at - b.data.at)) for (const [code, note] of where.map(forCourse)) videos.get(need(code, 'videos.yaml').code)!.push({ ...v, note });
-  return { minors, courses, byCode, roles, prereqs, timetables, runs, idle, newest, standings, books, videos };
+  /** The marks behind each grade, newest semester first. A course with none here has a page on The Curve but nothing we can use. */
+  const grades = new Map(gradesRaw.map(({ data: { course, ...g } }) => [need(course, 'grades.yaml').code, g]));
+  /** For each minor: its courses running now that we have grades for, with the grade that average marks last got in each. Codes for
+      one and the same class, such as EEE F212 and ECE F212, are one course here. */
+  const graded = new Map(minors.map((m) => {
+    const core = new Set(m.coreSlots.flatMap((s) => s.options)), list: { c: Course; also: string[]; core: boolean; got: string; same: string }[] = [];
+    for (const c of new Set([...core, ...m.electiveSlots.flatMap((s) => s.options)])) {
+      const last = runs.get(c.code)!.now && grades.get(c.code)?.classes[0];
+      if (!last) continue;
+      const same = JSON.stringify(last), twin = list.find((x) => x.same === same);
+      if (twin) twin.also.push(c.code); else list.push({ c, also: [], core: core.has(c), got: atAverage(last)!, same });
+    }
+    return [m.id, { list, most: mostly(list.map((x) => x.got)) }];
+  }));
+  return { minors, courses, byCode, roles, prereqs, timetables, runs, idle, newest, standings, books, videos, grades, graded };
 }
 
 /** Compact, serialisable form of a minor for the interactive tools. */
@@ -90,7 +122,7 @@ export function toReq(m: Minor) {
   const s = (x: ViewSlot) => ({ pool: x.pool, options: x.options.map((c) => ({ code: c.code, u: c.u, kind: c.kind, title: c.title })) });
   return {
     id: m.id, name: m.name, requirement: m.requirement,
-    core: m.coreSlots.map(s), electives: m.electiveSlots.map(s), excludesCS: m.excludesCS,
+    core: m.coreSlots.map(s), electives: m.electiveSlots.map(s), atLeast: m.atLeast, excludesCS: m.excludesCS,
   } satisfies MinorReq & Record<string, unknown>;
 }
 export type ReqJSON = ReturnType<typeof toReq>;

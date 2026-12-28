@@ -1,0 +1,37 @@
+---
+// A minor's courses in piles, by the grade that average marks got in each: the taller the pile, the more courses.
+import { GRADES } from '../../lib/grades';
+import { slug } from '../../lib/data';
+interface Props { list: { c: { code: string; title: string }; also: string[]; core: boolean; got: string }[] }
+const { list } = Astro.props, letters = GRADES.map(([g]) => g), at = list.map((x) => letters.indexOf(x.got));
+const piles = letters.slice(Math.min(...at), Math.max(...at) + 1).map((g) => ({ g, of: list.filter((x) => x.got === g).sort((a, b) => Number(b.core) - Number(a.core)) }));
+const both = list.some((x) => x.core) && list.some((x) => !x.core);
+---
+<div class="piles">
+  <ul>{piles.map(({ g, of }) => (
+    <li>
+      <b>{g}<span class="sr-only">: {of.length} {of.length === 1 ? 'course' : 'courses'}</span></b>
+      {of.length > 0 && <ul>{of.map(({ c, also, core }) => <li><a class:list={{ core }} href={`/courses/${slug(c.code)}/`} title={c.title + (also.length ? `, also ${also.join(' and ')}` : '')}>{c.code}<span class="sr-only"> {c.title}{core && ', core course'}</span></a></li>)}</ul>}
+    </li>
+  ))}</ul>
+  {both && <p><i class="core"></i> Core course <i></i> Elective</p>}
+</div>
+<style>
+  .piles { margin: 4px 0 var(--s4); padding: 24px 20px 14px; background: var(--cloth); color: var(--paper); }
+  ul { margin: 0; padding: 0; list-style: none; }
+  .piles > ul { display: flex; gap: 0 14px; }
+  .piles > ul > li { display: flex; flex: 1 1 0; min-width: 0; max-width: 168px; flex-direction: column-reverse; margin: 0; }
+  .piles b { padding-top: 7px; border-top: 2px solid; font: 600 1.375rem/1.1 var(--f-title); text-align: center; }
+  .piles li ul { display: flex; flex-direction: column-reverse; gap: 2px; padding: 0 5px 1px; }
+  .piles li li { margin: 0; }
+  .piles li li:nth-child(3n + 2) { margin-inline: 4px -4px; }
+  .piles li li:nth-child(4n + 3) { margin-inline: -3px 3px; }
+  a { display: grid; place-items: center; min-height: 27px; padding: 1px 2px; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--paper) 45%, var(--cloth)); color: inherit; font-size: .8125rem; line-height: 1.1; text-align: center; text-decoration: none; }
+  a.core { background: var(--paper); box-shadow: none; color: var(--cloth); font-weight: 600; }
+  a:hover { text-decoration: underline 1px; }
+  .piles p { display: flex; align-items: center; gap: 8px; max-width: none; margin: 14px 0 0; font-size: .875rem; line-height: 1.3; }
+  .piles i { width: 22px; height: 12px; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--paper) 45%, var(--cloth)); }
+  .piles i.core { background: var(--paper); box-shadow: none; }
+  .piles i:last-of-type { margin-left: 14px; }
+  @media print { .piles { padding: 0; background: none; color: inherit; } a, a.core { background: none; border: 1px solid; box-shadow: none; color: inherit; } }
+</style>

@@ -1,10 +1,8 @@
 name: Data Science
 line: DS
-color: "#f06400"
-order: 4
 areas: [computing, maths]
 requirement: { courses: 5, units: 15 }
-pages: { about: 13, table: 13 }
+cite: bulletin IV-132
 pitch: Turn messy data into decisions, in any field.
 about: >-
   It teaches the core skills of a data scientist: applying mathematics, statistics and computer
@@ -17,6 +15,7 @@ core:
 electives:
   - [BITS F453]
   - [BITS F454]
+  - [BITS F459]
   - [CS F317]
   - [CS F407]
   - [CS F415]
@@ -25,14 +24,14 @@ electives:
   - [CS F429]
   - [CS F432]
   - [CS F433]
+  - [CS F434]
+  - [CS F437]
   - [CS F469]
   - [CS G519]
-  - [MATH F212]
+  - [MATH F212, ME F320]
   - [MATH F353]
   - [MATH F424]
   - [MATH F471]
-discrepancies:
-  - { text: "The handbook's description says 14 electives, but its table lists these 16.", page: 13 }
 careers:
   roles: [Data analyst, Data scientist, ML engineer, Quant researcher]
   skills: [Machine learning, Statistics, Data wrangling, Optimisation]

@@ -1,0 +1,32 @@
+name: Biomedical Engineering
+line: BM
+areas: [engineering, science]
+requirement: { courses: 5, units: 15 }
+cite: bulletin IV-130
+pitch: "Engineering for the body: devices, signals and images."
+about: >-
+  It brings engineering into medicine: designing medical devices and systems, and collecting, imaging
+  and analysing the signals a body gives off, with the statistics to read them. BITS wrote it for
+  pharmacy and engineering students who want to work in the biomedical industry.
+core:
+  - [BITS F418]
+  - [PHA F214]
+atLeast: { Science: 1, Engineering: 2 }
+electives:
+  - { options: [BIO F215], pool: Science }
+  - { options: [BITS F315], pool: Science }
+  - { options: [CHEM F414], pool: Science }
+  - { options: [MST F333], pool: Science }
+  - { options: [PHA F215], pool: Science }
+  - { options: [BITS F415], pool: Engineering }
+  - { options: [BITS F417], pool: Engineering }
+  - { options: [BITS F441], pool: Engineering }
+  - { options: [BIO G532], pool: Engineering }
+  - { options: [CS F320], pool: Engineering }
+  - { options: [EEE F420], pool: Engineering }
+  - { options: [EEE F435], pool: Engineering }
+  - { options: [EEE F432, INSTR F432], pool: Engineering }
+  - { options: [ME F324], pool: Engineering }
+careers:
+  roles: [Biomedical engineer, Medical device engineer, Clinical data analyst, Research assistant]
+  skills: [Medical devices, Biomedical signals and imaging, Biostatistics, Human physiology]

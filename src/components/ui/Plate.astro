@@ -1,0 +1,53 @@
+---
+// The cover of the book you have open: its name, and its figure with the one thing in it you can change. A course has the
+// cover of the minor it belongs to most, standing still at a setting of its own.
+import { FIGURES, INKS } from '../../figures';
+import { widest } from '../../lib/title';
+interface Props { /** the minor whose book it is */ id: string; title: string; /** where the figure stands, if it's to stand still */ at?: number; /** a line under the title, in place of what the figure shows */ says?: string }
+const { id, title, at, says } = Astro.props;
+const f = FIGURES[id], k = f.knob, v = at ?? k.at;
+---
+<header class="plate" style={`--w:${Math.max(6.6, widest(title))};--max:${title.length <= 20 ? 3.5 : title.length <= 36 ? 2.875 : 2.25}rem`}>
+  <div class="pl-t"><slot name="over" /><h1>{title}</h1></div>
+  <div class="pl-c">
+    {says !== '' && <p>{says ?? f.says}</p>}
+    {at === undefined && <div class="knob noprint" inert><label for="knob">{k.name}</label><output for="knob">{k.read(v)}</output><input id="knob" type="range" min={k.min} max={k.max} step={k.step} value={v} autocomplete="off" /></div>}
+  </div>
+  <svg viewBox="0 0 600 600" preserveAspectRatio="xMidYMax meet" aria-hidden="true" data-figure={id} set:html={f.draw(v, INKS[id])} />
+</header>
+<style>
+  .plate { position: sticky; top: var(--bar); align-self: start; display: flex; flex-direction: column; height: calc(100svh - var(--bar)); min-height: 520px; overflow: hidden; background: var(--cloth); color: var(--paper); view-transition-name: cover; }
+  .pl-t, .pl-c { padding: 0 28px 0 max(var(--gutter), env(safe-area-inset-left, 0px)); }
+  .pl-t { padding-top: 34px; }
+  /* As large as its length and its longest word allow. */
+  h1 { --room: calc(var(--plate) - var(--gutter) - 28px); font-size: min(var(--max), var(--room) / var(--w)); line-height: 1.04; }
+  .pl-c { margin-top: 14px; font-size: var(--t-xs); line-height: 1.4; }
+  .pl-c p { max-width: 30em; margin: 0; }
+  .knob { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 var(--s3); margin-top: 8px; }
+  .knob[inert] { visibility: hidden; }
+  .knob label { font-weight: 400; }
+  .knob output { font-weight: 600; text-align: right; }
+  .knob input { grid-column: 1 / -1; height: 34px; }
+  svg { display: block; flex: 1 1 0; width: 100%; min-height: 0; margin-top: 10px; overflow: hidden; }
+  @media screen and (max-width: 860px) {
+    .plate { --plate: 100vw; position: relative; top: 0; height: auto; min-height: 0; }
+    .pl-t { padding-top: 26px; }
+    h1 { font-size: min(var(--max), 2.75rem, var(--room) / var(--w)); }
+    svg { flex: none; height: 80vw; }
+    .knob input { height: 44px; }
+  }
+  @media print { .plate { position: static; height: auto; min-height: 0; padding-bottom: 8px; background: none; color: inherit; border-bottom: 2px solid; } .pl-t, .pl-c { padding: 0; } h1 { font-size: 26px; } svg, .knob { display: none; } .pl-c { margin-top: 4px; } }
+</style>
+<script>
+  import type { Figure, Inks } from '../../figures/kit.ts';
+  // Each drawing's own sums arrive on their own, and only on the page that lets you change it.
+  const figures = import.meta.glob<{ default: Figure }>(['../../figures/*.ts', '!../../figures/kit.ts', '!../../figures/books.ts', '!../../figures/index.ts']);
+  document.querySelectorAll<HTMLElement>('.plate:has(.knob)').forEach(async (box) => {
+    const svg = box.querySelector<SVGSVGElement>('[data-figure]')!, knob = box.querySelector<HTMLElement>('.knob')!, input = knob.querySelector('input')!;
+    const { default: f } = await figures[`../../figures/${svg.dataset.figure}.ts`]();
+    const css = getComputedStyle(box), ink = Object.fromEntries(['cloth', 'paper', 'deep', 'spot'].map((k) => [k, css.getPropertyValue(`--${k}`).trim()])) as Inks;
+    const show = () => { svg.innerHTML = f.draw(+input.value, ink); knob.querySelector('output')!.value = f.knob.read(+input.value); };
+    input.addEventListener('input', show);
+    knob.inert = false;
+  });
+</script>

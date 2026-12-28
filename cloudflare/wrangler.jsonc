@@ -9,7 +9,7 @@
   "preview_urls": false,
   // Settings added in the Cloudflare dashboard (the Google ones) stay when this is deployed.
   "keep_vars": true,
-  "vars": { "SITE": "https://minormap.vercel.app" },
+  "vars": { "SITE": "https://minorpilani.vercel.app", "OLD_SITE": "https://minormap.vercel.app" },
   "d1_databases": [
     { "binding": "DB", "database_name": "minormap", "database_id": "f1032ef5-bdba-4d05-a696-76d51e6ac89c", "migrations_dir": "migrations" }
   ],

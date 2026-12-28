@@ -1,11 +1,9 @@
 name: English Studies
 line: EN
-color: "#b07a12"
-order: 5
 areas: [humanities]
 offeredBy: Department of Humanities and Social Sciences
 requirement: { courses: 5, units: 15 }
-pages: { about: 14, table: 14 }
+cite: bulletin IV-133
 pitch: Language, literature and writing that works.
 about: >-
   It introduces the language and the literary canon, and gives exposure to both the cultural side
@@ -38,7 +36,7 @@ electives:
   - { options: [HSS F373], pool: Literature }
   - { options: [HSS F399], pool: Literature }
 notes:
-  - { text: "The handbook doesn't say how many electives must come from each group, so ask the department before you plan.", page: 14 }
+  - { ask: How many from each group, answer: Ask the department, text: "BITS's bulletin sorts the electives into two groups, but doesn't say how many must come from each. Ask the department before you plan.", cite: bulletin IV-133 }
 careers:
   roles: [Content strategist, Communications associate, Editor, UX writer]
   skills: [Writing, Literary analysis, Public speaking, Linguistics]

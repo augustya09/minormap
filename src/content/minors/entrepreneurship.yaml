@@ -1,10 +1,8 @@
 name: Entrepreneurship
 line: ET
-color: "#e8a200"
-order: 6
 areas: [business]
 requirement: { courses: 5, units: 15 }
-pages: { about: 16, table: 16 }
+cite: bulletin IV-134
 pitch: Build a venture, with a team and a plan.
 about: >-
   It stresses practical learning: working in teams, designing new products and starting businesses.

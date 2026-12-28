@@ -1,49 +1,65 @@
 ---
-// Recommended lectures, a row each. Press one and it plays under its row, in YouTube's own player. Until then nothing is
-// asked of YouTube. Without JavaScript, and in the offline copy, a row is a link to YouTube.
+// Recommended lectures as title cards, bound like the page's book. Press one and it plays there, in YouTube's own player. Until
+// then nothing is asked of YouTube. Without JavaScript, and in the offline copy, a card is a link to YouTube.
 import { pageOf, playerOf, type Video } from '../../lib/videos';
 interface Props { videos: Video[] }
 const { videos } = Astro.props;
+/** A course number in brackets stays in one piece at the end of a line. */
+const whole = (t: string) => t.replace(/\([^()]{1,16}\)/g, (x) => x.replaceAll(' ', '\u00a0'));
 ---
-<ul class="vids">
+<ul class:list={['vids', `n${videos.length}`]}>
   {videos.map((v) => (
     <li>
       <a href={pageOf(v)} data-player={playerOf(v)} rel="noopener">
-        <svg viewBox="0 0 64 36" width="64" height="36" aria-hidden="true"><path d="M26 10.5v15L39 18Z" fill="currentColor" /></svg>
-        <span><span class="sr-only">Play </span><strong>{v.title}</strong><span class="by">{v.by}. {v.note ?? ''}</span></span>
-        <span class="kind">{v.list ? 'Playlist' : 'One video'}</span>
+        <span class="card"><span><span class="sr-only">Play </span><strong>{whole(v.title)}</strong></span><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M6 3v18l15-9Z" fill="currentColor" /></svg></span>
+        <span class="by">{v.by}<small>{v.list ? 'Playlist' : 'One video'}{v.note && `. ${v.note}`}</small></span>
       </a>
     </li>
   ))}
 </ul>
 <style>
-  .vids { list-style: none; margin: -10px 0 var(--s3); padding: 0; }
-  li { margin: 0; border-bottom: 1px solid var(--rule); }
-  a { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 0 var(--s4); padding: 10px 0 11px; color: var(--ink); text-decoration: none; }
-  svg { margin-top: 5px; border: 1px solid var(--edge); border-radius: var(--r1); background: var(--bg); }
-  a:hover svg, a[aria-expanded='true'] svg { background: var(--ink); border-color: var(--ink); color: var(--ground); }
-  strong { display: block; color: var(--link); }
-  a:hover strong { text-decoration: underline 1px; text-underline-offset: 0.18em; }
-  .by, .kind { font-size: var(--t-sm); color: var(--ink-2); }
-  .by { display: block; }
-  a[aria-expanded='true'] .kind { font-size: 0; }
-  a[aria-expanded='true'] .kind::after { content: 'Close'; font-size: var(--t-sm); }
-  li :global(iframe) { display: block; width: 100%; max-width: 760px; min-height: 200px; /* the smallest YouTube allows */ aspect-ratio: 16 / 9; margin: 0 0 var(--s4); border: 0; background: #000; }
-  @media screen and (max-width: 700px) { a { grid-template-columns: 64px minmax(0, 1fr); } .kind { grid-column: 2; } }
-  @media print { a { display: block; padding: 5px 0; } svg, li :global(iframe) { display: none; } .kind { font-size: inherit !important; } strong { color: inherit; } }
+  .vids { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 18px; list-style: none; margin: 4px 0 var(--s4); padding: 0; }
+  .n1 { grid-template-columns: minmax(0, 1fr); }
+  .n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  li { container-type: inline-size; margin: 0; }
+  a { display: block; text-decoration: none; }
+  /* A frame of foil with the play mark let into its lower edge. */
+  .card { position: relative; display: grid; place-items: center; aspect-ratio: 16 / 9; padding: 20px 26px 28px; background: var(--cloth); color: var(--paper); text-align: center; }
+  .card::before { content: ''; position: absolute; inset: 10px 10px 21px; border: 1.5px solid; opacity: .75; }
+  strong { font: 600 clamp(1rem, 6.4cqi, 1.5rem)/1.14 var(--f-title); letter-spacing: -.01em; text-wrap: balance; }
+  svg { position: absolute; left: calc(50% - 22px); bottom: 10px; box-sizing: border-box; width: 44px; height: 24px; padding-inline: 10px; background: var(--cloth); transition: transform var(--d-fast); }
+  a:hover strong { text-decoration: underline 1.5px; text-underline-offset: 0.16em; }
+  a:hover svg { transform: scale(1.2); }
+  .by { display: block; margin-top: 8px; font-size: var(--t-sm); line-height: 1.35; }
+  small { display: block; font-size: var(--t-xs); color: var(--ink-2); }
+  /* One alone has its words beside it, where there's room for them. */
+  @media screen { @container (min-width: 560px) { .n1 a:not([aria-expanded='true']) { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); align-items: end; gap: 20px; } } }
+  @media screen and (max-width: 1160px) { .n3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media screen and (max-width: 700px) { .vids { grid-template-columns: minmax(0, 1fr); } .card { aspect-ratio: 2 / 1; } }
+
+  /* Playing: the card shrinks to a bar with "Close" on it, the player hangs from it, and the other cards wait below. */
+  li:has(> [aria-expanded='true']) { order: -1; grid-column: 1 / -1; scroll-margin-bottom: 12px; }
+  a[aria-expanded='true'] { display: block; }
+  a[aria-expanded='true'] .card { display: flex; align-items: center; justify-content: space-between; gap: var(--s4); aspect-ratio: auto; min-height: 48px; padding: 8px 16px; text-align: left; }
+  a[aria-expanded='true'] .card::before, a[aria-expanded='true'] :is(svg, .by) { display: none; }
+  a[aria-expanded='true'] strong { font-size: 1.125rem; }
+  a[aria-expanded='true'] .card::after { content: 'Close'; flex: none; text-decoration: underline 1px; text-underline-offset: 0.2em; }
+  li :global(iframe) { display: block; width: 100%; min-height: 200px; /* the smallest YouTube allows */ aspect-ratio: 16 / 9; border: 0; background: #000; }
+  @media print { .vids { display: block; margin: 0 0 8px; } a, a .by, a small { display: inline; } .card, .n1 a { display: inline; padding: 0; background: none; color: inherit; } .card::before, svg, li :global(iframe) { display: none; } strong { font: 600 1em/1.4 var(--f-text); } .by::before { content: ', '; } small::before { content: '. '; } }
 </style>
 <script>
   import { LIVE } from '../../lib/config';
   if (LIVE) {
     let close = () => {};
     document.querySelectorAll<HTMLAnchorElement>('.vids a').forEach((a) => {
+      const box = a.closest('li')!;
       a.setAttribute('role', 'button');
       a.setAttribute('aria-expanded', 'false');
       a.addEventListener('keydown', (e) => { if (e.key === ' ') { e.preventDefault(); a.click(); } });
       a.addEventListener('click', (e) => {
         if (e.ctrlKey || e.metaKey || e.shiftKey) return; // "in a new tab", which the link already does
         e.preventDefault();
-        const open = a.getAttribute('aria-expanded') === 'true', y = a.getBoundingClientRect().top;
+        const open = a.getAttribute('aria-expanded') === 'true';
         if (!open && !navigator.onLine) return (window as any).mmToast?.("You're offline. Videos need a connection.");
         close(); close = () => {};
         if (!open) {
@@ -57,8 +73,9 @@ const { videos } = Astro.props;
           close = () => { f.remove(); a.setAttribute('aria-expanded', 'false'); };
           f.focus({ preventScroll: true });
         }
-        scrollBy({ top: a.getBoundingClientRect().top - y, behavior: 'instant' }); // a player that closed higher up mustn't move the row you pressed
+        box.scrollIntoView({ block: 'nearest', behavior: 'instant' }); // what you pressed stays in sight, and so does all of the player
       });
+      a.closest('details')?.addEventListener('toggle', (e) => { if (!(e.target as HTMLDetailsElement).open) close(); });
     });
   }
 </script>

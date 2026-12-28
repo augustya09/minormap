@@ -20,7 +20,7 @@
 - { video: 'JBMVZpRD-Zk', title: 'Composite Materials: Introduction', by: IIT Guwahati, for: [ME F452] }
 - { list: 'PLyqSpQzTE6M927gXIZdVbbsyj9cmxam-b', title: Fundamentals of Combustion, by: NPTEL, for: [ME F482] }
 - { list: 'PLbMVogVj5nJQDbg-ivB9ilWI9h3aJ78-y', title: Combustion, by: NPTEL, for: [ME F482] }
-- { list: 'PL8EAF844326CBB2E3', title: Computational Fluid Dynamics, by: 'Suman Chakraborty, IIT Kharagpur', for: [ME F485] }
+- { list: 'PL8EAF844326CBB2E3', title: Computational Fluid Dynamics, by: 'Suman Chakraborty, IIT Kharagpur', for: [ME F485, ME G515] }
 - { list: 'PLjiZ26l9QIkwVlEVaO3VM4pj9L2ONOORZ', title: Kinematics and Mechanism Design (ME 3751), by: 'Haijun Su, Ohio State University', for: [ME F221, MF F221] }
 - { list: 'UUItNgRbmPHL98AtzIc12Nwg', title: Product Engineering Processes (2.009), by: MIT, for: [ME F376] }
 - { video: 'HN9GtL21rb4', title: Introduction to Product Design and Development, by: 'Inderdeep Singh, IIT Roorkee', for: [ME F376, BITS F325] }
@@ -74,7 +74,7 @@
 - { list: 'PLUl4u3cNGP63EdVPNLG3ToM6LaEUuStEY', title: Introduction to Algorithms (6.006), by: 'Jason Ku and Erik Demaine, MIT', for: [BITS F232] }
 - { list: 'PLF2K2xZjNEf97A_uBCwEl61sdxWVP7VWC', title: Operating Systems and Systems Programming (CS 162), by: UC Berkeley, for: [CS F372] }
 - { list: 'PLUl4u3cNGP63gFHB6xb-kVBiQHYe_4hSi', title: Artificial Intelligence (6.034), by: 'Patrick Winston, MIT', for: [CS F407] }
-- { list: 'PLuh62Q4Sv7BUf60vkjePfcOQc8sHxmnDX', title: Introduction to Image Processing, by: 'Rich Radke, Rensselaer Polytechnic Institute', for: [BITS F311] }
+- { list: 'PLuh62Q4Sv7BUf60vkjePfcOQc8sHxmnDX', title: Introduction to Image Processing, by: 'Rich Radke, Rensselaer Polytechnic Institute', for: [BITS F311, EEE F435] }
 - { list: 'PLUl4u3cNGP63UUkfL0onkxF6MYgVa04Fn', title: Blockchain and Money (15.S12), by: 'Gary Gensler, MIT', for: [BITS F452] }
 - { list: 'PLwJWuZfL_Ga2KJrTf9hOIgAQWkSpn9RNm', title: Introduction to Cryptography, by: 'Christof Paar, Ruhr University Bochum', for: [BITS F463] }
 - { list: 'PLSE8ODhjZXjaKScG3l0nuOiDTTqpfnWFf', title: Database Systems (15-445), by: 'Andy Pavlo, Carnegie Mellon', for: [CS F212] }
@@ -88,7 +88,7 @@
 - { list: 'PL6Rs84MkNq7nAsT5uTqCwWejXVVKelY8v', title: Android Development with Kotlin, by: Papaya Coders, for: [{ CS F314: Android apps }] }
 - { list: 'PLLyzKr0fU-LgugQ7kEvy0YiT72QBwksOW', title: ICT4D, by: ICT4Development, for: [CS F315] }
 - { video: 'yvan-hqUOoA', title: Foundations of ICT4D, by: Ibrahim Osman Adam, for: [CS F315] }
-- { list: 'PLEAYkSg4uSQ2XjkkD8FSB84p_nCkT1dKY', title: Data Mining, by: 'Pabitra Mitra, IIT Kharagpur', for: [CS F415] }
+- { list: 'PLEAYkSg4uSQ2XjkkD8FSB84p_nCkT1dKY', title: Data Mining, by: 'Pabitra Mitra, IIT Kharagpur', for: [CS F415, ME F321] }
 - { list: 'PLplnkTzzqsZTfYh4UbhLGpI5kGd5oW_Hh', title: Introduction to Computer Graphics, by: 'Cem Yuksel, University of Utah', for: [IS F311] }
 - { list: 'PLxmsQaZsRXBRsn6Vk1RFo6hOlioMMdQBL', title: Software Engineering Fundamentals (COMP1531), by: UNSW Sydney, for: [IS F341] }
 - { list: 'PLvV9DPeJV9xzOggE1dvO4gcFr6Rf2AfeN', title: Computational Learning Theory (CS492), by: 'Hongseok Yang, KAIST', for: [BITS F453] }
@@ -221,19 +221,19 @@
 - { list: 'PL8dPuuaLjXtN-Bd-H_TGq72CN50Fpv_JX', title: Film History, by: CrashCourse, for: [HSS F332] }
 
 # Materials and chemistry
-- { list: 'PL_CaELB4HyT6_mkEMZGz4nX2rFaRY6v5b', title: Introduction to Materials Science and Engineering, by: Mehdi Shahedi Asl, for: [CHE F243, ME F213] }
-- { video: 'BKQOmGxFXzs', title: Introduction to Materials Science, by: 'Rajesh Prasad, IIT Delhi', for: [CHE F243, ME F213] }
+- { list: 'PL_CaELB4HyT6_mkEMZGz4nX2rFaRY6v5b', title: Introduction to Materials Science and Engineering, by: Mehdi Shahedi Asl, for: [CHE F243, ME F213, ME F216, MF F216] }
+- { video: 'BKQOmGxFXzs', title: Introduction to Materials Science, by: 'Rajesh Prasad, IIT Delhi', for: [CHE F243, ME F213, ME F216, MF F216] }
 - { list: 'PLbMVogVj5nJRbajyOAp_GHxTW9tQEqd0W', title: Materials Characterization, by: 'S. Sankaran, IIT Madras', for: [MST F331] }
 - { list: 'PLbMVogVj5nJSzoQXmu7dsj9ZKJyZ1P4O8', title: Advanced Manufacturing Processes, by: 'A. K. Sharma, IIT Roorkee', for: [MST F332] }
 - { list: 'PL_CaELB4HyT4lmzv1-e17n8qUeg8VWDJs', title: Metal Casting, by: Mehdi Shahedi Asl, for: [MST F332] }
-- { list: 'PLyqSpQzTE6M8682dGkNTN8936vSY4CbqZ', title: 'Nanotechnology, Science and Applications', by: 'Prathap Haridoss, IIT Madras', for: [BITS F416, CHEM F336] }
+- { list: 'PLyqSpQzTE6M8682dGkNTN8936vSY4CbqZ', title: 'Nanotechnology, Science and Applications', by: 'Prathap Haridoss, IIT Madras', for: [BITS F416, CHEM F336, BIOT F422] }
 - { list: 'PLIaYx0h2JaiBlH7u29aWmdBAQB9n8SBvF', title: Nano Science and Nanotechnology, by: Mukesh Dimri, for: [BITS F416] }
 - { video: '9EKqNBvz4cA', title: Fullerenes and Carbon Nanotubes, by: 'A. K. Ganguli, IIT Delhi', for: [CHEM F336] }
 - { list: 'PLi2m25LNRIFRbXXqhg8gEQof7h0uwaTl_', title: Corrosion, by: Faran Whyde, for: [CHE F433] }
 - { video: 'xCYnHqGAINY', title: 'Aqueous Corrosion and Its Control: Introduction', by: 'V. S. Raja, IIT Bombay', for: [CHE F433] }
 - { video: 'QWjufDhjbdc', title: 'Colloids and Surfaces: Introduction', by: 'Basavaraj M. Gurappa, IIT Madras', for: [CHEM F223] }
 - { video: 'T6AGwoiLviI', title: Stability in Colloids, by: 'Basavaraj M. Gurappa, IIT Madras', for: [CHEM F223] }
-- { list: 'PLUl4u3cNGP63z5HAguqleEbsICfHgDPaG', title: Introduction to Solid State Chemistry (3.091), by: MIT, for: [CHEM F326] }
+- { list: 'PLUl4u3cNGP63z5HAguqleEbsICfHgDPaG', title: Introduction to Solid State Chemistry (3.091), by: MIT, for: [CHEM F326, CHEM F333] }
 - { list: 'PLF051FCC12CB73ADC', title: Introduction to Biomaterials, by: 'Bikramjit Basu and Kantesh Balani, IIT Kanpur', for: [MST F333] }
 - { list: 'PLbMVogVj5nJQVyjZ-lEYm8Sp1jSynW9MD', title: Heterogeneous Catalysis and Catalytic Processes, by: 'K. K. Pant, IIT Delhi', for: [MST F334] }
 - { video: 'tyKtUoQo9VM', title: 'Technology of Surface Coating: Lecture 1', by: 'A. K. Chattopadhyay, IIT Kharagpur', for: [MST F335] }
@@ -258,7 +258,7 @@
 - { video: 'Oa-lqEK9FR4', title: 'Live Session: Experimental Physics II', by: 'Amal Kumar Das, IIT Kharagpur', for: [PHY F214, PHY F244] }
 - { list: 'PLgg-_kzDkaSFS4JwgDaifTQcYcVSqMBfu', title: 'Astronomy and Astrophysics: An Introductory Survey', by: G. Srinivasan, for: [PHY F215] }
 - { list: 'PLbMVogVj5nJROKq6v6sZq74sjty86dAQ2', title: Astrophysics and Cosmology, by: NPTEL, for: [PHY F215] }
-- { list: 'PLUl4u3cNGP61-9PEhRognw5vryrSEVLPr', title: Quantum Physics I (8.04), by: 'Allan Adams, MIT', for: [PHY F242] }
+- { list: 'PLUl4u3cNGP61-9PEhRognw5vryrSEVLPr', title: Quantum Physics I (8.04), by: 'Allan Adams, MIT', for: [PHY F242, PHY F345] }
 - { list: 'PL0F530F3BAF8C6FCC', title: Quantum Physics, by: 'V. Balakrishnan, IIT Madras', for: [PHY F242] }
 - { list: 'PLbMVogVj5nJRhl_6TUGChpnt2Lg0AZvZu', title: Selected Topics in Mathematical Physics, by: 'V. Balakrishnan, IIT Madras', for: [PHY F243] }
 - { list: 'PLUl4u3cNGP60QlYNsy52fctVBOlk-4lYx', title: Quantum Physics II (8.05), by: 'Barton Zwiebach, MIT', for: [PHY F311] }
@@ -278,7 +278,7 @@
 - { list: 'PLbMVogVj5nJSvhvgcBfT3e6HFFuhq2xqz', title: Semiconductor Optoelectronics, by: 'M. R. Shenoy, IIT Delhi', for: [PHY F426] }
 
 # Materials and chemistry
-- { list: 'PLbMVogVj5nJTqQc4Takon3QAhrtOLBV4M', title: 'Electronic Materials, Devices and Fabrication', by: NPTEL, for: [PHY F414, PHY F426] }
+- { list: 'PLbMVogVj5nJTqQc4Takon3QAhrtOLBV4M', title: 'Electronic Materials, Devices and Fabrication', by: NPTEL, for: [PHY F414, PHY F426, EEE F437, EEE F214, ECE F214, INSTR F214, ECOM F214] }
 - { list: 'PLbMVogVj5nJRjLrXp3kMtrIO8kZl1D1Jp', title: Condensed Matter Physics, by: 'G. Rangarajan, IIT Madras', for: [PHY F414, PHY F341] }
 
 # Physics
@@ -289,7 +289,7 @@
 - { list: 'PL0ojjrEqIyPy-1RRD8cTD_lF1hflo89Iu', title: Quantum Computation (Ph/CS 219A), by: 'John Preskill, Caltech', for: [PHY F428] }
 - { list: 'PLbN57C5Zdl6j_qJA-pARJnKsmROzPnO9V', title: Nonlinear Dynamics and Chaos, by: 'Steven Strogatz, Cornell', for: [BITS F316] }
 - { list: 'PLbMVogVj5nJQKk1E7OUQs_TcW_zQoaO4t', title: Topics in Nonlinear Dynamics, by: 'V. Balakrishnan, IIT Madras', for: [BITS F316] }
-- { list: 'PLOFEBzvs-VvqKKMXX4vbi4EB1uaErFMSO', title: Understanding Quantum Information and Computation, by: 'John Watrous, Qiskit', for: [BITS F386] }
+- { list: 'PLOFEBzvs-VvqKKMXX4vbi4EB1uaErFMSO', title: Understanding Quantum Information and Computation, by: 'John Watrous, Qiskit', for: [BITS F386, CS F316] }
 - { list: 'PLqLyTdPNhQZwfLoL4QMeI6scnyH1c__tE', title: Quantum Computation and Quantum Information, by: IIT Madras, for: [BITS F386] }
 
 # People, politics and ideas
@@ -353,3 +353,134 @@
 - { video: 'emern6grR00', title: Best Practices in Emergency Sanitation, by: Oxfam, for: [SAN G515] }
 - { list: 'PLBDwPnveHho-tvqNF5Gubb4X9rxlVuXbB', title: Humanitarian Action and Disaster Risk, by: UN Office for Disaster Risk Reduction, for: [SAN G515] }
 - { video: '1xZdoMDHxYg', title: WASH Webinar, by: Humanitarian Global, for: [SAN G515] }
+
+# Machines, solids and flows
+- { list: 'PLEYqyyrm-hQ3wtF34smyJSAOqUJqnf1ch', title: Mechanics of Materials, by: The Efficient Engineer, for: [ME F211] }
+- { video: 'GkFgysZC4Vc', title: 'Strength of Materials: Introduction', by: 'S. K. Bhattacharyya, IIT Kharagpur', for: [ME F211] }
+- { video: 'whB7IX3NQpg', title: 'Mechanics of Solids: Planar Rigid Body', by: 'M. S. Sivakumar, IIT Madras', for: [ME F211] }
+- { list: 'PLLSzlda_AXa3N5jaDART7kimBlYz1dFnX', title: Intro to Continuum Mechanics, by: Clayton Pettit, for: [ME F427] }
+- { list: 'PLyqSpQzTE6M_h3Yg9cNOIgN5PNSqnTbrq', title: Continuum Mechanics and Transport Phenomena, by: 'T. Renganathan, IIT Madras', for: [ME F427, CHE F414] }
+- { list: 'PLwdnzlV3ogoXdG3itENAIBKtn2hG2gFd8', title: Computational Continuum Mechanics, by: 'Sachin Singh Gautam, IIT Guwahati', for: [ME F427] }
+- { video: 'MuLJupBH8mg', title: 'Shell Energy Balances in One Dimension (ChEn 533)', by: Tree Soft Matter Theory, for: [CHE F414] }
+- { list: 'PLbMVogVj5nJRjnZA9oryBmDdUNe7lbnB0', title: Introduction to Finite Element Method, by: 'R. Krishnakumar, IIT Madras', for: [ME G512] }
+- { list: 'PLJhG_d-Sp_JHKVRhfTgDqbic_4MHpltXZ', title: Introduction to Finite Element Methods, by: 'Krishna Garikipati, University of Michigan', for: [ME G512] }
+- { list: 'PL30F4C5ABCE62CB61', title: 'Computational Fluid Dynamics (ME 702)', by: Lorena Barba, for: [ME G515, ME F485] }
+- { video: 'hOSky9k7z5g', title: 'Fluid-Structure Interactions: Introduction', by: 'Olivier Doaré, Institut Polytechnique de Paris', for: [ME F430] }
+- { video: 'xWZ4TkGAU3I', title: 'Fluid-Structure Interactions: Vibrations in Flows', by: 'Olivier Doaré, Institut Polytechnique de Paris', for: [ME F430] }
+- { list: 'PL7gQ0ht5fZjtIAmsig7ukcNvUlKjB2zk2', title: Shape Memory Alloys, by: Mohammad Tawfik, for: [ME F435] }
+- { video: 'jRfSYbkYuB8', title: Shape Memory Alloys, by: 'B. S. Murty, IIT Kharagpur', for: [ME F435] }
+- { video: 'QE9lDqZ9kZg', title: 'Tribology: Reynolds Equation', by: 'Harish Hirani, IIT Delhi', for: [DE G513] }
+- { video: '45CcdjPrxoM', title: 'Tribology: Hydrodynamic Lubrication', by: 'Harish Hirani, IIT Delhi', for: [DE G513] }
+- { video: 'qgqQxIe6QIw', title: 'Tribology: Rolling Element Bearings', by: 'Harish Hirani, IIT Delhi', for: [DE G513] }
+- { list: 'PLyqSpQzTE6M-SISTunGRBRiZk7opYBf_K', title: Machine Learning for Engineering and Science Applications, by: 'Balaji Srinivasan and Ganapathy Krishnamurthi, IIT Madras', for: [ME F321] }
+- { video: '-xazl8z6vDg', title: Smart Manufacturing and Cyber-Physical Production Systems in Industry 4.0, by: 'Tarun Kanti Jana, Haldia Institute of Technology', for: [ME F426] }
+- { video: '9jubXW1Z0_I', title: 'Introduction to Industry 4.0 and Industrial Internet of Things: Live Session 3', by: IIT Kharagpur, for: [ME F426] }
+- { list: 'PLgnQpQtFTOGQJXx-x0t23RmRbjp_yMb4v', title: Mobile Sensing and Robotics 1, by: 'Cyrill Stachniss, University of Bonn', for: [BITS F451] }
+
+# Medicine and biology
+- { list: 'PL27E877E8206F196B', title: Frontiers of Biomedical Engineering, by: 'W. Mark Saltzman, Yale', for: [BITS F418] }
+- { list: 'PL8dPuuaLjXtOAKed_MxxWBNaPno5h3Zs8', title: Anatomy and Physiology, by: CrashCourse, for: [PHA F214] }
+- { list: 'PLUl4u3cNGP63LmSVIVzy584-ZbjbJ-Y63', title: 'Introductory Biology (7.016)', by: 'Barbara Imperiali and Adam Martin, MIT', for: [PHA F215] }
+- { video: 'FpXIGTFD8Qs', title: 'Immunology 1: Diversity, Specificity and B Cells', by: 'Adam Martin, MIT', for: [PHA F215] }
+- { list: 'PLuIpgNT2hMwRQKFy4okoNQKiJwM8li3Sz', title: Molecular Biophysics, by: Erik Lindahl, for: [BIO F215, BIO F417] }
+- { list: 'PLQbPquAyEw4dQ3zOLrdS1eF_KJJbUUyBx', title: Biophysical Techniques Course 2022, by: MRC Laboratory of Molecular Biology, for: [BIO F215] }
+- { list: 'PLm8ZSArAXicKIzMfkR0Y0GVx9AA1zge-P', title: Molecular Dynamics and Monte Carlo, by: TMP Chem, for: [BIO F417] }
+- { list: 'PLIQSdwcnidzDEmO9AI7JDZi9bG2u1IvYv', title: 'GROMACS: Molecular Dynamics Simulations from Start to Finish', by: Dr. H Ismail, for: [BIO F417] }
+- { video: 'WXGL2Kracgs', title: Genetic Engineering, by: 'W. Mark Saltzman, Yale', for: [BIO F311] }
+- { list: 'PLKtiwIJ8Q7rqEfEOzBnOOfUYXuYouTSpG', title: Recombinant DNA Technology, by: Animated biology with Arpan, for: [BIO F311] }
+- { video: '6PjVyXGqJSQ', title: 'Genetic Engineering: Blotting Techniques', by: 'Vishal Trivedi, IIT Guwahati', for: [BIO F311] }
+- { video: '_p2t_d1XsZU', title: Cell Culture Engineering, by: 'W. Mark Saltzman, Yale', for: [BIO F352] }
+- { video: 'H-9WOH2dY9I', title: 'Cell Culture Engineering, Continued', by: 'W. Mark Saltzman, Yale', for: [BIO F352] }
+- { video: '9RnQogFdRL0', title: Introduction to Animal Cell Cultures Technology and Engineering, by: Bioprocess Engineering Online, for: [BIO F352] }
+- { list: 'PLyqSpQzTE6M-Is9Ac-dLQqMf7Chp07OY7', title: Tissue Engineering, by: IIT Madras, for: [BIO F422] }
+- { video: 'lKKZjKCqSIc', title: Tissue Engineering, by: 'W. Mark Saltzman, Yale', for: [BIO F422] }
+- { video: 'dMZhxNfOYy0', title: Biomechanics and Orthopedics, by: 'W. Mark Saltzman, Yale', for: [ME F324] }
+- { video: 'YH4ajfuQSIM', title: 'Biomechanics: Tissues and Types of Tissues', by: IIT Madras, for: [ME F324] }
+- { video: 'LOzaW67UJ2Q', title: Mechanobiology of Stem Cell Fate, by: Introduction to Mechanobiology, for: [ME F324] }
+- { list: 'PLyqSpQzTE6M9uSq7ICE_DbbOwzce5Sx8j', title: Bioreactor Design and Analysis, by: 'Smita Srivastava, IIT Madras', for: [CHE F421] }
+- { video: 'm_Xrh5uJFJo', title: 'Biochemical Engineering: Fundamentals of Biology and Biotechnology', by: 'Rintu Banerjee, IIT Kharagpur', for: [CHE F421] }
+- { video: 'NsVb7Ov5b1Q', title: 'Biochemical Engineering: Michaelis-Menten Kinetics', by: 'Rintu Banerjee, IIT Kharagpur', for: [CHE F421] }
+- { video: 'tfn7Nn4jPxo', title: Experimental Nanobiotechnology, by: IIT Roorkee, for: [BIOT F422] }
+- { video: 'O6RTu4tW8WY', title: 'Nanoparticle Drug Delivery: Overview of Strategies', by: 'Darren Lipomi, UC San Diego', for: [BIOT F422] }
+- { list: 'PLUl4u3cNGP60IKRN_pFptIBxeiMc0MCJP', title: 'The Human Brain (9.13)', by: 'Nancy Kanwisher, MIT', for: [BITS F315] }
+- { list: 'PLbMVogVj5nJTzzBpZgmCsGV6kTPrUrGdG', title: Microfluidics, by: 'Ashis Kumar Sen, IIT Madras', for: [BITS F417, ME F423] }
+- { list: 'PLbMVogVj5nJSoEyPgf5Db_2PLFTTDUOne', title: Microscale Transport Processes, by: 'S. DasGupta and Somnath Ganguly, IIT Kharagpur', for: [BITS F417, ME F423] }
+- { video: 'OsQ407Vepiw', title: 'Electrochemical Biosensors (ECE 203)', by: 'Patrick Mercier, UC San Diego', for: [CHEM F414] }
+- { video: '6cAKW4RP1mM', title: Fundamentals of Bioelectrochemistry, by: 'Hadar Ben-Yoav, Ben-Gurion University', for: [CHEM F414] }
+- { list: 'PLyqSpQzTE6M_sjge75n0BVC8OdIj4QPzP', title: Statistics for Biomedical Engineers, by: 'Babji Srinivasan, IIT Madras', for: [BIO G532, MPH G510] }
+- { list: 'PLvTuZ00BTvIbpsK9PCQDYgQ4WSqaVXAar', title: Biostatistics for Clinical Researchers, by: 'Irving Institute, Columbia University', for: [MPH G510, BIO G532] }
+- { list: 'PLIdSaYrU7oyXPZmw0m0_wjKSInF5XlMSq', title: Fundamentals of Biostatistics, by: The Statistics Teacher, for: [MPH G510] }
+- { list: 'PLUl4u3cNGP63uK-oWiLgO7LLJV6ZCWXac', title: 'Foundations of Computational and Systems Biology (7.91J)', by: MIT, for: [BIO G532] }
+- { list: 'PLPGPGYs4qj_NrR_RvEcWbruazLgqgnxBS', title: Medical Signals and Image Processing, by: ALZUBE Academy, for: [EEE F420] }
+- { video: 'l9GBf0sTk4s', title: Introduction to Biomedical Signal Processing, by: Course on Biomedical Signal Processing, for: [EEE F420] }
+- { list: 'PLyqSpQzTE6M_rQyhzfm2XMKkFmwzDKKEo', title: Biomedical Instrumentation, by: IIT Madras, for: [EEE F432, INSTR F432] }
+- { list: 'PL1F076D1A98071E24', title: Digital Image Processing, by: 'P. K. Biswas, IIT Kharagpur', for: [EEE F435] }
+
+# Computers, continued
+- { list: 'UUf0WB91t8Ky6AuYcQV0CcLw', title: First Principles of Computer Vision, by: 'Shree Nayar, Columbia University', for: [BITS F459] }
+- { list: 'PLyqSpQzTE6M_PI-rIz4O1jEgffhJU9GgG', title: Deep Learning for Computer Vision, by: NPTEL, for: [BITS F459] }
+- { list: 'PLUl4u3cNGP62K2DjQLRxDNRi0z2IRWnNh', title: 'Computer Systems Security (6.858)', by: 'Nickolai Zeldovich and James Mickens, MIT', for: [CS F321] }
+- { list: 'PLoROMvodv4rPOWA-omMM6STXaWW4FvJT8', title: 'Deep Generative Models (CS236)', by: 'Stefano Ermon, Stanford', for: [CS F437] }
+- { list: 'PLpPW7qLmXhdTnd9XSu606n2Qj93_-0O01', title: Climate Change AI Virtual Summer School 2024, by: Climate Change AI, for: [BITS F329] }
+- { list: 'PLUl4u3cNGP60B0PQXVQyGNdCyCTDU1Q5j', title: 'Machine Learning for Healthcare (6.S897)', by: 'David Sontag and Peter Szolovits, MIT', for: [CS F434, BITS F329] }
+- { video: 'XIrNy0buFcY', title: Machine Learning and Climate Change, by: David Rolnick, for: [BITS F329] }
+- { video: 'V1tINV2-9p4', title: 'Parallel Computing (CS149): Why Parallelism? Why Efficiency?', by: 'Kayvon Fatahalian and Kunle Olukotun, Stanford', for: [CS F422] }
+- { video: 'qbQCQ0U6H0o', title: 'Parallel Computing: Introduction', by: 'Subodh Kumar, IIT Delhi', for: [CS F422] }
+- { video: 'QCSUUvPBW9g', title: 'Parallel Computing: PRAM', by: 'Subodh Kumar, IIT Delhi', for: [CS F422] }
+- { video: 'Q2Z5Re2MHYQ', title: Quantum Computing from Algorithm to Hardware in 3 Hours, by: Hiu-Yung Wong, for: [CS F316] }
+- { video: 'Ur2AlvT_gmI', title: Quantum Computing Architecture and Hardware for Engineers, by: Hiu-Yung Wong, for: [CS F316] }
+- { video: 'u6f0pk3bnlU', title: Quantum Error Correction, by: 'Barbara Terhal, TU Delft and QuTech', for: [CS F316] }
+
+# Maths, continued
+- { list: 'PLbMVogVj5nJTtsC5V9n452YKc4mJAhrmm', title: Elementary Numerical Analysis, by: 'Rekha P. Kulkarni, IIT Bombay', for: [MATH F313] }
+- { list: 'PLRb3xghOQGNKbUt8zIRpwrQ-SZ6aIZNvt', title: Numerical Linear Algebra, by: Martijn Anthonissen, for: [MATH F425] }
+- { list: 'PLtmWHNX-gukIc92m1K0P6bIOnZb-mg0hY', title: Computational Linear Algebra, by: 'Rachel Thomas, fast.ai', for: [MATH F425] }
+- { list: 'PLh_UinHuMhzJlmqHU6LcFJ8YT9mRivz4J', title: Finite Element Course, by: 'David Ham, Imperial College London', for: [MATH F426] }
+- { video: 'YNXvECPv8eU', title: 'Galerkin Orthogonality, Cea''s Lemma and the Stiffness Matrix', by: Steven M. Wise, for: [MATH F426] }
+- { video: 'HMgFcSda2R8', title: 'Finite Element Method: Sobolev Spaces', by: 'Dennis Wenzel, TU Dresden', for: [MATH F426] }
+- { video: 'wBZ1sUdG7fM', title: Finite Element Error Estimates, by: 'Krishna Garikipati, University of Michigan', for: [MATH F426] }
+
+# Chips and small devices
+- { list: 'PLBDB2c4Mp7hABqyBf9nXvTRWi2OwgWcWI', title: Modern Semiconductor Devices for Integrated Circuits, by: Inderjit Singh Dhanjal, for: [EEE F214, ECE F214, INSTR F214, ECOM F214] }
+- { video: 'QDPzZC95L_Y', title: 'Solid State Devices: Evolution and Uniqueness of Semiconductor', by: 'S. Karmalkar, IIT Madras', for: [EEE F214, ECE F214, INSTR F214, ECOM F214] }
+- { video: 'pk0XAUpZVMQ', title: 'Semiconductor Fundamentals: Energy Levels to Energy Bands', by: Purdue University, for: [EEE F214, ECE F214, INSTR F214, ECOM F214] }
+- { video: '0ZOrv67YIME', title: Semiconductor Device Simulation with Silvaco TCAD, by: NUANCE Center, for: [EEE F216, ECE F216, INSTR F216] }
+- { video: '0nnV304bv4k', title: How to Design a MOSFET in Silvaco TCAD, by: Awaiz - VLSI, for: [EEE F216, ECE F216, INSTR F216] }
+- { video: 'p-I_PEft5tg', title: MOSCAP Simulation, by: Inderjit Singh Dhanjal, for: [EEE F216, ECE F216, INSTR F216] }
+- { video: 'Lwpvg3_rESA', title: 'Sentaurus TCAD Tutorial: MOS Transistor Simulation', by: Team VLSI, for: [EEE F216, ECE F216, INSTR F216] }
+- { list: 'PL19kfLn4sO__6KMlue2hDSUjYAMyRi8yl', title: 'Fireside Chats for Lockdown Times: A Gentle Introduction to DFT Calculations', by: 'Nicola Marzari, Materials Cloud', for: [EEE F423, ECE F423, INSTR F423] }
+- { list: 'PLDlB3Lwh7zv0XFEjZYtqb-KprOAZjjZOv', title: Quantum ESPRESSO, by: Soumyashree Das Adhikari, for: [EEE F423, ECE F423, INSTR F423] }
+- { list: 'PL19kfLn4sO_-ox_Oylwi4IEb5qUp0dXfJ', title: Advanced Quantum ESPRESSO Tutorial, by: Materials Cloud, for: [EEE F423, ECE F423, INSTR F423] }
+- { video: 'VaIMp-sZe0U', title: 'VLSI Technology: Kinetics of Oxidation', by: 'Nandita DasGupta, IIT Madras', for: [EEE F437] }
+- { list: 'PL57581EF187059105', title: Micro and Nano Technologies Introduction Course, by: Tel Aviv University, for: [EEE F437] }
+- { list: 'PLbMVogVj5nJSqDpNX98GttEel31r8-R-o', title: Semiconductor Device Modeling, by: 'S. Karmalkar, IIT Madras', for: [EEE F477] }
+- { video: 'hbKA2OHsWkI', title: 'Nanoscale Transistors: The Transistor as a Black Box', by: 'Mark Lundstrom, Purdue', for: [EEE F477] }
+- { video: 'aF-5jlZma68', title: 'Nanoscale Transistors: Carrier Scattering', by: 'Mark Lundstrom, Purdue', for: [EEE F477] }
+- { video: 'p5nsWUKiG9k', title: 'Fundamentals of Nanoelectronics: The New Perspective', by: 'Supriyo Datta, Purdue', for: [EEE G595] }
+- { video: '8NKVWiv68Os', title: Introduction to Nanophotonics and Plasmonics, by: 'Debabrata Sikdar, IIT Guwahati', for: [EEE G595] }
+- { video: 'atOsqBGuhdI', title: 'Nanophotonic Modeling: Photonic Bandstructures and Bandgaps', by: Purdue University, for: [EEE G595] }
+- { list: 'PLnQi8W6dRSW5yM5nmfEwA4aqUr5EHZqw4', title: 'Semiconductor Memory Devices and Circuits (ECE 8803)', by: 'Shimeng Yu, Georgia Tech', for: [MEL G514] }
+
+# Quantum physics and chemistry
+- { list: 'PL2Kh6IaMYK0-ET0EPU3nKC869HFHzWpck', title: Quantum Mechanics, by: 'David Miller, Stanford', for: [PHY F345] }
+- { list: 'PLUl4u3cNGP62FPGcyFJkzhqq9c5cHCK32', title: 'Atomic and Optical Physics I (8.421)', by: 'Wolfgang Ketterle, MIT', for: [PHY F318] }
+- { list: 'PLQOPozM-bhZrWIyxwD_sMe9Q0HvwMzJNS', title: Lectures on Quantum Optics, by: Carlos Navarrete-Benlloch, for: [PHY F420, PHY F318] }
+- { list: 'PLUl4u3cNGP62uOSArqLf4vNLiZtgIRm1K', title: 'Atomic and Optical Physics II (8.422)', by: 'Wolfgang Ketterle, MIT', for: [PHY F420, PHY F318] }
+- { list: 'PLemsnf33Vij6fbgJvFsm_ipMiFHxS4_kw', title: Foundations of Quantum Mechanics, by: Florian Marquardt, for: [PHY F434] }
+- { list: 'PLUl4u3cNGP62RsEHXe48Imi9-87FzQaJg', title: 'Physical Chemistry (5.61)', by: 'Robert Field, MIT', for: [CHEM F213] }
+- { list: 'PLHDMqh4p0GpyqsLWZzuDuznUE34YvjYE9', title: Introduction to Electrochemical Engineering, by: ECCSEL, for: [CHEM F327] }
+- { video: 'zd3-cQr-reo', title: 'Electrochemistry Crash Course, Day 1', by: NSF Center for Synthetic Organic Electrochemistry, for: [CHEM F327] }
+- { video: 'IDWiHUNXNQ8', title: Concept of Host and Guest in Supramolecular Chemistry, by: 'Deepak Chopra, IISER Bhopal', for: [CHEM F328] }
+- { video: 'qE2QK0YxCvU', title: Fundamentals and Applications of Supramolecular Chemistry, by: 'Deepak Chopra, IISER Bhopal', for: [CHEM F328] }
+
+# Climate, sound and bargaining
+- { list: 'PL_hJ88M3S_mVLsMNQoiizNZsM_9VMmfGM', title: Global Climate Change Science and Solutions, by: Patrick Brown, for: [GS F212] }
+- { list: 'PLwdnzlV3ogoXmzczhk-7vTPBXBMhz56Hx', title: Environment and Development, by: 'Ngamjahao Kipgen, IIT Guwahati', for: [GS F212] }
+- { video: '2a8xOgl1K0E', title: 'Climate and Development: A Tale of Two Crises', by: Institute of Development Studies, for: [GS F212] }
+- { list: 'PLzpKSIoIBFCPf5rSavd49gPl538Y0NP5e', title: Climate Change Adaptation 2024, by: Alberto Montanari, for: [CE F326] }
+- { video: '-WmXERmVfzs', title: Climate Change and Water Resources, by: Pradeep Mujumdar, for: [CE F326] }
+- { video: 'LBBxi4fX0g0', title: Downscaling and Translating Global Climate Model Output, by: Katharine Hayhoe, for: [CE F326] }
+- { video: '02nW84_O304', title: History of Listening, by: 'Tom Service, Gresham College', for: [HSS F391] }
+- { video: 'xZMkC9QnXvA', title: 'Audio Cultures: Sound, Audio and the Material Culture of Audio Technology', by: Ian Stevenson, for: [HSS F391] }
+- { video: 'MXFpOWDAhvM', title: 'Negotiation: Getting What You Want', by: 'Margaret Neale, Stanford', for: [BITS F330] }
+- { video: 'JQWH8Qm2L-w', title: How to Improve Your Negotiation Skills, by: Stanford Online, for: [BITS F330] }

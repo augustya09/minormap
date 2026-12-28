@@ -1,10 +1,8 @@
 name: Public Policy
 line: PP
-color: "#2541a8"
-order: 13
 areas: [humanities]
 requirement: { courses: 5, units: 15 }
-pages: { about: 28, table: 28 }
+cite: bulletin IV-138
 pitch: How governments decide, and whether it works.
 about: >-
   It explains the ideas and evidence behind public policy, how policy interventions work in India
@@ -19,8 +17,6 @@ electives:
   - [HSS F361]
   - [HSS F362]
   - [HSS F363]
-discrepancies:
-  - { text: "The handbook's description says 5 electives, but its table lists these 6, one of them (HSS F363) without a category.", page: 28 }
 careers:
   roles: [Policy analyst, Programme associate, Research associate]
   skills: [Policy analysis, Governance, Public administration, Development studies]

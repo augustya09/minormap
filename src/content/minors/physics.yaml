@@ -1,15 +1,12 @@
 name: Physics
 line: PH
-color: "#0a9ec2"
-order: 12
 areas: [science, maths]
 requirement: { courses: 5, units: 15 }
-pages: { about: 24, table: 24 }
+cite: bulletin IV-138
 pitch: The maths of how the universe actually behaves.
 about: >-
-  Electromagnetic theory, quantum mechanics and statistical mechanics, then your pick of twenty
-  electives. The handbook says it isn't a lucrative choice for placements, but is useful for research
-  and higher studies.
+  Electromagnetic theory, quantum mechanics and statistical mechanics, then your pick from a long
+  list, from lasers and relativity to astronomy.
 core:
   - [PHY F212, ECE F212, EEE F212, INSTR F212]
   - [PHY F242]
@@ -27,6 +24,7 @@ electives:
   - [PHY F311]
   - [PHY F313]
   - [PHY F315]
+  - [PHY F318]
   - [PHY F341]
   - [PHY F342]
   - [PHY F343]
@@ -35,9 +33,11 @@ electives:
   - [PHY F426]
   - [PHY F427]
   - [PHY F428]
+  - [PHY F434]
 notes:
-  - { text: "For a single-degree student, this minor limits your open-elective (OPEL) choices.", page: 25 }
-  - { text: "Many of the electives have prerequisites. AUGSD's website has a document that lists every course's.", page: 26 }
+  - { ask: What it's good for, answer: "Research, more than placements", text: "The minors handbook says it isn't a lucrative choice for placements, but it helps with research and higher studies. It also says grading and coursework are lighter than in minors such as Data Science.", cite: handbook 24 }
+  - { ask: Your open electives, answer: Fewer to choose from, text: "For a single-degree student, this minor limits your open-elective (OPEL) choices.", cite: handbook 24 }
+  - { ask: Courses you need first, answer: Many electives have them, text: "Each course's page here shows the ones BITS's bulletin states. The minors handbook says many more electives have them, and that AUGSD's website has a document with them all.", cite: handbook 26 }
 careers:
   roles: [Research assistant, Quantum engineer, Analyst]
   skills: [Quantum mechanics, Statistical mechanics, Electromagnetic theory, Mathematical modelling]

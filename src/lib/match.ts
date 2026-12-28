@@ -1,4 +1,4 @@
-// How well a student's answers fit each minor. This is MinorMap's own judgement, not the handbook's: each minor gets
+// How well a student's answers fit each minor. This is our own judgement, not BITS's: each minor gets
 // 0-3 points per strength and career direction, and answers are scored against them. Every result explains itself.
 export type Answers = {
   branch: string; year: string; interests: string[]; strengths: string[]; goal: string; load: string; why: string; shape: string;
@@ -6,20 +6,27 @@ export type Answers = {
 type Profile = { s: Record<string, number>; g: Record<string, number>; b?: Record<string, number> };
 export const PROFILES: Record<string, Profile> = {
   aeronautics: { s: { maths: 2, making: 3 }, g: { core: 3, research: 2 }, b: { mech: 1 } },
+  'biomedical-engineering': { s: { making: 3, analysis: 2, maths: 1 }, g: { core: 3, research: 2, startup: 1 }, b: { bio: 1, ece: 1 } },
   'computational-economics': { s: { maths: 2, analysis: 3, code: 2 }, g: { data: 3, finance: 2, research: 2, policy: 1 }, b: { econ: 1 } },
+  'computational-mechanics': { s: { maths: 3, code: 2, making: 1 }, g: { core: 3, research: 2, data: 1 }, b: { mech: 1 } },
   'computing-and-intelligence': { s: { code: 3, maths: 2 }, g: { tech: 3, data: 2, startup: 1 } },
   'data-science': { s: { code: 2, maths: 2, analysis: 3 }, g: { data: 3, tech: 2, finance: 1, research: 1 }, b: { cs: 1 } },
+  'data-science-climate-health': { s: { analysis: 3, code: 2, maths: 1 }, g: { data: 3, policy: 2, research: 2 } },
   'english-studies': { s: { writing: 3 }, g: { creative: 2, research: 1, policy: 1 } },
   entrepreneurship: { s: { people: 3, making: 1, analysis: 1 }, g: { startup: 3, finance: 1 } },
   'film-and-media': { s: { writing: 2, making: 2, people: 1 }, g: { creative: 3, startup: 1 } },
   finance: { s: { analysis: 3, maths: 2 }, g: { finance: 3, startup: 1, data: 1 }, b: { econ: 1 } },
   management: { s: { people: 3, analysis: 2 }, g: { startup: 2, finance: 1, policy: 1, core: 1 } },
   'materials-science': { s: { making: 2, maths: 1, analysis: 1 }, g: { core: 3, research: 2 }, b: { mech: 1 } },
+  nanoscience: { s: { making: 2, analysis: 2, maths: 1 }, g: { research: 3, core: 2 }, b: { bio: 1 } },
   pep: { s: { writing: 3, analysis: 2 }, g: { policy: 3, research: 2, finance: 1 }, b: { econ: 1 } },
   physics: { s: { maths: 3, analysis: 2 }, g: { research: 3, data: 1, core: 1 }, b: { ece: 1 } },
   'public-policy': { s: { writing: 2, analysis: 2, people: 2 }, g: { policy: 3, research: 1 } },
+  'quantum-information': { s: { maths: 3, code: 2 }, g: { research: 3, tech: 2 }, b: { sci: 1, ece: 1 } },
   'robotics-and-automation': { s: { making: 3, code: 2, maths: 1 }, g: { core: 3, tech: 2, startup: 1 }, b: { ece: 1, mech: 1 } },
+  'semiconductor-devices': { s: { making: 2, maths: 2, analysis: 1 }, g: { core: 3, tech: 2, research: 1 }, b: { ece: 1 } },
   'supply-chain-analytics': { s: { analysis: 3, maths: 2 }, g: { data: 2, core: 2, finance: 1 }, b: { mech: 1 } },
+  'tissue-engineering': { s: { making: 2, analysis: 2 }, g: { research: 3, core: 2, startup: 1 }, b: { bio: 1 } },
   'water-and-sanitation': { s: { making: 1, analysis: 1, people: 1 }, g: { core: 2, policy: 2, research: 2 }, b: { bio: 1 } },
 };
 export const Q = {

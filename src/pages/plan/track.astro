@@ -7,11 +7,10 @@ import { toCard } from '../../lib/cards';
 const { minors, courses } = await loadAll();
 const titles = Object.fromEntries(courses.map((c) => [c.code, c.title]));
 ---
-<Tool u="/plan/track/" description="Tick off the courses of your BITS minor as you finish them, see what is left of every requirement, and get a line for your CV.">
+<Tool plain u="/plan/track/" description="Tick off the courses of your BITS minor as you finish them, see what is left of every requirement, and get a line for your CV.">
   <Track client:only="preact" minors={minors.map(toCard)} titles={titles}><Loading slot="fallback" what="tracker" /></Track>
 </Tool>
 <style is:global>
-  .tr > .field { max-width: 350px; margin-bottom: var(--s5); }
   .tr .done { color: var(--ok); }
   .tr-list { list-style: none; padding: 0; margin: 0; max-width: 38em; }
   .tr-list > li { display: flex; gap: var(--s3); align-items: center; justify-content: space-between; min-height: 48px; margin: 0; }
@@ -20,6 +19,8 @@ const titles = Object.fromEntries(courses.map((c) => [c.code, c.title]));
   .tr-list .check { flex: 1; line-height: 1.35; }
   .tr-list code { color: var(--ink-2); }
   .tr-list select { width: auto; }
+  .tr .ln-b h3 { margin-top: 10px; font: 600 1em/1.4 var(--f-text); }
+  .tr .ln-b h3 span { font-weight: 400; }
   .tr-cv { font-weight: 600; }
   .tr-in { display: flex; flex-wrap: wrap; align-items: end; gap: var(--s3); margin-bottom: var(--s4); }
   .tr-in .field { width: 180px; }

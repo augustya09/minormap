@@ -1,0 +1,22 @@
+name: Data Science in Climate and Health
+line: DH
+areas: [computing, maths, science]
+requirement: { courses: 6, units: 17 }
+cite: bulletin IV-133
+pitch: Data skills for a warming world and its health.
+about: >-
+  The core of data science, plus electives on climate change, water and public health, for the
+  questions where the two meet.
+core:
+  - [BITS F329]
+  - [BITS F464]
+  - [CS F320]
+  - [MATH F432]
+electives:
+  - [CE F326]
+  - [CS F434]
+  - [GS F212]
+  - [MPH G510]
+careers:
+  roles: [Climate or health data analyst, Research assistant, Programme analyst]
+  skills: [Machine learning, Statistics, Climate models, Public health]

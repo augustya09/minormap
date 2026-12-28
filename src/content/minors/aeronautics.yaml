@@ -1,10 +1,8 @@
 name: Aeronautics
 line: AE
-color: "#1d5cff"
-order: 1
 areas: [engineering]
 requirement: { courses: 6, units: 18 }
-pages: { about: 10, table: 10 }
+cite: bulletin IV-130
 pitch: How things fly, from wings and engines to rockets.
 about: >-
   Aerodynamics (how air interacts with moving bodies), propulsion (the power systems that produce
@@ -19,6 +17,7 @@ electives:
   - [AN F315]
   - [ME F415]
   - [ME F418]
+  - [ME F435]
   - [ME F452]
   - [ME F482]
   - [ME F485]

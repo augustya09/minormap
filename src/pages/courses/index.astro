@@ -1,51 +1,154 @@
 ---
 import Base from '../../layouts/Base.astro';
-import CourseTable from '../../components/ui/CourseTable.astro';
+import Courses from '../../components/ui/Courses.astro';
 import Whole from '../../components/ui/Whole.astro';
-import { loadAll, CAMPUS } from '../../lib/data';
-const { minors, courses, newest } = await loadAll();
+import { loadAll, plural, CAMPUS } from '../../lib/data';
+import { DEPARTMENTS, prefix, resting } from '../../lib/departments';
+const { minors, courses, roles, runs, newest } = await loadAll();
 const list = [...courses].sort((a, b) => a.code.localeCompare(b.code));
 const names = [...minors].sort((a, b) => a.name.localeCompare(b.name));
+const drawers = [...new Set(list.map((c) => prefix(c.code)))].map((k) => {
+  if (!DEPARTMENTS[k]) throw new Error(`src/lib/departments.ts doesn't say what ${k} stands for`);
+  const rows = list.filter((c) => prefix(c.code) === k), slot = (c: (typeof list)[number]) => ({ options: [c] });
+  return { k, name: DEPARTMENTS[k], n: rows.length, now: rows.filter((c) => runs.get(c.code)!.now).map(slot), rest: rows.filter((c) => !runs.get(c.code)!.now).map(slot) };
+});
+/** What to look at before any drawer is open. */
+const shared = list.map((c) => ({ c, n: roles.get(c.code)!.length })).filter((x) => x.n > 2).sort((a, b) => b.n - a.n);
+/** The cabinet is five drawers wide. The ones left over have no label. */
+const spare = (5 - (drawers.length % 5)) % 5;
 ---
-<Base title="Courses" description={`All ${list.length} courses that count towards a BITS Pilani minor: units, the semesters each runs in, and the minors it counts towards.`}>
+<Base title="Courses" description={`All ${list.length} courses that count towards a BITS Pilani minor, by department: units, the semesters each runs in, and the minors it counts towards.`}>
   <div class="head">
     <h1>Courses</h1>
-    <p class="lede">The {list.length} courses that count towards a minor, each with videos, textbooks and past papers.</p>
+    <p class="lede">All {list.length} that count towards a minor, each with videos, textbooks, past papers and how it's graded.</p>
   </div>
   <div class="cf noprint" role="search">
     <div class="field"><label for="cq">Search</label><input id="cq" type="search" placeholder="Number or title" autocomplete="off" /></div>
     <div class="field"><label for="cm">Minor</label><select id="cm"><option value="">Any</option>{names.map((m) => <option value={m.id}>{m.name}</option>)}</select></div>
     <div class="field"><label for="cw">Runs in</label><select id="cw"><option value="">Any semester</option><option value="1">Semester 1</option><option value="2">Semester 2</option></select></div>
   </div>
-  <p id="ccount" class="sr-only" role="status"></p>
-  <div class="cl"><CourseTable id="clist" towards groups={[{ rows: list.map((c) => ({ c })) }]} /></div>
-  <p id="cnone" hidden>Nothing matches. Clear a filter, or check the number.</p>
-  <p class="origin">The semesters are from {CAMPUS}'s timetables for <Whole t={newest.join(' and ')} />.</p>
+  <div class="files">
+    <nav class="cab noprint" id="cab" aria-label="Departments"><ul>
+      {drawers.map(({ k, name, n }) => <li><a href={`#${k}`} data-drawer={k} title={name}><span class="label"><b>{k}</b><span class="sr-only">, {name}, </span><span class="n">{n}</span><span class="sr-only"> courses</span></span></a></li>)}
+      {Array.from({ length: spare }, () => <li aria-hidden="true"><i /></li>)}
+    </ul></nav>
+    <div class="trays" id="trays">
+      <p id="csay" class="many" role="status"></p>
+      <section class="tray" id="shared" aria-labelledby="shared-h">
+        <h2 id="shared-h">Open a drawer<small>Or start with the {shared.length} that count towards three minors or more.</small></h2>
+        <Courses filed slots={shared.map(({ c }) => ({ options: [c] }))} />
+      </section>
+      {drawers.map(({ k, name, n, now, rest }) => (
+        <section class="tray" id={k} aria-labelledby={`${k}-h`}>
+          <h2 id={`${k}-h`}>{name}<small>{k}, <span class="n">{plural(n, 'course')}</span></small></h2>
+          {now.length > 0 && <Courses filed slots={now} />}
+          {rest.length > 0 && <details open={!now.length}><summary>{resting(rest.length, now.length)}</summary><Courses filed slots={rest} /></details>}
+          <a class="up noprint" href="#cab">Back to the drawers</a>
+        </section>
+      ))}
+    </div>
+  </div>
+  <p class="origin">The semesters are from {CAMPUS}'s timetables for <Whole t={newest.join(' and ')} />. A coloured tab is a minor the course counts towards, in the colour of its book.</p>
 </Base>
 <style>
-  .cf { display: grid; grid-template-columns: minmax(0, 1.6fr) repeat(2, minmax(0, 1fr)); gap: var(--s4); margin-bottom: var(--s4); }
+  .head { margin-bottom: var(--s6); }
+  .cf { display: grid; grid-template-columns: minmax(0, 1.6fr) repeat(2, minmax(0, 1fr)); gap: var(--s4); margin-bottom: 28px; }
+  .files { display: grid; grid-template-columns: 500px minmax(0, 1fr); gap: 0 56px; align-items: start; }
+
+  /* A cabinet of small drawers, each with a card in its label holder and a cup to pull it by. */
+  .cab { position: sticky; top: calc(var(--bar) + 16px); padding: 12px; background: var(--board); box-shadow: inset 0 -5px var(--lip), inset 0 1px #ffffff1a; scroll-margin-top: calc(var(--bar) + 16px); }
+  .cab ul { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; margin: 0; padding: 0 0 5px; list-style: none; }
+  .cab li { margin: 0; }
+  .cab :is(a, i) { position: relative; display: block; height: 72px; padding: 8px 8px 0; background: var(--wall); box-shadow: inset 0 0 0 1px #ffffff14, 0 1px 2px #0005; text-decoration: none; transition: transform var(--d-fast), box-shadow var(--d-fast); }
+  .cab a::after { content: ''; position: absolute; left: calc(50% - 14px); bottom: 7px; width: 28px; height: 9px; border-radius: 2px 2px 12px 12px; background: var(--rule-2); }
+  .label { display: block; padding: 2px 4px 3px; text-align: center; background: #f5ecd8; color: #2b1b0d; line-height: 1.2; }
+  .label b { font: 600 1rem/1.2 var(--f-title); }
+  .label .n { display: block; font-size: .8125rem; line-height: 1.15; }
+  .cab a:hover { transform: translateY(2px); }
+  .cab a:is([aria-current], .open) { z-index: 1; transform: scale(1.09); background: var(--lip); box-shadow: inset 0 0 0 1px #ffffff2e, 0 8px 18px #0009; }
+  .cab a[data-empty] { opacity: .38; }
+  .cab a:focus-visible { outline-offset: 2px; }
+
+  /* One drawer's courses at a time: the one in the address. Before any is open, the courses most minors share. */
+  .tray { display: none; scroll-margin-top: 100vh; } /* it's already in sight, so a link to one doesn't scroll the search away */
+  .tray:target, .trays:not(.js):not(:has(:target)) > .tray:nth-child(2), .trays.js > .tray.on { display: block; }
+  .trays.js > .tray:target:not(.on) { display: none; }
+  .tray h2 { margin-bottom: 8px; padding-bottom: 10px; border-bottom: 1px solid var(--rule); font-size: var(--t-xl); line-height: 1.15; }
+  .tray h2 small { display: block; margin-top: 4px; font: 400 var(--t-sm)/1.4 var(--f-text); letter-spacing: 0; color: var(--ink-2); }
+  .tray.on ~ .tray.on { margin-top: 34px; }
+  .tray details { margin-top: 4px; }
+  .many { max-width: 26em; margin: 0 0 14px; }
+  .many:empty { display: none; }
+  .up { display: none; }
+  @media screen and (max-width: 1180px) { .files { grid-template-columns: 390px minmax(0, 1fr); gap: 0 36px; } .cab :is(a, i) { padding-inline: 5px; } .label { padding-inline: 0; } .label b { font-size: .875rem; } }
+  @media screen and (max-width: 860px) {
+    .files { display: block; }
+    .cab { position: static; margin: 0 calc(-1 * var(--gutter)) 28px; padding: 10px; scroll-margin-top: 12px; }
+    .cab :is(a, i) { height: 64px; padding: 6px 4px 0; }
+    .cab a::after { height: 7px; bottom: 5px; }
+    .label b { font-size: min(.9375rem, 4vw); }
+    .tray { scroll-margin-top: 14px; }
+    .up { display: inline-flex; align-items: center; min-height: 44px; margin-top: 8px; }
+  }
   @media screen and (max-width: 700px) { .cf { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s3); } .cf .field:first-child { grid-column: 1 / -1; } }
-  /* The column headings stay in sight, just under the page's own header. */
-  @media screen and (min-width: 701px) { .cl :global(thead th) { position: sticky; top: 57px; z-index: 1; padding-top: var(--s2); border-bottom: 0; background: var(--ground); box-shadow: inset 0 -2px var(--rule-2); } .cl :global(tbody a) { scroll-margin-top: 44px; } }
+  @media print { .files, .tray { display: block !important; } .tray { margin-bottom: 14px; } }
 </style>
 <script>
+  import { resting } from '../../lib/departments';
   const $ = (id: string) => document.getElementById(id) as HTMLInputElement;
-  const rows = [...document.querySelectorAll<HTMLTableRowElement>('#clist tbody tr')];
+  const box = $('trays'), trays = [...box.querySelectorAll<HTMLElement>('.tray:not(#shared)')], shared = $('shared'), phone = matchMedia('(max-width: 860px)');
+  const fronts = new Map([...document.querySelectorAll<HTMLElement>('[data-drawer]')].map((a) => [a.dataset.drawer!, a]));
+  /** As many courses as can be read through at a glance. More than that stay in their drawers. */
+  const FEW = 45;
+  let open = '';
+  box.classList.add('js');
   const run = () => {
-    const w = $('cq').value.toLowerCase().trim().split(/\s+/).filter(Boolean);
-    const m = $('cm').value, a = $('cw').value;
-    let n = 0;
-    for (const row of rows) {
-      const s = row.dataset;
-      const ok = w.every((x) => s.q!.includes(x)) && (!m || s.m!.split(' ').includes(m)) && (!a || s.at!.split(' ').includes(a));
-      row.hidden = !ok; if (ok) n++;
-    }
-    $('ccount').textContent = `${n} of ${rows.length} courses`;
-    $('cnone').hidden = n > 0; $('clist').hidden = n === 0;
-    history.replaceState(null, '', m ? `#${m}` : location.pathname);
+    const w = $('cq').value.toLowerCase().trim().split(/\s+/).filter(Boolean), m = $('cm').value, at = $('cw').value, any = !!(w.length || m || at);
+    let all = 0, drawers = 0;
+    const hits = trays.map((t) => {
+      let n = 0;
+      for (const li of t.querySelectorAll<HTMLElement>('li')) {
+        const s = li.dataset, ok = w.every((x) => s.q!.includes(x)) && (!m || s.m!.split(' ').includes(m)) && (!at || s.at!.split(' ').includes(at));
+        li.hidden = !ok; if (ok) n++;
+      }
+      t.querySelector('.n')!.textContent = `${n} course${n === 1 ? '' : 's'}`;
+      const a = fronts.get(t.id)!;
+      a.querySelector('.n')!.textContent = `${n}`; a.toggleAttribute('data-empty', !n);
+      const more = t.querySelector('details'), off = more ? [...more.querySelectorAll<HTMLElement>('li')].filter((li) => !li.hidden).length : 0;
+      if (more) { more.hidden = !off; more.open = any || off === n; more.querySelector('summary')!.textContent = resting(off, n - off); }
+      all += n; if (n) drawers++;
+      return n;
+    });
+    const few = any && all <= FEW;
+    shared.classList.toggle('on', !open && !any);
+    trays.forEach((t, i) => {
+      const on = open ? t.id === open : few && hits[i] > 0, a = fronts.get(t.id)!;
+      t.classList.toggle('on', on); a.classList.toggle('open', on);
+      open === t.id ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current');
+    });
+    $('csay').textContent = open || !any ? '' : !all ? 'Nothing matches. Clear a filter, or check the number.' : few ? `${all} course${all === 1 ? '' : 's'}` : `${all} courses in ${drawers} drawers. Open one to see its share.`;
   };
-  ['cq', 'cm', 'cw'].forEach((id) => $(id).addEventListener('input', run));
-  // A link can open the page on one minor's courses: /courses/#data-science
-  const h = location.hash.slice(1);
-  if ([...($('cm') as unknown as HTMLSelectElement).options].some((o) => h && o.value === h)) { $('cm').value = h; run(); }
+  const filter = () => {
+    open = '';
+    run();
+    history.replaceState(null, '', $('cm').value ? `#${$('cm').value}` : location.pathname);
+  };
+  ['cq', 'cm', 'cw'].forEach((id) => $(id).addEventListener('input', filter));
+  // /courses/#CS opens that drawer, and /courses/#data-science shows that minor's courses.
+  const go = (move: boolean) => {
+    const h = decodeURIComponent(location.hash.slice(1));
+    if (fronts.has(h)) { open = h; run(); if (move && phone.matches) document.getElementById(h)!.scrollIntoView({ block: 'start', behavior: 'instant' }); }
+    else if (h && [...($('cm') as unknown as HTMLSelectElement).options].some((o) => o.value === h)) { $('cm').value = h; open = ''; run(); }
+    else if (!h) { open = ''; run(); }
+  };
+  fronts.forEach((a, k) => a.addEventListener('click', (e) => {
+    if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault();
+    if (location.hash !== `#${k}`) history.pushState(null, '', `#${k}`);
+    go(true);
+    const h = document.getElementById(`${k}-h`)!; h.tabIndex = -1; h.focus({ preventScroll: true }); // a reader goes on from the drawer's own heading
+  }));
+  addEventListener('popstate', () => go(false));
+  addEventListener('hashchange', () => go(false));
+  go(true);
 </script>

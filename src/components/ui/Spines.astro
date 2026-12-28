@@ -1,0 +1,23 @@
+---
+// The whole shelf again, small: to move from one minor to another, or to show which ones a course counts towards.
+import { loadAll } from '../../lib/data';
+import { inks } from '../../figures';
+interface Props { /** the book that is open */ now?: string; /** the ones that are lit, when not all of them are */ lit?: string[]; label: string }
+const { now, lit, label } = Astro.props;
+const { minors } = await loadAll();
+---
+<ul class="spines noprint" aria-label={label}>{minors.map((m) => (
+  <li class={lit && !lit.includes(m.id) ? 'dim' : undefined} style={inks(m.id)}><a href={`/minors/${m.id}/`} aria-current={m.id === now ? 'page' : undefined} title={m.name}><span class="sr-only">{m.name}</span></a></li>
+))}</ul>
+<style>
+  .spines { display: flex; align-items: flex-end; margin: 0; padding: 0; list-style: none; }
+  li { margin: 0; }
+  a { position: relative; display: block; width: 24px; height: 44px; text-decoration: none; }
+  a::before { content: ''; position: absolute; inset: 14px 1px 0 0; background: linear-gradient(90deg, #fff2, #0000 18%, #0000 78%, #0003), var(--cloth); transition: top var(--d-fast); }
+  li:nth-child(3n + 1) a::before { top: 11px; }
+  li:nth-child(5n) a::before { top: 17px; }
+  a:hover::before { top: 7px; }
+  a[aria-current]::before { top: 0; }
+  .dim a::before { background: var(--lip); }
+  a:focus-visible { outline-offset: 1px; z-index: 1; }
+</style>

@@ -1424,3 +1424,317 @@
 - course: SAN G513
   lists:
     - { in: pilani-2024-1, page: 130, books: [] }
+- course: ME F435
+  lists:
+    - { in: hyderabad-2024-1, page: 89, books: [] }
+- course: BITS F459
+  lists:
+    - in: pilani-2025-2
+      page: 92
+      books:
+        - { title: 'Computer Vision: Algorithms and Applications', by: Richard Szeliski, note: '2nd ed., 2021' }
+        - { title: 'Computer Vision: A Modern Approach', by: 'David A. Forsyth, Jean Ponce', note: '2nd ed., 2012' }
+- course: CS F321
+  lists:
+    - { in: hyderabad-2026-1, page: 87, books: [] }
+- course: CS F437
+  lists:
+    - in: pilani-2025-2
+      page: 105
+      books:
+        - { title: Generative Deep Learning, by: David Foster, note: '2nd ed.' }
+- course: BITS F330
+  lists:
+    - { in: hyderabad-2024-1, page: 64, books: [] }
+- course: BITS F451
+  lists:
+    - in: pilani-2025-2
+      page: 92
+      books:
+        - { title: Introduction to Autonomous Mobile Robots, by: Roland Siegwart and others, note: '2nd ed., 2011' }
+- course: ME F426
+  lists:
+    - in: hyderabad-2025-2
+      page: 101
+      books:
+        - { title: Optimization of Manufacturing Systems Using the Internet of Things, by: 'Y. Zhang, F. Tao', note: '1st ed., 2017' }
+        - { title: Enabling Technologies for the Successful Deployment of Industry 4.0, by: 'Antonio Sartal, Diego Carou, J. Paulo Davim (eds)', note: '2020' }
+        - { title: 'Industry 4.0: The Industrial Internet of Things', by: Alasdair Gilchrist, note: '2016' }
+- course: BITS F418
+  lists:
+    - { in: pilani-2025-summer, page: 19, books: [] }
+- course: PHA F214
+  lists:
+    - in: pilani-2025-2
+      page: 129
+      books:
+        - { title: 'Essentials of Human Anatomy & Physiology', by: Elaine N. Marieb, note: '9th ed., 2009' }
+- course: BIO F215
+  lists:
+    - in: pilani-2025-2
+      page: 86
+      books:
+        - { title: Introduction to Molecular Biophysics, by: 'J. A. Tuszynski, M. Kurzynski', note: '2003' }
+- course: BITS F315
+  lists:
+    - { in: hyderabad-2024-2, page: 61, books: [] }
+- course: CHEM F414
+  lists:
+    - in: hyderabad-2025-2
+      page: 88
+      books:
+        - { title: Chemical Sensors and Biosensors, by: Brian R. Eggins, note: '2007' }
+        - { title: Principles of Chemical Sensors, by: Jiri Janata, note: '2nd ed., 2009' }
+- course: PHA F215
+  lists:
+    - { in: pilani-2025-2, page: 130, books: [] }
+- course: BITS F417
+  lists:
+    - in: hyderabad-2025-2
+      page: 82
+      books:
+        - { title: Micro- and Nanoscale Fluid Mechanics, by: Brian J. Kirby, note: '2010' }
+- course: BIO G532
+  lists:
+    - in: pilani-2025-1
+      page: 89
+      books:
+        - { title: 'Biostatistics: A Foundation for Analysis in the Health Sciences', by: Wayne W. Daniel, note: '9th ed., 2009' }
+        - { title: 'Molecular Modelling: Principles and Applications', by: Andrew R. Leach, note: '2nd ed., 2001' }
+- course: EEE F435
+  lists:
+    - in: pilani-2025-1
+      page: 114
+      books:
+        - { title: Digital Image Processing, by: 'R. C. Gonzalez, R. E. Woods' }
+- course: EEE F432
+  lists:
+    - in: pilani-2025-2
+      page: 112
+      books:
+        - { title: Biomedical Instrumentation and Measurements, by: Leslie Cromwell and others, note: '2nd ed., 2015' }
+- course: INSTR F432
+  lists:
+    - in: pilani-2025-2
+      page: 120
+      books:
+        - { title: Biomedical Instrumentation and Measurements, by: Leslie Cromwell and others, note: '2nd ed., 2015' }
+- course: MATH F313
+  lists:
+    - in: pilani-2025-2
+      page: 122
+      books:
+        - { title: Applied Numerical Analysis, by: 'Curtis F. Gerald, P. O. Wheatley', note: '7th ed., 2007' }
+- course: ME F427
+  lists:
+    - in: pilani-2025-1
+      page: 126
+      books:
+        - { title: Introduction to Continuum Mechanics, by: 'W. Michael Lai, David Rubin, Erhard Krempl', note: '4th ed.' }
+- course: CS F422
+  lists:
+    - { in: pilani-2025-2, page: 105, books: [] }
+- course: MATH F425
+  lists:
+    - in: pilani-2025-2
+      page: 123
+      books:
+        - { title: Numerical Linear Algebra and Applications, by: Biswa Nath Datta, note: '2010' }
+- course: ME G512
+  lists:
+    - in: pilani-2025-1
+      page: 126
+      books:
+        - { title: An Introduction to the Finite Element Method, by: J. N. Reddy, note: '3rd ed., 2005' }
+- course: ME F321
+  lists:
+    - in: hyderabad-2025-2
+      page: 101
+      books:
+        - { title: 'Data Mining and Data Warehousing: Principles and Practical Techniques', by: Parteek Bhatia, note: '2019' }
+        - { title: 'Data Mining and Machine Learning: Fundamental Concepts and Algorithms', by: 'Mohammed J. Zaki, Wagner Meira Jr.', note: '2020' }
+- course: ME G515
+  lists:
+    - in: pilani-2025-2
+      page: 126
+      books:
+        - { title: Computational Fluid Dynamics, by: John D. Anderson, note: '2012' }
+- course: GS F212
+  lists:
+    - in: pilani-2025-1
+      page: 116
+      books:
+        - { title: 'Environmental Governance: The Global Challenge', by: Lamont C. Hempel, note: '1998' }
+- course: BIOT F422
+  lists:
+    - in: hyderabad-2026-1
+      page: 79
+      books:
+        - { title: The Nanobiotechnology Handbook, by: Yubing Xie, note: '2010' }
+        - { title: 'NanoBioTechnology: BioInspired Devices and Materials of the Future', by: 'Oded Shoseyov, Ilan Levy', note: '2008' }
+        - { title: Introduction to Bionanotechnology, by: 'Young-Chul Lee, Ju-Young Moon' }
+- course: ME F216
+  lists:
+    - in: pilani-2025-summer
+      page: 28
+      books:
+        - { title: Introduction to Materials Science for Engineers, by: James F. Shackelford, note: '9th ed., 2023' }
+- course: MF F216
+  lists:
+    - in: pilani-2025-1
+      page: 127
+      books:
+        - { title: Introduction to Materials Science for Engineers, by: James F. Shackelford, note: '9th ed., 2023' }
+- course: BIO F417
+  lists:
+    - in: pilani-2025-1
+      page: 88
+      books:
+        - { title: 'Molecular Modelling: Principles and Applications', by: Andrew R. Leach, note: '2nd ed., 2009' }
+- course: CHEM F327
+  lists:
+    - in: pilani-2025-1
+      page: 104
+      books:
+        - { title: 'Electrochemical Methods: Fundamentals and Applications', by: 'Allen J. Bard, Larry R. Faulkner', note: '2nd ed., 2001' }
+- course: CHEM F333
+  lists:
+    - in: pilani-2025-1
+      page: 104
+      books:
+        - { title: 'Callister''s Materials Science and Engineering', by: 'William D. Callister, R. Balasubramaniam', note: '2nd ed., 2014' }
+- course: CS F316
+  lists:
+    - in: pilani-2025-1
+      page: 106
+      books:
+        - { title: 'Quantum Computer Systems: Research for Noisy Intermediate-Scale Quantum Computers', by: 'Yongshan Ding, Frederic T. Chong' }
+        - { title: 'Quantum Computing: From Linear Algebra to Physical Realizations', by: 'Mikio Nakahara, Tetsuo Ohmi' }
+- course: PHY F345
+  lists:
+    - in: hyderabad-2024-1
+      page: 96
+      books:
+        - { title: Quantum Mechanics for Scientists and Engineers, by: David A. B. Miller }
+- course: CHEM F213
+  lists:
+    - in: pilani-2025-1
+      page: 103
+      books:
+        - { title: Quantum Chemistry, by: Donald A. McQuarrie, note: '2016' }
+- course: PHY F420
+  lists:
+    - in: hyderabad-2025-1
+      page: 78
+      books:
+        - { title: Quantum Optics, by: 'Marlan O. Scully, M. Suhail Zubairy', note: '1997' }
+- course: EEE F437
+  lists:
+    - in: pilani-2025-2
+      page: 112
+      books:
+        - { title: 'Silicon VLSI Technology: Fundamentals, Practice and Modeling', by: 'James D. Plummer, M. D. Deal, P. B. Griffin', note: '2009' }
+- course: EEE F214
+  lists:
+    - in: pilani-2025-summer
+      page: 24
+      books:
+        - { title: Solid State Electronic Devices, by: 'B. G. Streetman, Sanjay Banerjee', note: '7th ed., 2015' }
+- course: ECE F214
+  lists:
+    - in: pilani-2025-1
+      page: 109
+      books:
+        - { title: Solid State Electronic Devices, by: 'B. G. Streetman, Sanjay Banerjee' }
+- course: INSTR F214
+  lists:
+    - in: pilani-2025-1
+      page: 120
+      books:
+        - { title: Solid State Electronic Devices, by: 'B. G. Streetman, Sanjay Banerjee', note: '7th ed., 2015' }
+- course: EEE F216
+  lists:
+    - in: pilani-2025-2
+      page: 110
+      books:
+        - { title: Lab Manual on Electronic Devices and Sentaurus Device User Guide }
+        - { title: '3D TCAD Simulation for CMOS Nanoelectronic Devices', by: 'Yung-Chun Wu, Yi-Ruei Jhan' }
+        - { title: Solid State Electronic Devices, by: 'B. G. Streetman, Sanjay Banerjee' }
+    - { in: hyderabad-2026-1, page: 92, books: [] }
+- course: ECE F216
+  lists:
+    - in: hyderabad-2026-1
+      page: 89
+      books:
+        - { title: Lab Manual on Electronic Devices and Sentaurus Device User Guide }
+        - { title: '3D TCAD Simulation for CMOS Nanoelectronic Devices', by: 'Yung-Chun Wu, Yi-Ruei Jhan' }
+        - { title: Solid State Electronic Devices, by: 'B. G. Streetman, Sanjay Banerjee' }
+- course: INSTR F216
+  lists:
+    - in: pilani-2025-2
+      page: 118
+      books:
+        - { title: Lab Manual on Electronic Devices and Sentaurus Device User Guide }
+        - { title: '3D TCAD Simulation for CMOS Nanoelectronic Devices', by: 'Yung-Chun Wu, Yi-Ruei Jhan' }
+        - { title: Solid State Electronic Devices, by: 'B. G. Streetman, Sanjay Banerjee' }
+    - { in: hyderabad-2026-1, page: 96, books: [] }
+- course: EEE F423
+  lists:
+    - in: hyderabad-2025-2
+      page: 93
+      books:
+        - { title: Lab Manual on Electronic Material Design and Simulations Laboratory }
+        - { title: 'Computational Materials Science: An Introduction', by: June Gunn Lee }
+- course: EEE F477
+  lists:
+    - { in: pilani-2025-2, page: 113, books: [] }
+- course: EEE G595
+  lists:
+    - in: pilani-2025-1
+      page: 115
+      books:
+        - { title: Fundamentals of Modern VLSI Devices, by: 'Yuan Taur, Tak H. Ning', note: '2017, reprinted 2020' }
+        - { title: Physics of Photonic Devices, by: S. L. Chuang, note: '2009' }
+- course: BIO F352
+  lists:
+    - in: hyderabad-2026-1
+      page: 78
+      books:
+        - { title: 'Plant Tissue Culture: Theory and Practice', by: 'S. S. Bhojwani, M. K. Razdan', note: 'revised ed., reprinted 2004' }
+        - { title: 'Culture of Animal Cells: A Manual of Basic Technique', by: R. I. Freshney, note: '5th ed., 2005' }
+- course: ME F423
+  lists:
+    - in: pilani-2025-1
+      page: 125
+      books:
+        - { title: Fundamentals and Applications of Microfluidics, by: 'Nam-Trung Nguyen, Steven T. Wereley', note: '2nd ed., 2006' }
+- course: BIO F311
+  lists:
+    - in: pilani-2025-1
+      page: 87
+      books:
+        - { title: Gene Cloning and Manipulation, by: Christopher J. Howe, note: '2nd ed., 2015' }
+- course: CHE F414
+  lists:
+    - in: pilani-2025-2
+      page: 100
+      books:
+        - { title: Transport Phenomena, by: R. Byron Bird and others, note: '2nd ed., 2001' }
+- course: CHE F421
+  lists:
+    - in: pilani-2025-1
+      page: 101
+      books:
+        - { title: Biochemical Engineering Fundamentals, by: 'J. E. Bailey, D. F. Ollis', note: '2nd ed., 2010' }
+- course: DE G513
+  lists:
+    - in: pilani-2025-1
+      page: 108
+      books:
+        - { title: Fundamentals of Tribology, by: 'S. K. Basu, B. B. Ahuja, S. N. Sengupta', note: '2005' }
+- course: ME F211
+  lists:
+    - in: pilani-2025-summer
+      page: 28
+      books:
+        - { title: An Introduction to the Mechanics of Solids, by: S. H. Crandall and others, note: '3rd ed., 2012' }

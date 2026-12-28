@@ -6,25 +6,48 @@ import { loadAll } from '../../lib/data';
 import { toCard } from '../../lib/cards';
 const { minors, idle } = await loadAll();
 ---
-<Tool u="/plan/match/" description="Eight short questions about what you enjoy and where you want to go, and the BITS minors that fit, with reasons.">
+<Tool plain u="/plan/match/" description="Eight short questions about what you enjoy and where you want to go, and the BITS minors that fit, with reasons.">
   <Match client:only="preact" minors={minors.map(toCard)} idle={idle}><Loading slot="fallback" what="matchmaker" /></Match>
 </Tool>
 <style is:global>
-  .mm { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: var(--s6) var(--s8); align-items: start; padding-top: var(--s5); border-top: 1px solid var(--rule); }
-  .mm-ask { display: grid; gap: var(--s5); }
-  .mm fieldset { margin: 0; padding: 0; border: 0; }
-  .mm legend { padding: 0; margin-bottom: 6px; font-weight: 600; }
-  .mm legend span { font-weight: 400; }
-  .mm-o { display: flex; flex-wrap: wrap; gap: var(--s2); }
-  .mm-out { position: sticky; top: 81px; }
-  .mm-out > :is(h2, .btn) { margin-bottom: var(--s3); }
-  .mm-top, .mm-rest ol { padding-inline-start: 1.4em; }
-  .mm-top { margin: 0 0 var(--s2); border-block: 1px solid var(--rule); }
-  .mm-top li { margin: 0; padding: 10px 0 11px; border-bottom: 1px solid var(--rule); }
-  .mm-top li:last-child { border: 0; }
-  .mm-top a { font-weight: 600; }
-  .mm-top p { margin: 2px 0 0; font-size: var(--t-sm); line-height: 1.45; }
-  .mm-rest { margin-bottom: var(--s3); }
-  .mm-rest li { margin-bottom: 4px; }
-  @media screen and (max-width: 1000px) { .mm { grid-template-columns: minmax(0, 1fr); } .mm-out { position: static; padding-top: var(--s5); border-top: 1px solid var(--rule); } }
+  .mm h2 { font-size: var(--t-xl); line-height: 1.2; }
+  .mm h2:focus { outline: none; }
+  .mm-ask { min-height: 236px; }
+  .mm-at { margin: 0 0 4px; font-size: var(--t-sm); color: var(--ink-2); }
+  .mm-ask > .muted { min-height: 1.5em; margin: 2px 0 14px; }
+  .mm-o { display: flex; flex-wrap: wrap; gap: var(--s2); margin-bottom: 20px; }
+  .mm-o .chip { min-height: 46px; padding-inline: 16px; }
+
+  /* The books stand behind the shelf's front edge and rise out of it. */
+  .mm-shelf { display: flex; height: 236px; margin: 30px calc(50% - 50vw) 0; padding: 14px calc(50vw - 50%) 0; overflow: clip; background: var(--wall); border-bottom: 14px solid var(--board); list-style: none; }
+  .mm-shelf li { flex: 1; margin: 0 1px 0 0; padding-top: 15px; border-top: 0; background: linear-gradient(90deg, #fff2, #0000 18%, #0000 78%, #0003), var(--cloth); color: var(--paper); transform: translateY(calc((1 - var(--v)) * 72%)); transition: transform .6s var(--ease), opacity .4s; }
+  .mm-shelf li::before { content: ''; position: absolute; inset: 8px 0 auto; border-top: 1.5px solid; opacity: .8; }
+  .mm-shelf span { display: block; margin: 4px auto 0; writing-mode: vertical-rl; white-space: nowrap; font: 600 14px/1 var(--f-title); }
+  .mm-shelf .dim { opacity: .34; }
+
+  .mm-top { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 36px; margin: 18px 0 24px; padding: 0; list-style: none; }
+  .mm-top > li { display: grid; grid-template-columns: 168px minmax(0, 1fr); gap: 18px; margin: 0; }
+  .mm-c { container-type: inline-size; display: flex; flex-direction: column; justify-content: space-between; aspect-ratio: 3 / 4.1; overflow: clip; background: linear-gradient(90deg, #0003, #0000 9%), var(--cloth); color: var(--paper); text-decoration: none; }
+  /* Set as large as its longest word allows. */
+  .mm-c b { padding: 14px 8px 8px 18px; font: 600 min(1.125rem, calc((100cqi - 28px) / var(--w)))/1.15 var(--f-title); }
+  .mm-c img { display: block; width: calc(100% - 8px); height: auto; margin-left: 8px; }
+  .mm-c:hover b { text-decoration: underline 2px; text-underline-offset: .16em; }
+  .mm-top h3 { font: 600 var(--t-lg)/1.25 var(--f-title); }
+  .mm-top div > ul { margin: 6px 0 0; padding: 0; list-style: none; }
+  .mm-top div > ul li { margin-bottom: 5px; font-size: var(--t-sm); line-height: 1.4; }
+  .mm-top .warn { margin: 8px 0 0; font-size: var(--t-sm); line-height: 1.4; }
+
+  .mm > .toc { margin-top: 30px; }
+  .mm-a, .mm-rest { margin: 0 0 18px 24px; }
+  .mm-a div { display: grid; grid-template-columns: minmax(0, 20em) minmax(0, 1fr); gap: 0 var(--s5); padding: 5px 0; }
+  .mm-a dt { color: var(--ink-2); }
+  .mm-a dd { margin: 0; }
+  .mm-a .linkish { min-height: 28px; text-align: left; }
+  .mm-rest { columns: 2; padding-inline-start: 1.6em; }
+  .mm-rest li { margin-bottom: 6px; }
+  @media screen and (max-width: 1180px) { .mm-top { grid-template-columns: minmax(0, 1fr); } .mm-top > li { grid-template-columns: 132px minmax(0, 1fr); } .mm-c b { padding: 12px 8px 8px 14px; } }
+  @media screen and (max-width: 1000px) { .mm-shelf { height: 150px; } .mm-shelf span { display: none; } }
+  @media screen and (max-width: 700px) { .mm-ask { min-height: 330px; } .mm-shelf { height: 116px; margin-top: 22px; } .mm-a, .mm-rest { margin-left: 0; columns: 1; } .mm-a div { grid-template-columns: minmax(0, 1fr); } }
+  @media (prefers-reduced-motion: reduce) { .mm-shelf li { transition: none; } }
+  @media print { .mm-shelf { display: none; } }
 </style>

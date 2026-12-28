@@ -1,10 +1,8 @@
 name: Finance
 line: FN
-color: "#00975a"
-order: 8
 areas: [business]
 requirement: { courses: 5, units: 15 }
-pages: { about: 18, table: 18 }
+cite: bulletin IV-135
 pitch: Accounting, markets and money, from the ground up.
 about: >-
   It gives a foundation in accounting and finance alongside your own discipline, so you can make
@@ -26,7 +24,7 @@ electives:
   - [FIN F314]
   - [FIN F414]
 notes:
-  - { text: "The handbook mentions a time when 270 of more than 300 applicants got in, and says cut-offs are there to stop a department being overcrowded.", page: 8 }
+  - { ask: Getting in, answer: There can be a cut-off, text: "The handbook mentions a time when 270 of more than 300 applicants got in, and says cut-offs are there to stop a department being overcrowded.", cite: handbook 8 }
 careers:
   roles: [Financial analyst, Investment banking analyst, Risk analyst, Equity research associate]
   skills: [Accounting, Valuation, Derivatives, Portfolio management]

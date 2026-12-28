@@ -16,7 +16,7 @@ describe('can a minor be finished with what is running', () => {
   const now = (...idle: string[]) => { const { ok, why } = standing(m, (x) => idle.includes(x)); return ok ? 'yes' : why; };
   it('says yes when every core course and enough electives run', () => {
     expect([now(), now('E1', 'E2')]).toEqual(['yes', 'yes']);
-    expect(standing(m, (x) => x === 'E1')).toEqual({ core: { on: 3, of: 3 }, electives: { on: 3, of: 4, need: 2 }, ok: true, why: undefined });
+    expect(standing(m, (x) => x === 'E1')).toEqual({ core: { on: 3, of: 3 }, electives: { on: 3, of: 4, need: 2, pools: [] }, ok: true, why: undefined });
   });
   it('is content with one of the courses that can fill a place', () => {
     expect([now('A1'), now('A2')]).toEqual(['yes', 'yes']);
@@ -36,16 +36,23 @@ describe('can a minor be finished with what is running', () => {
     expect(standing(short, () => false).ok).toBe(true);
     expect(standing(short, (x) => x === 'E1').why).toBe("The courses running now don't add up to its 15 units"); // two projects, and only one can count
   });
-  it("agrees with the handbook's lists and Pilani's timetables, counted another way", () => {
+  it('counts each group a minor asks for some from', () => {
+    const of = (pool: string, ...codes: string[]) => codes.map((x) => ({ pool, options: [c(x)] }));
+    const g = { ...minor([one('A1'), one('B1')], [...of('Science', 'S1', 'S2'), ...of('Engineering', 'E1', 'E2', 'E3')]), atLeast: { Science: 1, Engineering: 2 } };
+    expect(standing(g, (x) => x === 'S1').electives).toEqual({ on: 4, of: 5, need: 3, pools: [{ name: 'Science', on: 1, of: 2, need: 1 }, { name: 'Engineering', on: 3, of: 3, need: 2 }] });
+    expect(standing(g, (x) => /S/.test(x)).why).toBe('None of its 2 science electives is running, and you need 1');
+    expect(standing(g, (x) => /E[12]/.test(x)).why).toBe('Only 1 of its 3 engineering electives is running, and you need 2');
+  });
+  it("agrees with the bulletin's lists and Pilani's timetables, counted another way", () => {
     const yaml = (f: string) => parse(readFileSync(new URL(`../src/content/${f}`, import.meta.url), 'utf8'));
     const tables: Timetable[] = yaml('timetables.yaml'), units = new Map<string, any>(yaml('courses.yaml').map((x: any) => [x.code, x]));
     const running = new Set([1, 2].flatMap((sem) => tables.filter((t) => t.campus === 'Pilani' && t.sem === sem).sort((a, b) => b.year - a.year)[0].courses));
-    const slots = (l: any[]) => l.map((s) => ({ options: (Array.isArray(s) ? s : s.options).map((x: string) => c(x, units.get(x).u, units.get(x).kind)) }));
+    const slots = (l: any[]) => l.map((s) => ({ pool: s.pool, options: (Array.isArray(s) ? s : s.options).map((x: string) => c(x, units.get(x).u, units.get(x).kind)) }));
     for (const f of readdirSync(new URL('../src/content/minors', import.meta.url))) {
-      const m = yaml(`minors/${f}`), req = { id: f, name: m.name, requirement: m.requirement, core: slots(m.core), electives: slots(m.electives) };
+      const m = yaml(`minors/${f}`), req = { id: f, name: m.name, requirement: m.requirement, core: slots(m.core), electives: slots(m.electives), atLeast: m.atLeast };
       const on = (l: any[]) => l.filter((s) => s.options.some((x: any) => running.has(x.code))).length;
       const r = standing(req, (x) => !runsAt(x, 'Pilani', tables).now);
-      expect([m.name, r.core.on, r.electives.on, r.ok]).toEqual([m.name, on(req.core), on(req.electives), on(req.core) === req.core.length && on(req.electives) >= electivesNeeded(req)]);
+      expect([m.name, r.core.on, r.electives.on, r.ok]).toEqual([m.name, on(req.core), on(req.electives), on(req.core) === req.core.length && on(req.electives) >= electivesNeeded(req) && Object.entries(m.atLeast ?? {}).every(([p, n]) => on(req.electives.filter((s) => s.pool === p)) >= (n as number))]);
     }
   });
 });

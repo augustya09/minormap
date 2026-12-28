@@ -1,10 +1,8 @@
 name: Water and Sanitation
 line: WS
-color: "#0a78c2"
-order: 16
 areas: [engineering, science]
 requirement: { courses: 5, units: 15 }
-pages: { about: 31, table: 31 }
+cite: bulletin IV-141
 pitch: Clean water and safe sanitation, as an engineering problem.
 about: >-
   Built around Sustainable Development Goal 6 (clean water and sanitation): water treatment,
@@ -21,8 +19,7 @@ electives:
   - [SAN G514]
   - [SAN G515]
 notes:
-  - { text: "The SAN G courses are higher-degree courses. Check that first-degree students can register for them.", page: 31 }
-  - { text: "SAN G513, G514 and G515 are marked “5*” units, and the handbook doesn't explain the asterisk.", page: 31 }
+  - { ask: The SAN G courses, answer: One a semester, text: "They're higher-degree courses. A first-degree student can normally take one of those a semester, and only above a CGPA that BITS sets.", cite: regs 7 }
 careers:
   roles: [WASH programme officer, Environmental engineer, Sanitation consultant]
   skills: [Water treatment, Solid waste management, Sanitation technology, Project finance]

@@ -22,11 +22,11 @@ function statements(sql) {
   return out;
 }
 
-export async function start({ site = 'https://minormap.test', google = true, port } = {}) {
+export async function start({ site = 'https://minorpilani.test', oldSite = 'https://minormap.test', google = true, port } = {}) {
   const { outputFiles } = await build({ entryPoints: [path.join(root, 'src/index.ts')], bundle: true, format: 'esm', target: 'es2024', write: false, logLevel: 'error' });
   const mf = new Miniflare(convertV4MiniflareOptions({
     modules: [{ type: 'ESModule', path: 'index.js', contents: outputFiles[0].text }], compatibilityDate: '2026-12-01', d1Databases: { DB: 'test' }, ...(port ? { host: '127.0.0.1', port } : {}),
-    bindings: { SITE: site, ...(google ? { GOOGLE_CLIENT_ID: CLIENT, GOOGLE_CLIENT_SECRET: 'test-secret' } : {}) },
+    bindings: { SITE: site, OLD_SITE: oldSite, ...(google ? { GOOGLE_CLIENT_ID: CLIENT, GOOGLE_CLIENT_SECRET: 'test-secret' } : {}) },
     // Google's side of the exchange. The "code" is the answer it should give, so each test decides who is signing in.
     async outboundService(req) {
       if (req.url !== 'https://oauth2.googleapis.com/token') return new Response('unexpected', { status: 599 });
@@ -60,5 +60,5 @@ export async function start({ site = 'https://minormap.test', google = true, por
     return j;
   }
   const sql = (q, ...a) => db.prepare(q).bind(...a).all().then((r) => r.results);
-  return { mf, db, sql, raw, rpc, signIn, jar, header, site, stop: () => mf.dispose() };
+  return { mf, db, sql, raw, rpc, signIn, jar, header, site, oldSite, stop: () => mf.dispose() };
 }

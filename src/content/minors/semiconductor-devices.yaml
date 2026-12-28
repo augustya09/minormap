@@ -1,0 +1,26 @@
+name: Semiconductor Devices and Technology
+line: SD
+areas: [engineering, science]
+requirement: { courses: 5, units: 15 }
+cite: bulletin IV-140
+pitch: How a chip is designed, and how it's made.
+about: >-
+  It covers how transistors and other semiconductor devices work, how they're modelled, and how chips
+  are manufactured. BITS ties it to India's National Semiconductor Mission and the demand for people
+  who can design devices and circuits.
+core:
+  - [EEE F437]
+  - [EEE F214, ECE F214, INSTR F214, ECOM F214]
+electives:
+  - [BITS F415]
+  - [EEE F216, ECE F216, INSTR F216]
+  - [EEE F423, ECE F423, INSTR F423]
+  - [EEE F477]
+  - [EEE G595]
+  - [MEL G514]
+  - [MST F331]
+  - [PHY F341]
+  - [PHY F379]
+careers:
+  roles: [Device engineer, Process engineer, Test engineer]
+  skills: [Semiconductor physics, Chip fabrication, Device simulation, Nanoelectronics]

@@ -1,90 +1,247 @@
-# Rules for every minor, from the minors handbook (Dec 2022). "part" is the section of the Rules page a rule goes in.
+# BITS's rules for every minor, each with where it's written. "part" is the section of the Rules page a rule goes in, "ask" and
+# "answer" are its line there before you open it, and "title" is the rule in one sentence, for the search.
 - id: structure
   part: takes
+  ask: How big it is
+  answer: 5 courses, 15 units or more
   title: At least 5 courses and 15 units
-  page: 4
+  cite: bulletin IV-129
   text: >-
     Up to 4 core courses (12 units), which everyone doing the minor takes, and at least 2 electives
-    (6 units), which you choose. Some minors ask for 6 courses and 18 units.
+    (6 units), which you choose. Some minors ask for 6 courses and 17 or 18 units.
 - id: overlap
   part: takes
-  title: At most 2 courses can come from your degree
-  page: 4
+  ask: Shared with your degree
+  answer: 2 compulsory courses at most
+  title: At most 2 of your degree's compulsory courses can count
+  cite: regs 44
   text: >-
-    At most 2 courses, and at most 6 units, can be ones your degree already makes you take: its
-    compulsory disciplinary courses (CDCs) or the general institutional requirements. The humanities
-    requirement can't be used.
-- id: no-double
+    At most 2 courses, and at most 6 units, can be ones your degree makes you take: its compulsory
+    disciplinary courses (CDCs) or the general institutional requirements, leaving out humanities.
+- id: electives
   part: takes
-  title: One course counts towards one minor
-  page: 4
-  text: No course can count towards two minors, or towards two majors and a minor.
+  ask: "Your degree's electives"
+  answer: They can count, with no limit
+  title: A minor's courses can also be your degree's electives
+  cite: regs 44
+  text: >-
+    A course you take as a disciplinary, open or humanities elective can count for the minor too, and
+    BITS puts no limit on how many do.
+- id: extra
+  part: takes
+  ask: Electives beyond your degree
+  answer: 4 at most
+  title: You can take at most 4 electives more than your degree needs
+  cite: regs 7
+  text: >-
+    You can add at most 4 electives to the number your degree asks for, so part of a minor has to come
+    from courses that also count for the degree. A department can allow more in extraordinary cases.
 - id: project
   part: takes
+  ask: Project and seminar courses
+  answer: 1 at most
   title: Only one project or seminar course counts
-  page: 4
+  cite: regs 44
   text: Electives can include project and seminar courses, but you can use at most one.
+- id: no-double
+  part: takes
+  ask: Counting a course twice
+  answer: Not in two majors and a minor
+  title: A course can't count for two majors and a minor
+  cite: regs 44
+  text: >-
+    On a dual degree, a course that counts for both of your degrees can't count for the minor as well.
 - id: gpa
   part: takes
-  title: A GPA of 4.5 or more in the minor's courses
-  page: 5
-  text: It's the average, out of 10, across the courses you apply to the minor, checked when you finish.
-- id: cutoffs
-  part: takes
-  title: Popular minors may have CGPA cut-offs
-  page: 8
-  text: They stop a department being overcrowded. The handbook gives no values.
+  ask: Grades in the minor
+  answer: A CGPA of 4.5 or more
+  title: A CGPA of 4.5 or more in the minor's courses
+  cite: [regs 26, regs 28]
+  text: >-
+    BITS works out a separate CGPA just for the minor, from the courses you apply to it, and it has to
+    be 4.5 or more out of 10. The same grades still count in your degree's CGPA.
 - id: declare
   part: steps
+  ask: When you declare it
+  answer: End of 2nd year
   title: Declare it at the end of your 2nd year
-  page: 5
-  text: You name one minor. Look out for AUGSD's notice with this year's date.
+  cite: regs 43
+  text: >-
+    You name the minor you want. You can declare it later, but then the award may be delayed, depending
+    on when the courses you still need are offered.
+- id: one
+  part: steps
+  ask: How many you can take
+  answer: One
+  title: You can take one minor
+  cite: regs 43
+  text: A student can be admitted to at most one minor.
+- id: cutoffs
+  part: steps
+  ask: Getting in
+  answer: Some departments set conditions
+  title: A department can ask for a CGPA or certain grades
+  cite: [regs 43, handbook 8]
+  text: >-
+    A department that offers a minor can ask for a minimum CGPA, or for grades in particular courses.
+    Neither the regulations nor the bulletin gives the numbers, so ask the department. The minors
+    handbook says cut-offs are there to stop a department being overcrowded.
 - id: fee
   part: steps
+  ask: The fee
+  answer: ₹32,000 in 2025-26
   title: Pay the fee in two parts
-  page: 3
+  cite: bulletin III-38
   text: >-
-    In 2022-23 it was ₹13,000 on admission and ₹13,000 when you finish, on top of semester fees.
+    ₹16,000 when you're admitted to the minor and ₹16,000 when you've finished it, on top of your
+    semester fees. BITS says the admission fee will be revised in later years, so check this year's.
   caveat: >-
-    The handbook also gives the certificate fee as 6% of the semester's tuition fee, or 3% at each end
-    for international students. Check the current amount with AUGSD.
+    For students admitted through the International Students' Admission scheme, the bulletin gives a
+    minor certificate fee of 6% of the semester's tuition fee instead (page III-39).
 - id: priority
   part: steps
+  ask: Getting into its courses
+  answer: You may get priority
   title: Register for its courses
-  page: 25
-  text: A student quoted in the handbook says you get priority for the courses your minor needs.
+  cite: handbook 25
+  text: A student quoted in the minors handbook says you get priority for the courses your minor needs.
 - id: certificate
   part: steps
+  ask: The certificate
+  answer: Apply when you finish
   title: Apply for the certificate when you finish
-  page: 5
+  cite: regs 43
   text: >-
     It's separate from your degree certificate, and it's issued only once you complete your degree.
+- id: how-graded
+  part: grades
+  ask: How a course is graded
+  answer: Relative to the class
+  title: Grades are relative to the rest of the class
+  cite: bulletin II-11
+  text: >-
+    The teacher gives a letter grade for your total performance, "relative to the performance of others
+    taking the same course". So the same marks can mean different grades in different years.
+- id: letters
+  part: grades
+  ask: What each letter is worth
+  answer: 10 for an A, 2 for an E
+  title: What each letter grade is worth
+  cite: bulletin II-11
+  text: >-
+    A is 10 points (excellent), A- 9 (very good), B 8 (good), B- 7 (above average), C 6 (average),
+    C- 5 (below average), D 4 (poor) and E 2 (exposed).
+- id: handout
+  part: grades
+  ask: "Finding out how you'll be marked"
+  answer: In the first week
+  title: The handout says how a course is marked
+  cite: regs 20
+  text: >-
+    Within a week of classes starting, a handout has to tell you every component, its weight and dates,
+    how make-ups work, and the grading procedure.
+- id: components
+  part: grades
+  ask: What your marks come from
+  answer: 3 components or more
+  title: At least three components, one a comprehensive exam
+  cite: regs 21
+  text: >-
+    They're spread over the semester, and one is a comprehensive exam on the whole course. In a
+    first-degree course, at least 20% has to be open book.
+- id: scripts
+  part: grades
+  ask: Seeing your answer scripts
+  answer: They have to be shown to you
+  title: Your answer scripts have to be shown to you
+  cite: regs 21
+  text: >-
+    They're marked promptly and shown to you so that you can ask about them, and the class should hear
+    the highest, lowest and average marks.
+- id: repeating
+  part: grades
+  ask: Repeating a course
+  answer: The new grade replaces the old
+  title: A new grade replaces the old one
+  cite: regs 26
+  text: Whenever you're graded in the same course again, the new grade takes the old one's place in your CGPA.
+- id: nc
+  part: grades
+  ask: "An NC (Not Cleared)"
+  answer: Repeat it, or swap an elective
+  title: What an NC (Not Cleared) means
+  cite: regs 25
+  text: >-
+    It isn't a grade. It's the report you get if you give the teacher too little to grade, by missing
+    tests or handing in blank papers. A compulsory course has to be repeated. For an elective, you can
+    take another one instead.
 - id: any-degree
   part: also
-  title: Any minor can go with any degree
-  page: 7
+  ask: Which degrees can take one
+  answer: Any first degree
+  title: Any first degree can take a minor
+  cite: [regs 43, bulletin IV-132]
   text: >-
-    You can also choose one purely out of interest. The exception is Computing and Intelligence, which
-    is closed to Computer Science students (page 12).
-- id: open-electives
+    A minor can shut out students of certain programmes. In the bulletin only one does: Computing and
+    Intelligence is closed to Computer Science students.
+- id: unfinished
   part: also
-  title: A minor's courses can be your open electives
-  page: 7
-  text: For a single-degree student, that leaves fewer open electives (OPELs) for anything else.
+  ask: "If you don't finish it"
+  answer: You still get your degree
+  title: You can graduate without finishing the minor
+  cite: regs 28
+  text: A student admitted to a minor may graduate without completing it.
+- id: overstay
+  part: also
+  ask: Staying on to finish it
+  answer: One more semester, with permission
+  title: You can stay one more semester to finish it
+  cite: regs 7
+  text: >-
+    You need the Dean's permission at least a semester before, and you have to register for at least 3
+    new courses (9 units) in the extra semester.
+- id: practice-school
+  part: also
+  ask: During Practice School or a thesis
+  answer: No other courses, or few
+  title: No other courses during Practice School
+  cite: regs 8
+  text: >-
+    You can't take any other course alongside Practice School or a 16-unit thesis. With a 9-unit thesis
+    you can take up to 3 courses, 9 units in all.
+- id: higher-degree
+  part: also
+  ask: Courses with a G in the code
+  answer: One a semester
+  title: Take at most one higher-degree course a semester
+  cite: regs 7
+  text: >-
+    They're higher-degree courses. A first-degree student can normally take one of those a semester, and
+    only above a CGPA that BITS sets.
 - id: prerequisites
   part: also
+  ask: What each course needs first
+  answer: "On the course's page here"
   title: Look up what each course needs first
-  page: 26
-  text: The handbook gives almost no prerequisites. It says AUGSD's website has a document listing them all.
+  cite: handbook 26
+  text: >-
+    BITS's bulletin gives prerequisites for only some courses, and each course's page here shows them.
+    The minors handbook says AUGSD's website has a document that lists them all.
 - id: not-running
   part: also
+  ask: "When a minor isn't running"
+  answer: Ask the department
   title: If a minor isn't running, ask the department
-  page: 8
-  text: You can speak to its head. Minors have run before with very few students.
+  cite: [bulletin II-4, handbook 8]
+  text: >-
+    Not every minor is offered at every campus. The minors handbook says you can speak to the
+    department's head, and that programmes have run before with very few students.
 - id: dual-degree
   part: also
+  ask: On a dual degree
+  answer: Usually summer terms
   title: Dual-degree students usually finish in summer terms
-  page: 8
+  cite: handbook 8
   text: >-
     Not every course runs in summer. The other way is to take what's left in 5-1 or 5-2, with a shorter
     thesis and at most three more courses.

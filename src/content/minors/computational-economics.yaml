@@ -1,15 +1,13 @@
 name: Computational Economics
 line: CE
-color: "#6d3df2"
-order: 2
 areas: [business, computing, maths]
 requirement: { courses: 5, units: 15 }
-pages: { about: 11, table: 11 }
+cite: bulletin IV-131
 pitch: Economics, done with data and code.
 about: >-
   It joins economics, mathematics and computer science: computational methods, econometrics and
-  microeconomics at the core, with electives in game theory, machine learning and data science. The
-  handbook calls it good preparation for graduate study in economics or the decision sciences.
+  microeconomics at the core, with electives in game theory, machine learning and data science. BITS
+  calls it good preparation for graduate study in economics or the decision sciences.
 core:
   - [ECON F215]
   - [ECON F241]

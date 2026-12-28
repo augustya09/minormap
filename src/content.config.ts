@@ -2,34 +2,34 @@ import { defineCollection } from 'astro:content';
 import { z } from 'astro/zod';
 import { glob, file } from 'astro/loaders';
 import { parse } from 'yaml';
+import { CITE } from './lib/sources';
 
 export const slug = (code: string) => code.toLowerCase().replace(/\s+/g, '-');
 const code = z.string().regex(/^[A-Z]+ [FG]\d{3}$/, 'Course codes look like "CS F320"');
-const page = z.number().int().min(1).max(33);
+/** The page a fact is on, such as "bulletin IV-129" or "regs 43". */
+const cite = z.string().regex(CITE, 'Give a page as "bulletin IV-129", "regs 43" or "handbook 8"');
 const slot = z.union([z.array(code).min(1), z.object({ options: z.array(code).min(1), pool: z.string().optional() })]);
-const fact = z.object({ text: z.string(), page });
+const fact = z.object({ text: z.string(), cite });
 
 const minors = defineCollection({
   loader: glob({ pattern: '*.yaml', base: './src/content/minors' }),
   schema: z.object({
     name: z.string(),
     line: z.string().length(2),
-    color: z.string().regex(/^#[0-9a-f]{6}$/i),
-    order: z.number(),
     areas: z.array(z.enum(['computing', 'maths', 'business', 'engineering', 'science', 'humanities'])),
     offeredBy: z.string().optional(),
     requirement: z.object({ courses: z.number(), units: z.number() }),
-    pages: z.object({ about: page, table: page }),
+    cite,
     pitch: z.string(),
     about: z.string(),
     core: z.array(slot).min(1).max(4),
     electives: z.array(slot).min(2),
+    /** How many electives have to come from each group, where BITS says. The names are the electives' own "pool". */
+    atLeast: z.record(z.string(), z.number().int().min(1)).optional(),
     /** Who can take it, where that isn't everyone. */
     restrictions: z.array(fact.extend({ excludesCS: z.boolean().optional() })).default([]),
-    /** What would change a student's plans. */
-    notes: z.array(fact).default([]),
-    /** Where the handbook contradicts itself. */
-    discrepancies: z.array(fact).default([]),
+    /** What would change a student's plans: a line of the contents each, with its answer in a few words. */
+    notes: z.array(fact.extend({ ask: z.string(), answer: z.string() })).default([]),
     /** Our own view. The skills are only for the search. */
     careers: z.object({ roles: z.array(z.string()), skills: z.array(z.string()) }),
   }),
@@ -50,16 +50,19 @@ const courses = defineCollection({
     kind: z.enum(['project']).optional(),
     unitsNote: z.string().optional(),
     about: z.string().optional(),
+    /** Where BITS describes it, if "about" sums that up. Without it, "about" is only our words for its title. */
+    page: z.string().regex(/^VI-\d+$/).optional(),
   }),
 });
 
 const rules = defineCollection({
   loader: yamlList('src/content/rules.yaml', (r) => r.id),
-  schema: z.object({ part: z.enum(['takes', 'steps', 'also']), title: z.string(), page, text: z.string(), caveat: z.string().optional(), at: z.number() }),
+  schema: z.object({ part: z.enum(['takes', 'steps', 'grades', 'also']), ask: z.string(), answer: z.string(), title: z.string(), cite: z.union([cite, z.array(cite)]), text: z.string(), caveat: z.string().optional(), at: z.number() }),
 });
 const prerequisites = defineCollection({
-  loader: yamlList('src/content/prerequisites.yaml'),
-  schema: z.object({ course: code, requires: z.array(code), page, note: z.string() }),
+  loader: yamlList('src/content/prerequisites.yaml', (p) => slug(p.course)),
+  // Each of "needs" is one requirement, met by any of its courses. One that isn't on the site comes with its title.
+  schema: z.object({ course: code, needs: z.array(z.array(z.union([code, z.record(code, z.string())])).min(1)).min(1), cite }),
 });
 // Everything below comes from BITS's own pages, so a link to anywhere else is a mistake.
 const bits = z.url().refine((u) => /^https:\/\/([a-z]+\.)+?bits-pilani\.ac\.in\//.test(u), 'Only https links to bits-pilani.ac.in');
@@ -91,9 +94,17 @@ const videos = defineCollection({
     at: z.number(),
   }).refine((v) => !v.list !== !v.video, 'Give either a list or a video'),
 });
+// The marks behind each grade, on The Curve. scripts/grades.mjs writes the file.
+const grades = defineCollection({
+  loader: yamlList('src/content/grades.yaml', (g) => slug(g.course)),
+  schema: z.object({
+    course: code, parts: z.literal(true).optional(),
+    classes: z.array(z.object({ year: z.number().int().min(2020), sem: z.union([z.literal(1), z.literal(2)]), avg: z.number().positive(), from: z.array(z.number().nullable()).length(8) })),
+  }),
+});
 const glossary = defineCollection({
   loader: yamlList('src/content/glossary.yaml'),
   schema: z.object({ term: z.string(), def: z.string() }),
 });
 
-export const collections = { minors, courses, rules, prerequisites, timetables, textbooks, videos, glossary };
+export const collections = { minors, courses, rules, prerequisites, timetables, textbooks, videos, grades, glossary };

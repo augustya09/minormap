@@ -1,0 +1,25 @@
+name: Computational Mechanics
+line: CM
+areas: [engineering, maths, computing]
+requirement: { courses: 5, units: 15 }
+cite: bulletin IV-131
+pitch: Test a bridge or a wing on a computer before anyone builds it.
+about: >-
+  It connects engineering, physics and maths: the equations for how solids and fluids move and
+  deform, and the numerical methods that solve them on a computer. BITS points to aerospace, cars,
+  materials and renewable energy as places that use it.
+core:
+  - [MATH F313]
+  - [ME F427]
+electives:
+  - [BITS F464]
+  - [CS F422]
+  - [MATH F425]
+  - [MATH F426, ME G512]
+  - [ME F321]
+  - [ME F485]
+  - [ME F430]
+  - [ME G515]
+careers:
+  roles: [Simulation engineer, CFD or FEA analyst, Research engineer]
+  skills: [Finite element methods, Computational fluid dynamics, Numerical analysis, Parallel computing]

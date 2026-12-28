@@ -1,10 +1,21 @@
 ---
 import Base from '../layouts/Base.astro';
+import { BOOKS } from '../figures';
+// The shelf, with one book gone and its neighbour leaning into the gap.
+const all = Object.values(BOOKS).map((b) => b.inks.cloth), gone = 14, w = 30;
+const tall = (i: number) => 168 + ((i * 37) % 5) * 9;
 ---
 <Base noindex title="Page not found" description="This page doesn't exist.">
   <div class="head">
-    <h1>Page not found</h1>
+    <h1>That one isn't on the shelf</h1>
     <p class="lede">The link may be old, or the page may have moved.</p>
   </div>
+  <svg viewBox="0 0 760 230" aria-hidden="true">
+    {all.map((c, i) => i < gone ? <path fill={c} d={`M${i * (w + 2)} ${216 - tall(i)}h${w}v${tall(i)}h-${w}z`} /> : <path fill={c} d={`M${(i + 1) * (w + 2)} ${216 - tall(i)}h${w}v${tall(i)}h-${w}z`} transform={i === gone ? `rotate(-10 ${(i + 1) * (w + 2)} 216)` : undefined} />)}
+    <path fill="var(--lip)" d="M0 216h760v14H0z" />
+  </svg>
   <div class="row"><a class="btn" href="/">See all minors</a><button class="btn ghost" type="button" data-open-search>Search</button></div>
 </Base>
+<style>
+  svg { display: block; width: 100%; max-width: 760px; height: auto; margin-bottom: var(--s6); }
+</style>

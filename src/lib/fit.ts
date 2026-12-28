@@ -4,8 +4,6 @@ export type FitInput = {
   minor: MinorReq;
   /** Course codes that are compulsory for the student's degree(s): CDCs or general institutional requirements (not humanities). */
   overlap: Set<string>;
-  /** Course codes already used by another minor the student is doing. */
-  usedElsewhere?: Set<string>;
   isCS?: boolean;
 };
 
@@ -41,20 +39,17 @@ const less = (a: number[], b: number[]) => {
   return false;
 };
 
-/** Finds the cheapest valid way to complete a minor, under the handbook's rules (p.4). Pure and deterministic. */
-export function fit({ minor, overlap, usedElsewhere = new Set(), isCS = false }: FitInput): FitResult {
+/** Finds the cheapest valid way to complete a minor, under BITS's rules. Pure and deterministic. */
+export function fit({ minor, overlap, isCS = false }: FitInput): FitResult {
   const reasons: string[] = [];
   let eligible = true;
   if (minor.excludesCS && isCS) {
     eligible = false;
     reasons.push('This minor is only for students whose degrees do not include Computer Science.');
   }
-  const usable = (c: C) => !usedElsewhere.has(c.code);
-  const coreSlots = minor.core.map((s) => ({ ...s, options: s.options.filter(usable) }));
-  if (coreSlots.some((s) => s.options.length === 0)) {
-    return { eligible, reasons: [...reasons, 'A core course is already counted for another minor.'], feasible: false, chosen: [], counted: [], uncounted: [], extra: [], extraCourses: 0, extraUnits: 0, totalCourses: 0, totalUnits: 0 };
-  }
-  const elecSlots: Slot[] = minor.electives.map((s) => ({ ...s, options: s.options.filter(usable) })).filter((s) => s.options.length);
+  const coreSlots = minor.core, elecSlots = minor.electives;
+  const poolOf = new Map(elecSlots.flatMap((s) => s.options.map((c) => [c.code, s.pool])));
+  const groups = Object.entries(minor.atLeast ?? {});
 
   // Per slot, the only choices that can matter: the overlapping option, and the largest and smallest non-overlapping ones.
   const variants = (s: Slot) => {
@@ -68,6 +63,7 @@ export function fit({ minor, overlap, usedElsewhere = new Set(), isCS = false }:
     const elec = chosen.slice(coreSlots.length);
     if (elec.length < RULES.electiveMin.courses || sum(elec) < RULES.electiveMin.units) return;
     if (chosen.filter((c) => c.kind === 'project').length > RULES.projectMax) return;
+    if (groups.some(([pool, n]) => elec.filter((c) => poolOf.get(c.code) === pool).length < n)) return;
     // Overlapping courses still satisfy their slot, but at most 2 of them (6 units) count towards the totals.
     const { counted, nonOv } = split(chosen, overlap);
     const countable = [...nonOv, ...counted];
@@ -89,7 +85,7 @@ export function fit({ minor, overlap, usedElsewhere = new Set(), isCS = false }:
     walk(0, []);
   }
 
-  if (!best) return { eligible, reasons: [...reasons, 'No combination meets the requirements with the courses still available.'], feasible: false, chosen: [], counted: [], uncounted: [], extra: [], extraCourses: 0, extraUnits: 0, totalCourses: 0, totalUnits: 0 };
+  if (!best) return { eligible, reasons: [...reasons, 'No set of its courses meets the requirements.'], feasible: false, chosen: [], counted: [], uncounted: [], extra: [], extraCourses: 0, extraUnits: 0, totalCourses: 0, totalUnits: 0 };
   const chosen = (best as { chosen: C[] }).chosen;
   const { counted, nonOv: extra, uncounted } = split(chosen, overlap);
   return { eligible, reasons, feasible: true, chosen, counted, uncounted, extra, extraCourses: extra.length, extraUnits: sum(extra), totalCourses: chosen.length, totalUnits: sum(chosen) };

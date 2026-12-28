@@ -12,7 +12,7 @@ export const GET: APIRoute = async () => {
     ...courses.map((c) => ({ t: `${c.code} ${c.title}`, k: 'course' as const, u: `/courses/${slug(c.code)}/`, s: roles.get(c.code)!.map((r) => r.minor.name).join(', '), x: c.code.replace(' ', '') })),
     ...rules.map((r) => ({ t: r.data.title, k: 'rule' as const, u: `/rules/#${r.id}`, x: RULE_WORDS[r.id] })),
     ...terms.map((g) => ({ t: g.data.term, k: 'term' as const, u: `/rules/#${g.id}`, s: g.data.def.slice(0, 90) + (g.data.def.length > 90 ? '…' : '') })),
-    ...TOOLS.map((g) => ({ ...g, k: 'tool' as const })),
+    ...TOOLS.map(({ u, t, s, x }) => ({ u, t, s, x, k: 'tool' as const })),
   ];
   return new Response(JSON.stringify(docs), { headers: { 'content-type': 'application/json' } });
 };

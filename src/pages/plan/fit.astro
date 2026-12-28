@@ -7,39 +7,39 @@ import { toCard } from '../../lib/cards';
 const { minors, courses, idle } = await loadAll();
 const titles = Object.fromEntries(courses.map((c) => [c.code, c.title]));
 ---
-<Tool u="/plan/fit/" description="Tick what your degree already makes you take, and see which BITS minors are open to you and what each adds, under the handbook's overlap rule.">
+<Tool u="/plan/fit/" description="Tick what your degree already makes you take, and see which BITS minors are open to you and what each adds, under BITS's overlap rule.">
   <FitTool client:only="preact" minors={minors.map(toCard)} titles={titles} idle={idle}><Loading slot="fallback" what="eligibility checker" /></FitTool>
 </Tool>
 <style is:global>
-  .fit { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: var(--s7) var(--s8); align-items: start; padding-top: var(--s5); border-top: 1px solid var(--rule); }
-  .fit h2 { margin-bottom: var(--s1); }
+  .fit { display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); gap: var(--s7) var(--s8); align-items: start; }
+  .fit h2 { margin-bottom: var(--s1); font-size: var(--t-xl); line-height: 1.2; }
   .fit-list { max-height: 340px; overflow-y: auto; margin: var(--s2) 0; }
   .fit-list:empty { display: none; }
   .fit-list h3 { margin: var(--s4) 0 0; color: var(--ink-2); }
   .fit-list .check { line-height: 1.35; }
-  .fit-more { display: grid; gap: var(--s3); margin-top: var(--s2); padding-top: var(--s3); border-top: 1px solid var(--rule); }
-
-  .fit > section > div > h3 { padding: var(--s5) 0 6px; border-bottom: 2px solid var(--rule-2); }
-  .fit-row { border-bottom: 1px solid var(--rule); }
-  .fit-row > summary { padding-block: 7px; }
-  .fit-row > summary > .nw { flex: none; }
-  .fit-row > summary > :last-child { margin-left: auto; font-weight: 400; text-align: right; }
-  .fr-body { padding: 0 0 var(--s4) 22px; }
+  .fit-cs { margin-top: var(--s2); padding-top: var(--s4); border-top: 1px solid var(--rule); }
+  .fit-key { display: flex; align-items: center; gap: 6px; margin-bottom: 14px; font-size: var(--t-sm); }
+  .fit-key .ink { display: inline-flex; margin-left: 12px; --cloth: #11597e; }
+  .fit .ln > summary { flex-wrap: nowrap; }
+  .fit .ln h3 { max-width: none; }
+  .fit .ln .places { align-self: center; margin-inline: 4px 2px; }
+  .fit .ln .ans { flex: none; min-width: 8.6em; margin: 0; }
+  .fit-fold { margin-top: var(--s4); }
   .fr-list { list-style: none; padding: 0; margin: 0 0 var(--s2); }
   .fr-list li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--s4); margin: 0; padding: 4px 0; line-height: 1.4; }
   .fr-list a { text-decoration: none; }
   .fr-list a:hover { text-decoration: underline 1px; }
-  .fr-list code { color: var(--ink-2); }
+  .fr-list code { display: inline-block; min-width: 6em; color: var(--ink-2); }
   .fr-have { color: var(--ok); }
-  .fr-body > .row { gap: var(--s2) var(--s5); }
+  .fit .ln-b > .row { gap: var(--s2) var(--s5); }
   @media screen and (max-width: 1000px) { .fit { grid-template-columns: minmax(0, 1fr); } }
-  @media screen and (max-width: 700px) { .fr-body { padding-left: 0; } }
+  @media screen and (max-width: 700px) { .fit .ln > summary { flex-wrap: wrap; } .fit .ln h3 { max-width: calc(100% - 36px); } .fit .ln .dots { visibility: hidden; } .fit .ln .places { margin-left: 24px; } .fit .ln .ans { min-width: 0; margin-left: 4px; } .fit .ln h3 + .dots { flex-basis: 100%; height: 0; } }
   /* On paper: the courses you ticked, each minor's total, and the courses of the ones you opened. */
   @media print {
     .fit { display: block; }
     .fit > * + * { margin-top: var(--s5); }
-    .fit-in > :is(input, details), .fit-more .field { display: none; }
-    .fit-row:not([open])::details-content { display: none; }
-    .fit-row:not([open]) > summary { break-after: auto; }
+    .fit-in > :is(input, details) { display: none; }
+    .fit .ln:not([open])::details-content { display: none; }
+    .fit .ln:not([open]) > summary { break-after: auto; }
   }
 </style>

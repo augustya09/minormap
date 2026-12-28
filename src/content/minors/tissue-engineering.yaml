@@ -1,0 +1,28 @@
+name: Tissue Engineering
+line: TE
+areas: [science, engineering]
+requirement: { courses: 5, units: 15 }
+cite: bulletin IV-141
+pitch: Growing and repairing the body's own tissue.
+about: >-
+  It joins cell and tissue culture with materials science and mechanical or chemical engineering, to
+  repair damaged tissue or make replacements for it. BITS counts it as a field of biomedical
+  engineering.
+core:
+  - [BIO F352]
+  - [BIO F422]
+  - [MST F333]
+electives:
+  - [BITS F417, ME F423]
+  - [BITS F418]
+  - [BIOT F422]
+  - [BIO F311]
+  - [CHE F414]
+  - [CHE F421]
+  - [DE G513]
+  - [ME F211]
+  - [ME F216]
+  - [ME F452]
+careers:
+  roles: [Research assistant, Biomaterials engineer, Bioprocess engineer]
+  skills: [Cell and tissue culture, Biomaterials, Bioreactor design, Mechanics of materials]

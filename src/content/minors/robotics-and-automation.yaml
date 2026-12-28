@@ -1,10 +1,8 @@
 name: Robotics and Automation
 line: RA
-color: "#00806e"
-order: 14
 areas: [engineering, computing]
 requirement: { courses: 5, units: 15 }
-pages: { about: 29, table: 29 }
+cite: bulletin IV-139
 pitch: Make machines sense, think and move.
 about: >-
   Robotics, control systems and AI for robotics, then a broad set of electives that apply robotics
@@ -17,6 +15,7 @@ electives:
   - [BITS F312]
   - [BITS F415]
   - [BITS F442]
+  - [BITS F451]
   - [BITS F464]
   - [ECE F434]
   - [EEE F411]
@@ -25,6 +24,7 @@ electives:
   - [INSTR F343]
   - [INSTR G611]
   - [ME F221, MF F221]
+  - [ME F426]
   - [ME F432]
   - [MF F311]
   - [MSE G511]

@@ -1,0 +1,199 @@
+---
+// The home page: every minor as a book on a shelf. One is always out, turned to show its cover. On a phone the books
+// lie flat in a pile, and the one you press opens where it lies.
+import { loadAll, plural } from '../../lib/data';
+import { BOOKS, inks } from '../../figures';
+import { widest } from '../../lib/title';
+const { minors, standings } = await loadAll();
+const at = (id: string) => standings.get(id)!;
+const bays = [...new Set(minors.map((m) => BOOKS[m.id].at))].map((name) => ({ name, books: minors.filter((m) => BOOKS[m.id].at === name) }));
+/** Without a script, the first one that can be finished now stands open. */
+const first = minors.find((m) => at(m.id).ok)!.id;
+/** As thick as it has courses to choose from. */
+const thick = (m: (typeof minors)[number]) => m.coreSlots.length + m.electiveSlots.length;
+const all = minors.map((m) => m.id), can = all.filter((id) => at(id).ok);
+---
+{/* Which book is out is settled before any of them is painted, however slowly they arrive: the one that was out when you left, or else today's. */}
+<script is:inline define:vars={{ all, can }}>
+  let id; try { id = sessionStorage.getItem('mm:out'); } catch {}
+  const seen = all.includes(id); if (!seen) id = can[Math.floor(Date.now() / 864e5) % can.length];
+  const eye = new MutationObserver(() => {
+    document.getElementById('shelf')?.classList.toggle('first', !seen);
+    for (const b of document.querySelectorAll('.book')) b.classList.toggle('out', b.id === 'b-' + id);
+    if (document.getElementById('now')) eye.disconnect();
+  });
+  eye.observe(document.body, { childList: true, subtree: true });
+</script>
+<div class="shelf" id="shelf">
+  <div class="bays wrap">
+    {bays.map((b) => (
+      <section class="bay">
+        <h2>{b.name}</h2>
+        <ul>{b.books.map((m) => { const { ok, why } = at(m.id); return (
+          <li class:list={['book', { out: m.id === first, tall: m.requirement.units > 15 }]} id={`b-${m.id}`} data-ok={ok ? '' : undefined} style={`--n:${thick(m)};--w:${widest(m.name)};--len:${m.name.length};${inks(m.id)}`}>
+            <a class="pull" href={`/minors/${m.id}/`} aria-describedby={`s-${m.id}`}>
+              <span class="box">
+                {!ok && <i class="slip" />}
+                <i class="leaves" />
+                <span class="spine"><b>{m.name}</b></span>
+                <span class="cover" aria-hidden="true"><b>{m.name}</b><img src={`/figures/${m.id}.svg`} alt="" width="600" height="600" /></span>
+              </span>
+            </a>
+            <div class="card">
+              <div id={`s-${m.id}`}><p class="say">{m.pitch}</p><p>{plural(m.requirement.courses, 'course')}, {m.requirement.units} units</p>{why && <p class="off">{why}, so it can't be finished now.</p>}</div>
+              <a class="btn" href={`/minors/${m.id}/`}>Open this minor<span class="sr-only">: {m.name}</span></a>
+            </div>
+          </li>
+        ); })}</ul>
+      </section>
+    ))}
+    <div class="now" id="now" aria-hidden="true"></div>
+  </div>
+  <p class="key wrap"><i class="slip"></i> <span>Can't be finished <span class="long">with the courses running </span>now</span></p>
+</div>
+<script is:inline>
+  // The book's words again beside the shelf, for the eye only: its own link already carries them.
+  window.mmNow = (b) => { document.getElementById('now').innerHTML = b.querySelector('.card').innerHTML.replace(/ id="[^"]*"/g, '').replace('<a ', '<a tabindex="-1" '); };
+  mmNow(document.querySelector('.book.out'));
+</script>
+<style is:global>
+  @property --turn { syntax: '<angle>'; inherits: true; initial-value: 0deg; }
+  @property --room { syntax: '<angle>'; inherits: true; initial-value: 0deg; }
+  .shelf {
+    --k: clamp(.8px, .0722vw, 1.39px);                                /* everything across grows with the window */
+    --h: clamp(330px, 100svh - var(--bar) - 278px, 600px);            /* a tall book */
+    --d: min(var(--h) * .67, var(--k) * 265);                         /* how deep a book is: the width of its cover */
+    --leaf: light-dark(#d3c6a8, #ece6d8);                             /* the edges of its pages */
+    position: relative; background: var(--wall);
+  }
+  .shelf::before { content: ''; position: absolute; inset: auto 0 0; height: 70px; background: linear-gradient(var(--board) 0 38px, var(--lip) 38px); }
+  .bays { position: relative; display: flex; gap: calc(var(--k) * 18); padding-top: 14px; }
+  .bay { display: flex; flex-direction: column; }
+  .bay ul { order: -1; display: flex; align-items: flex-end; height: calc(var(--h) + 30px); margin: 0; padding: 0; list-style: none; }
+  .bay h2 { width: 0; height: 56px; padding-top: 27px; font: 400 var(--t-xs)/28px var(--f-text); letter-spacing: 0; color: var(--ink-2); white-space: nowrap; }
+
+  .book { --t: calc(var(--k) * (16 + var(--n) * .86)); --b: calc(var(--h) * .94); width: calc(var(--t) * cos(var(--room)) + var(--d) * sin(var(--room))); height: var(--b); margin: 0; transition: --turn var(--d-slow) var(--ease), --room var(--d-slow) var(--ease); }
+  .book.tall { --b: var(--h); }
+  .book.out { --room: 68deg; --turn: 68deg; }
+  .pull { display: block; width: 100%; height: 100%; color: var(--paper); text-decoration: none; }
+  .box { position: relative; display: block; width: var(--t); height: 100%; transform-style: preserve-3d; transform-origin: 0 -22%; transform: perspective(1700px) rotateY(calc(var(--turn) * -1)); }
+  .box > * { position: absolute; top: 0; left: 0; transform-origin: 0 0; }
+  .spine { display: flex; width: 100%; height: 100%; padding-top: 26px; background: linear-gradient(90deg, #fff2, #0000 10%, #0000 80%, #0003), var(--cloth); }
+  .spine b { margin: 0 auto auto; writing-mode: vertical-rl; font: 600 min(clamp(13px, var(--b) * .0445, 22px), (var(--b) - 62px) / (var(--len) * .56), var(--t) * .78)/1 var(--f-title); white-space: nowrap; }
+  /* Two lines of foil, as a binder would. */
+  .spine::before, .spine::after { content: ''; position: absolute; left: 0; right: 0; height: 1.5px; background: var(--paper); opacity: .8; }
+  .spine::before { top: 13px; }
+  .spine::after { bottom: 15px; }
+  .cover { left: var(--t) !important; display: flex; flex-direction: column; justify-content: space-between; width: var(--d); height: 100%; overflow: hidden; background: var(--cloth); transform: rotateY(90deg); visibility: hidden; transition: visibility 0s var(--d-slow); }
+  .out .cover { visibility: visible; transition: none; view-transition-name: cover; }
+  .cover::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, #0004, #0000 3%, #fff1 4%, #0000 6%); } /* the groove where a cover bends */
+  .cover b { padding: 7% 6% 0 9%; font: 600 min(var(--d) * .108, var(--d) * .83 / var(--w))/1.08 var(--f-title); letter-spacing: -.012em; }
+  .cover img { display: block; width: 100%; height: auto; }
+  .leaves { width: 100%; height: var(--d); transform: rotateX(-90deg); background: linear-gradient(90deg, var(--deep) 0 2.5px, var(--leaf) 2.5px calc(100% - 2.5px), var(--deep) calc(100% - 2.5px)); }
+  .slip { background: var(--slip); }
+  .box .slip { left: calc(50% - 7px); top: -26px; width: 13px; height: 60px; transform: translateZ(-90px); }
+
+  .card { display: none; }
+  .now, .out .card { line-height: 1.4; }
+  .now { flex: 1 1 0; align-self: flex-end; display: grid; justify-items: start; gap: 18px; max-width: 330px; margin: 0 0 74px auto; padding-left: 20px; }
+  .now p, .card p { margin: 6px 0 0; color: var(--ink-2); }
+  .shelf .say { margin: 0; font-size: clamp(1.375rem, 1.75vw, 1.875rem); color: var(--ink); }
+  .now .off { color: var(--warn); }
+  .key { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: flex-end; gap: 10px; height: 31px; margin: 0 auto; font-size: var(--t-xs); color: var(--ink-2); }
+  .key .slip { width: 9px; height: 17px; }
+  @media screen and (min-width: 1181px) and (max-width: 1399px) { .key .long { display: none; } } /* it shares its line with the names of the shelves */
+
+  /* The first time you come, today's book turns to face you. Its place is already there, so nothing else moves. */
+  @media (prefers-reduced-motion: no-preference) { .shelf.first .out { animation: pull .8s .35s var(--ease) backwards; } }
+  @keyframes pull { from { --turn: 0deg; } }
+
+  /* Not wide enough for the words beside the last book: they go under the shelf's edge. */
+  @media screen and (min-width: 861px) and (max-width: 1180px) {
+    .shelf { --k: clamp(.72px, .0905vw, 1.06px); --h: clamp(330px, 100svh - var(--bar) - 330px, 500px); padding-bottom: 172px; }
+    .shelf::before { bottom: 172px; }
+    .now { position: absolute; left: 0; right: 0; bottom: -132px; display: flex; align-items: center; justify-content: space-between; gap: 32px; max-width: none; height: 132px; margin: 0; padding-inline: var(--gutter); }
+    .now .btn { flex: none; }
+    .key { justify-content: flex-start; bottom: 16px; }
+  }
+  /* A phone: a pile. */
+  @media screen and (max-width: 860px) {
+    .shelf { padding-bottom: 24px; }
+    .shelf::before { height: 24px; background: var(--lip); }
+    .bays { display: block; padding-inline: 14px; padding-top: 0; }
+    .bay { display: block; }
+    .bay ul { display: block; height: auto; }
+    .bay h2 { width: auto; height: auto; padding: 14px 6px 6px; line-height: 1.4; }
+    .now { display: none; }
+    .book, .book.out { width: auto; height: auto; margin: 0 var(--r, 0px) 2px var(--l, 0px); transition: none; animation: none !important; --room: 0deg; --turn: 0deg; }
+    /* Nobody stacks books perfectly straight. */
+    .book:nth-child(3n + 1) { --l: 9px; --r: 5px; }
+    .book:nth-child(4n + 3) { --l: 4px; --r: 16px; }
+    .pull { height: auto; }
+    .box { width: 100%; height: auto; transform: none; transform-style: flat; }
+    .box > * { position: static; transform: none; }
+    .spine { position: relative; align-items: center; height: auto; min-height: calc(38px + var(--n) * .7px); padding: 6px 18px; background: linear-gradient(90deg, #0002, #0000 5%, #0000 95%, #0002), var(--cloth); }
+    .spine b { margin: 0; writing-mode: horizontal-tb; font-size: 1.125rem; line-height: 1.12; white-space: normal; }
+    .spine::before, .spine::after { top: 0; bottom: 0; left: 8px; right: auto; width: 1.5px; height: auto; }
+    .spine::after { left: auto; right: 8px; }
+    .leaves, .cover b, .cover::after { display: none; }
+    .box .slip { position: absolute; z-index: 1; left: auto; right: 26px; top: -4px; width: 26px; height: 13px; }
+    .cover { width: 100%; height: 0; visibility: visible; transition: none; }
+    .out .cover { height: auto; }
+    .out .cover img { height: 56vw; max-height: 300px; object-fit: cover; }
+    .out .card { display: grid; justify-items: start; gap: 14px; padding: 16px 18px 18px; background: var(--cloth); color: var(--paper); }
+    .card p, .card .say, .card .off { color: inherit; }
+    .card .off { padding-left: 12px; border-left: 5px solid var(--slip); }
+    .card .btn { border-color: var(--paper); background: var(--paper); color: var(--cloth); }
+    .key { position: relative; justify-content: flex-start; height: auto; padding-top: 14px; }
+    .key .slip { width: 22px; height: 11px; }
+  }
+  @media print {
+    .shelf { padding: 0; background: none; } .shelf::before, .box .leaves, .box .slip, .cover, .now, .key { display: none !important; }
+    .bays, .bay, .bay ul { display: block; height: auto; padding: 0; } .bay h2 { width: auto; height: auto; padding: 14px 0 2px; font-weight: 600; color: inherit; }
+    .book, .book.out { width: auto; height: auto; display: grid; grid-template-columns: 200px 1fr; gap: 16px; padding: 4px 0; border-top: 1px solid var(--rule); --room: 0deg; --turn: 0deg; }
+    .pull { height: auto; color: inherit; } .box { width: auto; height: auto; transform: none; transform-style: flat; } .spine { position: static !important; padding: 0; background: none; } .spine::before, .spine::after { content: none; }
+    .spine b { margin: 0; writing-mode: horizontal-tb; font-size: 1.1em; white-space: normal; }
+    .card { display: block !important; } .shelf .card p { display: inline; margin: 0 .4em 0 0; font: inherit; } .shelf .card p:has(+ .off)::after { content: '.'; }
+  }
+</style>
+<script>
+  const shelf = document.getElementById('shelf')!, books = [...shelf.querySelectorAll<HTMLElement>('.book')];
+  const pile = matchMedia('(max-width: 860px)');
+  let out = shelf.querySelector<HTMLElement>('.out')!, wait = 0, how = '';
+  const keep = () => { try { sessionStorage.setItem('mm:out', out.id.slice(2)); } catch {} };
+  const pull = (b: HTMLElement) => {
+    clearTimeout(wait);
+    if (b === out) return;
+    shelf.classList.remove('first');
+    out.classList.remove('out'); b.classList.add('out'); out = b; keep();
+    (window as any).mmNow(b);
+  };
+  keep();
+  // A mouse has to rest on a book for a moment, so crossing the shelf doesn't set all of them turning.
+  shelf.addEventListener('pointerover', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>('.book');
+    clearTimeout(wait);
+    if (b && e.pointerType === 'mouse' && !pile.matches) wait = window.setTimeout(pull, 90, b);
+  });
+  shelf.addEventListener('pointerleave', () => clearTimeout(wait));
+  shelf.addEventListener('pointerdown', (e) => { how = e.pointerType; }, true);
+  shelf.addEventListener('focusin', (e) => {
+    const t = e.target as HTMLElement;
+    if (t.matches('.pull:focus-visible') && !pile.matches) pull(t.closest<HTMLElement>('.book')!);
+  });
+  // With a finger the first press takes a book out, and the next one opens it.
+  shelf.addEventListener('click', (e) => {
+    const a = (e.target as HTMLElement).closest('.pull'), b = a?.closest<HTMLElement>('.book');
+    if (!a || !b || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    if (pile.matches ? b !== out : b !== out && how !== 'mouse') {
+      e.preventDefault();
+      const y = b.getBoundingClientRect().top;
+      pull(b);
+      if (pile.matches) scrollBy({ top: b.getBoundingClientRect().top - y, behavior: 'instant' }); // one closing higher up mustn't move the one you pressed
+    }
+  });
+  shelf.addEventListener('keydown', (e) => {
+    const i = books.indexOf((e.target as HTMLElement).closest('.book')!), to = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+    if (i >= 0 && to && !pile.matches) { e.preventDefault(); books[(i + to + books.length) % books.length].querySelector<HTMLElement>('.pull')!.focus(); }
+  });
+</script>

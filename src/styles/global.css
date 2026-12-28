@@ -1,26 +1,34 @@
 @import './tokens.css';
 
 *, *::before, *::after { box-sizing: border-box; min-width: 0; }
-html { -webkit-text-size-adjust: 100%; scroll-padding-top: 76px; background: var(--ground); }
-@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--bar) + 20px); background: var(--ground); }
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+  /* The book you open on the shelf grows into its page, where the browser can do that. */
+  @view-transition { navigation: auto; }
+  ::view-transition-group(cover) { animation-duration: 450ms; animation-timing-function: var(--ease); }
+}
 body {
   margin: 0; min-height: 100dvh; display: flex; flex-direction: column; background: var(--ground); color: var(--ink);
   font: 400 var(--t-md)/1.5 var(--f-text); overflow-x: clip; -webkit-font-smoothing: antialiased;
 }
-/* One column for every page: a title, then what it says. */
-main { flex: 1 0 auto; width: 100%; max-width: calc(var(--wide) + 2 * var(--gutter)); margin-inline: auto; padding: 36px max(var(--gutter), env(safe-area-inset-right, 0px)) 64px max(var(--gutter), env(safe-area-inset-left, 0px)); }
+main { flex: 1 0 auto; width: 100%; }
+/* Everything hangs from the same line on the left: the name in the header, the title, what follows. */
+.wrap, main:not(.bleed) { max-width: calc(var(--wide) + 2 * var(--gutter)); margin-inline: auto; padding-inline: max(var(--gutter), env(safe-area-inset-left, 0px)) max(var(--gutter), env(safe-area-inset-right, 0px)); }
+main:not(.bleed) { padding-block: 44px 72px; }
 /* A tool is taller once it has loaded. Filling the first screen keeps the footer out of sight, so nobody sees it being pushed away. */
 main:has(astro-island[client='only']) { min-height: 100svh; }
-@media screen and (max-width: 700px) { html { scroll-padding-top: 16px; } main { padding-block: 24px 48px; } }
+@media screen and (max-width: 700px) { html { scroll-padding-top: 16px; } main:not(.bleed) { padding-block: 24px 48px; } }
 img, svg { max-width: 100%; }
 
 h1, h2, h3 { margin: 0; text-wrap: balance; }
-h1 { font: 600 var(--t-title)/1.14 var(--f-title); letter-spacing: -0.006em; }
-h2 { font-size: var(--t-lg); font-weight: 600; line-height: 1.3; }
+h1, h2 { font-family: var(--f-title); font-weight: 600; }
+h1 { font-size: var(--t-title); line-height: 1.04; letter-spacing: -0.02em; }
+h2 { font-size: var(--t-lg); line-height: 1.25; letter-spacing: -0.005em; }
 h3 { font-size: 1em; font-weight: 600; line-height: 1.4; }
 p { margin: 0 0 var(--s4); text-wrap: pretty; }
-a { color: var(--link); text-underline-offset: 0.18em; text-decoration-thickness: 1px; text-decoration-color: color-mix(in srgb, currentColor 50%, transparent); }
-a:hover { text-decoration-color: currentColor; }
+a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px; text-decoration-color: color-mix(in srgb, currentColor 55%, transparent); }
+a:hover { text-decoration-color: currentColor; text-decoration-thickness: 2px; }
 /* A link in a sentence is easier to hit than it looks. (Room above and below a run of text doesn't move it.) */
 :where(p > a:not([class])) { padding-block: 4px; }
 strong { font-weight: 600; }
@@ -31,19 +39,94 @@ li { margin-bottom: var(--s2); }
 .nw, code { white-space: nowrap; }
 code { font: inherit; }
 [hidden] { display: none !important; }
-:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; border-radius: 2px; }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; border-radius: 2px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .skip { position: absolute; left: var(--s4); top: -80px; display: inline-flex; align-items: center; min-height: 44px; background: var(--ink); color: var(--ground); padding: 0 var(--s4); font-weight: 600; z-index: 100; }
 .skip:focus { top: var(--s2); }
 
 /* The top of a page: where you are, and a sentence on what it holds. */
-.head { margin-bottom: var(--s6); }
-.head h1 + * { margin-top: var(--s2); }
+.head { margin-bottom: var(--s7); }
+.head h1 + * { margin-top: var(--s3); }
 .lede { max-width: var(--measure); margin: 0; color: var(--ink-2); }
-.back { display: inline-flex; align-items: center; min-height: 32px; margin: -10px 0 4px; font-size: var(--t-sm); }
+.back { display: inline-flex; align-items: center; gap: var(--s2); min-height: 44px; margin: -12px 0 2px; font-size: var(--t-sm); text-decoration: none; }
+.back::before { content: ''; width: 7px; height: 7px; border: solid currentColor; border-width: 0 0 1.5px 1.5px; transform: rotate(45deg); }
+.back:hover { text-decoration: underline; }
 .row { display: flex; flex-wrap: wrap; gap: var(--s3); align-items: center; }
 .prose { max-width: var(--measure); }
 .prose > :last-child { margin-bottom: 0; }
+
+/* An open book: its cover on the left, which stays, and its contents on the right, which scroll. */
+.spread { display: grid; grid-template-columns: var(--plate) minmax(0, 1fr); --plate: clamp(340px, min(42vw, 100svh - 250px), 700px); }
+.spread > .page { width: 100%; max-width: calc(820px + 2 * var(--gutter)); padding: 28px max(var(--gutter), env(safe-area-inset-right, 0px)) 72px clamp(28px, 5vw, 88px); }
+@media screen and (max-width: 860px) { .spread { display: block; } .spread > .page { max-width: none; padding: 20px max(var(--gutter), env(safe-area-inset-right, 0px)) 48px max(var(--gutter), env(safe-area-inset-left, 0px)); } }
+/* Over its first line: the way back, and the whole shelf, small, where there's room for all of it. */
+.over { container-type: inline-size; display: flex; align-items: center; justify-content: space-between; gap: var(--s5); margin-bottom: 22px; }
+.over > .back { flex: none; margin: 0; }
+@container (max-width: 700px) { .page > .over > .spines { display: none; } }
+/* The sentence it opens with. */
+.say { max-width: 22em; margin: 0; font: 600 var(--t-xl)/1.24 var(--f-title); letter-spacing: -0.012em; text-wrap: balance; }
+
+/* A line of the contents: what it's about, dots, and the answer. Press it and it opens for the rest. */
+.toc { border-top: 1px solid var(--rule); }
+.ln { border-bottom: 1px solid var(--rule); }
+.ln > summary { flex-wrap: wrap; align-items: baseline; gap: 0 10px; min-height: 0; padding: 11px 0 12px; font-weight: 400; }
+.ln > summary::before { align-self: center; margin-right: 6px; }
+.ln h2, .ln h3 { max-width: calc(100% - 60px); font: 600 var(--t-lg)/1.25 var(--f-title); }
+.dots { flex: 1 1 24px; min-width: 24px; height: 3px; background: radial-gradient(circle at 1.5px 1.5px, currentColor 1px, transparent 1.4px) right 0 top 0 / 9px 3px repeat-x; opacity: 0.45; }
+/* An answer that doesn't fit goes on the next line, still at the right. */
+.ln .ans { margin-left: auto; text-align: right; text-wrap: balance; }
+.ln > summary:hover { text-decoration: none; }
+.ln > summary:hover :is(h2, h3) { text-decoration: underline 2px; text-underline-offset: 0.18em; }
+.ln-b { padding: 0 0 18px 24px; }
+.ln-b > :last-child { margin-bottom: 0; }
+.ln-b > p { max-width: var(--measure); }
+/* The lines nobody came for, but somebody will need. */
+.toc.quiet { margin-top: var(--s7); font-size: var(--t-sm); }
+.toc.quiet :is(h2, h3) { font: 600 1em/1.4 var(--f-text); }
+.toc.quiet .ln > summary { padding: 8px 0 9px; }
+@media screen and (max-width: 700px) {
+  :root { --t-lg: 1.1875rem; }
+  .ln-b { padding-left: 0; }
+  .ln .ans { font-size: var(--t-sm); line-height: 1.4; }
+  .ln > summary { padding: 13px 0 14px; }
+  .toc.quiet .ln > summary { padding: 11px 0 12px; }
+}
+
+/* A minor's courses as small books: grey for the ones a degree already has, coloured for the ones that are there, and gaps for the rest. */
+.places { display: inline-flex; align-items: flex-end; gap: 2px; height: 22px; }
+.places i { width: 9px; height: 100%; }
+.places i:nth-child(3n + 2) { height: 86%; }
+.places .on { background: var(--cloth); box-shadow: inset 0 0 0 1px #ffffff2b; }
+.places .had { background: var(--rule-2); }
+.places .gap { border: 1.5px dashed var(--rule-2); border-bottom: 0; }
+
+/* A minor on its shelf: a book for each course, a gap for each one still to come, and beside them what they add up to. */
+.stand { --tall: 200px; display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 0 64px; margin: 0 calc(50% - 50vw) 30px; padding: 0 calc(50vw - 50%); background: linear-gradient(to top, var(--lip) 34px, var(--board) 34px 48px, var(--wall) 48px); }
+.stand-b { position: relative; align-self: end; display: flex; gap: 0 26px; padding-top: 30px; }
+.stand-b > div { flex: 0 1 calc(var(--n) * 86px); }
+.stand-b ul { display: flex; align-items: flex-end; gap: 2px; height: var(--tall); margin: 0 0 14px; padding: 0; list-style: none; }
+/* What doesn't fit on a short book goes into a second column, which nobody sees. */
+.stand-b li { position: relative; z-index: 1; flex: 0 1 84px; display: flex; flex-flow: column wrap; align-content: flex-start; gap: 10px 0; overflow: clip; height: calc(var(--h) * 100%); margin: 0; padding: 10px 0 12px; background: linear-gradient(90deg, #fff2, #0000 18%, #0000 78%, #0003), var(--cloth); color: var(--paper); transition: height var(--d-slow) var(--ease); }
+.stand-b li.gap { border: 2px dashed var(--rule-2); border-bottom: 0; background: none; }
+.stand-b li > * { width: 100%; text-align: center; font: 600 1.25rem/1 var(--f-title); }
+.stand-b li > span { display: flex; justify-content: center; margin-block: auto; }
+.stand-b i { writing-mode: vertical-rl; font: 600 1.0625rem/1 var(--f-title); white-space: nowrap; }
+.stand-b p { height: 34px; margin: 0; font-size: var(--t-xs); line-height: 33px; color: var(--ink-2); white-space: nowrap; }
+.stand-l { position: absolute; inset: auto 0 calc(48px + var(--at) * var(--tall)) 0; border-top: 2px dashed var(--ink); }
+.stand-l b { position: absolute; right: 0; bottom: 3px; font: 600 1.0625rem/1 var(--f-title); }
+.stand-s { display: grid; align-content: space-between; gap: 18px; padding: 26px 0 62px; }
+.stand-s dl { display: grid; gap: 4px; margin: 0; }
+.stand-s dt { font-size: var(--t-xs); color: var(--ink-2); }
+.stand-s dd { margin: 0; }
+.stand-s dd b { font: 600 2.25rem/1.1 var(--f-title); }
+@media screen and (max-width: 860px) {
+  .stand { --tall: 150px; grid-template-columns: minmax(0, 1fr); }
+  .stand-s { order: -1; padding: 18px 0 0; }
+  .stand-s dl { grid-template-columns: 1fr 1fr; }
+  .stand-b { gap: 0 14px; padding-top: 24px; }
+  .stand-b i { font-size: .9375rem; }
+}
+@media print { .stand { background: none; } .stand-b { display: none; } }
 
 /* The facts that matter most, on one line between two rules. */
 .facts { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s4) var(--s6); margin: 0 0 var(--s6); padding: var(--s3) 0 14px; border-block: 1px solid var(--rule); }
@@ -53,69 +136,62 @@ code { font: inherit; }
 
 /* A section: its name on the left, what it says on the right, a thin line above. */
 .sec { display: grid; grid-template-columns: var(--side) minmax(0, 1fr); gap: var(--s2) var(--s6); padding-block: 26px; border-top: 1px solid var(--rule); }
-.sec > h2 { font-size: 1em; line-height: 1.5; }
+.sec > h2 { line-height: 1.35; }
 .sec > div > :last-child { margin-bottom: 0; }
 .facts + .sec { border-top: 0; padding-top: 0; } /* the facts already end in a line */
-@media screen and (max-width: 700px) { .sec { grid-template-columns: minmax(0, 1fr); padding-block: 20px; } .sec > h2 { font-size: var(--t-lg); line-height: 1.3; } }
+@media screen and (max-width: 700px) { .sec { grid-template-columns: minmax(0, 1fr); padding-block: 20px; } }
 
-/* Tables do most of the work here: columns and thin lines, no boxes. */
 table { border-collapse: collapse; width: 100%; }
 th, td { text-align: left; padding: 7px 0 8px var(--s5); border-bottom: 1px solid var(--rule); vertical-align: baseline; font-weight: 400; }
 tr > :first-child { padding-left: 0; }
 thead th { font-size: var(--t-xs); color: var(--ink-2); border-bottom: 2px solid var(--rule-2); padding-block: 4px 6px; vertical-align: bottom; }
 tbody th { font-weight: 600; }
 .num { text-align: right; white-space: nowrap; }
-/* A row that names the group under it. */
-.group th { padding-top: 26px; font-size: var(--t-lg); line-height: 1.3; }
-.group small { font-size: var(--t-md); font-weight: 400; color: var(--ink-2); }
-/* The row under the mouse, in the two long tables, to lead the eye along it. */
-:is(.all, .ct) tbody tr:not(.group):hover > * { background: var(--bg-2); }
-:is(.all, .ct) tbody tr:not(.group):hover > :first-child { box-shadow: -10px 0 0 var(--bg-2); }
-:is(.all, .ct) tbody tr:not(.group):hover > :last-child { box-shadow: 10px 0 0 var(--bg-2); }
-/* "It runs then": a dot in that semester's column, with the word for people who can't see it. */
-.sem { width: 62px; text-align: center; white-space: nowrap; }
-.dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--ink); vertical-align: 1px; print-color-adjust: exact; }
-@media screen and (max-width: 700px) { th, td { padding-left: var(--s3); } .sem { width: 34px; } .sem .w { display: none; } }
-
-/* Links that lead on to somewhere else: a name, and a few words about it. */
-.go { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
-.go li { display: grid; grid-template-columns: var(--side) minmax(0, 1fr); gap: 0 var(--s6); margin: 0; padding: 9px 0 10px; border-bottom: 1px solid var(--rule); }
-.go a { justify-self: start; font-weight: 600; }
-.go span { color: var(--ink-2); }
-@media screen and (max-width: 700px) { .go li { grid-template-columns: minmax(0, 1fr); } }
+@media screen and (max-width: 700px) { th, td { padding-left: var(--s3); } }
 
 /* Controls */
 button, input, select, textarea { font: inherit; color: inherit; }
 .btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: var(--s2); min-height: 44px; padding: 0 var(--s4); border: 1px solid var(--ink); border-radius: var(--r1);
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--s2); min-height: 46px; padding: 0 18px; border: 1px solid var(--ink); border-radius: var(--r1);
   background: var(--ink); color: var(--ground); font-weight: 600; line-height: 1.2; text-decoration: none; cursor: pointer; transition: background var(--d-fast);
 }
-.btn:hover { background: color-mix(in srgb, var(--ink) 86%, var(--ground)); }
+.btn:hover { background: color-mix(in srgb, var(--ink) 84%, var(--ground)); text-decoration: none; }
 .btn.ghost { background: transparent; color: var(--ink); border-color: var(--edge); }
 .btn.ghost:hover { background: var(--bg-2); }
 .btn[disabled], .btn[disabled]:hover { background: transparent; color: var(--ink-2); border: 1px dashed var(--edge); cursor: not-allowed; }
+.btn:focus-visible { outline-color: var(--ink); }
 .iconbtn { display: inline-grid; place-items: center; min-width: 44px; min-height: 44px; padding: 0; border: 0; border-radius: var(--r1); background: transparent; color: var(--ink); cursor: pointer; }
 .iconbtn:hover { background: var(--bg-2); }
-.linkish { padding: 0; border: 0; background: none; color: var(--link); text-decoration: underline 1px; text-decoration-color: color-mix(in srgb, currentColor 50%, transparent); text-underline-offset: 0.18em; cursor: pointer; }
+.linkish { padding: 0; border: 0; background: none; color: inherit; text-decoration: underline 1px; text-decoration-color: color-mix(in srgb, currentColor 55%, transparent); text-underline-offset: 0.2em; cursor: pointer; }
 .linkish:hover { text-decoration-color: currentColor; }
 label { font-weight: 600; }
 .field { display: grid; gap: 4px; }
 input:not([type='checkbox'], [type='radio'], [type='file'], [type='range']), select, textarea {
-  width: 100%; min-height: 44px; font-size: max(16px, 1em); padding: 6px var(--s3); border: 1px solid var(--edge); border-radius: var(--r1); background: var(--bg); color: var(--ink);
+  width: 100%; min-height: 46px; font-size: max(16px, 1em); padding: 6px var(--s3); border: 1px solid var(--edge); border-radius: var(--r1); background: var(--bg); color: var(--ink);
 }
-select { padding-right: var(--s2); text-overflow: ellipsis; }
+/* Our own arrow, because the browser's sits hard against the edge. */
+select {
+  appearance: none; padding-right: 38px; text-overflow: ellipsis;
+  background-image: linear-gradient(45deg, #0000 calc(50% - .9px), var(--arrow, currentColor) 0 calc(50% + .9px), #0000 0), linear-gradient(-45deg, #0000 calc(50% - .9px), var(--arrow, currentColor) 0 calc(50% + .9px), #0000 0);
+  background-position: right 20px center, right 14px center; background-size: 6px 6px; background-repeat: no-repeat;
+}
+@media (forced-colors: active) { select { appearance: auto; } }
 input:focus-visible, select:focus-visible, textarea:focus-visible { outline-offset: 0; }
 input::placeholder, textarea::placeholder { color: var(--ink-2); opacity: 1; }
 /* A hint too long for its box ends in dots. While the box is empty it also gets the room browsers keep for the cross that clears it. */
 input:placeholder-shown { text-overflow: ellipsis; }
 [type='search']::-webkit-search-cancel-button { appearance: none; width: 20px; height: 20px; margin-left: var(--s2); cursor: pointer; background: currentColor; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4'%3E%3Cpath d='M6 6l12 12M18 6 6 18'/%3E%3C/svg%3E") center / contain no-repeat; }
 [type='search']:placeholder-shown::-webkit-search-cancel-button { display: none; }
+/* A thing you slide: a thin line and a round handle, in the colour of the words round it. */
+[type='range'] { appearance: none; display: block; width: 100%; height: 44px; margin: 0; background: linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat; cursor: pointer; }
+[type='range']::-webkit-slider-thumb { appearance: none; width: 22px; height: 22px; border: 0; border-radius: 50%; background: currentColor; }
+[type='range']::-moz-range-thumb { width: 22px; height: 22px; border: 0; border-radius: 50%; background: currentColor; }
 
 /* One of several choices: an outline when off, solid when on. */
 .chip { position: relative; display: inline-flex; align-items: center; min-height: 40px; padding: 5px var(--s3); border: 1px solid var(--edge); border-radius: var(--r1); background: transparent; color: var(--ink); text-align: left; line-height: 1.2; font-weight: 400; cursor: pointer; }
 .chip:hover { background: var(--bg-2); }
 .chip input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: inherit; }
-.chip:has(:focus-visible) { outline: 2px solid var(--link); outline-offset: 2px; }
+.chip:has(:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
 .chip:has(:disabled), .chip:has(:disabled):hover { background: none; border-color: var(--rule); color: var(--ink-2); cursor: default; }
 .chip[aria-pressed='true'], .chip[aria-pressed='true']:hover, .chip:has(:checked), .chip:has(:checked):hover { background: var(--ink); border-color: var(--ink); color: var(--ground); }
 .check { display: flex; gap: var(--s3); align-items: flex-start; padding: 6px 0; font-weight: 400; cursor: pointer; }
@@ -125,19 +201,19 @@ input:placeholder-shown { text-overflow: ellipsis; }
 .check input[type='radio'] { border-radius: 50%; }
 .check input[type='radio']:checked { border-width: 6px; background: var(--ground); }
 .check input[type='radio']::before { content: none; }
-@media (forced-colors: active) { .check input, .chk { appearance: auto; } .check input::before, .chk::before { content: none; } .dot { background: CanvasText; } }
+@media (forced-colors: active) { .check input, .chk { appearance: auto; } .check input::before, .chk::before { content: none; } }
 
 /* Things that open: a chevron that turns over. */
 summary { display: flex; align-items: center; gap: var(--s2); min-height: 44px; cursor: pointer; list-style: none; font-weight: 600; }
 summary::-webkit-details-marker { display: none; }
 summary::before { content: ''; flex: none; width: 7px; height: 7px; margin: 0 5px 0 2px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(-45deg); transition: transform var(--d-fast); }
-details[open] > summary::before { transform: rotate(45deg); margin-top: -4px; }
+details[open] > summary::before { transform: translateY(-2px) rotate(45deg); }
 /* A fold that opens a section lines up with the section's name. */
-@media screen and (min-width: 701px) { .sec > details:nth-child(2), .sec > div > details:first-child { margin-top: -9px; } }
+@media screen and (min-width: 701px) { .sec > details:nth-child(2), .sec > div > details:first-child { margin-top: -7px; } }
 summary:hover { text-decoration: underline 1px; text-underline-offset: 0.18em; }
 
-/* Something to be careful about: a line down its side, and words that say why. */
-.note { max-width: var(--measure); margin: 0 0 var(--s5); padding: 2px 0 2px var(--s4); border-left: 3px solid var(--warn); }
+/* Something to be careful about: a paper slip down its side, and words that say why. */
+.note { max-width: var(--measure); margin: 0 0 var(--s5); padding: 2px 0 2px var(--s4); border-left: 5px solid var(--slip); }
 .note > :last-child { margin-bottom: 0; }
 .note strong { color: var(--warn); }
 .note.err { border-color: var(--err); }
@@ -148,11 +224,10 @@ summary:hover { text-decoration: underline 1px; text-underline-offset: 0.18em; }
 
 /* Where a page's facts come from. */
 .origin { max-width: 52em; margin: var(--s6) 0 0; font-size: var(--t-xs); color: var(--ink-2); }
-.origin a { color: inherit; }
 
 /* A word from the list of terms, which says what it means when you point at it. */
 .term { all: unset; cursor: help; text-decoration: underline dotted 1px; text-underline-offset: 0.2em; text-decoration-color: var(--ink-2); }
-.term:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; }
+.term:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 .tip { position: fixed; z-index: 60; max-width: min(340px, 90vw); margin: 0; padding: var(--s3) var(--s4); border: 1px solid var(--edge); border-radius: var(--r1); background: var(--bg); color: var(--ink); font-size: var(--t-sm); line-height: 1.45; box-shadow: var(--float); }
 .tip strong { display: block; }
 
@@ -165,18 +240,22 @@ dialog::backdrop { background: rgb(0 0 0 / 0.5); }
   :root, :root[data-theme] { color-scheme: light; --ground: #fff; }
   html { font-size: 11.5px; background: #fff; }
   body { display: block; min-height: 0; }
-  main { max-width: none; min-height: 0 !important; padding: 0; }
+  main, main:not(.bleed), .wrap { max-width: none; min-height: 0 !important; padding: 0; }
   .noprint, header.top, .skip, .back, .toast, .tip, dialog, .btn, .iconbtn, .chip, .linkish, .foot nav { display: none !important; }
   details::details-content { content-visibility: visible; block-size: auto; } /* what's folded away on a screen is laid out on paper */
   summary { min-height: 0; padding-top: 10px; }
   summary::before { content: none; }
+  .spread { display: block; }
+  .spread > .page { max-width: none; padding: 16px 0 0; }
+  .ln > summary { padding: 7px 0 4px; }
+  .ln-b { padding: 0 0 10px; }
+  .toc.quiet { margin-top: 14px; }
   .sec { --side: 130px; padding-block: 12px; }
   th, td { padding: 3px 0 4px 12px; }
-  .group th { padding-top: 14px; }
   .head, .facts { margin-bottom: 14px; }
   .origin { margin-top: 14px; }
   footer.site { break-before: avoid; } /* never a sheet of its own */
   a { color: inherit; text-decoration: none; }
-  h1, h2, h3, thead, summary, .group { break-after: avoid; }
+  h1, h2, h3, thead, summary { break-after: avoid; }
   li, tr, .note, form { break-inside: avoid; }
 }

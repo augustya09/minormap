@@ -1,10 +1,8 @@
 name: Film and Media
 line: FM
-color: "#d4116f"
-order: 7
 areas: [humanities]
 requirement: { courses: 6, units: 18 }
-pages: { about: 17, table: 17 }
+cite: bulletin IV-135
 pitch: Watch closely, write sharply, shoot your own.
 about: >-
   It surveys media studies with an emphasis on film, introduces print and digital media, including
@@ -20,6 +18,7 @@ electives:
   - [GS F321]
   - [GS F343]
   - [HSS F332]
+  - [HSS F391]
 careers:
   roles: [Content creator, Copywriter, Video producer, Media analyst]
   skills: [Writing for media, Film analysis, Video production, Advertising]

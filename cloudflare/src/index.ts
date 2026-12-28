@@ -1,4 +1,4 @@
-// MinorMap's API: the one door to the database. The website uses send_feedback, log_error and heartbeat. The other
+// minor.pilani's API: the one door to the database. The website uses send_feedback, log_error and heartbeat. The other
 // functions, and sign-in, belonged to the community, which is no longer on the site.
 //   POST /rpc/<name>      one of the functions in api.ts, with its arguments as JSON
 //   GET  /auth/google     start signing in          GET  /auth/callback   where Google sends people back
@@ -26,7 +26,7 @@ async function handle(req: Request, env: Env): Promise<Response> {
   if (req.method !== 'POST') return json({ message: 'Not allowed' }, 405);
   // Browsers say which site a request comes from. Another site must not be able to act for someone who is signed in here.
   const origin = req.headers.get('origin');
-  if (origin && origin !== env.SITE) return json({ message: 'MM_FORBIDDEN: wrong site' }, 403);
+  if (origin && origin !== env.SITE && origin !== env.OLD_SITE) return json({ message: 'MM_FORBIDDEN: wrong site' }, 403);
   if (!/^application\/json\b/.test(req.headers.get('content-type') || '')) return json({ message: 'Send JSON' }, 415);
   if (pathname === '/auth/signout') return json({ ok: true }, 200, await signOut(req, env));
 

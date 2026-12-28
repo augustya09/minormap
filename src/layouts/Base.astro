@@ -4,15 +4,22 @@ import text from '../fonts/text.woff2?url';
 import serif from '../fonts/title.woff2?url';
 import { getCollection } from 'astro:content';
 import Icon from '../components/ui/Icon.astro';
+import Mark from '../components/ui/Mark.astro';
+import { HOME, NAME } from '../lib/config';
+import { OLD_HOME } from '../lib/address.mjs';
+import { loadAll } from '../lib/data';
 
 interface Props {
   title: string; description: string; og?: string; search?: string;
   /** Keep utility pages out of search engines. */
   noindex?: boolean;
+  /** The page reaches both edges of the window and keeps its own margins. */
+  bleed?: boolean;
 }
-const { title, description, og = '/og.png', search, noindex } = Astro.props;
-const full = `${title} · MinorMap`;
+const { title, description, og = '/og.png', search, noindex, bleed } = Astro.props;
+const full = `${title} · ${NAME}`;
 const onVercel = import.meta.env.PUBLIC_MM_TARGET === 'vercel';
+const { minors, courses } = await loadAll();
 const glossary = Object.fromEntries((await getCollection('glossary')).map((g) => [g.id, [g.data.term, g.data.def]]));
 const path = Astro.url.pathname.replace(/\/?$/, '/');
 const nav = [['/', 'Minors', '/minors/'], ['/courses/', 'Courses'], ['/plan/', 'Tools', '/tools/'], ['/rules/', 'Rules']];
@@ -20,7 +27,7 @@ const nav = [['/', 'Minors', '/minors/'], ['/courses/', 'Courses'], ['/plan/', '
 const on = (home: string, also?: string) => (path === home ? 'page' : (home !== '/' && path.startsWith(home)) || (also && path.startsWith(also)) ? 'true' : undefined);
 const ogUrl = og && Astro.site ? new URL(og, Astro.site).href : og;
 const self = Astro.site ? new URL(path, Astro.site).href : undefined;
-const searchMeta = search ?? 'MinorMap is an unofficial, student-run guide to the 16 minor programmes at BITS Pilani: what each one takes, which can be finished with the courses running now, the rules, and tools to choose, check and plan one.';
+const searchMeta = search ?? `${NAME} is an unofficial, student-run guide to the ${minors.length} minor programmes at BITS Pilani: what each one takes, which can be finished with the courses running now, the rules, and tools to choose, check and plan one.`;
 ---
 <!doctype html>
 <html lang="en" data-root="/">
@@ -30,13 +37,13 @@ const searchMeta = search ?? 'MinorMap is an unofficial, student-run guide to th
   <title>{full}</title>
   <meta name="claude:search" content={searchMeta} />
   <meta name="description" content={description} />
-  <meta name="theme-color" content="#fdfdfc" media="(prefers-color-scheme: light)" />
-  <meta name="theme-color" content="#14171b" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#f4f5f2" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#121517" media="(prefers-color-scheme: dark)" />
   <link rel="preload" href={text} as="font" type="font/woff2" crossorigin />
   <link rel="preload" href={serif} as="font" type="font/woff2" crossorigin />
   {noindex ? <meta name="robots" content="noindex" /> : self && <link rel="canonical" href={self} />}
   {self && <meta property="og:url" content={self} />}
-  <meta property="og:site_name" content="MinorMap" />
+  <meta property="og:site_name" content={NAME} />
   <meta property="og:title" content={full} />
   <meta property="og:description" content={description} />
   <meta property="og:type" content="website" />
@@ -45,6 +52,20 @@ const searchMeta = search ?? 'MinorMap is an unofficial, student-run guide to th
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   <link rel="manifest" href="/manifest.webmanifest" />
+  {/* The site moved in December 2026. A page at the old address sends its visitor to the same page at the new one, with
+       what their browser had saved, because browsers keep that for one address only. It travels after the #, so it
+       never reaches a server, and only the old address may hand it over. */}
+  <script is:inline define:vars={{ HOME, OLD: OLD_HOME }}>
+    const l = location, [at, sent] = l.hash.split('~mm~'), here = l.pathname + l.search;
+    if (l.origin === OLD && navigator.onLine) {
+      const had = {};
+      try { for (const k of Object.keys(localStorage)) if (k.startsWith('mm:')) had[k] = localStorage.getItem(k); } catch {}
+      l.replace(HOME + here + (Object.keys(had).length ? (at || '#') + '~mm~' + encodeURIComponent(JSON.stringify(had)) : at));
+    } else if (sent !== undefined) {
+      history.replaceState(history.state, '', here + (at === '#' ? '' : at));
+      try { if (document.referrer === OLD + '/') for (const [k, v] of Object.entries(JSON.parse(decodeURIComponent(sent)))) if (k.startsWith('mm:') && localStorage.getItem(k) === null) localStorage.setItem(k, v); } catch {}
+    }
+  </script>
   <script is:inline>
     try { const t = localStorage.getItem('mm:theme'); if (t) document.documentElement.dataset.theme = t; } catch {}
   </script>
@@ -53,17 +74,17 @@ const searchMeta = search ?? 'MinorMap is an unofficial, student-run guide to th
   <a class="skip" href="#main">Skip to content</a>
   <header class="top">
     <div class="top-in">
-      <a class="logo" href="/" aria-label="MinorMap home">MinorMap</a>
+      <a class="logo" href="/" aria-label={`${NAME}, home`}><Mark />{NAME}</a>
       <nav aria-label="Main">{nav.map(([u, t, also]) => <a href={u} aria-current={on(u, also)}>{t}</a>)}</nav>
-      <button class="find" type="button" data-open-search aria-label="Search minors, courses and terms"><Icon name="search" size={20} /><span>Search</span></button>
+      <button class="find" type="button" data-open-search aria-label="Search minors, courses and terms"><Icon name="search" size={22} /></button>
       <button class="iconbtn" type="button" id="theme" aria-label="Switch light or dark theme"><Icon name="theme" size={20} /></button>
     </div>
   </header>
 
-  <main id="main"><slot /></main>
+  <main id="main" class={bleed ? 'bleed' : undefined}><slot /></main>
 
   <footer class="site">
-    <div class="foot">
+    <div class="foot wrap">
       <p>Unofficial and student-run, not endorsed by BITS Pilani. Check with AUGSD before you register.</p>
       <nav aria-label="Footer"><a href="/about/">About</a><a href="/privacy/">Privacy</a></nav>
     </div>
@@ -76,7 +97,7 @@ const searchMeta = search ?? 'MinorMap is an unofficial, student-run guide to th
       <button class="iconbtn" value="close" aria-label="Close search">Close</button>
     </form>
     <ul id="pal-list" role="listbox" aria-label="Results"></ul>
-    <p class="pal-foot" id="pal-foot">Search minors, all 227 courses, the rules, tools and BITS terms.</p>
+    <p class="pal-foot" id="pal-foot">Search minors, all {courses.length} courses, the rules, tools and BITS terms.</p>
   </dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script type="application/json" id="glossary-data" set:html={JSON.stringify(glossary)} />
@@ -86,30 +107,28 @@ const searchMeta = search ?? 'MinorMap is an unofficial, student-run guide to th
 </html>
 
 <style is:global>
-  header.top { position: sticky; top: 0; z-index: 40; background: var(--ground); border-bottom: 1px solid var(--rule); }
-  .top-in, .foot { max-width: calc(var(--wide) + 2 * var(--gutter)); margin-inline: auto; padding-inline: max(var(--gutter), env(safe-area-inset-left, 0px)) max(var(--gutter), env(safe-area-inset-right, 0px)); }
-  .top-in { display: flex; align-items: center; min-height: 56px; }
-  .logo { display: inline-flex; align-items: center; min-height: 44px; margin-right: var(--s5); color: var(--ink); text-decoration: none; font: 600 1.375rem/1 var(--f-title); letter-spacing: -0.006em; }
-  .top nav { display: flex; align-self: stretch; margin-right: auto; }
-  .top nav a { display: grid; place-items: center; min-width: 44px; margin: 0 6px; padding: 0 6px; color: var(--ink-2); text-decoration: none; }
+  header.top { position: sticky; top: 0; z-index: 40; height: var(--bar); background: var(--ground); }
+  .top-in { display: flex; align-items: center; height: 100%; max-width: calc(var(--wide) + 2 * var(--gutter)); margin-inline: auto; padding-inline: max(var(--gutter), env(safe-area-inset-left, 0px)) max(var(--gutter), env(safe-area-inset-right, 0px)); }
+  body:has(.spread) :is(.top-in, .foot) { max-width: none; } /* an open book starts at the window's edge, however wide that is */
+  .logo { display: inline-flex; align-items: center; gap: 11px; min-height: 44px; margin-right: auto; text-decoration: none; font: 600 1.375rem/1 var(--f-title); letter-spacing: -0.015em; }
+  .logo svg { flex: none; }
+  .top nav { display: flex; align-self: stretch; margin-right: var(--s4); }
+  .top nav a { display: grid; place-items: center; min-width: 44px; padding: 0 14px; color: var(--ink-2); text-decoration: none; }
   .top nav a:hover { color: var(--ink); }
-  .top nav [aria-current] { color: var(--ink); box-shadow: inset 0 -2px var(--ink); }
+  .top nav [aria-current] { color: var(--ink); font-weight: 600; }
   .top nav :focus-visible { outline-offset: -4px; }
-  .find { display: inline-flex; align-items: center; gap: var(--s2); width: 210px; min-height: 40px; padding: 0 var(--s3); border: 1px solid var(--edge); border-radius: var(--r1); background: var(--bg); color: var(--ink-2); cursor: pointer; }
-  .find:hover { color: var(--ink); border-color: var(--ink-2); }
-  #theme { margin: 0 -12px 0 var(--s2); }
+  .find { display: inline-grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: var(--r1); background: none; cursor: pointer; }
+  .find:hover { background: var(--bg-2); }
+  #theme { margin-right: -12px; }
   /* On a phone: the name and the search first, then the four places to go. */
   @media screen and (max-width: 700px) {
-    header.top { position: static; }
-    .top-in { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; min-height: 0; padding-top: 2px; }
-    .top nav { grid-area: 2 / 1 / auto / -1; justify-content: space-between; margin: 0; }
-    .top nav a { min-height: 44px; margin: 0; padding: 0 2px; }
-    .find { display: grid; place-items: center; width: 44px; min-height: 44px; padding: 0; border: 0; background: none; color: var(--ink); }
-    .find span { display: none; }
-    #theme { margin-left: 0; }
+    header.top { position: static; height: auto; }
+    .top-in { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; padding-top: 6px; }
+    .top nav { grid-area: 2 / 1 / auto / -1; justify-content: space-between; margin: -4px 0 0; }
+    .top nav a { min-height: 44px; padding: 0 2px; }
   }
-  footer.site { border-top: 1px solid var(--rule); font-size: var(--t-xs); color: var(--ink-2); }
-  .foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 var(--s6); padding-block: var(--s3) max(var(--s3), env(safe-area-inset-bottom, 0px)); }
+  footer.site { padding-block: 22px max(22px, env(safe-area-inset-bottom, 0px)); background: var(--wall); font-size: var(--t-xs); color: var(--ink-2); }
+  .foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 var(--s6); }
   .foot p { margin: 6px 0; }
   .foot nav { display: flex; gap: 0 var(--s5); }
   .foot a { display: inline-flex; align-items: center; min-height: 44px; }
@@ -121,8 +140,8 @@ const searchMeta = search ?? 'MinorMap is an unofficial, student-run guide to th
   .pal-form input:focus-visible { outline: 0; }
   .pal-form .iconbtn { font-size: var(--t-xs); color: var(--ink-2); }
   #pal-list { list-style: none; margin: 0; padding: 0; max-height: min(60vh, 470px); overflow-y: auto; }
-  #pal-list li { margin: 0; border-bottom: 1px solid var(--rule); }
-  #pal-list a { display: flex; gap: var(--s3); align-items: baseline; padding: 9px var(--s4) 10px; color: var(--ink); text-decoration: none; font-weight: 600; line-height: 1.3; }
+  #pal-list li { margin: 0; }
+  #pal-list a { display: flex; gap: var(--s3); align-items: baseline; padding: 9px var(--s4) 10px; text-decoration: none; font-weight: 600; line-height: 1.3; }
   #pal-list a[aria-selected='true'], #pal-list a:hover { background: var(--bg-2); }
   #pal-list a > :first-child { flex: 1; }
   #pal-list .k, #pal-list .s, .pal-foot { font-size: var(--t-xs); font-weight: 400; color: var(--ink-2); }
@@ -131,5 +150,5 @@ const searchMeta = search ?? 'MinorMap is an unofficial, student-run guide to th
 
   .toast { position: fixed; left: 50%; bottom: 28px; z-index: 70; max-width: 90vw; padding: var(--s3) var(--s4); border-radius: var(--r1); background: var(--ink); color: var(--ground); font-weight: 600; opacity: 0; transform: translate(-50%, 8px); transition: opacity var(--d-normal), transform var(--d-normal); pointer-events: none; }
   .toast.on { opacity: 1; transform: translate(-50%, 0); }
-  @media print { footer.site { margin-top: 12px; padding: 6px 0 0; break-inside: avoid; } .foot { padding: 0; } } /* on paper, the one part that matters: this isn't official */
+  @media print { footer.site { margin-top: 12px; padding: 6px 0 0; background: none; break-inside: avoid; } .foot { padding: 0; } } /* on paper, the one part that matters: this isn't official */
 </style>

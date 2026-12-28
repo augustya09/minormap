@@ -1,85 +1,91 @@
 ---
 import Base from '../../layouts/Base.astro';
-import CourseTable from '../../components/ui/CourseTable.astro';
+import Plate from '../../components/ui/Plate.astro';
+import Spines from '../../components/ui/Spines.astro';
+import Line from '../../components/ui/Line.astro';
+import Courses from '../../components/ui/Courses.astro';
 import PageEnd from '../../components/ui/PageEnd.astro';
+import Flat from '../../components/ui/Flat.astro';
+import Cite from '../../components/ui/Cite.astro';
 import Whole from '../../components/ui/Whole.astro';
-import { loadAll, plural, HANDBOOK, CAMPUS, type Minor } from '../../lib/data';
+import Piles from '../../components/ui/Piles.astro';
+import { getEntry } from 'astro:content';
+import { inks } from '../../figures';
+import { loadAll, plural, CAMPUS, type Minor, type ViewSlot } from '../../lib/data';
+import { CURVE, SOURCES, cite } from '../../lib/sources';
 
 export async function getStaticPaths() {
   const { minors } = await loadAll();
   return minors.map((m) => ({ params: { id: m.id }, props: { id: m.id } }));
 }
-const { minors, roles, runs, standings, newest } = await loadAll();
-const m = minors.find((x) => x.id === Astro.props.id) as Minor;
-const { ok, why, core, electives: { on, of, need } } = standings.get(m.id)!;
-const pool = m.electiveSlots.flatMap((s) => s.options.map((c) => ({ c, pool: s.pool })));
-const now = pool.filter((p) => runs.get(p.c.code)!.now), rest = pool.filter((p) => !runs.get(p.c.code)!.now);
-const pools = [...new Set(pool.map((p) => p.pool))];
-const groups = [
-  { name: 'Core courses', say: core.of === 2 ? 'both' : `all ${core.of}`, rows: m.coreSlots.flatMap((s) => s.options.map((c, i) => ({ c, or: i > 0 }))) },
-  ...pools.map((p, i) => ({ name: p ? `${p} electives` : 'Electives', say: i === 0 ? `at least ${need}${p ? ' in all' : ''}` : undefined, rows: now.filter((x) => x.pool === p) })),
-];
+const { minors, roles, runs, standings, newest, graded } = await loadAll();
+const i = minors.findIndex((x) => x.id === Astro.props.id), n = minors.length, m = minors[i];
+const { ok, why, core, electives: { of, need } } = standings.get(m.id)!;
+/** Electives you can take now, and those nobody can. */
+const on = (s: ViewSlot) => s.options.some((c) => runs.get(c.code)!.now);
+const now = m.electiveSlots.filter(on), rest = m.electiveSlots.filter((s) => !on(s));
+const pools = [...new Set(m.electiveSlots.map((s) => s.pool))];
+const each = Object.entries(m.atLeast ?? {}).map(([p, k]) => `${k} ${p}`).join(' and ');
 /** Other minors that take some of the same courses, most in common first. */
-const shared = [...new Set([...m.coreSlots, ...m.electiveSlots].flatMap((s) => s.options.map((c) => c.code)))]
+const shared = [...[...new Set([...m.coreSlots, ...m.electiveSlots].flatMap((s) => s.options.map((c) => c.code)))]
   .flatMap((c) => roles.get(c)!.map((r) => r.minor)).filter((x) => x.id !== m.id)
-  .reduce((n, x) => n.set(x, (n.get(x) ?? 0) + 1), new Map<Minor, number>());
-const pages = [...new Set([m.pages.about, m.pages.table])];
+  .reduce((k, x) => k.set(x, (k.get(x) ?? 0) + 1), new Map<Minor, number>())].sort((a, b) => b[1] - a[1] || a[0].name.localeCompare(b[0].name));
+const [any, one, gpa] = (await Promise.all((['any-degree', 'one', 'gpa'] as const).map((id) => getEntry('rules', id)))).map((r) => r!.data);
+const jobs = m.careers.roles, from = cite(m.cite), marks = graded.get(m.id)!;
 ---
-<Base title={m.name} description={`The ${m.name} minor at BITS Pilani: ${plural(m.requirement.courses, 'course')}, ${m.requirement.units} units, its core courses, its ${of} electives and which of them are running.`}>
-  <div class="head">
-    <a class="back" href="/">All minors</a>
-    <h1>{m.name}</h1>
-    <p class="lede">{m.about}</p>
-  </div>
-  <dl class="facts">
-    <div><dt>Size</dt><dd>At least {m.requirement.courses} courses, <span class="nw">{m.requirement.units} units</span></dd></div>
-    <div><dt>Core</dt><dd>{core.of} courses</dd></div>
-    <div><dt>Electives</dt><dd>At least {need}, from {of}</dd></div>
-    <div><dt>Running now</dt><dd class={ok ? undefined : 'warn'}>{core.on} of {core.of} core, <span class="nw">{plural(on, 'elective')}</span></dd></div>
-    {m.restrictions.map((r) => <div><dt>Open to</dt><dd>{r.text}</dd></div>)}
-  </dl>
-  {!ok && <p class="note"><strong>You can't finish this minor with the courses running now.</strong> {why}. The handbook says you can speak to the head of the {m.offeredBy ?? 'department'}, and that minors have run before with very few students (page 8).</p>}
-  <div class="row act noprint">
-    <a class="btn" href={`/plan/roadmap/#${m.id}`}>Plan this minor</a>
-    <a class="btn ghost" href={`/plan/fit/#${m.id}`}>Check it against my degree</a>
-  </div>
+<Base bleed title={m.name} description={`The ${m.name} minor at BITS Pilani: ${plural(m.requirement.courses, 'course')}, ${m.requirement.units} units, its core courses, its ${of} electives and which of them are running.`}>
+  <article class="spread" style={inks(m.id)}>
+    <Plate id={m.id} title={m.name} />
+    <div class="page">
+      <div class="over noprint"><a class="back" href="/">All minors</a><Spines now={m.id} label={`All ${n} minors`} /></div>
+      <p class="say">{m.pitch}</p>
+      <p class="about">{m.about}</p>
+      <p class="size"><strong>{plural(m.requirement.courses, 'course')}, {m.requirement.units} units.</strong>{ok && ' You can finish it with the courses running now.'}</p>
+      {!ok && <p class="note"><strong>You can't finish it with the courses running now.</strong> {why}. The minors handbook says you can speak to the head of the {m.offeredBy ?? 'department'}, and that minors have run before with very few students (page 8).</p>}
 
-  <CourseTable groups={groups} />
-  {rest.length > 0 && (
-    <details class="more">
-      <summary>{rest.length} more {rest.length === 1 ? "elective that isn't" : "electives that aren't"} running now</summary>
-      <CourseTable idle groups={[{ rows: rest }]} />
-    </details>
-  )}
+      <div class="toc">
+        <Line open name="Core courses" ans={core.of === 1 ? 'One' : core.of === 2 ? 'Both' : `All ${core.of}`}><Courses slots={m.coreSlots} /></Line>
+        <Line name="Electives" ans={`${need} or more, from ${of}`}>
+          {each && <p>At least {each}.</p>}
+          {pools.map((p) => <>{p && <h3>{p}</h3>}<Courses slots={now.filter((x) => x.pool === p)} none={`None of ${p ? 'these' : 'them'} is running now.`} /></>)}
+          {rest.length > 0 && <details><summary>{rest.length} more that {rest.length === 1 ? "isn't" : "aren't"} running now</summary><Courses slots={rest} /></details>}
+        </Line>
+        {m.notes.map((x) => <Line name={x.ask} ans={x.answer}><p>{x.text} <Cite at={x.cite} /></p></Line>)}
+        <Line name="Who can take it" ans={m.restrictions.length ? m.restrictions.map((r) => r.text).join('. ') : 'Any first degree'}>
+          {m.restrictions.length ? m.restrictions.map((r) => <p>Any other first degree can take it. <Cite at={r.cite} /></p>) : <p>{any.title}, and BITS makes no exception for this one. <Cite at={any.cite} /></p>}
+          <p>{one.title}. <Cite at={one.cite} /></p>
+        </Line>
+        <Line name="What average marks get" ans={marks.most}>
+          {marks.list.length > 0 && <Piles list={marks.list} />}
+          <p>{marks.list.length > 0 ? "Its courses running now, by the grade that the class's average marks last got. Press one for its marks. They're from" : 'We have no marks for any of its courses running now. Ours are from'} <a href={CURVE.url} target="_blank" rel="noopener">{CURVE.name}<span class="sr-only"> (opens a new tab)</span></a>, a separate site, not from BITS.</p>
+        </Line>
+        <Line name="Grades you need" ans={gpa.answer}>
+          <p>{gpa.text} <Cite at={gpa.cite} /> <a href="/tools/gpa/">Work out yours</a></p>
+          <p>Each course is graded against the rest of its class. <a href="/rules/#how-graded">How grading works</a></p>
+        </Line>
+        <Line name="Where it can lead" ans={`${jobs[0]} and ${plural(jobs.length - 1, 'other')}`}><p>{jobs.join(', ')}. This is our own view, not BITS's.</p></Line>
+        {shared.length > 0 && <Line name="Shares courses with" ans={shared.length === 1 ? shared[0][0].name : `${shared.length} other minors`}>
+          <p>{shared.map(([x, k], i) => <>{i > 0 && ', '}<a href={`/minors/${x.id}/`}>{x.name}</a> ({k})</>)}.</p>
+        </Line>}
+      </div>
+      <div class="row act noprint">
+        <a class="btn" href={`/plan/roadmap/#${m.id}`}>Plan this minor</a>
+        <a class="btn ghost" href={`/plan/fit/#${m.id}`}>Check it against my degree</a>
+      </div>
 
-  <div class="secs">
-    {m.notes.length > 0 && (
-      <section class="sec" aria-labelledby="note-h">
-        <h2 id="note-h">Before you choose</h2>
-        <ul class="prose plain">{m.notes.map((n) => <li>{n.text}</li>)}</ul>
-      </section>
-    )}
-    {shared.size > 0 && (
-      <section class="sec" aria-labelledby="also-h">
-        <h2 id="also-h">Shares courses with</h2>
-        <p class="prose">{[...shared].sort((a, b) => b[1] - a[1] || a[0].name.localeCompare(b[0].name)).map(([x, n], i) => <>{i > 0 && ', '}<a href={`/minors/${x.id}/`}>{x.name}</a> ({n})</>)}. A course can count towards only one minor.</p>
-      </section>
-    )}
-    <section class="sec" aria-labelledby="lead-h">
-      <h2 id="lead-h">Roles it can lead to</h2>
-      <p class="prose">{m.careers.roles.join(', ')}. This is our own view, not the handbook's.</p>
-    </section>
-  </div>
-  <PageEnd what={m.name} links={`minor:${m.id}`}>
-    Courses and rules are from {`page${pages.length > 1 ? 's' : ''} ${pages.join(' and ')}`} of the minors handbook of {HANDBOOK.date}. “Running” means {CAMPUS} lists it in <Whole t={newest.join(' or ')} />. {m.discrepancies.map((d) => `${d.text} `)}
-  </PageEnd>
+      <PageEnd what={m.name} links={`minor:${m.id}`} from={from.text}>
+        The courses are the ones on <a href={from.url} target="_blank" rel="noopener">page {from.page}</a> of BITS's {SOURCES[from.from].name}. “Running” means {CAMPUS} lists it in <Whole t={newest.join(' or ')} />.
+      </PageEnd>
+      <div class="next noprint"><Flat label="The minors on either side" books={[{ m: minors[(i + n - 1) % n], say: 'Before it on the shelf' }, { m: minors[(i + 1) % n], say: 'After it' }]} /></div>
+    </div>
+  </article>
 </Base>
 <style>
-  .act { margin-bottom: var(--s5); }
-  .note { margin-top: calc(-1 * var(--s3)); }
-  .more { margin-top: var(--s4); }
-  .secs { margin-top: var(--s7); }
-  :global(.ct) + .secs > .sec:first-child { padding-top: 0; border-top: 0; } /* the table already ends in a line */
-  .plain { list-style: none; padding: 0; margin: 0; }
-  p.prose { margin: 0; }
+  .about { max-width: 36em; margin: 14px 0 12px; }
+  .size { margin: 0 0 28px; }
+  .note { margin: -12px 0 28px; }
+  h3 { margin-top: var(--s3); font-size: var(--t-sm); color: var(--ink-2); }
+  .ln-b details { margin-top: var(--s2); }
+  .act { margin-top: 28px; }
+  .next { margin-top: var(--s7); }
 </style>

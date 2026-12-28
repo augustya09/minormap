@@ -23,7 +23,7 @@ const ds: MinorReq = {
   electives: [one('CS F415'), one('CS F425'), one('MATH F212')],
 };
 
-describe('fit (handbook rules, p.4-5)', () => {
+describe("fit (BITS's rules for every minor)", () => {
   it('costs a full minor when nothing overlaps', () => {
     const r = fit({ minor: finance, overlap: new Set() });
     expect(r.feasible).toBe(true);
@@ -49,19 +49,21 @@ describe('fit (handbook rules, p.4-5)', () => {
     const r = fit({ minor: m, overlap: new Set() });
     expect(r.chosen.filter((x) => x.kind === 'project').length).toBeLessThanOrEqual(1);
   });
-  it('refuses a course already used for another minor', () => {
-    const r = fit({ minor: finance, overlap: new Set(), usedElsewhere: new Set(['ECON F212']) });
-    expect(r.feasible).toBe(false);
+  it('takes electives from every group the minor names', () => {
+    const of = (pool: string, ...codes: string[]) => codes.map((x) => ({ pool, options: [c(x)] }));
+    const m: MinorReq = { id: 'g', name: 'G', requirement: { courses: 5, units: 15 }, core: [one('A F1'), one('B F1')], electives: [...of('Science', 'S F1', 'S F2'), ...of('Engineering', 'E F1', 'E F2', 'E F3')], atLeast: { Science: 1, Engineering: 2 } };
+    const picks = (...overlap: string[]) => fit({ minor: m, overlap: new Set(overlap) }).chosen.slice(2).map((x) => x.code);
+    expect(picks()).toEqual(['S F1', 'E F1', 'E F2']);
+    expect(picks('S F1', 'S F2').filter((x) => x.startsWith('E'))).toHaveLength(2); // two cheap Science ones don't make up for Engineering
+    expect(fit({ minor: { ...m, electives: of('Engineering', 'E F1', 'E F2', 'E F3') }, overlap: new Set() }).feasible).toBe(false);
   });
   it('suggests what is running, even when something else is cheaper', () => {
     const m: MinorReq = { id: 'm', name: 'M', requirement: { courses: 5, units: 13 }, core: [{ options: [c('CHE F243'), c('ME F213', 2)] }, one('MST F331'), one('MST F332')], electives: [one('A F1'), one('B F1'), one('C F1'), one('D F1')] };
-    const now = (idle: string[], overlap: string[] = [], used: string[] = []) => { const r = fitNow({ minor: m, overlap: new Set(overlap), usedElsewhere: new Set(used) }, (x) => idle.includes(x)); return [r.feasible, r.chosen.map((x) => x.code).join()]; };
+    const now = (idle: string[], overlap: string[] = []) => { const r = fitNow({ minor: m, overlap: new Set(overlap) }, (x) => idle.includes(x)); return [r.feasible, r.chosen.map((x) => x.code).join()]; };
     expect(now([])).toEqual([true, 'ME F213,MST F331,MST F332,A F1,B F1']);
     expect(now(['ME F213', 'A F1'])).toEqual([true, 'CHE F243,MST F331,MST F332,B F1,C F1']);
     // Not enough of them run: keep the ones that do, and say no sooner than fit() would.
     expect(now(['MST F332', 'A F1', 'B F1', 'D F1'])).toEqual([true, 'ME F213,MST F331,MST F332,C F1,A F1']);
-    expect(now(['ME F213'], [], ['CHE F243'])).toEqual([true, 'ME F213,MST F331,MST F332,A F1,B F1']);
-    expect(now([], [], ['MST F331'])[0]).toBe(false);
     // What your degree makes you take counts, whether or not it's in the newest timetable.
     expect(now(['ME F213', 'D F1'], ['ME F213', 'D F1'])).toEqual([true, 'ME F213,MST F331,MST F332,A F1,D F1']);
   });
@@ -75,7 +77,7 @@ describe('planner', () => {
   const courses = [
     { code: 'PHY F212', u: 3, offered: 'odd' as const },
     { code: 'PHY F242', u: 3, offered: 'even' as const },
-    { code: 'PHY F312', u: 3, offered: 'odd' as const, requires: ['PHY F242'] },
+    { code: 'PHY F312', u: 3, offered: 'odd' as const, requires: [{ any: ['PHY F242'], say: 'Quantum Mechanics 1' }] },
     { code: 'PHY F311', u: 3 },
     { code: 'PHY F313', u: 3 },
   ];
@@ -105,7 +107,21 @@ describe('planner', () => {
     const w = check(courses, sems, 6, p);
     expect(w.some((x) => x.level === 'error')).toBe(true);
     const manual = { ...p, 'PHY F312': '4-2', 'PHY F242': '4-2' };
-    expect(check(courses, sems, 99, manual).some((x) => x.text.includes('needs PHY F242'))).toBe(true);
+    expect(check(courses, sems, 99, manual).some((x) => x.text === 'PHY F312 needs PHY F242 first, so place PHY F242 in an earlier semester.')).toBe(true);
+  });
+  it('is content with any one of the courses that will do', () => {
+    const sems = semesters({ years: 4, ps2: null, from: '2-1', summers: false }), needs = { code: 'C F400', u: 3, requires: [{ any: ['A F200', 'B F300'], say: 'Statics or Dynamics' }] };
+    const cs = [{ code: 'A F200', u: 3 }, { code: 'B F300', u: 3 }, needs], first = (plan: Record<string, string | null>) => check(cs, sems, 9, plan).filter((w) => w.code === 'C F400').map((w) => w.text);
+    expect(first({ 'A F200': '2-1', 'B F300': '4-1', 'C F400': '2-2' })).toEqual([]);
+    expect(first({ 'A F200': '3-1', 'B F300': '4-1', 'C F400': '2-2' })).toEqual(['C F400 needs A F200 or B F300 first, so place one of them in an earlier semester.']);
+    expect(check([needs], sems, 9, { 'C F400': '2-2' }).map((w) => [w.level, w.text])).toEqual([['info', "C F400 needs Statics or Dynamics first, which isn't in this plan."]]);
+  });
+  it('puts one higher-degree course in a semester, and says so when there are two', () => {
+    const sems = semesters({ years: 4, ps2: null, from: '3-1', summers: false }), cs = ['ME G512', 'ME G515', 'DE G513'].map((code) => ({ code, u: 5 }));
+    const p = autoPlan(cs, sems, 12);
+    expect(new Set(Object.values(p)).size).toBe(3);
+    expect(check(cs, sems, 12, p)).toEqual([]);
+    expect(check(cs, sems, 12, { 'ME G512': '3-1', 'ME G515': '3-1', 'DE G513': '3-2' }).map((w) => w.text)).toEqual(['3-1 has 2 higher-degree courses, ME G512 and ME G515. BITS normally lets you take one a semester.']);
   });
 });
 

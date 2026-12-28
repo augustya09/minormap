@@ -8,6 +8,7 @@
     "preview": "astro preview",
     "test": "vitest run tests",
     "check:videos": "node scripts/videos.mjs",
+    "read:grades": "node scripts/grades.mjs",
     "export:artifact": "astro build && node scripts/export-artifact.mjs",
     "build:e2e": "MM_TARGET=node MM_API_URL=http://127.0.0.1:9911 SITE_URL=http://127.0.0.1:4400 astro build",
     "test:e2e": "node tests/browser/run.mjs",

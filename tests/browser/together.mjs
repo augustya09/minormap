@@ -32,6 +32,7 @@ try {
   ok('a script error is counted, with its page', counted.length === 1 && /a made-up mistake/.test(counted[0].message) && counted[0].page === '/minors/data-science/', counted);
 
   const health = await (await fetch(SITE + '/api/health')).json();
+  // The database still has the lists of an older version. No page uses them: they only show that it answers.
   ok('health check', health.ok && health.courses === 227 && health.minors === 16, health);
 } catch (e) { ok('the flow finished', false, e.message.slice(0, 500)); }
 await browser.close(); stopSite(); await api.stop();

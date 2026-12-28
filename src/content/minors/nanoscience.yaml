@@ -1,0 +1,26 @@
+name: Nanoscience and Nanobiotechnology
+line: NN
+areas: [science, engineering]
+requirement: { courses: 5, units: 15 }
+cite: bulletin IV-137
+pitch: Materials built a few atoms at a time, and what they can do.
+about: >-
+  It covers structures from the size of an atom to a few nanometres (millionths of a millimetre): how
+  they're made, how they're measured, and why they behave differently from the same material in bulk.
+  Uses run from batteries and sensors to medicine.
+core:
+  - [BIOT F422]
+  - [BITS F416]
+  - [CHE F243, ME F216, MF F216]
+electives:
+  - [BIO F417]
+  - [CHEM F223]
+  - [CHEM F327]
+  - [CHEM F328]
+  - [CHEM F333]
+  - [CHEM F336]
+  - [CHEM F414]
+  - [MST F333]
+careers:
+  roles: [Research assistant, Materials engineer, Process engineer]
+  skills: [Nanomaterials, Materials characterisation, Surface chemistry, Nanobiotechnology]

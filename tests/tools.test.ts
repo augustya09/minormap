@@ -31,7 +31,7 @@ describe('planner order', () => {
     expect(at(plan, 'CS F320')).toBeLessThan(at(plan, 'BITS F453'));
   });
   it('still puts a prerequisite first, even when it is an elective', () => {
-    const plan = autoPlan([{ code: 'AA F300', u: 3, core: true, requires: ['BB F200'] }, { code: 'BB F200', u: 3 }], sems, 6);
+    const plan = autoPlan([{ code: 'AA F300', u: 3, core: true, requires: [{ any: ['BB F200'], say: 'The BB course' }] }, { code: 'BB F200', u: 3 }], sems, 6);
     expect(at(plan, 'BB F200')).toBeLessThan(at(plan, 'AA F300'));
   });
 });

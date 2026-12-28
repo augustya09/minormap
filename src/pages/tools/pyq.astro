@@ -18,10 +18,13 @@ import { CAMPUS, PAPERS } from '../../lib/data';
   .pq-drop p { flex: 1 1 320px; margin: 0; max-width: 38em; }
   .pq-drop label { cursor: pointer; position: relative; }
   .pq-drop label.off { opacity: 0.6; cursor: default; }
-  .pq-drop label:has(input:focus-visible) { outline: 2px solid var(--link); outline-offset: 3px; }
+  .pq-drop label:has(input:focus-visible) { outline: 2px solid var(--ink); outline-offset: 3px; }
   .pq-in { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: var(--s4); }
   .pq-in .field { align-content: start; }
   .pq-in p { margin: 0; }
+  /* A paper looks like one: ruled lines, on the cream of the books' pages. */
+  .pq .field textarea { padding: 8px 16px 9px; border: 0; border-radius: 1px; background: linear-gradient(#0000 26px, #dccfb2 26px) 0 8px / 100% 27px local, #f5ecd8; color: #2b1b0d; line-height: 27px; box-shadow: 0 2px 8px #0003; }
+  .pq .field textarea::placeholder { color: #6a5c45; }
   .pq-h { display: flex; justify-content: space-between; gap: var(--s3); align-items: baseline; }
   .pq-h label { overflow-wrap: anywhere; }
   .pq-h .linkish { min-height: 32px; }
@@ -32,6 +35,14 @@ import { CAMPUS, PAPERS } from '../../lib/data';
   @keyframes pq-spin { to { transform: rotate(1turn); } }
   .pq-out { padding-top: var(--s5); border-top: 1px solid var(--rule); }
   .pq-out:focus { outline: none; }
-  .pq-t { max-width: 34em; }
-  .pq-t tbody th::first-letter { text-transform: uppercase; }
+  .pq-out h2 { margin-bottom: var(--s4); font-size: var(--t-xl); line-height: 1.2; }
+  .pq-t { max-width: 46em; padding: 18px 26px 24px; background: #f5ecd8; color: #2b1b0d; box-shadow: 0 2px 8px #0003; }
+  .pq-t :is(th, td) { border-color: #dccfb2; }
+  .pq-t thead th { color: #6a5c45; border-color: #a4977c; }
+  /* Gone over with a marker. */
+  .pq-t tbody th > span { display: inline-block; padding: 1px 3px; margin-left: -3px; background: linear-gradient(#0000 14%, #f7bd62 14% 92%, #0000 92%); }
+  .pq-t tbody th > span::first-letter { text-transform: uppercase; }
+  .pq-n { display: inline-flex; gap: 3px; margin-right: 10px; vertical-align: -3px; }
+  .pq-n i { width: 12px; height: 16px; border: 1.5px solid #a4977c; }
+  .pq-n .on { background: #f0a63a; border-color: #8a4b00; }
 </style>
