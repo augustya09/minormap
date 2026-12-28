@@ -2,22 +2,23 @@
 // Books lying flat: the minors on either side of this one, or the ones a course counts towards.
 import type { Minor } from '../../lib/data';
 import { inks } from '../../figures';
+import { widest } from '../../lib/title';
 interface Props { label: string; books: { m: Minor; say: string }[] }
 const { label, books } = Astro.props;
 /** What the books are to this page is said once, above the first of them. In a row of two where nobody says it, there's no room kept for it. */
 const says = (i: number) => i < books.length && (!i || books[i - 1].say !== books[i].say);
 const quiet = (i: number) => (says(i) ? undefined : says(i - (i % 2)) || says(i - (i % 2) + 1) ? 'again' : 'again bare');
 ---
-<nav class="flat" aria-label={label}>{books.map(({ m, say }, i) => <a href={`/minors/${m.id}/`} style={inks(m.id)}><small class={quiet(i)}>{say}</small><b>{m.name}</b></a>)}</nav>
+<nav class="flat" aria-label={label}>{books.map(({ m, say }, i) => <a href={`/minors/${m.id}/`} style={`${inks(m.id)};--w:${widest(m.name)}`}><small class={quiet(i)}>{say}</small><b>{m.name}</b></a>)}</nav>
 <style>
   .flat { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s3) var(--s4); }
-  a { display: flex; flex-direction: column; text-decoration: none; }
+  a { container-type: inline-size; display: flex; flex-direction: column; text-decoration: none; }
   small { margin-bottom: 5px; font-size: var(--t-xs); color: var(--ink-2); }
   /* Said once for the books it covers, though a screen reader hears it each time. */
   .again { color: transparent; }
   .bare { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   /* Two lines of foil at each end, as on its spine. */
-  b { position: relative; flex: 1; display: flex; align-items: center; min-height: 54px; padding: 8px 20px; background: linear-gradient(90deg, #0002, #0000 5%, #0000 95%, #0002), var(--cloth); color: var(--paper); font: 600 1.125rem/1.15 var(--f-title); }
+  b { position: relative; flex: 1; display: flex; align-items: center; min-height: 54px; padding: 8px 20px; background: linear-gradient(90deg, #0002, #0000 5%, #0000 95%, #0002), var(--cloth); color: var(--paper); font: 600 min(1.125rem, calc((100cqi - 40px) * .93 / var(--w)))/1.15 var(--f-title); }
   b::before, b::after { content: ''; position: absolute; top: 0; bottom: 0; left: 9px; width: 1.5px; background: currentColor; opacity: .8; }
   b::after { left: auto; right: 9px; }
   a:hover b { text-decoration: underline 1.5px; text-underline-offset: 0.2em; }

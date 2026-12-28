@@ -27,8 +27,8 @@ const ok = (name, pass, info) => { if (!pass) failed++; console.log(pass ? 'ok  
 const check = new AsyncLocalStorage(); // the pages each check has open, so that a failure can say where it was
 const stuckAt = (p) => `${p.url()} (still open: ${[...p.waiting].map((r) => `${r.method()} ${r.url()}`).join(', ') || 'nothing'})`;
 /** A page in its own browser profile. */
-async function open(url, { setup, ...opts } = {}) {
-  const c = await browser.newContext({ ...DESK, ...opts });
+async function open(url, { setup, on = browser, ...opts } = {}) {
+  const c = await on.newContext({ ...DESK, ...opts });
   const p = await c.newPage();
   p.errors = [];
   p.on('pageerror', (e) => { if (!/^Transition was/.test(e.message)) p.errors.push(e.message); });
@@ -456,7 +456,8 @@ for (const [name, opts] of [['desktop', DESK], ['phone', PHONE], ['dark', { ...D
 };
 // Between and beyond those two sizes: a small phone, a tablet, small laptops, a large screen.
 checks.widths = async () => {
-  const bad = [], out = new Set();
+  // Some screens round every letter up to whole pixels, which makes small text a few percent wider. What fits there fits anywhere.
+  const bad = [], out = new Set(), rounded = await chromium.launch({ args: ['--font-render-hinting=full'] });
   /** Boxes that something runs out of. A shelf and the cabinet reach the window's edges on purpose, an open drawer stands out, and a book is a solid thing seen from an angle. */
   const spills = (p) => p.evaluate(() => {
     const over = (e) => e.clientWidth && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline' && getComputedStyle(e).overflowX === 'visible' && !e.closest('.sr-only, svg, .bay, .mm-shelf');
@@ -464,7 +465,7 @@ checks.widths = async () => {
   });
   await Promise.all([0, 1].map(async (half) => {
     for (const u of pages.filter((_, i) => i % 2 === half)) {
-      const p = await open(u); await quiet(p); await unfold(p);
+      const p = await open(u, { on: rounded }); await quiet(p); await unfold(p);
       for (const width of [320, 700, 768, 861, 1024, 1181, 1920]) {
         await p.setViewportSize({ width, height: 900 });
         for (const x of await spills(p)) out.add(`${u} at ${width}: ${x}`);
@@ -475,7 +476,13 @@ checks.widths = async () => {
     }
   }));
   ok('no page is wider than its window, from a small phone to a large screen', !bad.length, bad);
+  const shelf = await open('/', { on: rounded }); await quiet(shelf);
+  for (const width of [861, 960, 1180, 1385, 1920]) {
+    await shelf.setViewportSize({ width, height: 800 });
+    for (const x of await shelf.evaluate(() => [...document.querySelectorAll('.spine b')].filter((e) => { const r = document.createRange(), s = e.closest('.spine').getBoundingClientRect(); r.selectNodeContents(e); return s.height && r.getBoundingClientRect().bottom > s.bottom - 16; }).map((e) => e.textContent))) out.add(`the spine of ${x} at ${width}`);
+  }
   ok('and nothing runs out of its box', !out.size, [...out].slice(0, 8));
+  await rounded.close();
   const p = await open('/courses/#HSS', { viewport: { width: 1280, height: 600 }, reducedMotion: 'reduce' }), under = [];
   await unfold(p); await p.locator('#HSS .cs a').last().focus();
   for (let i = 0; i < 30; i++) { await p.keyboard.press('Shift+Tab'); const at = await p.evaluate(() => { const r = document.activeElement.getBoundingClientRect(), top = document.elementFromPoint(r.left + 5, r.top + 3); return [document.activeElement.textContent, document.activeElement.contains(top)]; }); if (!at[1]) under.push(at[0]); }

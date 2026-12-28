@@ -18,7 +18,7 @@ const titles = Object.fromEntries(courses.map((c) => [c.code, c.title])), got = 
   .cmp-c select { position: relative; z-index: 1; min-height: 58px; padding: 10px 42px 10px 22px; border: 0; background-color: transparent; color: inherit; font: 600 1.25rem/1.2 var(--f-title); cursor: pointer; }
   /* A long name goes on to a second line, which the text of a drop-down can't, so the drop-down lies over it with no text of its own. */
   .cmp-c:not(.none) select { --arrow: var(--paper); min-height: 72px; background-position-y: 26px; color: transparent; }
-  .cmp-c b { position: absolute; left: 22px; right: 42px; top: 17px; font: 600 min(1.25rem, calc((100cqi - 64px) * .97 / var(--w)))/1.2 var(--f-title); pointer-events: none; }
+  .cmp-c b { position: absolute; left: 22px; right: 42px; top: 17px; font: 600 min(1.25rem, calc((100cqi - 64px) * .93 / var(--w)))/1.2 var(--f-title); pointer-events: none; }
   @media (forced-colors: active) { .cmp-c b { display: none; } }
   .cmp-c :is(option, optgroup) { background: var(--bg); color: var(--ink); font: 400 1rem var(--f-text); }
   .cmp-c select:focus-visible { outline-offset: -5px; }

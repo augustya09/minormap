@@ -52,5 +52,6 @@ const top = bars[0].n, part = (n: number) => `--h:${(n / top).toFixed(3)}`, avg 
     .cut-t :is(th, td) { padding-right: 16px; }
     .cut-t tr > :last-child { padding-right: 0; }
   }
+  @media (max-width: 345px) { .cut-x { margin-inline: -2px; padding-inline: 2px; } .cut-x span { margin-inline: -2px; font-size: .75rem; } }
   @media print { .cut-p { padding: 0; background: none; color: inherit; } .cut-b i { border: 1px solid; background: none; } .cut-b i.on { border-width: 3px; } }
 </style>

@@ -3,7 +3,7 @@
 // lie flat in a pile, and the one you press opens where it lies.
 import { loadAll, plural } from '../../lib/data';
 import { BOOKS, inks } from '../../figures';
-import { widest } from '../../lib/title';
+import { long, widest } from '../../lib/title';
 const { minors, standings } = await loadAll();
 const at = (id: string) => standings.get(id)!;
 const bays = [...new Set(minors.map((m) => BOOKS[m.id].at))].map((name) => ({ name, books: minors.filter((m) => BOOKS[m.id].at === name) }));
@@ -30,7 +30,7 @@ const all = minors.map((m) => m.id), can = all.filter((id) => at(id).ok);
       <section class="bay">
         <h2>{b.name}</h2>
         <ul>{b.books.map((m) => { const { ok, why } = at(m.id); return (
-          <li class:list={['book', { out: m.id === first, tall: m.requirement.units > 15 }]} id={`b-${m.id}`} data-ok={ok ? '' : undefined} style={`--n:${thick(m)};--w:${widest(m.name)};--len:${m.name.length};${inks(m.id)}`}>
+          <li class:list={['book', { out: m.id === first, tall: m.requirement.units > 15 }]} id={`b-${m.id}`} data-ok={ok ? '' : undefined} style={`--n:${thick(m)};--w:${widest(m.name)};--len:${long(m.name).toFixed(2)};${inks(m.id)}`}>
             <a class="pull" href={`/minors/${m.id}/`} aria-describedby={`s-${m.id}`}>
               <span class="box">
                 {!ok && <i class="slip" />}
@@ -79,7 +79,7 @@ const all = minors.map((m) => m.id), can = all.filter((id) => at(id).ok);
   .box { position: relative; display: block; width: var(--t); height: 100%; transform-style: preserve-3d; transform-origin: 0 -22%; transform: perspective(1700px) rotateY(calc(var(--turn) * -1)); }
   .box > * { position: absolute; top: 0; left: 0; transform-origin: 0 0; }
   .spine { display: flex; width: 100%; height: 100%; padding-top: 26px; background: linear-gradient(90deg, #fff2, #0000 10%, #0000 80%, #0003), var(--cloth); }
-  .spine b { margin: 0 auto auto; writing-mode: vertical-rl; font: 600 min(clamp(13px, var(--b) * .0445, 22px), (var(--b) - 62px) / (var(--len) * .56), var(--t) * .78)/1 var(--f-title); white-space: nowrap; }
+  .spine b { margin: 0 auto auto; writing-mode: vertical-rl; font: 600 min(clamp(13px, var(--b) * .0445, 22px), (var(--b) - 48px) * .92 / var(--len), var(--t) * .78)/1 var(--f-title); white-space: nowrap; }
   /* Two lines of foil, as a binder would. */
   .spine::before, .spine::after { content: ''; position: absolute; left: 0; right: 0; height: 1.5px; background: var(--paper); opacity: .8; }
   .spine::before { top: 13px; }
