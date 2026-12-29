@@ -1,5 +1,12 @@
 # minor.pilani
 
+<a href="https://minorpilani.vercel.app">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/home-dark.png">
+    <img src="docs/home-light.png" alt="The home page: the 23 minors at BITS Pilani as books on a shelf, with one pulled out">
+  </picture>
+</a>
+
 An unofficial, student-made guide to the minors at BITS Pilani, at [minorpilani.vercel.app](https://minorpilani.vercel.app). It has every minor and course in BITS's 2025-26 bulletin, when each course runs and its textbooks from BITS's own timetables, the marks behind its grades from The Curve, lectures on YouTube, old question papers, and planning tools. It has no accounts: plans, grades and saved links stay in the visitor's browser.
 
 Not affiliated with or endorsed by BITS Pilani.
@@ -139,6 +146,7 @@ The lettering is cut from [Besley](https://github.com/indestructible-type/Besley
 
 ## Generated files
 
+- `docs/home-*.png`: the picture at the top of this page, a screenshot of the live home page at 1280 by 720.
 - `public/og.png` and the app icons: taken from the site's own shelf and mark. After changing either, or the colours, run `node scripts/gen-brand.mjs http://127.0.0.1:4321` with `npm run build` done and `npm run preview` going.
 - `src/fonts/*.woff2`: made by `scripts/make-fonts.py`, whose first lines say what it needs. `unicode-range` in `src/styles/tokens.css` lists the characters in each file. If the site starts using a new character, add it in both places.
 - `cloudflare/migrations/0002_catalog.sql`: the minors and courses catalogue in the database, built by `scripts/gen-catalog-sql.mjs` from `src/content`. Only the health check counts it now, so it needn't follow every change.
