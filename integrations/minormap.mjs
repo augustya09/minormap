@@ -46,7 +46,9 @@ export function securityHeaders(hashes) {
     'img-src': ["'self'", 'data:', 'blob:'],
     'font-src': ["'self'", 'data:'],
     'connect-src': ["'self'", 'data:', 'blob:'],
-    'frame-src': ['https://www.youtube-nocookie.com'], // the player for the videos on course pages
+    // The player for the videos on course pages, and the viewer for past papers. Google may pass someone who's signed in
+    // through its sign-in page on the way to a paper.
+    'frame-src': ['https://www.youtube-nocookie.com', 'https://drive.google.com', 'https://docs.google.com', 'https://accounts.google.com'],
     'worker-src': ["'self'", 'blob:'],
     'object-src': ["'none'"],
     'base-uri': ["'self'"],

@@ -97,9 +97,11 @@ const checks = {
     }
     ok('every link and picture leads somewhere', n > 6000 && !dead.size, [n, ...dead].slice(0, 12));
     const out = new Set([...pages.values()].flatMap((html) => [...html.matchAll(/<a [^>]*?href="(https?:[^"]*)"/g)].map((m) => new URL(m[1]).host)));
-    ok("links that leave the site go only to BITS, The Curve, YouTube and Google's privacy policy", out.size > 0 && [...out].every((h) => /^((www|academic|library)\.bits-pilani\.ac\.in|curve\.thepilani\.online|www\.youtube\.com|policies\.google\.com)$/.test(h)), [...out]);
+    ok("links that leave the site go only to BITS, The Curve, YouTube, the papers on Google Drive and Google's privacy policy", out.size > 0 && [...out].every((h) => /^((www|academic|library)\.bits-pilani\.ac\.in|curve\.thepilani\.online|www\.youtube\.com|(drive|drive\.usercontent|policies)\.google\.com)$/.test(h)), [...out]);
     const said = [...pages].filter(([, html]) => /MinorMap/i.test(html.replaceAll(OLD_HOME, ''))).map(([u]) => u);
     ok('no page still uses the old name', !said.length, said.slice(0, 5));
+    const names = yaml('papers').flatMap((c) => c.files.map((f) => f.file)), told = [...pages].filter(([, html]) => names.some((f) => html.includes(f)) || /[\w.]+@(gmail|pilani|goa|hyderabad)\./.test(html)).map(([u]) => u);
+    ok('no page gives away what a paper’s file is called, or anyone’s email address', names.length > 0 && !told.length, told.slice(0, 5));
   },
   /** The home page: a shelf with one book out, and no more than that to read. */
   async shelf() {
@@ -167,6 +169,79 @@ const checks = {
     const bare = await q.locator('.vids a').evaluateAll((a) => a.map((x) => [x.href, x.getAttribute('role')].join(' ')));
     ok('without JavaScript a video is a link to YouTube', bare.join() === mine.map((v) => `https://www.youtube.com/playlist?list=${v.list} `).join(), bare);
   },
+  /** Old papers open where they stand, in Google's viewer, and Google hears nothing before that. */
+  async reader() {
+    const mine = yaml('papers').find((c) => c.courses.includes('CS F212')).files, asked = [], view = (f) => `https://drive.google.com/file/d/${f.id}/preview`;
+    const is = (exam, year, sem, has) => mine.find((f) => f.exam === exam && f.year === year && f.sem === sem && f.has === has && !f.title && !f.away);
+    const setup = (c) => c.route(/google/, (r) => { asked.push({ url: r.request().url(), from: r.request().headers().referer }); return r.fulfill({ contentType: 'text/html', body: '<html lang="en"><title>A viewer</title><main><h1>Page 1</h1></main></html>' }); });
+    const p = await open('/courses/cs-f212/', { setup, viewport: { width: 1280, height: 720 }, reducedMotion: 'reduce' }), sheet = (name) => p.getByRole('link', { name, exact: true }), press = (name) => p.locator('#reader').getByRole('button', { name, exact: true }).click();
+    await quiet(p);
+    const hrefs = await p.locator('#papers .sheet').evaluateAll((l) => l.map((a) => a.href));
+    ok('every file a course has is on its page once, and nothing is asked of Google yet', hrefs.length === mine.length && mine.every((f) => hrefs.some((h) => h.includes(f.id))) && !asked.length, [hrefs.length, mine.length, asked]);
+
+    /** What the reader shows: the exam, when, the files from left to right, the pressed buttons and the address. */
+    const now = () => p.evaluate(() => { const d = document.getElementById('reader'), f = [...d.querySelectorAll('iframe')].sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left); return !d.open ? 'shut' : [d.querySelector('h2').textContent, d.querySelector('#rd-w').textContent, f.map((x) => x.src).join(' + '), [...d.querySelectorAll('[aria-pressed="true"]')].map((b) => b.textContent).join('+'), location.hash].join(' | '); });
+    const [q24, a24, q23, c24] = [is('midsem', 2024, 2), is('midsem', 2024, 2, 'answers'), is('midsem', 2023, 2), is('compre', 2024, 2)], at = (what, when, f, on, hash) => `${what} | CS F212, ${when} | ${f} | ${on} | ${hash}`;
+    const here = async (name) => { await sheet(name).scrollIntoViewIfNeeded(); await still(p); return p.evaluate(() => scrollY); }; // a press on something out of sight brings it into view first
+    await line(p, 'Past papers').locator('summary').first().click(); const y = await here('Midsem, Semester 2, 2024-25: Paper'), n = await p.evaluate(() => history.length);
+    await sheet('Midsem, Semester 2, 2024-25: Paper').click(); await quiet(p);
+    const box = await p.locator('#reader iframe').boundingBox();
+    ok('pressing one opens it over the page, as large as the window allows, and Google isn’t told where from', (await now()) === at('Midsem', 'Semester 2, 2024-25', view(q24), 'Paper', '#midsem-2024-2') && asked.length === 1 && asked[0].from === undefined && box.width === 1280 && box.height > 640, [await now(), asked, box]);
+    await press('Answers'); const answers = await now(); await press('Side by side'); const both = await now(); await press('Paper'); const alone = await now();
+    ok('its answers are one press away, or beside it', answers === at('Midsem', 'Semester 2, 2024-25', view(a24), 'Answers', '#midsem-2024-2-answers') && both === at('Midsem', 'Semester 2, 2024-25', `${view(q24)} + ${view(a24)}`, 'Paper+Answers+Side by side', '#midsem-2024-2-answers') && alone === at('Midsem', 'Semester 2, 2024-25', view(q24), 'Paper', '#midsem-2024-2'), [answers, both, alone]);
+    await press('Older: Semester 2, 2023-24'); const older = await now(), get = await p.locator('#rd-d').getAttribute('href'); await press('Newer: Semester 2, 2024-25'); await press('Newer: Semester 2, 2025-26'); const end = await p.locator('#rd-n').isDisabled();
+    ok('the same exam a semester earlier or later is too, up to the newest, and so is the file itself', older === at('Midsem', 'Semester 2, 2023-24', view(q23), 'Paper', '#midsem-2023-2') && get === `https://drive.usercontent.google.com/download?id=${q23.id}&export=download` && end, [older, get, end]);
+    await p.goBack(); await p.waitForFunction(() => !document.getElementById('reader').open); await still(p); await p.waitForTimeout(350);
+    ok('the way back leads to the page, just where you left it', new URL(p.url()).hash === '' && (await p.evaluate(() => scrollY)) === y && (await p.evaluate(() => history.length)) === n + 1 && await p.locator('iframe').count() === 0, [p.url(), y, await p.evaluate(() => scrollY)]);
+
+    const y2 = await here('Compre, Semester 2, 2024-25: Paper'); await sheet('Compre, Semester 2, 2024-25: Paper').focus(); await p.keyboard.press('Enter'); const keyed = await now(), inside = await p.evaluate(() => document.activeElement.id); await p.keyboard.press('Escape'); await p.waitForTimeout(400);
+    ok('the keyboard opens and closes it, and is back where it was', keyed === at('Compre', 'Semester 2, 2024-25', view(c24), 'Paper', '#compre-2024-2') && inside === 'rd-h' && (await now()) === 'shut' && await p.evaluate(() => document.activeElement.getAttribute('aria-label')) === 'Compre, Semester 2, 2024-25: Paper' && new URL(p.url()).hash === '' && (await p.evaluate(() => scrollY)) === y2, [keyed, inside, await now(), p.url()]);
+    await p.evaluate(() => addEventListener('click', (e) => { window.left = [!e.defaultPrevented, e.target.closest('a').href]; e.preventDefault(); }, { once: true }));
+    await sheet('Compre, Semester 2, 2024-25: Paper').click({ modifiers: ['ControlOrMeta'] }); const left = await p.evaluate(() => window.left);
+    ok('asking for a new tab is left to the browser, and the link is right', left?.[0] && left[1] === view(c24) && (await now()) === 'shut', left);
+    await p.context().setOffline(true); await sheet('Compre, Semester 2, 2024-25: Paper').click(); await p.locator('#toast.on').waitFor();
+    ok('offline, it says so and nothing opens', /offline/.test(await text(p, '#toast')) && (await now()) === 'shut', [await text(p, '#toast'), await now()]);
+    ok('no script errors in the reader', !p.errors.length, p.errors);
+
+    const from = await open('/courses/cs-f212/#midsem-2024-2-answers', { setup, viewport: { width: 1280, height: 720 } }); await quiet(from);
+    const sent = await from.evaluate(() => [document.getElementById('reader').open, document.querySelector('#reader iframe')?.src, document.getElementById('papers').open]); await from.getByRole('button', { name: 'Close' }).click(); await from.waitForTimeout(400);
+    ok('a link to one paper opens it, and closing it leaves you at the course’s papers', sent.join() === `true,${view(a24)},true` && from.url() === `${SITE}/courses/cs-f212/` && await from.locator('#papers').evaluate((d) => d.open && d.getBoundingClientRect().top < innerHeight), [sent, from.url()]);
+
+    const small = await open('/courses/cs-f212/#midsem-2024-2', { setup, ...PHONE, hasTouch: true }); await quiet(small);
+    const fits = await small.evaluate(() => { const d = document.getElementById('reader'), r = [...d.querySelectorAll('button, a, iframe')].filter((e) => e.checkVisibility()).map((e) => [e.textContent || e.title || e.id, e.getBoundingClientRect()]); return { out: r.filter(([, b]) => b.left < 0 || b.right > innerWidth || b.bottom > innerHeight).map(([t]) => t), low: r.filter(([, b]) => b.height < 40).map(([t]) => t), page: Math.round(r.at(-1)[1].height), two: document.getElementById('rd-2').checkVisibility() }; });
+    ok('on a phone everything in it fits, and the paper gets most of the screen', !fits.out.length && !fits.low.length && fits.page > 600 && !fits.two, fits);
+    const poor = []; for (const [u, opts] of [['/courses/cs-f212/#midsem-2024-2', PHONE], ['/courses/ece-f212/#tutorial-2024-1-tutorial-1', DESK], ['/courses/econ-f211/#compre-2018-2-part-a-answers', PHONE]]) {
+      const q = await open(u, { setup, ...opts }); await quiet(q); if (!await q.locator('#reader').isVisible()) poor.push([u, 'is shut']);
+      const { violations } = await new Axe({ page: q }).include('#reader').withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice']).analyze(); poor.push(...violations.map((v) => [u, v.id, v.nodes[0].html.slice(0, 120)])); await q.context().close();
+    }
+    ok('and it has no accessibility problems, with two files or twenty', !poor.length, poor);
+
+    const zip = yaml('papers').flatMap((c) => c.files.map((f) => ({ ...f, of: c.courses[0] }))).find((f) => /\.zip$/i.test(f.file)), z = await open(courseAt(zip.of), { setup }); await unfold(z);
+    await z.evaluate(() => addEventListener('click', (e) => { window.left = [!e.defaultPrevented, e.target.closest('a').href]; e.preventDefault(); }, { once: true })); await z.locator(`.sheet.zip[href*="${zip.id}"]`).click();
+    ok('a zip, which has nothing to show, only downloads', (await z.evaluate(() => window.left)).join() === `true,https://drive.usercontent.google.com/download?id=${zip.id}&export=download` && !await z.evaluate(() => document.getElementById('reader').open), await z.evaluate(() => window.left));
+    const bare = await open('/courses/cs-f212/', { setup, javaScriptEnabled: false }), plain = await bare.locator('#papers .sheet').evaluateAll((l) => l.map((a) => a.href));
+    ok('without JavaScript a paper is a link to that viewer', plain.includes(view(q24)) && !await bare.locator('#reader').isVisible(), plain.slice(0, 3));
+  },
+  /** All the papers on one page: by minor, by course. */
+  async library() {
+    const old = new Map(yaml('papers').flatMap((c) => c.courses.map((x) => [x, c.files]))), sum = (codes) => new Set(codes.flatMap((c) => old.get(c) ?? []).map((f) => f.id)).size, of = (m) => [...new Set([...m.core, ...m.electives].flatMap(has))];
+    const p = await open('/papers/', { reducedMotion: 'reduce' }), on = () => p.locator('.tray').evaluateAll((l) => l.filter((x) => x.checkVisibility()).map((x) => x.id).join());
+    const books = await p.locator('[data-book]').evaluateAll((l) => l.map((a) => [a.dataset.book, parseInt(a.querySelector('span').textContent)]));
+    ok('every minor lies in the case with how many files it has', books.length === minors.length && books.every(([id, n]) => n === sum(of(minors.find((m) => m.id === id)))), books);
+    const start = await on(), lede = await text(p, '.lede'); await p.locator('[data-book="finance"]').click(); const picked = [await on(), new URL(p.url()).hash, await p.locator('[aria-current="true"][data-book]').getAttribute('data-book'), await p.evaluate(() => document.activeElement.id)];
+    ok('pressing one shows its courses', start === 'most' && lede.startsWith(sum([...old.keys()]).toLocaleString('en-IN')) && picked.join() === 'finance,#finance,finance,finance-h', [start, lede, picked]);
+    const fin = minors.find((m) => m.id === 'finance'), links = await p.locator('#finance .cs li > a').evaluateAll((l) => l.map((a) => a.getAttribute('href'))), none = await p.locator('#finance .none a').allTextContents(), due = of(fin).filter((c) => old.has(c));
+    ok('each leads to its papers, and the ones that have none are named', links.length === new Set(due.map((c) => old.get(c))).size && links.every((h) => /^\/courses\/[a-z]+-[a-z]\d+\/#papers$/.test(h)) && none.length > 0 && none.every((c) => !old.has(c)), [links, none]);
+    await p.locator('#finance .cs li > a').first().click(); await p.waitForURL(/#papers$/); await still(p); const there = await p.locator('#papers').evaluate((d) => [d.open, d.getBoundingClientRect().top > 0, d.getBoundingClientRect().top < 200]); await p.goBack(); await p.waitForURL(/papers\/#finance$/);
+    ok('a course opens at its papers, and coming back finds the same minor open', there.every(Boolean) && (await on()) === 'finance', [there, await on()]);
+    await p.goBack(); const home = await on(); await p.locator('#pq').fill('csf212'); const hit = [await on(), await p.locator('#found li:visible .no').allTextContents(), await text(p, '#found-h')]; await p.locator('#pq').fill('zzz'); const miss = await text(p, '#found-h'); await p.locator('#pq').fill('');
+    ok('a search looks through all of them', home === 'most' && hit.join() === 'found,CS F212,1 course' && /Nothing matches/.test(miss) && (await on()) === 'most', [home, hit, miss, await on()]);
+    const small = await open('/papers/', PHONE); await small.locator('#pm').selectOption('physics'); const phy = await small.locator('.tray').evaluateAll((l) => l.filter((x) => x.checkVisibility()).map((x) => x.id).join());
+    ok('on a phone the minors are a list to choose from', phy === 'physics' && !await small.locator('.case').isVisible() && new URL(small.url()).hash === '#physics', phy);
+    const bare = await open('/papers/#physics', { ...PHONE, javaScriptEnabled: false }); ok('without JavaScript the books are links that work', await bare.locator('#physics').isVisible() && !await bare.locator('#most').isVisible() && await bare.locator('.case').isVisible() && !await bare.locator('.ask').isVisible());
+    await p.locator('[data-open-search]').click(); await p.locator('#pal-q').fill('database systems pyq'); const found = p.locator('#pal-list a').first(); await found.waitFor(); const to = await found.getAttribute('href');
+    ok('and the site’s own search knows what a pyq is', to === '/courses/cs-f212/#papers' && !p.errors.length && !small.errors.length, [to, p.errors, small.errors]);
+  },
   /** The marks behind each grade, as the page shows them and as the file has them. */
   async grades() {
     const LETTERS = ['A', 'A-', 'B', 'B-', 'C', 'C-', 'D', 'E'], all = new Map(yaml('grades').map((g) => [g.course, g])), [c, ...older] = all.get('CS F320').classes;
@@ -225,10 +300,10 @@ const checks = {
   /** What Pilani's timetables say, on the pages that use it. */
   async timetables() {
     const tables = yaml('timetables').filter((t) => t.campus === 'Pilani' && t.sem !== 'summer'), never = yaml('courses').find((c) => !yaml('timetables').some((t) => t.courses.includes(c.code)));
-    let p = await open('/courses/cs-f320/'); await line(p, 'When it has run').locator('summary').click(); await line(p, 'Past papers').locator('summary').click();
+    let p = await open('/courses/cs-f320/'); await line(p, 'When it has run').locator('summary').click(); await line(p, 'Past papers').locator('summary').first().click();
     const dots = await p.locator('.when .dot').count(), listed = tables.filter((t) => t.courses.includes('CS F320')).length;
     ok('a course page says when it runs, and every semester it has run', (await text(p, '.say')) === '3 units, in both semesters' && dots === listed && dots > 5, [await text(p, '.say'), dots, listed]);
-    ok('and points to the library for its past papers', new URL(await line(p, 'Past papers').getByRole('link').first().getAttribute('href')).host === 'library.bits-pilani.ac.in');
+    ok('and points to the library for papers newer than ours', new URL(await line(p, 'Past papers').getByRole('link', { name: /^library/ }).getAttribute('href')).host === 'library.bits-pilani.ac.in');
     p = await open(courseAt(never.code)); await line(p, 'When it has run').locator('summary').click();
     ok('it says so when no timetable lists the course', /not running now/.test(await text(p, '.say')) && (await answer(p, 'When it has run')) === 'Never listed' && /It isn't in any Pilani timetable since/.test(await line(p, 'When it has run').innerText()), await line(p, 'When it has run').innerText());
 
@@ -377,7 +452,7 @@ const checks = {
       const q = await open(u, { viewport: { width: 688, height: 1000 } }); await q.emulateMedia({ media: 'print' }); // A4, less its margins
       spills.push(...(await q.evaluate(() => [...document.querySelectorAll('main, main :is(td, th, dd, a)')].filter((e) => e.scrollWidth > e.clientWidth + 1 && e.clientWidth && getComputedStyle(e).display !== 'inline').map((e) => e.textContent.trim().slice(0, 40)))).map((t) => `${u} ${t}`));
       if (await q.locator('main :is(button:not(.term), input, select):visible').count()) spills.push(`${u} prints something to press`);
-      const shut = await q.locator('.toc:not(.quiet) .ln-b').evaluateAll((l) => l.filter((x) => !x.getBoundingClientRect().height).length); if (shut) spills.push(`${u} leaves ${shut} lines folded`);
+      const shut = await q.locator('.toc:not(.quiet) .ln-b').evaluateAll((l) => l.filter((x) => !x.closest('.noprint') && !x.getBoundingClientRect().height).length); if (shut) spills.push(`${u} leaves ${shut} lines folded`);
     }
     ok('on paper every line is open, nothing spills out of its column, and nothing to press is printed', !spills.length, spills.slice(0, 8));
   },
@@ -439,7 +514,7 @@ const checks = {
   },
 };
 // Every kind of page, with every line of it open: no accessibility problems, no script errors, nothing wider than the screen.
-const pages = ['/', '/minors/data-science/', '/minors/water-and-sanitation/', '/minors/biomedical-engineering/', '/minors/physics/', '/courses/', '/courses/#BITS', '/courses/cs-f320/', '/courses/an-f311/', '/courses/cs-f213/', '/courses/phy-f312/', '/plan/', '/plan/match/', '/plan/fit/', '/plan/compare/', '/plan/roadmap/', '/plan/track/', '/tools/gpa/', '/tools/pyq/', '/rules/', '/about/', '/privacy/', '/nope/'];
+const pages = ['/', '/minors/data-science/', '/minors/water-and-sanitation/', '/minors/biomedical-engineering/', '/minors/physics/', '/courses/', '/courses/#BITS', '/courses/cs-f320/', '/courses/an-f311/', '/courses/cs-f213/', '/courses/phy-f312/', '/courses/ece-f212/', '/papers/', '/papers/#finance', '/plan/', '/plan/match/', '/plan/fit/', '/plan/compare/', '/plan/roadmap/', '/plan/track/', '/tools/gpa/', '/tools/pyq/', '/rules/', '/about/', '/privacy/', '/nope/'];
 const unfold = (p) => p.evaluate(() => { for (const d of document.querySelectorAll('main details')) d.open = true; });
 for (const [name, opts] of [['desktop', DESK], ['phone', PHONE], ['dark', { ...DESK, colorScheme: 'dark' }]]) for (let i = 0; i < 3; i++) checks[`pages-${name}-${i + 1}`] = async () => {
   const bad = [], mine = pages.filter((_, k) => k % 3 === i);
@@ -458,10 +533,10 @@ for (const [name, opts] of [['desktop', DESK], ['phone', PHONE], ['dark', { ...D
 checks.widths = async () => {
   // Some screens round every letter up to whole pixels, which makes small text a few percent wider. What fits there fits anywhere.
   const bad = [], out = new Set(), rounded = await chromium.launch({ args: ['--font-render-hinting=full'] });
-  /** Boxes that something runs out of. A shelf and the cabinet reach the window's edges on purpose, an open drawer stands out, and a book is a solid thing seen from an angle. */
+  /** Boxes that something runs out of. A shelf and the cabinet reach the window's edges on purpose, an open drawer or a chosen book stands out, and a book is a solid thing seen from an angle. */
   const spills = (p) => p.evaluate(() => {
     const over = (e) => e.clientWidth && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline' && getComputedStyle(e).overflowX === 'visible' && !e.closest('.sr-only, svg, .bay, .mm-shelf');
-    return [...document.querySelectorAll('main *:not(.files, .mm, .gp, .tr, .bays, .shelf, .cab ul, .cab li)')].filter((e) => over(e) && ![...e.children].some(over)).map((e) => `${e.tagName} ${e.textContent.trim().slice(0, 40)}`);
+    return [...document.querySelectorAll('main *:not(.files, .mm, .gp, .tr, .bays, .shelf, .cab ul, .cab li, .case ul, .case li)')].filter((e) => over(e) && ![...e.children].some(over)).map((e) => `${e.tagName} ${e.textContent.trim().slice(0, 40)}`);
   });
   await Promise.all([0, 1].map(async (half) => {
     for (const u of pages.filter((_, i) => i % 2 === half)) {
@@ -490,7 +565,7 @@ checks.widths = async () => {
 };
 // Nothing the reader can see moves while a page loads on a slow line. 0.1 is the usual limit for this score; ours is 0.05.
 for (const [name, opts] of [['phone', PHONE], ['desktop', DESK]]) checks[`steady-${name}`] = async () => {
-  const bad = [], some = ['/', '/minors/data-science/', '/courses/', '/courses/cs-f320/', '/rules/', '/plan/match/', '/plan/fit/', '/plan/compare/', '/plan/roadmap/', '/plan/track/', '/tools/gpa/'];
+  const bad = [], some = ['/', '/minors/data-science/', '/courses/', '/courses/cs-f320/', '/papers/', '/papers/#finance', '/rules/', '/plan/match/', '/plan/fit/', '/plan/compare/', '/plan/roadmap/', '/plan/track/', '/tools/gpa/'];
   await Promise.all([0, 1].map(async (half) => {
     for (const u of some.filter((_, i) => i % 2 === half)) {
       const p = await open(u, { ...opts, setup: async (c, p) => {

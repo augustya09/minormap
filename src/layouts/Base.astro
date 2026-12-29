@@ -22,7 +22,7 @@ const onVercel = import.meta.env.PUBLIC_MM_TARGET === 'vercel';
 const { minors, courses } = await loadAll();
 const glossary = Object.fromEntries((await getCollection('glossary')).map((g) => [g.id, [g.data.term, g.data.def]]));
 const path = Astro.url.pathname.replace(/\/?$/, '/');
-const nav = [['/', 'Minors', '/minors/'], ['/courses/', 'Courses'], ['/plan/', 'Tools', '/tools/'], ['/rules/', 'Rules']];
+const nav = [['/', 'Minors', '/minors/'], ['/courses/', 'Courses'], ['/papers/', 'Papers'], ['/plan/', 'Tools', '/tools/'], ['/rules/', 'Rules']];
 /** "page" for the page itself, "true" for the ones under it. */
 const on = (home: string, also?: string) => (path === home ? 'page' : (home !== '/' && path.startsWith(home)) || (also && path.startsWith(also)) ? 'true' : undefined);
 const ogUrl = og && Astro.site ? new URL(og, Astro.site).href : og;
@@ -120,7 +120,7 @@ const searchMeta = search ?? `${NAME} is an unofficial, student-run guide to the
   .find { display: inline-grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: var(--r1); background: none; cursor: pointer; }
   .find:hover { background: var(--bg-2); }
   #theme { margin-right: -12px; }
-  /* On a phone: the name and the search first, then the four places to go. */
+  /* On a phone: the name and the search first, then the five places to go. */
   @media screen and (max-width: 700px) {
     header.top { position: static; height: auto; }
     .top-in { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; padding-top: 6px; }

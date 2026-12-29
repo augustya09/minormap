@@ -1,0 +1,26 @@
+---
+// A course's old papers: the midsems and compres in a register, then a fold for each other kind.
+import Line from './Line.astro';
+import Register from './Register.astro';
+import { EXAMS, keysOf, rows, type Exam, type Paper } from '../../lib/papers';
+import { plural } from '../../lib/data';
+interface Props { papers: Paper[] }
+const { papers } = Astro.props;
+/** As many semesters as most students go back. */
+const FIRST = 6;
+const exams = (['midsem', 'compre'] as const).filter((e) => papers.some((p) => p.exam === e));
+const main = rows(papers, [...exams]), cut = main.length > FIRST + 1 ? FIRST : main.length;
+const rest = (Object.keys(EXAMS) as Exam[]).filter((e) => !exams.includes(e as never)).map((e) => ({ e, list: rows(papers, [e]), n: papers.filter((p) => p.exam === e).length })).filter((x) => x.n);
+const keys = keysOf(papers);
+---
+<div class="pp noprint">
+{main.length > 0 && <Register rows={main.slice(0, cut)} exams={[...exams]} keys={keys} />}
+{cut < main.length && <details class="older"><summary>{plural(main.length - cut, 'older semester')}</summary><Register again rows={main.slice(cut)} exams={[...exams]} keys={keys} /></details>}
+{rest.length > 0 && <div class="toc quiet kinds">{rest.map(({ e, list, n }) => <Line level={3} name={EXAMS[e]} ans={String(n)} open={!main.length && rest.length === 1}><Register rows={list} exams={[e]} keys={keys} /></Line>)}</div>}
+</div>
+<style>
+  .pp { margin-bottom: var(--s4); }
+  .older { margin-top: 4px; }
+  .toc.kinds { --in: 24px; margin: 14px 0 0; }
+  .kinds :global(.ln-b) { padding-bottom: 10px; }
+</style>

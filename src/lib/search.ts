@@ -1,5 +1,9 @@
 // Small fuzzy search, typo-tolerant ("eocn" finds ECON) and code-aware ("csf320" finds CS F320).
-export type Doc = { t: string; k: 'minor' | 'course' | 'term' | 'rule' | 'tool'; u: string; s?: string; x?: string };
+export type Doc = { t: string; k: 'minor' | 'course' | 'term' | 'rule' | 'tool' | 'paper'; u: string; s?: string; x?: string; /** what there is of its old papers */ p?: string };
+
+/** Words that ask for old papers ("dbms pyq", "cs f212 midsem"), and the ones that go along with them. */
+const ASKS = /^(pyqs?|papers?|previous|midsems?|compres?|quiz(zes)?)$/;
+const ALONG = /^(past|old|years?|20\d\d|questions?|solutions?|answers?|keys?|exams?|tests?|tutorials?|labs?|sheets?|pdfs?|downloads?|of|for|the|from|in)$/;
 
 const norm = (s: string) => s.toLowerCase().normalize('NFKD').replace(/[^\p{L}\p{N} ]/gu, ' ').replace(/\s+/g, ' ').trim();
 
@@ -33,8 +37,17 @@ function wordScore(q: string, words: string[]): number {
   return best;
 }
 
+/** The best matches. Asked for a course's or a minor's old papers, it leads to those. */
 export function search(docs: Doc[], query: string, limit = 12) {
-  const q = norm(query);
+  const q = norm(query), words = q.split(' ');
+  if (!words.some((w) => ASKS.test(w))) return rank(docs, q, limit);
+  const of = words.filter((w) => !ASKS.test(w) && !ALONG.test(w)).join(' ');
+  const old = docs.flatMap((d): Doc[] => (!d.p ? [] : d.k === 'minor' ? [{ t: d.t, k: 'paper', u: `/papers/#${d.u.split('/')[2]}`, s: d.p }] : [{ ...d, k: 'paper', u: `${d.u}#papers`, s: d.p }]));
+  for (const found of [rank(old, of, limit), rank(docs, q, limit)]) if (found.length) return found;
+  return rank(docs, of, limit); // it has none, so to the course itself
+}
+
+function rank(docs: Doc[], q: string, limit: number) {
   if (!q) return [];
   const qs = q.split(' ');
   const compact = q.replace(/ /g, '');
@@ -50,7 +63,7 @@ export function search(docs: Doc[], query: string, limit = 12) {
     const per = qs.map((w) => Math.max(wordScore(w, words), wordScore(w, extra) * 0.5));
     if (per.every((p) => p > 0)) score += per.reduce((a, b) => a + b, 0);
     else if (!score) return null;
-    score += { minor: 4, tool: 3, rule: 2, course: 1, term: 1 }[d.k];
+    score += { minor: 4, tool: 3, paper: 3, rule: 2, course: 1, term: 1 }[d.k];
     return { d, score };
   }).filter(Boolean) as { d: Doc; score: number }[];
   return scored.sort((a, b) => b.score - a.score || a.d.t.localeCompare(b.d.t)).slice(0, limit).map((x) => x.d);

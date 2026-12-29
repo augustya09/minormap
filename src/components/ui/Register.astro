@@ -1,0 +1,35 @@
+---
+// Old papers by semester, newest first: a row for each, and in it a sheet of paper for every file. The questions are on
+// cream, and the answers are only an outline, so you can tell which you're about to open.
+import Whole from './Whole.astro';
+import { EXAMS, fileOf, nameOf, viewOf, zipped, type Exam, type Paper, type rows } from '../../lib/papers';
+interface Props { rows: ReturnType<typeof rows>; /** a column for each */ exams: Exam[]; /** where each paper is on the page */ keys: Map<Paper, string>; /** the headings were said higher up */ again?: boolean }
+const { rows: list, exams, keys, again } = Astro.props;
+---
+<table class="reg">
+  <colgroup><col class="sem" />{exams.map(() => <col />)}</colgroup>
+  <thead class={again || exams.length < 2 ? 'sr-only' : undefined}><tr><th scope="col">Semester</th>{exams.map((e) => <th scope="col">{EXAMS[e]}</th>)}</tr></thead>
+  <tbody>{list.map((r) => (
+    <tr><th scope="row"><Whole t={r.when} /></th>{r.of.map((s) => <td>{s && <span class="sheets" data-exam={s.exam} data-when={s.when}>{s.files.map((p) => {
+      const { name, more } = nameOf(p), zip = zipped(p);
+      return <a class:list={['sheet', { key: p.has === 'answers', zip }]} id={keys.get(p)} href={zip ? fileOf(p) : viewOf(p)} target={zip ? undefined : '_blank'} rel="nofollow noopener" aria-label={`${EXAMS[s.exam]}, ${s.when}: ${name}${more && `, ${more}`}`} data-title={p.title}>{name}{more && <small>{more}</small>}</a>;
+    })}</span>}</td>)}</tr>
+  ))}</tbody>
+</table>
+<style>
+  .reg { table-layout: fixed; margin: 0; }
+  .reg :is(th, td) { padding: 6px 0 6px var(--s4); vertical-align: baseline; }
+  .sem { width: calc(var(--t-sm) * 11 - var(--in, 0px)); } /* less what a fold inside this one is set in by, so that the papers line up all the way down */
+  .reg tr > :first-child { padding-left: 0; font-size: var(--t-sm); font-weight: 400; line-height: 1.3; }
+  .reg thead :is(th, tr > :first-child) { padding-block: 2px 6px; font-size: var(--t-xs); }
+  .reg tbody tr:last-child > * { border-bottom: 0; }
+  .sheets { display: flex; flex-wrap: wrap; gap: 6px; }
+  .sheet { position: relative; display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0 6px; min-height: 36px; padding: 5px 16px 5px 11px; background: #f5ecd8; color: #2b1b0d; font-size: .9375rem; font-weight: 600; line-height: 1.25; text-decoration: none; box-shadow: inset 0 0 0 1px light-dark(#d8caa6, #0000); clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%); }
+  .sheet::after { content: ''; position: absolute; top: 0; right: 0; width: 10px; height: 10px; background: #cbb98f; } /* its corner, folded over */
+  .sheet small { font-size: .875rem; font-weight: 400; }
+  .sheet.key { padding-right: 11px; background: none; color: inherit; box-shadow: inset 0 0 0 1.5px var(--edge); clip-path: none; }
+  .sheet.key::after { content: none; }
+  .sheet:hover { text-decoration: underline 1.5px; text-underline-offset: .2em; }
+  @media (pointer: coarse) { .sheet { min-height: 42px; } }
+  @media screen and (max-width: 700px) { .sem { width: calc(var(--t-sm) * 5.5); } .reg :is(th, td) { padding-left: var(--s2); vertical-align: top; } }
+</style>

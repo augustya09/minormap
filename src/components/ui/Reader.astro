@@ -1,0 +1,153 @@
+---
+// Reads a paper without leaving the page: Google's own viewer, with the exam's other files, the semesters on either side
+// and the file itself within reach. Until a paper is opened, nothing is asked of Google. Without JavaScript, and in the
+// offline copy, a paper is a link to that viewer.
+interface Props { code: string }
+const { code } = Astro.props;
+---
+<dialog class="reader" id="reader" aria-labelledby="rd-h" data-code={code}>
+  <div class="rd-b">
+    <div class="rd-t"><h2 id="rd-h" tabindex="-1" autofocus></h2><p id="rd-w"></p></div>
+    <div class="rd-f" id="rd-f" role="group" aria-label="The files of this exam"></div>
+    <button class="rd-2" type="button" id="rd-2" aria-pressed="false">Side by side</button>
+    <a id="rd-d" rel="nofollow noopener">Download</a>
+    <div class="rd-n">
+      <button type="button" id="rd-n" aria-label="Newer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg><span>Newer</span></button>
+      <button type="button" id="rd-o" aria-label="Older"><span>Older</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></button>
+    </div>
+    <button class="rd-x" type="button" id="rd-x" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
+  </div>
+  <div class="rd-v" id="rd-v"></div>
+</dialog>
+<style is:global>
+  html:has(.reader[open]) { overflow: hidden; }
+  .reader { width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; border-radius: 0; background: #1d2226; color: var(--paper); box-shadow: none; }
+  .reader[open] { display: flex; flex-direction: column; }
+  .rd-b { display: flex; align-items: center; gap: 8px; padding: 9px max(12px, env(safe-area-inset-right, 0px)) 9px max(20px, env(safe-area-inset-left, 0px)); background: var(--cloth); }
+  .rd-t { margin-right: auto; padding-right: 12px; }
+  .rd-t h2 { font-size: 1.25rem; line-height: 1.15; }
+  .rd-f small { font-size: .875rem; font-weight: 400; }
+  .rd-t h2:focus-visible { outline: 0; }
+  .rd-t p { margin: 1px 0 0; font-size: .9375rem; line-height: 1.25; }
+  .rd-f { display: flex; flex-wrap: wrap; gap: 6px; }
+  .rd-n { display: flex; }
+  .rd-b :is(button, a) { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-height: 42px; padding: 0 12px; border: 1.5px solid color-mix(in srgb, var(--paper) 50%, var(--cloth)); border-radius: var(--r1); background: none; color: inherit; font-size: 1rem; line-height: 1.2; text-decoration: none; cursor: pointer; }
+  .rd-b :is(button, a):hover { border-color: var(--paper); }
+  .rd-b button[aria-pressed='true'] { border-color: var(--paper); background: var(--paper); color: var(--cloth); font-weight: 600; }
+  .rd-n button { padding-inline: 8px; border-color: #0000; }
+  .rd-n button:disabled { opacity: .4; cursor: default; }
+  .rd-n button:disabled:hover { border-color: #0000; }
+  .rd-b .rd-x { width: 44px; padding: 0; border-color: #0000; }
+  .rd-b svg { flex: none; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .rd-f select { width: auto; max-width: 15em; min-height: 42px; border-color: color-mix(in srgb, var(--paper) 50%, var(--cloth)); background-color: var(--cloth); color: var(--paper); }
+  .rd-v { flex: 1 1 0; display: flex; gap: 2px; }
+  .rd-v > div { position: relative; flex: 1 1 0; display: grid; place-items: center; }
+  .rd-v .key { order: 1; } /* the answers go on the right */
+  .rd-v p { margin: 0; color: #c9ced1; }
+  .rd-v iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  @media (max-width: 860px) {
+    .rd-b { flex-wrap: wrap; gap: 6px; padding: 4px 6px 8px 14px; }
+    .rd-t { flex: 1 1 0; padding-right: 0; }
+    .rd-t h2 { font-size: 1.125rem; }
+    .rd-n span { display: none; }
+    .rd-n { order: 1; }
+    .rd-b .rd-x { order: 2; }
+    .rd-f { order: 3; }
+    .rd-b #rd-d { order: 4; margin-left: auto; }
+    .rd-b::after { content: ''; order: 2; flex-basis: 100%; } /* the files and the download go on a line of their own */
+  }
+</style>
+<script>
+  import { LIVE } from '../../lib/config';
+  import { fileOf } from '../../lib/papers';
+  const box = document.getElementById('reader') as HTMLDialogElement | null;
+  if (LIVE && box) {
+    type Sheet = HTMLAnchorElement;
+    const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+    const stage = $('rd-v'), pick = $('rd-f'), two = $<HTMLButtonElement>('rd-2'), newer = $<HTMLButtonElement>('rd-n'), older = $<HTMLButtonElement>('rd-o');
+    const wide = matchMedia('(min-width: 1100px)'), slim = matchMedia('(max-width: 860px)');
+    const sitting = (a: Sheet) => a.closest<HTMLElement>('.sheets')!;
+    const files = (s: HTMLElement) => [...s.querySelectorAll<Sheet>('.sheet:not(.zip)')];
+    const ans = (a: Sheet) => a.classList.contains('key');
+    /** The paper that goes with these answers, or the answers that go with this paper. */
+    const partner = (a: Sheet) => { const other = files(sitting(a)).filter((x) => ans(x) !== ans(a)); return other.find((x) => x.dataset.title === a.dataset.title) ?? other[0]; };
+    /** The same exam in every semester, newest first. */
+    const along = (a: Sheet) => [...document.querySelectorAll<HTMLElement>(`.sheets[data-exam="${sitting(a).dataset.exam}"]`)].filter((s) => files(s).length);
+    let now: Sheet | undefined, beside = false, hold = false;
+
+    const pane = (a: Sheet) => {
+      const div = document.createElement('div'), p = document.createElement('p'), f = document.createElement('iframe');
+      div.dataset.of = a.id; div.classList.toggle('key', ans(a));
+      p.textContent = 'Loading from Google Drive…';
+      f.title = `${a.getAttribute('aria-label')}. Google Drive's viewer`;
+      f.referrerPolicy = 'no-referrer'; f.allowFullscreen = true; f.src = a.href;
+      f.addEventListener('load', () => p.remove());
+      div.append(p, f);
+      return div;
+    };
+    const words = (a: Sheet) => [...a.childNodes].map((n) => n.textContent).join(', ');
+    const show = (a: Sheet) => {
+      now = a;
+      const s = sitting(a), mate = partner(a), here = beside && wide.matches && mate ? [a, mate] : [a], all = files(s);
+      $('rd-h').textContent = a.getAttribute('aria-label')!.split(',')[0];
+      $('rd-w').textContent = `${box.dataset.code}, ${s.dataset.when!.replace('Year', 'year')}`;
+      // A frame that is moved loads again, so the ones that stay are left where they are.
+      for (const d of [...stage.children] as HTMLElement[]) if (!here.some((x) => x.id === d.dataset.of)) d.remove();
+      for (const x of here) if (![...stage.children].some((d) => (d as HTMLElement).dataset.of === x.id)) stage.append(pane(x));
+      pick.hidden = all.length < 2;
+      if (all.length > (slim.matches ? 2 : 4)) { // more than fit in a row
+        const sel = document.createElement('select');
+        sel.setAttribute('aria-label', 'File');
+        sel.append(...all.map((x) => new Option(words(x), x.id, false, x === a)));
+        sel.addEventListener('change', () => go(document.getElementById(sel.value) as Sheet));
+        if (pick.querySelector('select')) pick.querySelector('select')!.value = a.id; else pick.replaceChildren(sel);
+      } else if (pick.dataset.of !== all[0].id || pick.querySelector('select')) pick.replaceChildren(...all.map((x) => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.dataset.to = x.id; b.append(...[...x.childNodes].map((n) => n.cloneNode(true)));
+        b.addEventListener('click', () => { if (stage.children.length > 1 && b.getAttribute('aria-pressed') === 'true') beside = false; go(x); }); // with two on show, to have this one alone
+        return b;
+      }));
+      pick.dataset.of = all[0].id;
+      pick.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(here.some((x) => x.id === b.dataset.to))));
+      two.hidden = !mate || !wide.matches; two.setAttribute('aria-pressed', String(here.length > 1));
+      $<HTMLAnchorElement>('rd-d').href = fileOf({ id: a.href.split('/')[5] });
+      const line = along(a), i = line.indexOf(s);
+      for (const [b, to, say] of [[newer, line[i - 1], 'Newer'], [older, line[i + 1], 'Older']] as const) {
+        b.disabled = !to; b.title = to?.dataset.when ?? ''; b.setAttribute('aria-label', to ? `${say}: ${to.dataset.when}` : say);
+        b.onclick = () => { const f = files(to!); go(f.find((x) => ans(x) === ans(now!)) ?? f[0]); };
+      }
+    };
+    /** To another paper from this one: the way back still leads to the page. */
+    const go = (a: Sheet) => { show(a); history.replaceState(history.state, '', `#${a.id}`); };
+    const open = (a: Sheet, fresh: boolean) => {
+      if (!navigator.onLine) return (window as any).mmToast?.("You're offline. Papers open from Google Drive, so they need a connection.");
+      if (fresh) history.pushState({ reader: true }, '', `#${a.id}`);
+      if (!box.open) box.showModal();
+      show(a);
+    };
+    /** The paper that the page's address names. */
+    const named = () => { const a = document.getElementById(decodeURIComponent(location.hash.slice(1))); return a?.matches('.sheet:not(.zip)') ? (a as Sheet) : undefined; };
+    /** Going back to the page changes its address, which would otherwise scroll it. */
+    const still = () => { hold = true; setTimeout(() => { hold = false; }, 300); };
+
+    document.querySelectorAll('.sheet:not(.zip)').forEach((a) => a.setAttribute('aria-haspopup', 'dialog'));
+    document.addEventListener('click', (e) => {
+      const a = (e.target as HTMLElement).closest<Sheet>('.sheet:not(.zip)');
+      if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return; // "in a new tab", which the link already does
+      e.preventDefault();
+      open(a, true);
+    });
+    two.addEventListener('click', () => { beside = !beside; if (now) show(now); });
+    for (const m of [wide, slim]) m.addEventListener('change', () => { if (now) show(now); });
+    $('rd-x').addEventListener('click', () => box.close());
+    box.addEventListener('close', () => {
+      stage.replaceChildren(); now = undefined;
+      if (history.state?.reader) { still(); history.back(); }
+      else if (named()) history.replaceState(null, '', location.pathname + location.search);
+    });
+    addEventListener('popstate', () => { const a = named(); if (a) open(a, false); else if (box.open) { still(); box.close(); } });
+    addEventListener('hashchange', (e) => { if (hold) { hold = false; e.stopImmediatePropagation(); } }, true);
+    const first = named();
+    if (first) open(first, false);
+  }
+</script>

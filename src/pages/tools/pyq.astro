@@ -2,11 +2,12 @@
 import Tool from '../../components/Tool.astro';
 import Loading from '../../components/ui/Loading.astro';
 import Pyq from '../../islands/Pyq';
-import { CAMPUS, PAPERS } from '../../lib/data';
+import { CAMPUS, PAPERS, loadAll } from '../../lib/data';
+const { papers } = await loadAll();
 ---
 <Tool u="/tools/pyq/" description="Add old question papers (PDFs, scans or text) and see which topics keep coming up. Runs entirely in your browser.">
   <Pyq client:only="preact"><Loading slot="fallback" what="analyser" /></Pyq>
-  <p class="library">{CAMPUS}'s <a href={PAPERS} target="_blank" rel="noopener">library keeps old question papers<span class="sr-only"> (opens a new tab)</span></a>. Sign in with your BITS email.</p>
+  <p class="library">{papers.size > 0 && <><a href="/papers/">Past papers</a> has some for {papers.size} courses, to download and add here. </>}{CAMPUS}'s <a href={PAPERS} target="_blank" rel="noopener">library<span class="sr-only"> (opens a new tab)</span></a> {papers.size > 0 ? 'may have newer ones' : 'has some'}: sign in with your BITS email.</p>
 </Tool>
 <style>
   .library { margin: var(--s6) 0 0; }

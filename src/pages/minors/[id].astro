@@ -9,6 +9,8 @@ import Flat from '../../components/ui/Flat.astro';
 import Cite from '../../components/ui/Cite.astro';
 import Whole from '../../components/ui/Whole.astro';
 import Piles from '../../components/ui/Piles.astro';
+import MinorPapers from '../../components/ui/MinorPapers.astro';
+import { count } from '../../lib/papers';
 import { getEntry } from 'astro:content';
 import { inks } from '../../figures';
 import { loadAll, plural, CAMPUS, type Minor, type ViewSlot } from '../../lib/data';
@@ -18,7 +20,7 @@ export async function getStaticPaths() {
   const { minors } = await loadAll();
   return minors.map((m) => ({ params: { id: m.id }, props: { id: m.id } }));
 }
-const { minors, roles, runs, standings, newest, graded } = await loadAll();
+const { minors, roles, runs, standings, newest, graded, papers } = await loadAll();
 const i = minors.findIndex((x) => x.id === Astro.props.id), n = minors.length, m = minors[i];
 const { ok, why, core, electives: { of, need } } = standings.get(m.id)!;
 /** Electives you can take now, and those nobody can. */
@@ -32,6 +34,7 @@ const shared = [...[...new Set([...m.coreSlots, ...m.electiveSlots].flatMap((s) 
   .reduce((k, x) => k.set(x, (k.get(x) ?? 0) + 1), new Map<Minor, number>())].sort((a, b) => b[1] - a[1] || a[0].name.localeCompare(b[0].name));
 const [any, one, gpa] = (await Promise.all((['any-degree', 'one', 'gpa'] as const).map((id) => getEntry('rules', id)))).map((r) => r!.data);
 const jobs = m.careers.roles, from = cite(m.cite), marks = graded.get(m.id)!;
+const old = count([...m.coreSlots, ...m.electiveSlots].flatMap((s) => s.options.map((c) => papers.get(c.code))));
 ---
 <Base bleed title={m.name} description={`The ${m.name} minor at BITS Pilani: ${plural(m.requirement.courses, 'course')}, ${m.requirement.units} units, its core courses, its ${of} electives and which of them are running.`}>
   <article class="spread" style={inks(m.id)}>
@@ -55,6 +58,7 @@ const jobs = m.careers.roles, from = cite(m.cite), marks = graded.get(m.id)!;
           {m.restrictions.length ? m.restrictions.map((r) => <p>Any other first degree can take it. <Cite at={r.cite} /></p>) : <p>{any.title}, and BITS makes no exception for this one. <Cite at={any.cite} /></p>}
           <p>{one.title}. <Cite at={one.cite} /></p>
         </Line>
+        {old > 0 && <Line name="Past papers" ans={plural(old, 'file')}><MinorPapers m={m} /></Line>}
         <Line name="What average marks get" ans={marks.most}>
           {marks.list.length > 0 && <Piles list={marks.list} />}
           <p>{marks.list.length > 0 ? "Its courses running now, by the grade that the class's average marks last got. Press one for its marks. They're from" : 'We have no marks for any of its courses running now. Ours are from'} <a href={CURVE.url} target="_blank" rel="noopener">{CURVE.name}<span class="sr-only"> (opens a new tab)</span></a>, a separate site, not from BITS.</p>

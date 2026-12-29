@@ -1,0 +1,132 @@
+---
+import Base from '../layouts/Base.astro';
+import Courses from '../components/ui/Courses.astro';
+import MinorPapers from '../components/ui/MinorPapers.astro';
+import { loadAll, plural, CAMPUS, PAPERS, type Minor } from '../lib/data';
+import { BOOKS, inks } from '../figures';
+import { count } from '../lib/papers';
+import { long } from '../lib/title';
+const { minors, courses, papers } = await loadAll();
+const list = courses.filter((c) => papers.has(c.code)).sort((a, b) => a.code.localeCompare(b.code));
+const files = (codes: string[]) => count(codes.map((c) => papers.get(c)));
+const of = (m: Minor) => [...new Set([...m.coreSlots, ...m.electiveSlots].flatMap((s) => s.options.map((c) => c.code)))];
+const first = Math.min(...[...papers.values()].flat().flatMap((p) => p.year ?? []));
+/** The ten classes with the most. A class can run under several numbers, and all of them are named. */
+const top = [...new Set(papers.values())].sort((a, b) => b.length - a.length).slice(0, 10);
+const most = top.flatMap((files) => list.filter((c) => papers.get(c.code) === files));
+const bays = [...new Set(minors.map((m) => BOOKS[m.id].at))].map((name) => ({ name, books: minors.filter((m) => BOOKS[m.id].at === name) }));
+const total = count(papers.values()).toLocaleString('en-IN');
+---
+<Base title="Past papers" description={`Old question papers, answers, tutorials and lab sheets for ${list.length} courses that count towards a BITS Pilani minor, by minor, course and semester.`}>
+  <div class="head">
+    <h1>Past papers</h1>
+    {list.length > 0 ? <p class="lede">{total} papers, answers, tutorials and lab sheets for {list.length} courses, back to {first}.</p>
+      : <p class="lede">There are none here now. {CAMPUS}'s <a href={PAPERS} target="_blank" rel="noopener">library<span class="sr-only"> (opens a new tab)</span></a> has some: sign in with your BITS email.</p>}
+  </div>
+  {list.length > 0 && <div class="desk">
+    <nav class="case noprint" aria-label="Papers by minor">{bays.map((b) => (
+      <ul aria-label={b.name}>{b.books.map((m) => <li style={`${inks(m.id)};--len:${long(m.name).toFixed(2)}`}><a href={`#${m.id}`} data-book={m.id}><b>{m.name}</b><span>{files(of(m))}<span class="sr-only"> files</span></span></a></li>)}</ul>
+    ))}</nav>
+    <div class="trays" id="trays">
+      <div class="ask noprint" role="search">
+        <div class="field"><label for="pq">Search</label><input id="pq" type="search" placeholder="Course number or title" autocomplete="off" /></div>
+        <div class="field pick"><label for="pm">Minor</label><select id="pm" autocomplete="off"><option value="">Choose one</option>{[...minors].sort((a, b) => a.name.localeCompare(b.name)).map((m) => <option value={m.id}>{m.name}</option>)}</select></div>
+      </div>
+      <section class="tray" id="most" aria-labelledby="most-h">
+        <h2 id="most-h">Pick a minor<small>Or start with the {top.length} courses that have the most.</small></h2>
+        <Courses papers slots={most.map((c) => ({ options: [c] }))} />
+      </section>
+      <section class="tray" id="found" aria-labelledby="found-h">
+        <h2 id="found-h" role="status"><span id="found-n">All {list.length} courses</span></h2>
+        <Courses papers filed slots={list.map((c) => ({ options: [c] }))} />
+      </section>
+      {minors.map((m) => { const all = of(m), n = all.filter((c) => papers.has(c)).length; return (
+        <section class="tray" id={m.id} aria-labelledby={`${m.id}-h`}>
+          <h2 id={`${m.id}-h`}>{m.name}<small>{plural(files(all), 'file')} for {n} of its {all.length} courses. <a href={`/minors/${m.id}/`}>About the minor</a></small></h2>
+          <MinorPapers m={m} />
+        </section>
+      ); })}
+    </div>
+  </div>}
+</Base>
+<style>
+  .head { margin-bottom: 30px; }
+  .desk { display: grid; grid-template-columns: 404px minmax(0, 1fr); gap: 0 60px; align-items: start; }
+
+  /* A bookcase with every book on its side: press one, and it slides out with its papers beside it. */
+  .case { --tall: 636px; position: sticky; top: min(var(--bar) + 12px, 100svh - var(--tall) - 12px); padding: 0 14px; background: var(--wall); }
+  .case ul { margin: 0 -14px; padding: 7px 14px 0; border-bottom: 8px solid var(--board); list-style: none; }
+  .case li { container-type: inline-size; margin: 0 var(--r, 0px) 1px var(--l, 0px); }
+  .case li:last-child { margin-bottom: 0; }
+  /* Nobody stacks books perfectly straight. */
+  .case li:nth-child(3n + 1) { --l: 7px; --r: 4px; }
+  .case li:nth-child(4n + 3) { --l: 3px; --r: 13px; }
+  .case a { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 24px; padding: 0 17px; background: linear-gradient(90deg, #0002, #0000 5%, #0000 95%, #0002), var(--cloth); color: var(--paper); text-decoration: none; transition: translate var(--d-normal) var(--ease); }
+  .case a::before, .case a::after { content: ''; position: absolute; top: 0; bottom: 0; left: 8px; width: 1.5px; background: currentColor; opacity: .8; }
+  .case a::after { left: auto; right: 8px; }
+  .case b { font: 600 min(1rem, calc((100cqi - 80px) * .92 / var(--len)))/1 var(--f-title); white-space: nowrap; }
+  .case a > span { font-size: .875rem; }
+  .case a:hover { translate: 5px 0; }
+  .case a[aria-current] { z-index: 1; translate: 22px 0; box-shadow: 0 3px 9px #0007; }
+  .case a:focus-visible { z-index: 1; outline-offset: 1px; }
+
+  .ask { margin-bottom: 26px; }
+  .pick { display: none; }
+  .tray { display: none; scroll-margin-top: 100vh; } /* it's already in sight, so a link to one doesn't scroll the page */
+  .tray:target, .trays:not(.js):not(:has(:target)) > #most, .trays.js > .tray.on { display: block; }
+  .trays.js > .tray:target:not(.on) { display: none; }
+  .tray h2 { margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--rule); font-size: var(--t-xl); line-height: 1.15; }
+  .tray h2:focus-visible { outline: 0; }
+  .tray h2 small { display: block; margin-top: 5px; font: 400 var(--t-sm)/1.4 var(--f-text); letter-spacing: 0; color: var(--ink-2); }
+  @media screen and (max-width: 1180px) { .desk { grid-template-columns: 376px minmax(0, 1fr); gap: 0 36px; } } /* room for the longest title at a size you can read */
+  @media screen and (max-width: 860px) {
+    .desk { display: block; }
+    .case { display: none; } /* the list to choose from takes less room */
+    .ask { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s3); }
+    .pick { display: grid; }
+  }
+  @media screen and (max-width: 480px) { .ask { grid-template-columns: minmax(0, 1fr); } }
+  /* Without scripts the books are links, and there's nothing to search with. */
+  @media (scripting: none) { .ask { display: none; } .case { display: block; } }
+  @media screen and (max-width: 860px) and (scripting: none) { .case { position: static; margin-bottom: 24px; } }
+  @media print { .tray { display: block !important; margin-bottom: 14px; } #most, #found { display: none !important; } }
+</style>
+<script>
+  const box = document.getElementById('trays');
+  if (box) { // not there when the list of papers is empty
+    const $ = (id: string) => document.getElementById(id)!;
+    const trays = [...box.querySelectorAll<HTMLElement>('.tray')], books = [...document.querySelectorAll<HTMLElement>('[data-book]')];
+    const q = $('pq') as HTMLInputElement, pick = $('pm') as HTMLSelectElement, rows = [...$('found').querySelectorAll<HTMLElement>('li')];
+    box.classList.add('js');
+    /** The minor in the address: /papers/#data-science. */
+    const minor = () => { const h = decodeURIComponent(location.hash.slice(1)); return books.some((b) => b.dataset.book === h) ? h : ''; };
+    const run = () => {
+      const w = q.value.toLowerCase().trim().split(/\s+/).filter(Boolean), m = w.length ? '' : minor(), on = w.length ? 'found' : m || 'most';
+      if (w.length) {
+        let n = 0;
+        for (const li of rows) if (!(li.hidden = !w.every((x) => li.dataset.q!.includes(x)))) n++;
+        $('found-n').textContent = n ? `${n} course${n === 1 ? '' : 's'}` : 'Nothing matches. Try the number, or a word from the title.';
+      }
+      pick.value = m;
+      for (const t of trays) t.classList.toggle('on', t.id === on);
+      for (const b of books) b.dataset.book === m ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current');
+    };
+    const go = (id: string) => {
+      q.value = '';
+      if (minor() !== id) history.pushState(null, '', id ? `#${id}` : location.pathname);
+      run();
+      if (box.getBoundingClientRect().top < 0) box.scrollIntoView({ block: 'start', behavior: 'instant' }); // the next list starts where the last one did
+    };
+    q.addEventListener('input', run);
+    pick.addEventListener('change', () => go(pick.value));
+    books.forEach((b) => b.addEventListener('click', (e) => {
+      if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+      e.preventDefault();
+      go(b.dataset.book!);
+      const h = $(`${b.dataset.book}-h`); h.tabIndex = -1; h.focus({ preventScroll: true }); // a reader goes on from the minor's own heading
+    }));
+    addEventListener('popstate', run);
+    addEventListener('hashchange', run);
+    run();
+  }
+</script>

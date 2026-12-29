@@ -1,0 +1,20 @@
+---
+// The old papers for a minor: its core courses, then its electives, and the ones that have none.
+import Courses from './Courses.astro';
+import { loadAll, slug, type Minor, type ViewSlot } from '../../lib/data';
+interface Props { m: Minor }
+const { m } = Astro.props;
+const { papers } = await loadAll();
+const has = (slots: ViewSlot[]) => slots.some((s) => s.options.some((c) => papers.has(c.code)));
+/** Where one course in a place has papers, the others that could fill it aren't missed. */
+const none = [...m.coreSlots, ...m.electiveSlots].filter((s) => !has([s])).map((s) => s.options[0]);
+---
+{has(m.coreSlots) && <><h3 class="part">Core courses</h3><Courses papers slots={m.coreSlots} /></>}
+{has(m.electiveSlots) && <><h3 class="part">Electives</h3><Courses papers slots={m.electiveSlots} /></>}
+{none.length > 0 && <p class="none">None here yet for {none.map((c, i) => <>{i > 0 && ', '}<a href={`/courses/${slug(c.code)}/`} title={c.title}>{c.code}</a></>)}.</p>}
+<style>
+  h3.part { margin: 18px 0 2px; font: 600 var(--t-sm)/1.4 var(--f-text); color: var(--ink-2); }
+  h3.part:first-child { margin-top: 0; }
+  .none { max-width: var(--measure); margin: 18px 0 0; font-size: var(--t-sm); color: var(--ink-2); }
+  .none a { white-space: nowrap; }
+</style>

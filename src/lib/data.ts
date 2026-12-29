@@ -4,6 +4,7 @@ import { runsAt, termOf, type Timetable } from './runs';
 import { standing } from './standing';
 import { forCourse, type Video } from './videos';
 import { atAverage, mostly } from './grades';
+import type { Paper } from './papers';
 import type { Need } from './planner';
 import { BOOKS } from '../figures/books';
 
@@ -12,7 +13,7 @@ export const slug = (code: string) => code.toLowerCase().replace(/\s+/g, '-');
 export const TIMETABLES = { verified: '27 Dec 2026' };
 /** The site goes by this campus's timetables. Another campus's rows are used only for a textbook that this one doesn't name. */
 export const CAMPUS = 'Pilani';
-/** Its library's collection of old question papers. We link to it and copy nothing. */
+/** Its library's own collection of old question papers, for the ones that papers.yaml doesn't have. */
 export const PAPERS = 'https://library.bits-pilani.ac.in/me/pyq/Pilani';
 
 type Course = CollectionEntry<'courses'>['data'] & { id: string };
@@ -26,9 +27,9 @@ let cache: ReturnType<typeof build> | undefined;
 export const loadAll = () => (cache ??= build());
 
 async function build() {
-  const [minorsRaw, coursesRaw, prerequisites, timetablesRaw, textbooks, videosRaw, gradesRaw] = await Promise.all([
+  const [minorsRaw, coursesRaw, prerequisites, timetablesRaw, textbooks, videosRaw, gradesRaw, papersRaw] = await Promise.all([
     getCollection('minors'), getCollection('courses'), getCollection('prerequisites'),
-    getCollection('timetables'), getCollection('textbooks'), getCollection('videos'), getCollection('grades'),
+    getCollection('timetables'), getCollection('textbooks'), getCollection('videos'), getCollection('grades'), getCollection('papers'),
   ]);
   const courses: Course[] = coursesRaw.map((c) => ({ id: c.id, ...c.data }));
   const byCode = new Map(courses.map((c) => [c.code, c]));
@@ -102,6 +103,12 @@ async function build() {
   for (const { data: { for: where, at, ...v } } of [...videosRaw].sort((a, b) => a.data.at - b.data.at)) for (const [code, note] of where.map(forCourse)) videos.get(need(code, 'videos.yaml').code)!.push({ ...v, note });
   /** The marks behind each grade, newest semester first. A course with none here has a page on The Curve but nothing we can use. */
   const grades = new Map(gradesRaw.map(({ data: { course, ...g } }) => [need(course, 'grades.yaml').code, g]));
+  /** Old question papers for each course that has any. */
+  const papers = new Map<string, Paper[]>();
+  for (const { data } of papersRaw) for (const c of data.courses) {
+    if (papers.has(need(c, 'papers.yaml').code)) throw new Error(`papers.yaml has ${c} twice`);
+    papers.set(c, data.files);
+  }
   /** For each minor: its courses running now that we have grades for, with the grade that average marks last got in each. Codes for
       one and the same class, such as EEE F212 and ECE F212, are one course here. */
   const graded = new Map(minors.map((m) => {
@@ -114,7 +121,7 @@ async function build() {
     }
     return [m.id, { list, most: mostly(list.map((x) => x.got)) }];
   }));
-  return { minors, courses, byCode, roles, prereqs, timetables, runs, idle, newest, standings, books, videos, grades, graded };
+  return { minors, courses, byCode, roles, prereqs, timetables, runs, idle, newest, standings, books, videos, grades, graded, papers };
 }
 
 /** Compact, serialisable form of a minor for the interactive tools. */

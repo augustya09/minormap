@@ -42,8 +42,8 @@ describe('security headers', () => {
     const script = h['content-security-policy'].split('; ').find((d: string) => d.startsWith('script-src'));
     expect(script).toBe("script-src 'self' 'sha256-abc' 'wasm-unsafe-eval'");
   });
-  it("lets in YouTube's player and no other frame", () => {
-    expect(h['content-security-policy'].split('; ').filter((d: string) => /^(frame|child|default)-src/.test(d))).toEqual(["default-src 'self'", 'frame-src https://www.youtube-nocookie.com']);
+  it("lets in YouTube's player, Google Drive's viewer and no other frame", () => {
+    expect(h['content-security-policy'].split('; ').filter((d: string) => /^(frame|child|default)-src/.test(d))).toEqual(["default-src 'self'", 'frame-src https://www.youtube-nocookie.com https://drive.google.com https://docs.google.com https://accounts.google.com']);
   });
   it('stops other sites from framing this one', () => {
     expect(h['content-security-policy']).toContain("frame-ancestors 'none'");

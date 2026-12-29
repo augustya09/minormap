@@ -2,6 +2,7 @@ import { defineCollection } from 'astro:content';
 import { z } from 'astro/zod';
 import { glob, file } from 'astro/loaders';
 import { parse } from 'yaml';
+import { EXAMS, type Exam } from './lib/papers';
 import { CITE } from './lib/sources';
 
 export const slug = (code: string) => code.toLowerCase().replace(/\s+/g, '-');
@@ -102,9 +103,27 @@ const grades = defineCollection({
     classes: z.array(z.object({ year: z.number().int().min(2020), sem: z.union([z.literal(1), z.literal(2)]), avg: z.number().positive(), from: z.array(z.number().nullable()).length(8) })),
   }),
 });
+// Old question papers, each a file in one shared Google Drive folder. A row is one class, under every code it runs as.
+const papers = defineCollection({
+  loader: yamlList('src/content/papers.yaml', (p) => slug(p.courses[0])),
+  schema: z.object({
+    courses: z.array(code).min(1),
+    files: z.array(z.strictObject({
+      exam: z.enum(Object.keys(EXAMS) as [Exam, ...Exam[]]),
+      year: z.number().int().min(2000).optional(),
+      sem: z.union([z.literal(1), z.literal(2), z.literal('summer')]).optional(),
+      title: z.string().optional(),
+      has: z.enum(['answers', 'both']).optional(),
+      away: z.literal(true).optional(),
+      id: z.string().regex(/^[\w-]{25,}$/, "That isn't a Google Drive file's id"),
+      from: z.enum(['library', 'studydeck']),
+      file: z.string(),
+    }).refine((p) => p.year || !p.sem, 'A semester needs its year')).min(1),
+  }),
+});
 const glossary = defineCollection({
   loader: yamlList('src/content/glossary.yaml'),
   schema: z.object({ term: z.string(), def: z.string() }),
 });
 
-export const collections = { minors, courses, rules, prerequisites, timetables, textbooks, videos, grades, glossary };
+export const collections = { minors, courses, rules, prerequisites, timetables, textbooks, videos, grades, papers, glossary };

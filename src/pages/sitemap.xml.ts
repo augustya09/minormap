@@ -6,7 +6,7 @@ import { HOME } from '../lib/config';
 export const GET: APIRoute = async ({ site }) => {
   const { minors, courses } = await loadAll();
   const paths = [
-    '/', '/courses/', '/plan/', '/rules/', '/about/', '/privacy/',
+    '/', '/courses/', '/papers/', '/plan/', '/rules/', '/about/', '/privacy/',
     ...minors.map((m) => `/minors/${m.id}/`), ...courses.map((c) => `/courses/${slug(c.code)}/`), ...TOOLS.map((t) => t.u),
   ];
   const urls = paths.map((p) => `<url><loc>${new URL(p, site ?? HOME).href}</loc></url>`).join('\n');

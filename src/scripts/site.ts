@@ -56,7 +56,7 @@ document.getElementById('theme')?.addEventListener('click', () => {
   const foot = document.getElementById('pal-foot')!, hint = foot.textContent!;
   let docs: Doc[] | null = null;
   let sel = 0;
-  const kinds: Record<string, string> = { minor: 'Minor', course: 'Course', term: 'Term', rule: 'Rule', tool: 'Tool' };
+  const kinds: Record<string, string> = { minor: 'Minor', course: 'Course', term: 'Term', rule: 'Rule', tool: 'Tool', paper: 'Past papers' };
   const recent = (): Doc[] => { try { return JSON.parse(store.get('mm:recent') || '[]'); } catch { return []; } };
   const keys = matchMedia('(hover: hover)').matches ? ' Use ↑ ↓ and Enter.' : ''; // of no use without a keyboard
   const render = (items: Doc[], heading?: string) => {

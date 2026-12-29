@@ -9,19 +9,24 @@ import PageEnd from '../../components/ui/PageEnd.astro';
 import Cite from '../../components/ui/Cite.astro';
 import Whole from '../../components/ui/Whole.astro';
 import Cutoffs from '../../components/ui/Cutoffs.astro';
+import Papers from '../../components/ui/Papers.astro';
+import Reader from '../../components/ui/Reader.astro';
 import { getEntry } from 'astro:content';
 import { inks, setting } from '../../figures';
 import { loadAll, slug, lpu, plural, CAMPUS, PAPERS } from '../../lib/data';
 import { CURVE, SOURCES, cite } from '../../lib/sources';
 import { longOf, termOf, yearOf } from '../../lib/runs';
 import { atAverage } from '../../lib/grades';
+import { sumOf } from '../../lib/papers';
 
 export async function getStaticPaths() {
   const { courses } = await loadAll();
   return courses.map((c) => ({ params: { id: slug(c.code) }, props: { code: c.code } }));
 }
-const { courses, byCode, roles, prereqs, runs, timetables, books, videos, grades } = await loadAll();
-const c = byCode.get(Astro.props.code)!, rs = roles.get(c.code)!, r = runs.get(c.code)!, book = books.get(c.code), vids = videos.get(c.code)!;
+const { courses, byCode, roles, prereqs, runs, timetables, books, videos, grades, papers } = await loadAll();
+const c = byCode.get(Astro.props.code)!, rs = roles.get(c.code)!, r = runs.get(c.code)!, book = books.get(c.code), vids = videos.get(c.code)!, old = papers.get(c.code);
+/** The same class under other departments' numbers. */
+const twins = [...papers].filter(([code, p]) => p === old && code !== c.code).map(([code]) => code);
 /** It's bound like the minor it belongs to most, and each of that minor's courses has its figure at another setting. */
 const home = (code: string) => roles.get(code)![0].minor;
 const m = home(c.code), same = courses.filter((x) => home(x.code) === m);
@@ -62,8 +67,9 @@ const from = c.page ? cite(`bulletin ${c.page}`) : cite(m.cite);
             <p class="muted">From {book.away ? "another BITS campus's" : 'the'} <Whole t={termOf(book.from)} /> timetable. Wait for the handout before you buy one.</p>
           </> : <p><Whole t={book ? `The ${termOf(book.from)} timetable says none is required.` : 'None is in the timetables. Go by the course handout.'} /></p>}
         </Line>
-        <Line name="Past papers" ans="In the library">
-          <p>{CAMPUS}'s <a href={PAPERS} target="_blank" rel="noopener">library keeps old question papers<span class="sr-only"> (opens a new tab)</span></a>. Sign in with your BITS email and look for {c.code}. With two or more, <a href="/tools/pyq/">see which topics keep coming up</a>.</p>
+        <Line id="papers" name="Past papers" ans={old ? sumOf(old) : 'None here yet'}>
+          {old && <Papers papers={old} />}
+          <p>{twins.length > 0 && `This class also runs as ${twins.join(' and ')}, so a paper may carry ${twins.length > 1 ? 'one of those numbers' : 'that number'}. `}{old ? 'Newer ones may be in' : 'There may be some in'} {CAMPUS}'s <a href={PAPERS} target="_blank" rel="noopener">library<span class="sr-only"> (opens a new tab)</span></a>: sign in with your BITS email and look for {c.code}. {old && old.length > 1 ? 'Download' : 'With'} two or more, {old && old.length > 1 && 'and '}<a href="/tools/pyq/">see which topics keep coming up</a>.</p>
         </Line>
         <Line id="grades" name="Grades" ans={marks?.classes.length ? `Average marks got a ${atAverage(marks.classes[0])}` : 'No marks to show'}>
           {marks?.classes.length ? <Cutoffs classes={marks.classes} /> : null}
@@ -93,8 +99,9 @@ const from = c.page ? cite(`bulletin ${c.page}`) : cite(m.cite);
 
       <PageEnd what={`${c.code} ${c.title}`} links={`course:${c.code}`} from={from.text}>
         {c.page ? <>BITS describes the course on <a href={from.url} target="_blank" rel="noopener">page {from.page}</a> of its {SOURCES[from.from].name}. The one-line summary is ours.</> : <>The title and units are on <a href={from.url} target="_blank" rel="noopener">page {from.page}</a> of BITS's {SOURCES[from.from].name}.{c.about && ' The one-line summary is ours, from the title.'}</>}
-        {c.l === null ? c.kind !== 'project' && ' It gives only the total units: how they split between lectures and practicals comes with the timetable.' : <> Its <Term t="lpu">L-P-U</Term> is <span class="nw">{lpu(c)}</span>.</>}{c.unitsNote && ` ${c.unitsNote}`} When it runs, and its textbooks, are from BITS's timetables.
+        {c.l === null ? c.kind !== 'project' && ' It gives only the total units: how they split between lectures and practicals comes with the timetable.' : <> Its <Term t="lpu">L-P-U</Term> is <span class="nw">{lpu(c)}</span>.</>}{c.unitsNote && ` ${c.unitsNote}`} When it runs, and its textbooks, are from BITS's timetables.{old && ` The past papers are from ${[...new Set(old.map((p) => p.from))].sort().map((f) => ({ library: "BITS's library", studydeck: 'StudyDeck' })[f]).join(' and ')}, kept in a shared Google Drive folder.`}
       </PageEnd>
+      {old && <Reader code={c.code} />}
     </div>
   </article>
 </Base>
