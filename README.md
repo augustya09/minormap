@@ -7,7 +7,7 @@
   </picture>
 </a>
 
-An unofficial, student-made guide to the minors at BITS Pilani, at [minorpilani.vercel.app](https://minorpilani.vercel.app). It has every minor and course in BITS's 2025-26 bulletin, when each course runs and its textbooks from BITS's own timetables, the marks behind its grades from The Curve, lectures on YouTube, old question papers, and planning tools. It has no accounts: plans, grades and saved links stay in the visitor's browser.
+An unofficial, student-made guide to the minors at BITS Pilani, at [minorpilani.vercel.app](https://minorpilani.vercel.app). It has every minor and course in BITS's 2025-26 bulletin, when each course runs and its textbooks from BITS's own timetables, the marks behind its grades, lectures on YouTube, old question papers, and planning tools. It has no accounts: plans, grades and saved links stay in the visitor's browser.
 
 Not affiliated with or endorsed by BITS Pilani.
 
@@ -50,7 +50,7 @@ Everything is in `src/content`, as YAML that is checked on every build: a wrong 
 | `rules.yaml` | Its Academic Regulations 2023, the bulletin, and the minors handbook of December 2022. |
 | `prerequisites.yaml` | The bulletin and the handbook, which give only a few. |
 | `timetables.yaml`, `textbooks.yaml` | The timetables BITS publishes each semester: Pilani from 2018-19, Hyderabad from 2024-25. The pages show Pilani's semesters only; Hyderabad's fill in textbooks that Pilani's don't name. Goa's don't seem to be public. |
-| `grades.yaml` | [The Curve](https://curve.thepilani.online), a separate site. `scripts/grades.mjs` writes it. |
+| `grades.yaml` | Another website, not BITS. `scripts/grades.mjs` writes it and names it. |
 | `videos.yaml` | YouTube. Which videos suit which course is our own choice, and the site says so. |
 | `papers.yaml` | Old question papers, answers, tutorials and lab sheets in a shared Google Drive folder, gathered from BITS's library and StudyDeck. |
 
@@ -66,7 +66,7 @@ To add a semester:
 
 To change a course's videos, edit `videos.yaml`: its first lines say how. Then run `npm run check:videos`, which asks YouTube whether each one still exists and can be played on other sites. Run it now and then anyway, because videos get taken down.
 
-To add a semester's grades once The Curve has them, run `npm run read:grades`, change the date in `CURVE` in `src/lib/sources.ts`, and run `npm test`. It reads one page a second, and stops if the site ever asks programs to stay out. The Curve doesn't say which campus its numbers are for or what the marks are out of, so the tests check every class against Pilani's own timetables. We keep only the lowest mark for each grade, and leave out classes so small that a cut-off is one person's marks. Its pages allow programs to read them but name no owner and no licence. If its makers object, leave only `[]` in `grades.yaml` and delete `tests/grades.test.ts`: every page then says there are no marks to show.
+To add a semester's grades once they're out, run `npm run read:grades`, change the date in `MARKS` in `src/lib/sources.ts`, and run `npm test`. It reads one page a second, and stops if the site ever asks programs to stay out. The site it reads doesn't say which campus its numbers are for or what the marks are out of, so the tests check every class against Pilani's own timetables. We keep only the lowest mark for each grade, and leave out classes so small that a cut-off is one person's marks. Its pages allow programs to read them but name no owner and no licence. If its makers object, leave only `[]` in `grades.yaml` and delete `tests/grades.test.ts`: every page then says there are no marks to show.
 
 A video plays on the page in YouTube's own player, which loads only when someone presses it. The security headers let that player and Google Drive's viewer in, and nothing else from outside.
 

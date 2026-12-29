@@ -101,7 +101,7 @@ async function build() {
   /** What to watch for each course, best first: the order of the file. */
   const videos = new Map<string, Video[]>(courses.map((c) => [c.code, []]));
   for (const { data: { for: where, at, ...v } } of [...videosRaw].sort((a, b) => a.data.at - b.data.at)) for (const [code, note] of where.map(forCourse)) videos.get(need(code, 'videos.yaml').code)!.push({ ...v, note });
-  /** The marks behind each grade, newest semester first. A course with none here has a page on The Curve but nothing we can use. */
+  /** The marks behind each grade, newest semester first. A course with none here was looked up, but its classes are too small to use. */
   const grades = new Map(gradesRaw.map(({ data: { course, ...g } }) => [need(course, 'grades.yaml').code, g]));
   /** Old question papers for each course that has any. */
   const papers = new Map<string, Paper[]>();

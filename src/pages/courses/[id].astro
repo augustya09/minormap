@@ -14,7 +14,7 @@ import Reader from '../../components/ui/Reader.astro';
 import { getEntry } from 'astro:content';
 import { inks, setting } from '../../figures';
 import { loadAll, slug, lpu, plural, CAMPUS, PAPERS } from '../../lib/data';
-import { CURVE, SOURCES, cite } from '../../lib/sources';
+import { SOURCES, cite } from '../../lib/sources';
 import { longOf, termOf, yearOf } from '../../lib/runs';
 import { atAverage } from '../../lib/grades';
 import { sumOf } from '../../lib/papers';
@@ -44,7 +44,7 @@ const count = (n: number, s: string) => n > 0 && plural(n, s);
 const lists = vids.filter((v) => v.list).length;
 const links = (codes: string[], and = 'or') => codes.map((x, i) => ({ x, sep: i === 0 ? '' : i === codes.length - 1 ? ` ${and} ` : ', ' }));
 const [graded, higher] = [(await getEntry('rules', 'how-graded'))!.data, (await getEntry('rules', 'higher-degree'))!.data];
-/** Semesters of grades, newest first. Undefined when The Curve has no page for it. */
+/** Semesters of grades, newest first. Undefined when we have none. */
 const marks = grades.get(c.code);
 const from = c.page ? cite(`bulletin ${c.page}`) : cite(m.cite);
 ---
@@ -73,9 +73,9 @@ const from = c.page ? cite(`bulletin ${c.page}`) : cite(m.cite);
         </Line>
         <Line id="grades" name="Grades" ans={marks?.classes.length ? `Average marks got a ${atAverage(marks.classes[0])}` : 'No marks to show'}>
           {marks?.classes.length ? <Cutoffs classes={marks.classes} /> : null}
-          {marks?.classes.length ? <p>The marks are from <a href={CURVE.page(c.code)} target="_blank" rel="noopener">{CURVE.name}<span class="sr-only"> (opens a new tab)</span></a>, a separate site, not from BITS. {marks.parts ? 'It also has the average for each quiz and exam.' : "It doesn't say what they were out of."}</p>
-            : marks ? <p>Its classes on <a href={CURVE.page(c.code)} target="_blank" rel="noopener">{CURVE.name}<span class="sr-only"> (opens a new tab)</span></a>, a separate site, are too small for the numbers to mean much.</p>
-            : <p>{CURVE.name}, the separate site where our marks come from, has nothing on this course.</p>}
+          {marks?.classes.length ? <p>The marks are from another website, not from BITS, and it doesn't say what they were out of.</p>
+            : marks ? <p>The classes we have marks for are too small for the numbers to mean much.</p>
+            : <p>We have no marks for this course.</p>}
           <p>{graded.text} <Cite at={graded.cite} /> <a href="/rules/#letters">What each letter is worth</a></p>
         </Line>
         {/ G\d/.test(c.code) && <Line name="Can you take it?" ans="One a semester, above a set CGPA"><p>It's a higher-degree course, which the G stands for. A first-degree student can normally take one of those a semester, and only above a CGPA that BITS sets. <Cite at={higher.cite} /></p></Line>}

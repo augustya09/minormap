@@ -6,7 +6,7 @@ export const SOURCES = {
   handbook: { name: 'minors handbook of December 2022', short: 'Minors handbook', url: '', size: '' },
 };
 /** The marks behind each grade are from here and not from BITS, so wherever we show them there's a link to its own page. */
-export const CURVE = { name: 'The Curve', url: 'https://curve.thepilani.online/', read: '28 Dec 2026', page: (code: string) => `https://curve.thepilani.online/course/${code.replace(' ', '-')}` };
+export const MARKS = { read: '28 Dec 2026' };
 /** When we last compared every entry with them. */
 export const CHECKED = '28 Dec 2026';
 export const CITE = /^(?:bulletin (II|III|IV|VI)-\d+|regs \d+|handbook \d+)$/;

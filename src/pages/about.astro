@@ -4,7 +4,7 @@ import Report from '../components/ui/Report.astro';
 import Cite from '../components/ui/Cite.astro';
 import { NAME } from '../lib/config';
 import { loadAll, CAMPUS, TIMETABLES } from '../lib/data';
-import { CHECKED, CURVE, SOURCES } from '../lib/sources';
+import { CHECKED, MARKS, SOURCES } from '../lib/sources';
 const { minors, courses, prereqs, grades, papers } = await loadAll();
 const shown = [...grades.values()].filter((g) => g.classes.length).length;
 const undated = new Set([...papers.values()].flat().filter((p) => !p.year).map((p) => p.id)).size;
@@ -20,7 +20,7 @@ const { bulletin, regs, handbook } = SOURCES;
     <div class="prose">
       <p>The {minors.length} minors, their {courses.length} courses, the fee and how grading works are from BITS's <a href={bulletin.url} target="_blank" rel="noopener">{bulletin.name}<span class="sr-only"> (BITS's PDF, opens a new tab)</span></a> ({bulletin.size}). The rules are from its <a href={regs.url} target="_blank" rel="noopener">{regs.name}<span class="sr-only"> (BITS's PDF, opens a new tab)</span></a>. The {handbook.name}, which isn't public, adds a few things neither of them says. We last compared every entry with them on {CHECKED}, and AUGSD can change any of it.</p>
       <p>When a course runs comes from the timetables {CAMPUS} publishes each semester, last checked on {TIMETABLES.verified}. A course counts as running if it has a section that wasn't cancelled. The textbooks come from the same timetables, or from another BITS campus's where {CAMPUS}'s names none.</p>
-      <p>The marks behind each grade are from <a href={CURVE.url} target="_blank" rel="noopener">{CURVE.name}<span class="sr-only"> (opens a new tab)</span></a>, a separate site, as it was on {CURVE.read}. It doesn't name a campus, so we checked every class we show against {CAMPUS}'s timetables, and each one ran here. We leave out very small classes, where a cut-off is one person's marks.</p>
+      <p>The marks behind each grade are from another website, not from BITS, as it was on {MARKS.read}. It doesn't name a campus, so we checked every class we show against {CAMPUS}'s timetables, and each one ran here. We leave out very small classes, where a cut-off is one person's marks.</p>
       {papers.size > 0 && <p>The past papers are from {CAMPUS}'s library and StudyDeck. They're in a shared Google Drive folder, and we link to them there. Which course, exam and semester each is for comes from what's printed on it, or else from the file's name.</p>}
     </div>
   </section>
@@ -34,7 +34,7 @@ const { bulletin, regs, handbook } = SOURCES;
       <li>Which courses are compulsory for each branch.</li>
       <li>This year's fee, if it has changed since 2025-26, and each department's cut-offs.</li>
       <li>Most prerequisites. BITS states them for {prereqs.size} of these courses, and AUGSD's website has a document with the rest. <Cite at="handbook 26" /></li>
-      <li>How {courses.length - shown} of the courses were graded. {CURVE.name} has nothing on them, or only very small classes.</li>
+      <li>How {courses.length - shown} of the courses were graded. We have no marks for them, or only from very small classes.</li>
       {undated > 0 && <li>The year of {undated} of the past papers.</li>}
       <li>How many students take each minor.</li>
     </ul>

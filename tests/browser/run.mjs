@@ -97,7 +97,7 @@ const checks = {
     }
     ok('every link and picture leads somewhere', n > 6000 && !dead.size, [n, ...dead].slice(0, 12));
     const out = new Set([...pages.values()].flatMap((html) => [...html.matchAll(/<a [^>]*?href="(https?:[^"]*)"/g)].map((m) => new URL(m[1]).host)));
-    ok("links that leave the site go only to BITS, The Curve, YouTube, the papers on Google Drive and Google's privacy policy", out.size > 0 && [...out].every((h) => /^((www|academic|library)\.bits-pilani\.ac\.in|curve\.thepilani\.online|www\.youtube\.com|(drive|drive\.usercontent|policies)\.google\.com)$/.test(h)), [...out]);
+    ok("links that leave the site go only to BITS, YouTube, the papers on Google Drive and Google's privacy policy", out.size > 0 && [...out].every((h) => /^((www|academic|library)\.bits-pilani\.ac\.in|www\.youtube\.com|(drive|drive\.usercontent|policies)\.google\.com)$/.test(h)), [...out]);
     const said = [...pages].filter(([, html]) => /MinorMap/i.test(html.replaceAll(OLD_HOME, ''))).map(([u]) => u);
     ok('no page still uses the old name', !said.length, said.slice(0, 5));
     const names = yaml('papers').flatMap((c) => c.files.map((f) => f.file)), told = [...pages].filter(([, html]) => names.some((f) => html.includes(f)) || /[\w.]+@(gmail|pilani|goa|hyderabad)\./.test(html)).map(([u]) => u);
@@ -250,9 +250,9 @@ const checks = {
     ok('a link to its grades opens that line, with the marks each grade took', shown.join() === c.from.flatMap((n, i) => (n === null ? [] : [`${LETTERS[i]} ${n}${LETTERS[i] === got ? ' on' : ''}`])).join() && (await answer(p, 'Grades')) === `Average marks got a ${got}` && (await text(p, '.cut-b strong')) === `${Math.round(c.avg)}`, shown);
     const high = await p.locator('.cut-b i').evaluateAll((l) => l.map((x) => x.getBoundingClientRect().height)), rule = await p.locator('.cut-b span').evaluate((x) => x.parentElement.getBoundingClientRect().bottom - x.getBoundingClientRect().bottom), given = c.from.filter((n) => n !== null);
     ok('each book is as tall as its marks, and the line is at the average', high.every((h, i) => Math.abs(h / high[0] - given[i] / given[0]) < 0.02) && Math.abs(rule / high[0] - c.avg / given[0]) < 0.03, [high, rule]);
-    ok('older semesters are in a table, and the source is one press away', await p.locator('.cut-t tbody tr').count() === older.length && await line(p, 'Grades').getByRole('link', { name: /The Curve/ }).getAttribute('href') === 'https://curve.thepilani.online/course/CS-F320');
+    ok('older semesters are in a table, and it says the marks are not from BITS', await p.locator('.cut-t tbody tr').count() === older.length && /not from BITS/.test(await line(p, 'Grades').innerText()));
     const none = yaml('courses').find((x) => !all.has(x.code)), small = [...all.values()].find((g) => !g.classes.length);
-    for (const [code, say] of [[none.code, /has nothing on this course/], [small.course, /too small for the numbers to mean much/]]) {
+    for (const [code, say] of [[none.code, /We have no marks for this course/], [small.course, /too small for the numbers to mean much/]]) {
       p = await open(courseAt(code) + '#grades');
       ok(`it says so when there are none to show (${code})`, (await answer(p, 'Grades')) === 'No marks to show' && say.test(await line(p, 'Grades').locator('.ln-b').innerText()) && !await p.locator('.cut').count());
     }

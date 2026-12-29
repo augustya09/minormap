@@ -14,7 +14,7 @@ import { count } from '../../lib/papers';
 import { getEntry } from 'astro:content';
 import { inks } from '../../figures';
 import { loadAll, plural, CAMPUS, type Minor, type ViewSlot } from '../../lib/data';
-import { CURVE, SOURCES, cite } from '../../lib/sources';
+import { SOURCES, cite } from '../../lib/sources';
 
 export async function getStaticPaths() {
   const { minors } = await loadAll();
@@ -61,7 +61,7 @@ const old = count([...m.coreSlots, ...m.electiveSlots].flatMap((s) => s.options.
         {old > 0 && <Line name="Past papers" ans={plural(old, 'file')}><MinorPapers m={m} /></Line>}
         <Line name="What average marks get" ans={marks.most}>
           {marks.list.length > 0 && <Piles list={marks.list} />}
-          <p>{marks.list.length > 0 ? "Its courses running now, by the grade that the class's average marks last got. Press one for its marks. They're from" : 'We have no marks for any of its courses running now. Ours are from'} <a href={CURVE.url} target="_blank" rel="noopener">{CURVE.name}<span class="sr-only"> (opens a new tab)</span></a>, a separate site, not from BITS.</p>
+          <p>{marks.list.length > 0 ? "Its courses running now, by the grade that the class's average marks last got. Press one for its marks. They're from another website, not from BITS." : 'We have no marks for any of its courses running now.'}</p>
         </Line>
         <Line name="Grades you need" ans={gpa.answer}>
           <p>{gpa.text} <Cite at={gpa.cite} /> <a href="/tools/gpa/">Work out yours</a></p>

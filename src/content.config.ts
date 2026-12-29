@@ -95,7 +95,7 @@ const videos = defineCollection({
     at: z.number(),
   }).refine((v) => !v.list !== !v.video, 'Give either a list or a video'),
 });
-// The marks behind each grade, on The Curve. scripts/grades.mjs writes the file.
+// The marks behind each grade. scripts/grades.mjs writes the file.
 const grades = defineCollection({
   loader: yamlList('src/content/grades.yaml', (g) => slug(g.course)),
   schema: z.object({
